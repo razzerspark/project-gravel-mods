@@ -14,12 +14,28 @@
 
 ## The mods
 
-| | | |
-|:-:|---|---|
-| <img src="images/icon-q-vehicle.png" width="56" alt=""> | **Q Vehicle** | Goodbye dirt bikes. Press Q and you are in the driver's seat of the vehicle the host picked, modded ones included. |
-| <img src="images/icon-whitelist.png" width="56" alt=""> | **Vehicle Whitelist** | You decide which vehicles can be spawned. Everything else is refused. |
-| <img src="images/icon-despawn.png" width="56" alt=""> | **Force Despawn** | Clear away any empty vehicle without waiting for its owner. |
-| <img src="images/icon-log.png" width="56" alt=""> | **Blocked Attempts Log** | See who tried to spawn what, and when. |
+<table>
+<tr>
+<td width="96" align="center"><img src="images/icon-q-vehicle.png" width="64" height="64" alt=""></td>
+<td width="190"><b>Q Vehicle</b></td>
+<td>Goodbye dirt bikes. Press Q and you are in the driver's seat of the vehicle the host picked, modded ones included.</td>
+</tr>
+<tr>
+<td width="96" align="center"><img src="images/icon-whitelist.png" width="64" height="64" alt=""></td>
+<td width="190"><b>Vehicle Whitelist</b></td>
+<td>You decide which vehicles can be spawned. Everything else is refused.</td>
+</tr>
+<tr>
+<td width="96" align="center"><img src="images/icon-despawn.png" width="64" height="64" alt=""></td>
+<td width="190"><b>Force Despawn</b></td>
+<td>Clear away any empty vehicle without waiting for its owner.</td>
+</tr>
+<tr>
+<td width="96" align="center"><img src="images/icon-log.png" width="64" height="64" alt=""></td>
+<td width="190"><b>Blocked Attempts Log</b></td>
+<td>See who tried to spawn what, and when.</td>
+</tr>
+</table>
 
 Take one or take them all. You can switch each one on and off while you play.
 
