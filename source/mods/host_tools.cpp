@@ -3,6 +3,7 @@
 // for the mod manager to show. It changes nothing there. In a lockdown the game's own checks say no to every guest: the order
 // check for a new vehicle and the "may it go" check for sending one back, so the guest is told why. Guests need nothing.
 // The same two checks hold the host's limits (how many vehicles may be out) and protect vehicles from being sent back.
+// What each guest may do goes by their Steam account, which the game takes from the Steam connection itself: see players.txt below.
 #include "modloader.h"
 #include <string.h>
 
@@ -123,15 +124,22 @@ static uint64_t g_who[8];
 static uintptr_t g_site;
 static uint32_t g_serial;                                 // each vehicle gets its own number, never used twice while the game runs
 static uint64_t g_run;                                    // and this start of the game too, so that yesterday's numbers mean nothing
-static wchar_t g_live[MAX_PATH + 32], g_new[MAX_PATH + 32], g_keepFile[MAX_PATH + 32], g_limitFile[MAX_PATH + 32];
+static wchar_t g_live[MAX_PATH + 32], g_new[MAX_PATH + 32], g_keepFile[MAX_PATH + 32], g_limitFile[MAX_PATH + 32], g_playerFile[MAX_PATH + 32];
 static char g_text[128 * 1024];
 static bool g_blank;                                      // the file already says that there is nothing to show
 
-// ---- two small files from the mod manager, read again when they are saved
+// ---- small files from the mod manager, read again when they are saved
 struct Limit { uint64_t id; int most; };
 static Limit g_limit[512];
 static int g_limits, g_kepts;
 static uint32_t g_kept[256];
+// players.txt: "guest <tab> what they may <tab> most vehicles" for everybody who is not named, and one line for each Steam account
+// that is: "76561... <tab> what they may <tab> most vehicles <tab> no spawning until (Unix time, 0 = no ban) <tab> only in this start of the game"; "end" last
+enum { kMaySpawn = 1, kMayQ = 2, kMayMods = 4, kMayInLock = 8, kNoLimits = 16 };
+static const uint64_t kForGood = 9999999999ull;
+struct Rights { uint64_t steam, until, run; int may, most; };
+static Rights g_guest = { 0, 0, 0, kMaySpawn | kMayQ | kMayMods, 0 }, g_player[1024];
+static int g_players;
 static bool Changed(const wchar_t* path, uint64_t& stamp) {
     WIN32_FILE_ATTRIBUTE_DATA a = {};
     uint64_t now = 0;
@@ -160,7 +168,7 @@ template <class F> static void Lines(size_t n, F each) {   // each(start, tab or
     }
 }
 static void Files() {
-    static uint64_t limits, kept;
+    static uint64_t limits, kept, people;
     if (Changed(g_limitFile, limits)) {                   // "excavator <tab> 2"
         g_limits = 0;
         Lines(Read(g_limitFile), [](const char* a, const char* tab, const char* end) {
@@ -169,6 +177,30 @@ static void Files() {
             g_limit[g_limits++] = { Hash(a, (size_t)(tab - a)), most > 999 ? 999 : (int)most };
         });
         ml->Log(kMod, "limits read: %d kind(s) of vehicle have one", g_limits);
+    }
+    if (Changed(g_playerFile, people)) {
+        const size_t got = Read(g_playerFile);
+        size_t last = got;
+        while (last && (g_text[last - 1] == '\r' || g_text[last - 1] == '\n')) last--;
+        if (people && (last < 3 || memcmp(g_text + last - 3, "end", 3))) { people = 2; return; }     // caught half written: the old rules stay, look again
+        g_players = 0;
+        g_guest = { 0, 0, 0, kMaySpawn | kMayQ | kMayMods, 0 };
+        Lines(got, [](const char* a, const char* tab, const char* end) {
+            if (*a == '#' || tab == end) return;
+            const char* at = tab;
+            uint64_t v[4] = {};
+            int n = 0;
+            for (; n < 4 && at < end; n++) {
+                if (at[1] < '0' || at[1] > '9') break;    // cut off or not ours
+                v[n] = Digits(at + 1, end);
+                for (at++; at < end && *at != '\t'; at++) {}
+            }
+            if (n < 2) return;
+            Rights r = { Digits(a, tab), v[2], v[3], (int)(v[0] & 31), v[1] > 99 ? 99 : (int)v[1] };
+            if (tab - a == 5 && !memcmp(a, "guest", 5)) { r.steam = r.until = r.run = 0; g_guest = r; }
+            else if (tab - a == 17 && r.steam && g_players < 1024) g_player[g_players++] = r;
+        });
+        ml->Log(kMod, "players read: %d with rules of their own", g_players);
     }
     if (Changed(g_keepFile, kept)) {                      // "run <tab> this start of the game", then one of its numbers a line
         g_kepts = 0;
@@ -179,6 +211,30 @@ static void Files() {
             if (ours && g_kepts < 256) g_kept[g_kepts++] = (uint32_t)Digits(a, end);
         });
     }
+}
+static const Rights& RightsOf(uintptr_t site, int player) {
+    const uint64_t steam = SteamOf(site, player);
+    for (int i = 0; steam && i < g_players; i++) if (g_player[i].steam == steam) return g_player[i];
+    return g_guest;
+}
+static uint64_t Clock() {                                 // seconds since 1970, as the file has them
+    FILETIME f;
+    GetSystemTimeAsFileTime(&f);
+    return ((((uint64_t)f.dwHighDateTime << 32) | f.dwLowDateTime) / 10000000ull) - 11644473600ull;
+}
+static const char* Barred(const Rights& r) {              // may not spawn for a while: why, and how much longer
+    static char t[96];
+    if (!r.until || (r.run && r.run != g_run)) return nullptr;
+    if (r.until >= kForGood) return r.run ? "the host has stopped you spawning in this game" : "the host has stopped you spawning";
+    const uint64_t now = Clock();
+    if (now >= r.until) return nullptr;
+    const uint64_t left = (r.until - now + 59) / 60;      // whole minutes, never "0 more"
+    const bool hours = left > 120, days = left > 2880;
+    const uint64_t n = days ? (left + 1439) / 1440 : hours ? (left + 59) / 60 : left;
+    size_t k = Add(t, sizeof t, 0, "the host has stopped you spawning for ");
+    k = AddNo(t, sizeof t, k, n);
+    Add(t, sizeof t, k, days ? " more days" : hours ? " more hours" : n == 1 ? " more minute" : " more minutes");
+    return t;
 }
 static bool Kept(uintptr_t site, int number) {            // protected by the host
     const uintptr_t m = MachineAt(site, number);
@@ -289,14 +345,20 @@ static int Replaced(int player) {
     const Fn f = m ? (Fn)(void*)GetProcAddress(m, "PG_Replaces") : nullptr;
     return f ? f(player) : -1;
 }
-static const char* Full(uintptr_t site, int player, const Span& c, const Row* want, bool own) {   // the first limit that is reached, else null
+static bool Bringing(int player) {                        // is this order the Q key's? (Q Vehicle 3.4 and later say so)
+    typedef int (*Fn)(int);
+    const HMODULE m = GetModuleHandleW(L"zz_q_vehicle.dll");
+    const Fn f = m ? (Fn)(void*)GetProcAddress(m, "PG_Bringing") : nullptr;
+    return f && f(player);
+}
+static const char* Full(uintptr_t site, int player, const Span& c, const Row* want, bool own, int each) {   // the first limit that is reached, else null
     static char t[96];
     const uint64_t n = *(const uint64_t*)(site + 0x15768);
     if (!want || n > (uint64_t)kMost) return nullptr;
     int most = -1;
     const uint64_t id = Hash(want->id, strlen(want->id));
     for (int i = 0; i < g_limits; i++) if (g_limit[i].id == id) most = g_limit[i].most;
-    const int each = Num("vehicles per player", 99), all = Num("vehicles on the site", 99), mods = Num("modded vehicles", 99);
+    const int all = Num("vehicles on the site", 99), mods = Num("modded vehicles", 99);
     if (most < 0 && !each && !all && !mods) return nullptr;
     int same = 0, theirs = 0, total = 0, modded = 0;
     int gone = Replaced(player);
@@ -326,40 +388,52 @@ static void Keep(const char* who, const char* what) {
     if (f) f(who, what);
 }
 static ULONGLONG g_noted, g_next, g_remind;
-static bool Locked(int player) { return !Guest() && player != Me() && On("lockdown"); }
+static bool Locked(uintptr_t site, int player) { return !Guest() && player != Me() && On("lockdown") && !(RightsOf(site, player).may & kMayInLock); }
 static const char* Order(uintptr_t site, int player, const Text* row) {
-    const bool locked = Locked(player);
-    if (!locked && (Guest() || (player == Me() && !On("limits for the host too")))) return g_order(site, player, row);
+    if (Guest()) return g_order(site, player, row);
+    const bool host = player == Me();
+    if (host && !On("limits for the host too")) return g_order(site, player, row);
+    const Rights& mine = RightsOf(site, player);
     Span c = {};
     Game<CatalogFn>(kCatalog)(&c);
     bool own = false;
     const Row* r = RowNamed(c, row, &own);
-    const char* full = locked ? nullptr : Full(site, player, c, r, own);
-    if (!locked && !full) return g_order(site, player, row);
-    char who[41], what[64] = "a vehicle";
+    const char *no = nullptr, *what = "a vehicle", *how = nullptr;
+    if (!host) {                                          // the first of these that stops them
+        const bool bike = row && row->n == 8 && row->p && !memcmp(row->p, "dirtbike", 8);
+        if ((no = Barred(mine)) != nullptr) how = " tried to spawn while stopped: ";
+        else if (Locked(site, player)) { no = kLocked; how = " tried to spawn in the lockdown: "; }
+        else if (!(mine.may & kMaySpawn)) { no = "the host does not let you spawn vehicles"; how = " may not spawn, but tried: "; }
+        else if (!(mine.may & kMayQ) && (bike || Bringing(player))) { no = "the host has switched Q off for you"; how = " may not use Q, but tried: "; }
+        else if (!(mine.may & kMayMods) && r && !own) { no = "the host does not let you spawn modded vehicles"; how = " may not spawn modded vehicles, but tried: "; }
+    }
+    const char* full = no || (!host && (mine.may & kNoLimits)) ? nullptr : Full(site, player, c, r, own, !host && mine.most ? mine.most : Num("vehicles per player", 99));
+    if (!no && !full) return g_order(site, player, row);
+    char who[41], shown[64];
     NameOf(site, player, who, sizeof who);
-    if (r) AddCut(what, sizeof what, 0, Shown(r), strlen(Shown(r)), 60);
+    if (r) { AddCut(shown, sizeof shown, 0, Shown(r), strlen(Shown(r)), 60); what = shown; }
     if (full) { ml->Log(kMod, "%s (player %d) wanted [%s]: at the limit", who, player, what); return full; }     // nothing wrong done, so no note about it
-    ml->Log(kMod, "%s (player %d) tried to spawn [%s] in the lockdown: refused", who, player, what);
+    if (no == kLocked) ml->Log(kMod, "%s (player %d) tried to spawn [%s] in the lockdown: refused", who, player, what);
+    else ml->Log(kMod, "%s (player %d) wanted [%s]: refused, %s", who, player, what, no);
     Keep(who, what);
     const ULONGLONG now = GetTickCount64();
     if (On("tell the host") && now >= g_noted) {          // one note in five seconds, however often they press
-        char t[128];
-        Add(t, sizeof t, Add(t, sizeof t, Add(t, sizeof t, 0, who), " tried to spawn in the lockdown: "), what);
+        char t[160];
+        Add(t, sizeof t, Add(t, sizeof t, Add(t, sizeof t, 0, who), how), what);
         ml->Toast(t);
         g_noted = now + 5000;
     }
-    return kLocked;
+    return no;
 }
 static const char* MayGo(uintptr_t site, int player, int machine) {
-    if (Locked(player) && On("lockdown stops send back")) return kStay;
+    if (Locked(site, player) && On("lockdown stops send back")) return kStay;
     return !Guest() && player != Me() && Kept(site, machine) ? kKept : g_mayGo(site, player, machine);
 }
 static void Tick(uintptr_t site) {
     if (ml->KeyPressed(kMod, "lockdown key") && !Guest()) {
         const bool on = !On("lockdown");
         ml->SetSetting(kMod, "lockdown", on ? "true" : "false");
-        ml->Toast(on ? "LOCKDOWN ON: only you can spawn vehicles" : "Lockdown off: everybody can spawn again");
+        ml->Toast(on ? "LOCKDOWN ON: guests cannot spawn vehicles" : "Lockdown off: everybody can spawn again");
         ml->Log(kMod, on ? "lockdown on" : "lockdown off");
         g_next = 0;
         g_remind = GetTickCount64() + 300000;
@@ -370,7 +444,7 @@ static void Tick(uintptr_t site) {
     if (!Guest()) Files();
     if (On("live list")) Live(site, now);
     if (Guest() || !On("lockdown")) { g_remind = 0; return; }
-    if (now >= g_remind) { ml->Toast("The lockdown is on: only you can spawn vehicles"); g_remind = now + 300000; }     // so that nobody forgets it
+    if (now >= g_remind) { ml->Toast("The lockdown is on: guests cannot spawn vehicles"); g_remind = now + 300000; }     // so that nobody forgets it
 }
 
 static bool Starts(uint32_t rva, const char* bytes, size_t n) { return !memcmp((const char*)ml->game + rva, bytes, n); }
@@ -382,8 +456,8 @@ BOOL WINAPI DllMain(HINSTANCE h, DWORD why, LPVOID) {
     DWORD n = GetModuleFileNameW(h, g_live, MAX_PATH);
     while (n && g_live[n - 1] != L'\\' && g_live[n - 1] != L'/') n--;
     g_live[n] = 0;
-    lstrcpyW(g_new, g_live); lstrcpyW(g_keepFile, g_live); lstrcpyW(g_limitFile, g_live);
-    lstrcatW(g_live, L"live.txt"); lstrcatW(g_new, L"live.new"); lstrcatW(g_keepFile, L"protected.txt"); lstrcatW(g_limitFile, L"..\\whitelist\\limits.txt");
+    lstrcpyW(g_new, g_live); lstrcpyW(g_keepFile, g_live); lstrcpyW(g_limitFile, g_live); lstrcpyW(g_playerFile, g_live);
+    lstrcatW(g_live, L"live.txt"); lstrcatW(g_new, L"live.new"); lstrcatW(g_keepFile, L"protected.txt"); lstrcatW(g_limitFile, L"..\\whitelist\\limits.txt"); lstrcatW(g_playerFile, L"..\\whitelist\\players.txt");
     SYSTEMTIME st;
     GetLocalTime(&st);
     g_run = ((((uint64_t)st.wDay * 24 + st.wHour) * 60 + st.wMinute) * 60 + st.wSecond) * 1000 + st.wMilliseconds + 1;

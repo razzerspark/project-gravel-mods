@@ -8,7 +8,7 @@
 
 <p align="center"><b>Only the host needs it.</b> Your friends install nothing.</p>
 
-<p align="center"><a href="#the-mods">The mods</a> · <a href="#get-started">Get started</a> · <a href="#see-it">See it</a> · <a href="#new-in-24">New in 2.4</a> · <a href="#coming-next">Coming next</a> · <a href="#questions">Questions</a></p>
+<p align="center"><a href="#the-mods">The mods</a> · <a href="#get-started">Get started</a> · <a href="#see-it">See it</a> · <a href="#new-in-25">New in 2.5</a> · <a href="#coming-next">Coming next</a> · <a href="#questions">Questions</a></p>
 
 ---
 
@@ -27,8 +27,8 @@
 </tr>
 <tr>
 <td width="96" align="center"><img src="images/icon-host-tools.png" width="64" height="64" alt=""></td>
-<td width="190"><b>Host Tools</b> (new)</td>
-<td>See who is playing and what they drive. Set limits, protect vehicles, or lock down spawning with one key.</td>
+<td width="190"><b>Host Tools</b></td>
+<td>See who is playing and what they drive. Trust some players, stop others from spawning, set limits, or lock everything down with one key.</td>
 </tr>
 <tr>
 <td width="96" align="center"><img src="images/icon-despawn.png" width="64" height="64" alt=""></td>
@@ -67,6 +67,12 @@ Who is here, what they drive and what has been standing around. **LOCKDOWN** sto
 
 <p align="center"><i>With made-up players.</i></p>
 
+### Decide who may do what
+
+Trust the people you know, and stop somebody from spawning for ten minutes, a day or for good. It follows their Steam account, so a new name does not help.
+
+<img src="images/player.png" alt="The page of a made-up player: their group, and how long to stop them spawning" width="100%">
+
 ### Pick what Q brings
 
 Search every vehicle in your game, your own mods included, and click one.
@@ -86,6 +92,10 @@ One click allows or blocks a vehicle. It counts within two seconds, even while y
 
 <img src="images/q-options.png" alt="The Q options page" width="100%">
 
+**Players:** everybody who joined a game you hosted.
+
+<img src="images/players.png" alt="The Players page with made-up players" width="100%">
+
 **Limits and rules:** the most vehicles for each player, each kind or the whole site.
 
 <img src="images/limits.png" alt="The Limits and Rules page" width="100%">
@@ -98,21 +108,21 @@ One click allows or blocks a vehicle. It counts within two seconds, even while y
 
 <a name="try-the-beta"></a>
 
-## New in 2.4
+## New in 2.5
 
-- **Host Tools**, a new mod: Your Game, Lockdown (F11), limits and protected vehicles
-- **Q Vehicle 3.3:** works together with the limits, and you can switch off getting in automatically
-- **8 player mod:** see if PSYCHO's app is open, and open it from here
+- **Players:** a page for each player. Stop them from spawning for a while, or put them in a group
+- **Groups:** Trusted players can spawn during a lockdown. You decide what each group may do
+- **Workshop mods switch:** play without your Workshop mods, and have them all back with one click. Nothing is deleted
 
-**Have the app already?** Close Dirt Town and click **CHECK FOR UPDATES**, then **INSTALL** on Host Tools. **On the beta?** The same button moves you to this version.
+**Have the app already?** Close Dirt Town, click **CHECK FOR UPDATES** and restart the app.
 
-Getting in with Q, Lockdown and deleting guests' vehicles were tried in a hosted game with players. Limits and protected vehicles are newer, so tell us on **[Discord](https://discord.gg/dirttownhub)** how they work for you.
+Spawn bans and groups are brand new, so tell us on **[Discord](https://discord.gg/dirttownhub)** how they work for you.
 
 **Something broke?** Send us `mods\modloader.log` from your Dirt Town folder before you start the game again, because each start clears it. It holds the names of the players in your game, so send it in a private message. You can switch a mod off or remove it in the app if it gives you trouble.
 
 ## Coming next
 
-- Trusted players and timed spawn bans, by Steam account and not by name
+- A page for your save backups
 - Clearing away vehicles nobody uses, only if you switch it on
 - Game history, session reports, site presets and shift handovers
 - Messages to your Discord server, only if you set them up
@@ -125,6 +135,7 @@ Plans can change. Got an idea? Tell us on [Discord](https://discord.gg/dirttownh
 <details><summary><b>How does Q Vehicle work?</b></summary><br>Everyone who presses Q gets the vehicle you picked instead of a dirt bike, one each. It appears on clear, flat ground a few steps away, and they are put in the driver's seat. Each player waits 5 seconds between vehicles, which you can change. If there is no safe spot, nothing spawns and the game says so.<br><br>Dirt bikes cannot be spawned from the menu either, and parked ones go back to the yard. The map must have the dirt bike unlocked, because the game checks that first. On maps with a sled, Q still calls the sled.</details>
 <details><summary><b>How does Force Despawn work?</b></summary><br>Stand beside a vehicle and press Delete to see which one it is and whose. Press it again within 6 seconds to remove it. "Send back" in the game's own list also goes through at once. It is for the host only, and it does not remove a vehicle with somebody in it.</details>
 <details><summary><b>What are the keys?</b></summary><br>F6 turns Q Vehicle on or off, F7 does the same for the whitelist, F8 shows blocked attempts, F11 is Lockdown, F9 reads your list again and Delete is for Force Despawn. You can change them all in Settings. Q is the game's own key and stays as it is.</details>
+<details><summary><b>How do I play without my Workshop mods?</b></summary><br>Close Dirt Town and use the switch at the top of the Mods page. It uses the game's own list of mods that are off, so nothing is moved or deleted. Vehicles from those mods are missing from your sites until you switch them on again.</details>
 <details><summary><b>Are my saves safe?</b></summary><br>The app copies your saves to a backup folder before it installs, updates or removes a mod. It keeps the last ten copies.</details>
 <details><summary><b>Dirt Town updated and the mods stopped. What now?</b></summary><br>They switch off when the game changes, until I have updated them. Click CHECK FOR UPDATES later.</details>
 <details><summary><b>How do I remove it?</b></summary><br>Click Remove on each mod, then delete the app. To take the mod loader out too, delete <code>version.dll</code> in your Dirt Town folder. Leave it if other mods use it.</details>

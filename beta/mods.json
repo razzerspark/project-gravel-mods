@@ -1,9 +1,9 @@
 {
-  "number": 9,
+  "number": 10,
   "app": {
-    "version": "2.4",
-    "file": "files/app-2.4.exe",
-    "sha256": "d0cec0c86483519b9d9b82a3f8e4aff90df2061b4c84b55e329db3bb7b352f54"
+    "version": "2.5",
+    "file": "files/app-2.5.exe",
+    "sha256": "5381bb4c180d7c97afc2f0e3fc954c26b4f3686ade6f17aed33ebde63c43e9d1"
   },
   "loader": {
     "version": "4.0.12",
@@ -27,9 +27,9 @@
       "games": [
         "8bc760ee0dcf"
       ],
-      "version": "3.3",
-      "file": "files/zz_q_vehicle-3.3.zip",
-      "sha256": "c29cdd56bb22a89cf281287d7cb1c217f5df0d7ee4b9f3ca3b023bc275b6c8a0"
+      "version": "3.4",
+      "file": "files/zz_q_vehicle-3.4.zip",
+      "sha256": "cfcb0fbe0899e41fde266015d05d8a5947a8b5f08b1875e87f88d6a61902f419"
     },
     {
       "id": "vehicle_whitelist",
@@ -56,15 +56,15 @@
     {
       "id": "host_tools",
       "name": "Host Tools",
-      "line": "Watch your game, set limits and lock it down.",
+      "line": "Players, limits, spawn bans and lockdown.",
       "icon": "shield",
       "button": "game",
       "games": [
         "8bc760ee0dcf"
       ],
-      "version": "1.1",
-      "file": "files/host_tools-1.1.zip",
-      "sha256": "89a4b3b48f93141d1ce837603b6c23c0cc42239c41504557a2cd4254ba55b2bf"
+      "version": "1.2",
+      "file": "files/host_tools-1.2.zip",
+      "sha256": "cb73ec4e11cc1502c97a212e53870f1ddb0759849406d8fcab1636895da1daff"
     },
     {
       "id": "force_despawn",

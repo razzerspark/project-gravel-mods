@@ -1,5 +1,5 @@
 name = "Q Vehicle"
-version = "3.3"
+version = "3.4"
 author = "razzerspark"
 description = "No dirt bikes in games you host: Q brings everybody the vehicle you chose. Only the host needs this."
 loader = "4.0"

@@ -286,6 +286,7 @@ static float Off(float a) { return a < 0 ? -a : a; }
 static int g_for = -1, g_old = -1;                        // the player this delivery is for, and the one that goes back for it
 // for Host Tools, which counts vehicles: the one that goes back is not there any more in a moment
 extern "C" __declspec(dllexport) int PG_Replaces(int player) { return g_inBring && player == g_for ? g_old : -1; }
+extern "C" __declspec(dllexport) int PG_Bringing(int player) { return g_inBring && player == g_for; }      // is it the Q key that asks
 // the three steps of a bike's delivery, for a vehicle of any size
 static int Make(uintptr_t site, const Text* row) { return g_make(site, g_inBring ? &g_want : row); }
 static Spot* Place(Spot* out, uintptr_t site, uintptr_t walker, int machine) {
