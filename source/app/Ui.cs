@@ -18,8 +18,8 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("Project Gravel Mod Manager")]
 [assembly: AssemblyDescription("Installs and updates razzerspark's mods for Dirt Town")]
 [assembly: AssemblyCompany("razzerspark")]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyFileVersion("1.3.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.6.2")]
 
 class Face {                                              // a font and where its capitals sit
@@ -327,7 +327,7 @@ class Window : Form {
 
     // ---- Live List
     void LivePage() {
-        Title("LIVE LIST"); var able = Core.Book.Mods.Where(m => (m.Id == "zz_q_vehicle" || m.Id == "vehicle_whitelist") && Core.Installed(m.Id) != "").ToList(); bool works = running && able.Any(m => now_.Loaded(m) && !now_.Refused(m));
+        Title("LIVE LIST"); var able = Core.Book.Mods.Where(m => (m.Id == "zz_q_vehicle" || m.Id == "vehicle_whitelist" || m.Id == "force_despawn") && Core.Installed(m.Id) != "").ToList(); bool works = running && able.Any(m => now_.Loaded(m) && !now_.Refused(m));
         string say = able.Count == 0 ? "Install Q Vehicle or Vehicle Whitelist first." : works ? "Live. Shows what happens in the game you host." : now_.Starting ? "Dirt Town is starting." : running && !now_.LoaderRan ? "The mods did not start. Close Dirt Town and start it again." : running ? "Restart Dirt Town, so that it loads the mods." : tries.Count > 0 && !allTime ? "Dirt Town is closed. This is your last game." : "Start Dirt Town and host a game.";
         using (var b = new SolidBrush(works ? Color.FromArgb(38, 160, 38) : running ? Color.FromArgb(214, 110, 40) : Grey)) g.FillEllipse(b, 246, 270, 16, 16); T(say, text, 23, White, 274, 278);
         Tab("THIS GAME", 958, !allTime, () => { allTime = false; Look(true); }); Tab("ALL TIME", 1108, allTime, () => { allTime = true; Look(true); }); Hollow("log", "OPEN LOG FILE", 1378, 257, 186, 42, 20, OpenLog);
@@ -340,7 +340,7 @@ class Window : Form {
         var who = no.GroupBy(t => t.Who).OrderByDescending(x => x.Count()).ToList(); g.SetClip(new RectangleF(240, top, 458, view));
         for (int i = 0; i < who.Count; i++) { float y = top + row / 2 + i * row - Off("who"); if (y < top - row || y > top + view + row) continue; T(Cut(who[i].Key, sys, 21, 330), sys, 21, White, 262, y); T(who[i].Count().ToString(), bold, 24, Yellow, 676, y, 2); }
         g.SetClip(new RectangleF(716, top, 848, view));
-        for (int i = 0; i < tries.Count; i++) { float y = top + row / 2 + i * row - Off("latest"); if (y < top - row) continue; if (y > top + view + row) break; var t = tries[tries.Count - 1 - i]; T(t.When == "" ? "Earlier" : allTime ? t.When.Substring(0, Math.Min(16, t.When.Length)) : t.When.Substring(Math.Min(11, t.When.Length)), text, 20, Grey, 738, y); T(Cut(t.Who, sys, 20, 225), sys, 20, White, 920, y); T(Cut(t.What, sys, 20, 265), sys, 20, White, 1160, y); T(t.Got ? "Got with Q" : "Blocked", semi, 18, t.Got ? Color.FromArgb(80, 190, 80) : Color.FromArgb(225, 90, 70), 1535, y, 2); }
+        for (int i = 0; i < tries.Count; i++) { float y = top + row / 2 + i * row - Off("latest"); if (y < top - row) continue; if (y > top + view + row) break; var t = tries[tries.Count - 1 - i]; T(t.When == "" ? "Earlier" : allTime ? t.When.Substring(0, Math.Min(16, t.When.Length)) : t.When.Substring(Math.Min(11, t.When.Length)), text, 20, Grey, 738, y); T(Cut(t.Who, sys, 20, 225), sys, 20, White, 920, y); T(Cut(t.What, sys, 20, 265), sys, 20, White, 1160, y); T(t.How, semi, 18, t.How == "Despawned" ? Yellow : t.Got ? Color.FromArgb(80, 190, 80) : Color.FromArgb(225, 90, 70), 1535, y, 2); }
         g.Clip = old; Bar("who", 685, top, view, who.Count * row, view); Bar("latest", 1551, top, view, tries.Count * row, view);
     }
     void Tab(string t, float x, bool on, Action a) { string id = "tab " + t; Box(x, 257, 142, 42, 7, on ? Yellow : Hot(id) ? Faint : Panel_, on ? Yellow : Edge); T(t, bold, 20, on ? Color.FromArgb(14, 14, 16) : White, x + 71, 278, 1); Spot_(id, x, 257, 142, 42, a); }
@@ -351,8 +351,8 @@ class Window : Form {
         Folder("Dirt Town folder", draft["game"] == "" ? "Not found" : draft["game"], 334, () => Pick("Choose the Dirt Town folder (the one with dirttown.exe in it)", d => { var x = Core.Resolve(d); if (x == "") throw new Oops("Dirt Town is not in that folder. In Steam, right-click Dirt Town, then Manage, then Browse local files. That is the one."); draft["game"] = x; }), draft["game"]);
         Folder("Mods folder", draft["game"] == "" ? "Not found" : Path.Combine(draft["game"], "mods"), 382, null, draft["game"] == "" ? "" : Path.Combine(draft["game"], "mods")); Folder("Backup folder", draft["backup"], 430, () => Pick("Choose where backups are kept", d => draft["backup"] = d), draft["backup"]);
         Hollow("find", "FIND MY GAME", 269, 467, 248, 42, 24, FindIt, !busy); if (busy) T(Cut(status, text, 20, 980), text, 20, Grey, 540, 488);
-        Box(241, 547, 672, 280, 10, Panel_, Color.FromArgb(150, 152, 160)); T("KEY BINDS", slant, 34, White, 261, 572); Key("Q Vehicle on/off", "key q", 622); Key("Whitelist on/off", "key whitelist", 677); Key("Show blocked attempts", "key show", 733); Key("Reload settings", "key reload", 788);
-        for (int i = 0; i < 3; i++) Rule(264, 649 + i * 56, 892, 649 + i * 56, Faint);
+        Box(241, 547, 672, 280, 10, Panel_, Color.FromArgb(150, 152, 160)); T("KEY BINDS", slant, 34, White, 261, 572); string[,] keys = { { "Q Vehicle on/off", "key q" }, { "Whitelist on/off", "key whitelist" }, { "Show blocked attempts", "key show" }, { "Reload settings", "key reload" }, { "Force despawn", "key despawn" } };
+        for (int i = 0; i < 5; i++) { Key(keys[i, 0], keys[i, 1], 613 + i * 47); if (i < 4) Rule(264, 636.5f + i * 47, 892, 636.5f + i * 47, Faint); }
         Box(933, 547, 632, 280, 10, Panel_, Color.FromArgb(150, 152, 160)); T("OPTIONS", slant, 34, White, 954, 572); Option_("Check for updates on startup", "check on startup", 620); Option_("Back up saves before updating", "back up saves", 675); Option_("Show notes on screen when someone is blocked", "tell the host", 731); Option_("Let the host spawn anything", "host can spawn anything", 787);
         for (int i = 0; i < 3; i++) Rule(956, 648 + i * 56, 1539, 648 + i * 56, Faint);
         bool changed = draft.Any(p => (p.Key == "game" ? Core.Game : Core.Set[p.Key]) != p.Value); T(keyNote != "" ? keyNote : changed ? "You have changes to save." : quiet ? status : "The key binds are for the host. They work while you play.", text, 21, changed || keyNote != "" ? Yellow : Grey, 246, 883);
@@ -384,7 +384,7 @@ class Window : Form {
         if (catching == "") return base.ProcessCmdKey(ref m, k);
         if (c == Keys.ControlKey || c == Keys.ShiftKey || c == Keys.Menu) return true;
         if (c == Keys.Escape) { catching = keyNote = ""; Invalidate(); return true; }
-        var n = KeyName(k); string[] all = { "key q", "key whitelist", "key show", "key reload" };
+        var n = KeyName(k); string[] all = { "key q", "key whitelist", "key show", "key reload", "key despawn" };
         if (n == "") keyNote = "That key can't be used. Try an F key, a letter or a number."; else if (n == "Q") keyNote = "Q is the game's own key for the vehicle. Pick another."; else if (all.Any(a => a != catching && string.Equals(draft[a], n, StringComparison.OrdinalIgnoreCase))) keyNote = n + " is already used for something else here."; else { draft[catching] = n; catching = keyNote = ""; }
         Invalidate(); return true;
     }
@@ -397,7 +397,7 @@ class Window : Form {
         new[] { "What does the Q key do?", "Nobody gets a dirt bike. Q puts everybody in the vehicle the host picked, on clear ground beside them. The map must have the dirt bike unlocked." },
         new[] { "Dirt Town updated and the mods stopped", "A game update can switch the mods off until razzerspark updates them. Your saves are fine. Click CHECK FOR UPDATES later." },
         new[] { "Where are my backups?", "In the Backup folder shown in Settings. Your saves are copied there before each install, update or removal. The last ten copies are kept." },
-        new[] { "Is the 8 player mod part of this?", "No. PSYCHO made it. It is installed on its own from his page, and he is the one to ask about it." },
+        new[] { "How do I force a vehicle away?", "With Force Despawn, stand beside it and press Delete twice: the first shows which one. Or use Send back in the game's own list. Not while somebody is in it." },
         new[] { "How do I remove everything?", "Click Remove on each mod. The mod loader stays, as other mods may use it. To take that out too, delete version.dll in the Dirt Town folder." } };
     void HelpPage() {
         Title("HELP"); for (int i = 0; i < Faq.Length; i++) { float x = i % 2 == 0 ? 239 : 906, y = 262 + i / 2 * 150; Box(x, y, 656, 138, 10, Panel_, Edge); T(Faq[i][0], bold, 26, Yellow, x + 22, y + 27); Words(Faq[i][1], text, 21, White, x + 22, y + 46, 612); }

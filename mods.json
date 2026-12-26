@@ -1,9 +1,9 @@
 {
-  "number": 3,
+  "number": 4,
   "app": {
-    "version": "1.2",
-    "file": "files/app-1.2.exe",
-    "sha256": "97a1a59208098a46c4f6ae184a368ee093c837bae1fcf07026542db8bbe00aab"
+    "version": "1.3",
+    "file": "files/app-1.3.exe",
+    "sha256": "04ec529a81865a179efc49f45b821164d710fe7c39ee141286f28af6d5e6a942"
   },
   "loader": {
     "version": "4.0.12",
@@ -52,6 +52,19 @@
       "version": "1.2",
       "file": "files/vehicle_whitelist-1.2.zip",
       "sha256": "360d95a8eeff4792e77ca5c02a3d8cf278e3bfbda72252508c64c23e3b09115a"
+    },
+    {
+      "id": "force_despawn",
+      "name": "Force Despawn",
+      "line": "Remove any empty vehicle without asking.",
+      "icon": "despawn",
+      "switch": "force despawn on",
+      "games": [
+        "8bc760ee0dcf"
+      ],
+      "version": "1.0",
+      "file": "files/force_despawn-1.0.zip",
+      "sha256": "0339e95a8f26d1d66b8737cbaf5dc408ae4100d096643cef9af4e47a08191fe8"
     },
     {
       "id": "blocked_attempts_log",

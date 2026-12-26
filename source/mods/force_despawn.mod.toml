@@ -1,0 +1,18 @@
+name = "Force Despawn"
+version = "1.0"
+author = "razzerspark"
+description = "The host sends any empty vehicle back to the yard without asking its owner. Only the host needs this."
+loader = "4.0"
+game = ["8bc760ee0dcf"]
+needs = ["force_despawn.dll"]
+events = ["tick"]
+
+[[setting]]
+name = "force despawn on"
+default = true
+help = "true: you need nobody's yes in a game you host. false: the owner is asked, as in the game."
+
+[[setting]]
+name = "despawn key"
+default = "Delete"
+help = "Beside a vehicle: once shows which one, again within 6 seconds removes it."

@@ -53,7 +53,7 @@ class Book {                                              // mods.json: what the
 }
 
 static class Core {
-    public const string Version = "1.2";
+    public const string Version = "1.3";
     public const string GitHub = "https://github.com/razzerspark", Discord = "https://discord.gg/dirttownhub";
     public const string PsychoPage = "https://github.com/blakeorlwnad/DirtTownMorePlayers", PsychoDownload = PsychoPage + "/releases/latest";
     static string Base = "https://raw.githubusercontent.com/razzerspark/project-gravel-mods/main/";
@@ -67,13 +67,13 @@ static class Core {
     public static readonly Dictionary<string, string> Set = new Dictionary<string, string>();
     public static readonly string[][] Defaults = {
         new[] { "backup", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Dirt Town Backups") }, new[] { "game", "" },
-        new[] { "key q", "F6" }, new[] { "key whitelist", "F7" }, new[] { "key show", "F8" }, new[] { "key reload", "F9" },
+        new[] { "key q", "F6" }, new[] { "key whitelist", "F7" }, new[] { "key show", "F8" }, new[] { "key reload", "F9" }, new[] { "key despawn", "Delete" },
         new[] { "check on startup", "true" }, new[] { "back up saves", "true" }, new[] { "tell the host", "true" }, new[] { "host can spawn anything", "false" } };
     // which settings of which mods a line of the Settings page stands for: setting, mod, the mod's own name for it
     static readonly string[][] Links = {
         new[] { "key q", "zz_q_vehicle", "switch key" }, new[] { "key whitelist", "vehicle_whitelist", "switch key" },
         new[] { "key show", "blocked_attempts_log", "show key" }, new[] { "key reload", "vehicle_whitelist", "reload key" },
-        new[] { "tell the host", "vehicle_whitelist", "tell the host" }, new[] { "tell the host", "zz_q_vehicle", "tell the host" },
+        new[] { "key despawn", "force_despawn", "despawn key" }, new[] { "tell the host", "vehicle_whitelist", "tell the host" }, new[] { "tell the host", "zz_q_vehicle", "tell the host" },
         new[] { "host can spawn anything", "vehicle_whitelist", "host can spawn anything" }, new[] { "host can spawn anything", "zz_q_vehicle", "host can spawn anything" } };
     public static readonly string[] Stock = { "truck|Pickup truck", "excavator|Excavator", "large_loader|Large wheel loader", "dozer|Crawler dozer", "compactor|Single drum roller", "hauler|Articulated hauler", "hooklift|Hooklift truck", "bandvagn|Tracked carrier", "dirtbike|Dirt bike", "snowmobile|Snowmobile", "feeder|Track feeder", "trailer|Tipping trailer", "bale_trailer|Bale trailer", "wheeled_crusher|Wheeled crusher", "screener|Screener" };
     static readonly Encoding Utf8 = new UTF8Encoding(false), Latin = Encoding.GetEncoding(28591);
@@ -400,7 +400,7 @@ static class Core {
     }
 
     // ---- who was blocked
-    public class Try { public string Who, What, When; public bool Got; }
+    public class Try { public string Who, What, When; public bool Got; public string How = "Blocked"; }
     static string Shared(string p) { using (var f = new FileStream(p, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) using (var r = new StreamReader(f, Encoding.UTF8)) return r.ReadToEnd(); }
     static string Who(string s) { s = Clean(s); return s == "" ? "(no name)" : s; }
     public static List<Try> AllTime() {
@@ -409,6 +409,7 @@ static class Core {
         return l;
     }
     static readonly Regex Bike = new Regex(@"^(?:no_dirt_bikes|zz_q_vehicle): (.*) \(player -?\d+\) tried to spawn a dirt bike: refused$"), Listed = new Regex(@"^vehicle_whitelist: (.*) \(player -?\d+\) tried to spawn \[(.*)\]: refused$");
+    static readonly Regex Gone = new Regex(@"^force_despawn: removed (.*) of (.*)$");
     static readonly Regex Brought = new Regex(@"^zz_q_vehicle: Q: (.*) \(player -?\d+\) got (.*)$");
     static readonly List<string> seenAt = new List<string>(); static bool seenAny;       // when this window saw each line, for want of a time in the log
     public static List<Try> ThisGame() {                  // the loader's log is begun afresh by each start of the game
@@ -417,7 +418,7 @@ static class Core {
             foreach (var s in Shared(LoaderLog).Split('\n')) {
                 var t = s.TrimEnd('\r'); var m = Bike.Match(t); if (m.Success) { l.Add(new Try { Who = Who(m.Groups[1].Value), What = "Dirt bike" }); continue; }
                 m = Listed.Match(t); if (m.Success) { l.Add(new Try { Who = Who(m.Groups[1].Value), What = Clean(m.Groups[2].Value) }); continue; }
-                m = Brought.Match(t); if (m.Success) l.Add(new Try { Who = Who(m.Groups[1].Value), What = Clean(m.Groups[2].Value), Got = true });
+                m = Brought.Match(t); if (m.Success) l.Add(new Try { Who = Who(m.Groups[1].Value), What = Clean(m.Groups[2].Value), Got = true, How = "Got with Q" }); m = Gone.Match(t); if (m.Success) l.Add(new Try { Who = Who(m.Groups[2].Value), What = Clean(m.Groups[1].Value), Got = true, How = "Despawned" });
             }
         } catch { }
         if (l.Count < seenAt.Count) seenAt.Clear();
