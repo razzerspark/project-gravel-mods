@@ -1,0 +1,17 @@
+name = "Blocked Attempts Log"
+version = "1.2"
+author = "razzerspark"
+description = "Keeps a log of who tried to spawn what, for No Dirt Bikes and Vehicle Whitelist."
+loader = "4.0"
+needs = ["blocked_attempts_log.dll"]
+events = ["tick"]
+
+[[setting]]
+name = "log on"
+default = true
+help = "true: blocked attempts are written down."
+
+[[setting]]
+name = "show key"
+default = "F8"
+help = "Shows the last blocked attempts on the screen."

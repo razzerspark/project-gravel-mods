@@ -1,0 +1,33 @@
+name = "Q Vehicle"
+version = "2.1"
+author = "razzerspark"
+description = "Choose what the Q key brings in games you host. Only the host needs this."
+loader = "4.0"
+game = ["8bc760ee0dcf"]
+needs = ["zz_q_vehicle.dll"]
+events = ["tick"]
+
+[[setting]]
+name = "q vehicle on"
+default = true
+help = "true: Q brings your vehicle. false: Q is the game's own again."
+
+[[setting]]
+name = "q vehicle"
+default = "truck"
+help = "What Q brings: a name from vehicle names.txt in this mod's folder."
+
+[[setting]]
+name = "one each"
+default = true
+help = "true: a new Q vehicle sends that player's last one back. false: no limit."
+
+[[setting]]
+name = "tell the host"
+default = true
+help = "true: a note on the host's screen says who. false: no notes."
+
+[[setting]]
+name = "switch key"
+default = "F6"
+help = "Turns Q Vehicle on and off while you host."

@@ -1,0 +1,246 @@
+// Q Vehicle: in a game you host, the Q key brings the vehicle of your choice instead of a dirt bike.
+// By razzerspark. Q (the game's "call the dirt bike") asks the host for a bike to be put beside the player. The host's
+// game gets that request here first and has its ordinary delivery bring the chosen vehicle. Guests need nothing.
+#include "modloader.h"
+#include <string.h>
+
+static const char kMod[] = "zz_q_vehicle";              // zz: loaded last, so that the other mods judge the vehicle, not the bike
+static const char kBuild[] = "8bc760ee0dcf";
+static const char kBusy[] = "your last one is still in use";
+static const uint32_t kCheck = 0xD52AD0;                  // the order check: (site, player, row) -> why not, or null
+static const uint32_t kMenuCheck = 0xD52B80;              // the same as the menu and Q ask it: (site, row)
+static const uint32_t kAsk = 0xD52C60;                    // this player's order beside them: (site, row, why, call)
+static const uint32_t kBring = 0x10BAC40;                 // the host's delivery: (site, player, row, why, call) -> its number, -1
+static const uint32_t kReply = 0x109E700;                 // the host's answer to everyone
+static const uint32_t kSendBack = 0x10BE590;              // the host sends one back for a player: (site, player, number, 0)
+static const uint32_t kMayGo = 0x109D710;                 // may it go: (site, player, number) -> why not, or null
+static const uint32_t kCatalog = 0x5837E0;                // the station's catalog: its own rows, then the mods'
+struct Text { const char* p; uint64_t n; };               // how the game passes a name
+struct Row { const char *id, *name, *low; uint64_t type; };
+struct Span { const Row* p; uint64_t n; };
+typedef const char* (*CheckFn)(uintptr_t site, int player, const Text* row);
+typedef const char* (*CheckFnNo)(uintptr_t site, int player, int machine);
+typedef const char* (*MenuCheckFn)(uintptr_t site, const Text* row);
+typedef int (*AskFn)(uintptr_t site, const Text* row, void* why, int call);
+typedef int (*BringFn)(uintptr_t site, int player, const Text* row, void* why, int call);
+typedef void* (*ReplyFn)(void* out, uintptr_t site, int kind, int player, int machine, const Text* row, const Text* why);
+typedef bool (*SendBackFn)(uintptr_t site, int player, int machine, int board);
+typedef void* (*CatalogFn)(Span* out);
+
+static const MLApi* ml;
+static CheckFn g_order, g_beside, g_menu;
+static MenuCheckFn g_qMenu;
+static AskFn g_qAsk;
+static BringFn g_bringMe, g_bringGuest, g_callGuest;
+static ReplyFn g_reply;
+template <class F> static F Game(uint32_t rva) { return (F)((uintptr_t)ml->game + rva); }
+
+static size_t Add(char* out, size_t n, size_t at, const char* t) { while (*t && at + 1 < n) out[at++] = *t++; out[at] = 0; return at; }
+static size_t AddCut(char* out, size_t n, size_t at, const char* t, size_t len, size_t most) {   // at most `most` bytes, whole letters only
+    if (len > most) { len = most; while (len && ((unsigned char)t[len] & 0xC0) == 0x80) len--; }
+    for (size_t i = 0; i < len && at + 1 < n; i++) out[at++] = (unsigned char)t[i] < 32 ? ' ' : t[i];
+    out[at] = 0;
+    return at;
+}
+static uint64_t Hash(const char* t, size_t n) {           // letter case does not count
+    uint64_t h = 1469598103934665603ull;
+    for (size_t i = 0; i < n; i++) { unsigned char c = (unsigned char)t[i]; if (c >= 'A' && c <= 'Z') c += 32; h = (h ^ c) * 1099511628211ull; }
+    return h;
+}
+static bool On(const char* name) {                        // a true / false setting, read live
+    char v[16] = "";
+    ml->Setting(kMod, name, v, sizeof v);
+    return _stricmp(v, "false") && _stricmp(v, "off") && _stricmp(v, "no") && strcmp(v, "0");
+}
+static bool Guest() { int me = 0; return ml->Session(&me) && me != 0; }   // in someone else's game: their rules
+static bool IsBike(const Text* r) { return r && r->p && r->n == 8 && !memcmp(r->p, "dirtbike", 8); }
+
+// ---- what Q brings
+static char g_id[128], g_show[44];                        // "" = Q brings nothing, as before
+static Text g_want = { g_id, 0 };
+static bool Swaps() { return g_want.n != 0 && !Guest() && On("q vehicle on"); }
+static bool g_inMenu, g_inAsk, g_inBring;                 // this very check / order / delivery is Q's
+static wchar_t g_names[MAX_PATH + 32];
+static char g_text[256 * 1024];
+static uint64_t g_seen;
+
+static bool IsVehicle(const Row& r) { const uint16_t t = (uint16_t)r.type; return (t == 0x100 || t == 0x102) && r.id && *r.id; }
+static const char* NameOfRow(const Row& r) { return r.name && *r.name ? r.name : r.id; }
+// "vehicle names.txt" beside the mod: "id <tab> name" for each, for looking up and for the CHOOSE bat
+static void WriteNames(const Span& c) {
+    size_t at = 0;
+    g_text[0] = 0;
+    for (uint64_t i = 0; i < c.n && at + 300 < sizeof g_text; i++) {
+        if (!IsVehicle(c.p[i]) || !strcmp(c.p[i].id, "dirtbike")) continue;
+        at = AddCut(g_text, sizeof g_text, at, c.p[i].id, strlen(c.p[i].id), 120);
+        at = Add(g_text, sizeof g_text, at, "\t");
+        at = AddCut(g_text, sizeof g_text, at, NameOfRow(c.p[i]), strlen(NameOfRow(c.p[i])), 100);
+        at = Add(g_text, sizeof g_text, at, "\r\n");
+    }
+    HANDLE f = CreateFileW(g_names, GENERIC_WRITE, FILE_SHARE_READ, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (f == INVALID_HANDLE_VALUE) return;
+    DWORD w = 0;
+    WriteFile(f, g_text, (DWORD)at, &w, nullptr);
+    CloseHandle(f);
+}
+static void Look() {                                      // once a second: another choice, or other vehicles?
+    if (Guest()) { g_seen = 0; g_want.n = 0; return; }
+    Span c = {};
+    Game<CatalogFn>(kCatalog)(&c);
+    if (!c.p || !c.n || c.n > 4096) return;
+    char v[128] = "";
+    ml->Setting(kMod, "q vehicle", v, sizeof v);
+    size_t from = 0, n = strlen(v);
+    while (n && (unsigned char)v[n - 1] <= 32) n--;
+    while (from < n && (unsigned char)v[from] <= 32) from++;
+    n -= from;
+    const uint64_t rows = Hash((const char*)c.p, (size_t)c.n * sizeof(Row)), want = Hash(v + from, n), seen = (rows * 31 + want) | 1;
+    static uint64_t rowsSeen;
+    if (rows != rowsSeen) { rowsSeen = rows; WriteNames(c); }
+    if (seen == g_seen) return;
+    g_seen = seen;
+    g_want.n = 0;
+    if (!n || want == Hash("none", 4)) { ml->Log(kMod, "Q brings nothing"); return; }
+    for (int byName = 0; byName < 2; byName++)            // the game's id first, then the name in the shop
+        for (uint64_t i = 0; i < c.n; i++) {
+            if (!IsVehicle(c.p[i]) || !strcmp(c.p[i].id, "dirtbike") || strlen(c.p[i].id) >= sizeof g_id) continue;
+            const char* t = byName ? NameOfRow(c.p[i]) : c.p[i].id;
+            if (Hash(t, strlen(t)) != want) continue;
+            const size_t k = Add(g_id, sizeof g_id, 0, c.p[i].id);
+            AddCut(g_show, sizeof g_show, 0, NameOfRow(c.p[i]), strlen(NameOfRow(c.p[i])), 40);
+            g_want.n = k;
+            ml->Log(kMod, "Q brings: %s [%s]", g_show, g_id);
+            return;
+        }
+    ml->Log(kMod, "Q brings nothing: this game has no vehicle called \"%s\"", v + from);
+}
+
+// ---- each player's last one, so that a Q takes the old one away
+struct Last { uintptr_t site, machine; int number; };
+static Last g_last[8];
+static uintptr_t MachineAt(uintptr_t site, int number) {
+    const uintptr_t* list = *(const uintptr_t* const*)(site + 0x15760);
+    return list && number >= 0 && (uint64_t)number < *(const uint64_t*)(site + 0x15768) ? list[number] : 0;
+}
+static int LastOf(uintptr_t site, int player) {           // its number, while it is on the site and still theirs
+    if (player < 0 || player > 7) return -1;
+    const Last& l = g_last[player];
+    const unsigned char* owner = *(const unsigned char* const*)(site + 0x15EC8);
+    if (l.site != site || !l.machine || MachineAt(site, l.number) != l.machine || !owner || owner[l.number] != player + 1) return -1;
+    return l.number;
+}
+
+// The site's roster, the list behind the game's own "... joined" note: { data, count } of { player, name }.
+struct Person { int player; int pad; Text name; char rest[0x10]; };
+static_assert(sizeof(Person) == 0x28 && sizeof(Row) == 0x20, "the game's layouts");
+static void NameOf(uintptr_t site, int player, char* out, size_t n) {
+    const char no[2] = { (char)(player >= 0 && player <= 9 ? '0' + player : '?'), 0 };
+    Add(out, n, Add(out, n, 0, "Player "), no);
+    const Person* p = *(const Person* const*)(site + 0x16328);
+    const uint64_t count = *(const uint64_t*)(site + 0x16330);
+    if (!p || count > 64) return;
+    for (uint64_t i = 0; i < count; i++)
+        if (p[i].player == player && p[i].name.p && p[i].name.n && p[i].name.n <= 256) { AddCut(out, n, 0, p[i].name.p, (size_t)p[i].name.n, 32); return; }
+}
+
+// ---- the host's note. The loader shows one for 2.5 s, so it is handed in again until its time is up.
+static char g_note[96];
+static ULONGLONG g_until, g_next, g_look;
+static void Note(const char* a, const char* b, const char* c) {
+    Add(g_note, sizeof g_note, Add(g_note, sizeof g_note, Add(g_note, sizeof g_note, 0, a), b), c);
+    ml->Toast(g_note);
+    const ULONGLONG now = GetTickCount64();
+    g_next = now + 1000;
+    g_until = now + 4000;                                 // the last one stays its 2.5 s: about 6 s in all
+}
+static void Tick(uintptr_t) {
+    if (ml->KeyPressed(kMod, "switch key") && !Guest()) {
+        const bool on = !On("q vehicle on");
+        ml->SetSetting(kMod, "q vehicle on", on ? "true" : "false");
+        ml->Toast(on ? "Q Vehicle on" : "Q Vehicle off");
+    }
+    const ULONGLONG now = GetTickCount64();
+    if (now >= g_look) { g_look = now + 1000; Look(); }
+    if (!g_until) return;
+    if (now >= g_until) { g_until = 0; return; }
+    if (now >= g_next) { ml->Toast(g_note); g_next = now + 1000; }
+}
+
+// ---- the checks
+// every delivery beside a player, a guest's request included: the one that decides
+static const char* Order(uintptr_t site, int player, const Text* row) {
+    if (g_inBring) {
+        const int old = On("one each") ? LastOf(site, player) : -1;
+        if (old >= 0 && Game<CheckFnNo>(kMayGo)(site, player, old)) return kBusy;
+        return g_order(site, player, row);
+    }
+    return g_order(site, player, row);
+}
+static const char* Beside(uintptr_t site, int player, const Text* row) {
+    if (g_inAsk && IsBike(row) && Swaps()) return g_beside(site, player, &g_want);
+    return g_beside(site, player, row);
+}
+static const char* Menu(uintptr_t site, int player, const Text* row) {
+    if (g_inMenu && IsBike(row) && Swaps()) return g_menu(site, player, &g_want);
+    return g_menu(site, player, row);
+}
+// the host pressed Q: first "could I have one?", then, a moment later, the order
+static const char* QMenu(uintptr_t site, const Text* row) { g_inMenu = true; const char* r = g_qMenu(site, row); g_inMenu = false; return r; }
+static int QAsk(uintptr_t site, const Text* row, void* why, int call) { g_inAsk = true; const int r = g_qAsk(site, row, why, call); g_inAsk = false; return r; }
+
+// ---- the delivery: a call for a bike becomes an ordinary delivery of the chosen vehicle
+static int Bring(BringFn to, uintptr_t site, int player, const Text* row, void* why, int call) {
+    if (!(call & 0xFF) || !IsBike(row) || !Swaps()) return to(site, player, row, why, call);
+    const int old = On("one each") ? LastOf(site, player) : -1;
+    g_inBring = true;
+    const int number = to(site, player, &g_want, why, 0);
+    g_inBring = false;
+    if (number < 0) return number;
+    if (old >= 0 && old != number) Game<SendBackFn>(kSendBack)(site, player, old, 0);
+    if (player >= 0 && player < 8) g_last[player] = { site, MachineAt(site, number), number };
+    int me = 0;
+    ml->Session(&me);
+    char who[41];
+    NameOf(site, player, who, sizeof who);
+    ml->Log(kMod, "Q: %s (player %d) got %s", who, player, g_show);
+    if (player != me && On("tell the host")) Note(who, " pressed Q and got: ", g_show);
+    return number;
+}
+// the host's own: -2 is "asked for", so the game does not go on to put you on it as on a bike
+static int BringMe(uintptr_t site, int player, const Text* row, void* why, int call) {
+    const bool swap = (call & 0xFF) && IsBike(row) && Swaps();
+    const int r = Bring(g_bringMe, site, player, row, why, call);
+    return swap && r >= 0 ? -2 : r;
+}
+static int BringGuest(uintptr_t site, int player, const Text* row, void* why, int call) { return Bring(g_bringGuest, site, player, row, why, call); }
+static int CallGuest(uintptr_t site, int player, const Text* row, void* why, int call) { return Bring(g_callGuest, site, player, row, why, call); }
+// a "no" goes back as the answer to a call, so that the guest's game shows it on the screen
+static void* Reply(void* out, uintptr_t site, int kind, int player, int machine, const Text* row, const Text* why) {
+    return g_reply(out, site, g_inBring && machine < 0 ? 6 : kind, player, machine, row, why);
+}
+
+static bool Starts(uint32_t rva, const char* bytes, size_t n) { return !memcmp((const char*)ml->game + rva, bytes, n); }
+BOOL WINAPI DllMain(HINSTANCE h, DWORD why, LPVOID) {
+    if (why != DLL_PROCESS_ATTACH) return TRUE;
+    DisableThreadLibraryCalls(h);
+    if (!(ml = MLBind())) return TRUE;
+    if (ml->version < 5 || !ml->game_id || strcmp(ml->game_id, kBuild)) { ml->Log(kMod, "OFF: made for game build %s only", kBuild); return TRUE; }
+    const int a = ml->HookCall(kMod, 0x10BAEEE, kCheck, (void*)&Order, (void**)&g_order);
+    const int b = ml->HookCall(kMod, 0xD52D3F, kCheck, (void*)&Beside, (void**)&g_beside);
+    const int c = ml->HookCall(kMod, 0xD52C08, kCheck, (void*)&Menu, (void**)&g_menu);
+    if (!a || !b || !c) { ml->Log(kMod, "OFF: the order check could not be hooked"); return TRUE; }
+    DWORD n = GetModuleFileNameW(h, g_names, MAX_PATH);
+    while (n && g_names[n - 1] != L'\\' && g_names[n - 1] != L'/') n--;
+    g_names[n] = 0;
+    lstrcatW(g_names, L"vehicle names.txt");
+    // Q: all of it or none of it. Until the tick has read the choice, and without the tick, these only pass things on.
+    const bool q = n && Starts(kSendBack, "\x41\x57\x41\x56\x41\x55\x41\x54\x55\x57\x56\x53\x48\x83\xEC\x58", 16) &&
+        Starts(kMayGo, "\x53\x48\x83\xEC\x30\x89\xD3\x45\x89\xC1\x4C\x3B\x89\x68\x57\x01", 16) &&
+        Starts(kCatalog, "\x41\x57\x41\x56\x41\x55\x41\x54\x55\x57\x56\x53\x48\x81\xEC\x68", 16) &&
+        ml->HookCall(kMod, 0xD60E8A, kMenuCheck, (void*)&QMenu, (void**)&g_qMenu) && ml->HookCall(kMod, 0xDB19A2, kAsk, (void*)&QAsk, (void**)&g_qAsk) &&
+        ml->HookCall(kMod, 0xD52DC5, kBring, (void*)&BringMe, (void**)&g_bringMe) && ml->HookCall(kMod, 0xC266FA, kBring, (void*)&BringGuest, (void**)&g_bringGuest) &&
+        ml->HookCall(kMod, 0xC26772, kBring, (void*)&CallGuest, (void**)&g_callGuest) && ml->HookCall(kMod, 0x10BADBA, kReply, (void*)&Reply, (void**)&g_reply) &&
+        ml->Subscribe(kMod, ML_TICK, (void*)&Tick);
+    ml->Log(kMod, q ? "ON: Q brings the vehicle you chose while you host" : "OFF: this game is not as expected");
+    return TRUE;
+}

@@ -1,0 +1,83 @@
+{
+  "number": 1,
+  "app": {
+    "version": "1.0",
+    "file": "Project Gravel Mod Manager.exe",
+    "sha256": "ab7c2f0fca1be24d0409cdbd1a8ae8f4e10a67cb7a994b4b63803e65c051100f"
+  },
+  "loader": {
+    "version": "4.0.12",
+    "file": "files/loader-4.0.12.zip",
+    "sha256": "80f643ba48211a97d83e3eadb974a6fe9ec7059f86754d9548e2200d1ac4a16a"
+  },
+  "builds": {
+    "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c": "8bc760ee0dcf"
+  },
+  "mods": [
+    {
+      "id": "no_dirt_bikes",
+      "name": "No Dirt Bikes",
+      "line": "Blocks dirt bikes in games you host.",
+      "icon": "bike",
+      "switch": "block dirt bikes",
+      "games": [
+        "8bc760ee0dcf"
+      ],
+      "brings": {
+        "2.0": [
+          "zz_q_vehicle"
+        ]
+      },
+      "version": "2.1",
+      "file": "files/no_dirt_bikes-2.1.zip",
+      "sha256": "15937a64e0e64c1a3352d6761609c9ff737296665cbd2d2f4187430b5ca76c81"
+    },
+    {
+      "id": "zz_q_vehicle",
+      "name": "Q Vehicle",
+      "line": "Choose what the Q key brings.",
+      "icon": "truck",
+      "switch": "q vehicle on",
+      "pick": "q vehicle",
+      "games": [
+        "8bc760ee0dcf"
+      ],
+      "version": "2.1",
+      "file": "files/zz_q_vehicle-2.1.zip",
+      "sha256": "66bcaec51b8cb49d6d202d75113105ecaa43191492af9b0ca66cacfe788d65a9"
+    },
+    {
+      "id": "vehicle_whitelist",
+      "name": "Vehicle Whitelist",
+      "line": "Choose which vehicles can be spawned.",
+      "icon": "list",
+      "switch": "whitelist on",
+      "button": "vehicles",
+      "games": [
+        "8bc760ee0dcf"
+      ],
+      "brings": {
+        "1.0": [
+          "blocked_attempts_log"
+        ],
+        "1.1": [
+          "blocked_attempts_log"
+        ]
+      },
+      "version": "1.2",
+      "file": "files/vehicle_whitelist-1.2.zip",
+      "sha256": "7d7bf9b3135820813d984b054072025524d792075bc54efed76aee54258ae353"
+    },
+    {
+      "id": "blocked_attempts_log",
+      "name": "Blocked Attempts Log",
+      "line": "See who tried to spawn what.",
+      "icon": "clip",
+      "switch": "log on",
+      "button": "log",
+      "version": "1.2",
+      "file": "files/blocked_attempts_log-1.2.zip",
+      "sha256": "91738d05724e960c41974377423304d14b98a19c139a1f531d65c17215f41e8a"
+    }
+  ]
+}
