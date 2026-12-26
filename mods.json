@@ -1,9 +1,9 @@
 {
-  "number": 2,
+  "number": 3,
   "app": {
-    "version": "1.1",
-    "file": "Project Gravel Mod Manager.exe",
-    "sha256": "4440b1a47ab6b8ad38f7d00a07904103d353060b2915ed22268d4b1d6dea05c1"
+    "version": "1.2",
+    "file": "files/app-1.2.exe",
+    "sha256": "97a1a59208098a46c4f6ae184a368ee093c837bae1fcf07026542db8bbe00aab"
   },
   "loader": {
     "version": "4.0.12",
@@ -17,7 +17,7 @@
     {
       "id": "zz_q_vehicle",
       "name": "Q Vehicle",
-      "line": "No dirt bikes. Q brings everyone your pick.",
+      "line": "No dirt bikes. Q puts everyone in your pick.",
       "replaces": [
         "no_dirt_bikes"
       ],
@@ -27,9 +27,9 @@
       "games": [
         "8bc760ee0dcf"
       ],
-      "version": "3.0",
-      "file": "files/zz_q_vehicle-3.0.zip",
-      "sha256": "ddce301bcb639e9e765d6939c80dd1b4d5a2de617a556bee17786c3ae93d7df5"
+      "version": "3.1",
+      "file": "files/zz_q_vehicle-3.1.zip",
+      "sha256": "004f2b169438bbe46da36fd3148ecc786aaad51e772a95cc09daf214f03cae1d"
     },
     {
       "id": "vehicle_whitelist",

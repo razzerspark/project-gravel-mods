@@ -53,7 +53,7 @@ class Book {                                              // mods.json: what the
 }
 
 static class Core {
-    public const string Version = "1.1";
+    public const string Version = "1.2";
     public const string GitHub = "https://github.com/razzerspark", Discord = "https://discord.gg/dirttownhub";
     public const string PsychoPage = "https://github.com/blakeorlwnad/DirtTownMorePlayers", PsychoDownload = PsychoPage + "/releases/latest";
     static string Base = "https://raw.githubusercontent.com/razzerspark/project-gravel-mods/main/";
@@ -400,7 +400,7 @@ static class Core {
     }
 
     // ---- who was blocked
-    public class Try { public string Who, What, When; }
+    public class Try { public string Who, What, When; public bool Got; }
     static string Shared(string p) { using (var f = new FileStream(p, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) using (var r = new StreamReader(f, Encoding.UTF8)) return r.ReadToEnd(); }
     static string Who(string s) { s = Clean(s); return s == "" ? "(no name)" : s; }
     public static List<Try> AllTime() {
@@ -409,18 +409,36 @@ static class Core {
         return l;
     }
     static readonly Regex Bike = new Regex(@"^(?:no_dirt_bikes|zz_q_vehicle): (.*) \(player -?\d+\) tried to spawn a dirt bike: refused$"), Listed = new Regex(@"^vehicle_whitelist: (.*) \(player -?\d+\) tried to spawn \[(.*)\]: refused$");
+    static readonly Regex Brought = new Regex(@"^zz_q_vehicle: Q: (.*) \(player -?\d+\) got (.*)$");
+    static readonly List<string> seenAt = new List<string>(); static bool seenAny;       // when this window saw each line, for want of a time in the log
     public static List<Try> ThisGame() {                  // the loader's log is begun afresh by each start of the game
         var l = new List<Try>();
         try {
-            foreach (var s in Shared(Path.Combine(Mods, "modloader.log")).Split('\n')) {
-                var t = s.TrimEnd('\r'); var m = Bike.Match(t); if (m.Success) { l.Add(new Try { Who = Who(m.Groups[1].Value), What = "Dirt bike", When = "" }); continue; }
-                m = Listed.Match(t); if (m.Success) l.Add(new Try { Who = Who(m.Groups[1].Value), What = Clean(m.Groups[2].Value), When = "" });
+            foreach (var s in Shared(LoaderLog).Split('\n')) {
+                var t = s.TrimEnd('\r'); var m = Bike.Match(t); if (m.Success) { l.Add(new Try { Who = Who(m.Groups[1].Value), What = "Dirt bike" }); continue; }
+                m = Listed.Match(t); if (m.Success) { l.Add(new Try { Who = Who(m.Groups[1].Value), What = Clean(m.Groups[2].Value) }); continue; }
+                m = Brought.Match(t); if (m.Success) l.Add(new Try { Who = Who(m.Groups[1].Value), What = Clean(m.Groups[2].Value), Got = true });
             }
         } catch { }
-        if (l.Count == 0) return l;
-        var kept = AllTime();                             // the times: from the kept log, whose last lines are the same tries
-        for (int i = 1; i <= l.Count && i <= kept.Count; i++) { var a = l[l.Count - i]; var b = kept[kept.Count - i]; if (a.Who != b.Who || a.What != b.What) break; a.When = b.When; }
+        if (l.Count < seenAt.Count) seenAt.Clear();
+        while (seenAt.Count < l.Count) seenAt.Add(seenAny && Running ? DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") : ""); seenAny = true;
+        for (int i = 0; i < l.Count; i++) l[i].When = seenAt[i];
+        var no = l.Where(x => !x.Got).ToList(); if (no.Count == 0) return l; var kept = AllTime();     // better: the kept log, whose last lines are the same tries
+        for (int i = 1; i <= no.Count && i <= kept.Count; i++) { var a = no[no.Count - i]; var b = kept[kept.Count - i]; if (a.Who != b.Who || a.What != b.What) break; a.When = b.When; }
         return l;
+    }
+    // ---- what the game did with the mods, by the loader's own log
+    static string LoaderLog { get { return Path.Combine(Mods, "modloader.log"); } }
+    static DateTime Started() { try { foreach (var p in Process.GetProcessesByName("dirttown")) using (p) return p.StartTime; } catch { } return DateTime.MinValue; }
+    public class Report { public bool Running, LoaderRan, Starting; readonly Dictionary<string, string> made = new Dictionary<string, string>(); public string Log = "";
+        public void Fill() { foreach (Match m in Regex.Matches(Log, @"(?m)^mod (.+) (\d+(?:\.\d+)+): ")) made[m.Groups[1].Value] = m.Groups[2].Value; }
+        public bool Loaded(Mod m) { string v; return LoaderRan && made.TryGetValue(m.Name, out v) && v == Installed(m.Id); }
+        public bool Refused(Mod m) { return Loaded(m) && Regex.IsMatch(Log, "(?m)^" + Regex.Escape(m.Id) + ": OFF"); } }
+    public static Report Now() {
+        var r = new Report { Running = Running };
+        try { var f = new FileInfo(LoaderLog); if (f.Exists) { r.LoaderRan = !r.Running || f.LastWriteTime >= Started(); r.Log = Shared(LoaderLog); r.Fill(); } } catch { }
+        r.Starting = r.Running && !r.LoaderRan && DateTime.Now - Started() < TimeSpan.FromSeconds(40);
+        return r;
     }
     public static void Open(string what) { try { Process.Start(new ProcessStartInfo(what) { UseShellExecute = true }); } catch { throw new Oops("Windows could not open this:\n" + what); } }
 }
