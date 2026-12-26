@@ -53,10 +53,16 @@ class Book {                                              // mods.json: what the
 }
 
 static class Core {
-    public const string Version = "2.0";
+    public const string Version = "2.4";
     public const string GitHub = "https://github.com/razzerspark", Discord = "https://discord.gg/dirttownhub";
     public const string PsychoPage = "https://github.com/blakeorlwnad/DirtTownMorePlayers", PsychoDownload = PsychoPage + "/releases/latest";
+#if BETA        // the beta has its own list of mods and its own updates; a normal version is put in that list when a beta is over
+    public const bool Beta = true; const string BookFile = "mods-beta.json";
+    static string Base = "https://raw.githubusercontent.com/razzerspark/project-gravel-mods/main/beta/";
+#else
+    public const bool Beta = false; const string BookFile = "mods.json";
     static string Base = "https://raw.githubusercontent.com/razzerspark/project-gravel-mods/main/";
+#endif
     public static string Home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Project Gravel");
     static string SavesRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Dirt Town");
 #pragma warning disable 649
@@ -66,14 +72,14 @@ static class Core {
     public static string Game = "";
     public static readonly Dictionary<string, string> Set = new Dictionary<string, string>();
     public static readonly string[][] Defaults = {
-        new[] { "backup", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Dirt Town Backups") }, new[] { "game", "" },
-        new[] { "key q", "F6" }, new[] { "key whitelist", "F7" }, new[] { "key show", "F8" }, new[] { "key reload", "F9" }, new[] { "key despawn", "Delete" },
+        new[] { "backup", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Dirt Town Backups") }, new[] { "game", "" }, new[] { "psycho", "" },
+        new[] { "key q", "F6" }, new[] { "key whitelist", "F7" }, new[] { "key show", "F8" }, new[] { "key reload", "F9" }, new[] { "key despawn", "Delete" }, new[] { "key lockdown", "F11" },
         new[] { "check on startup", "true" }, new[] { "back up saves", "true" }, new[] { "tell the host", "true" }, new[] { "host can spawn anything", "false" } };
     // which settings of which mods a line of the Settings page stands for: setting, mod, the mod's own name for it
     static readonly string[][] Links = {
         new[] { "key q", "zz_q_vehicle", "switch key" }, new[] { "key whitelist", "vehicle_whitelist", "switch key" },
         new[] { "key show", "blocked_attempts_log", "show key" }, new[] { "key reload", "vehicle_whitelist", "reload key" },
-        new[] { "key despawn", "force_despawn", "despawn key" }, new[] { "tell the host", "vehicle_whitelist", "tell the host" }, new[] { "tell the host", "zz_q_vehicle", "tell the host" },
+        new[] { "key despawn", "force_despawn", "despawn key" }, new[] { "key lockdown", "host_tools", "lockdown key" }, new[] { "tell the host", "host_tools", "tell the host" }, new[] { "tell the host", "vehicle_whitelist", "tell the host" }, new[] { "tell the host", "zz_q_vehicle", "tell the host" },
         new[] { "host can spawn anything", "vehicle_whitelist", "host can spawn anything" }, new[] { "host can spawn anything", "zz_q_vehicle", "host can spawn anything" } };
     public static readonly string[] Stock = { "truck|Pickup truck", "excavator|Excavator", "large_loader|Large wheel loader", "dozer|Crawler dozer", "compactor|Single drum roller", "hauler|Articulated hauler", "hooklift|Hooklift truck", "bandvagn|Tracked carrier", "dirtbike|Dirt bike", "snowmobile|Snowmobile", "feeder|Track feeder", "trailer|Tipping trailer", "bale_trailer|Bale trailer", "wheeled_crusher|Wheeled crusher", "screener|Screener" };
     static readonly Encoding Utf8 = new UTF8Encoding(false), Latin = Encoding.GetEncoding(28591);
@@ -89,7 +95,7 @@ static class Core {
         foreach (var d in Defaults) Set[d[0]] = d[1];
         try { foreach (var l in File.ReadAllLines(SettingsFile)) { int i = l.IndexOf('='); if (i > 0 && Set.ContainsKey(l.Substring(0, i).Trim())) Set[l.Substring(0, i).Trim()] = l.Substring(i + 1).Trim(); } } catch { }
         Book = Book.Read(Encoding.UTF8.GetString(Resource("mods.json")));
-        try { var kept = Book.Read(File.ReadAllText(Path.Combine(Home, "mods.json"))); if (kept.Number > Book.Number) Book = kept; } catch { }
+        try { var kept = Book.Read(File.ReadAllText(Path.Combine(Home, BookFile))); if (kept.Number > Book.Number) Book = kept; } catch { }
         try { File.Delete(Assembly.GetExecutingAssembly().Location + ".old"); } catch { }
         Game = IsGame(Set["game"]) ? Set["game"] : FindGame();
         ReadBack();
@@ -161,6 +167,26 @@ static class Core {
 #endif
             var p = Process.GetProcessesByName("dirttown"); foreach (var x in p) x.Dispose(); return p.Length > 0;
         }
+    }
+    // ---- PSYCHO's own app for 8 players, which stays open while somebody hosts: is it, and where is it
+    const string PsychoName = "DirtTownMorePlayers";
+    public static bool PsychoRuns() {                     // also learns the place, so that nobody has to look for it
+#if TEST
+        if (File.Exists(Path.Combine(Home, "psycho"))) return true;
+#endif
+        bool any = false;
+        foreach (var p in Process.GetProcesses()) using (p) try {
+            if (!p.ProcessName.StartsWith(PsychoName, StringComparison.OrdinalIgnoreCase)) continue; any = true;
+            if (Set["psycho"] == "" || !File.Exists(Set["psycho"])) { var f = p.MainModule.FileName; if (IsPsycho(f)) { Set["psycho"] = f; SaveSettings(); } }
+        } catch { }
+        return any;
+    }
+    public static bool IsPsycho(string f) { try { return !string.IsNullOrEmpty(f) && File.Exists(f) && Path.GetFileName(f).StartsWith(PsychoName, StringComparison.OrdinalIgnoreCase) && f.EndsWith(".exe", StringComparison.OrdinalIgnoreCase); } catch { return false; } }
+    public static bool HasPsycho { get { return IsPsycho(Set["psycho"]); } }
+    public static void OpenPsycho() {
+        if (PsychoRuns()) throw new Oops("The 8 player app is open already.");
+        if (!HasPsycho) throw new Oops("The 8 player app is not where it was. Show me DirtTownMorePlayers.exe again.");
+        try { Process.Start(new ProcessStartInfo(Set["psycho"]) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(Set["psycho"]) }); } catch (System.ComponentModel.Win32Exception) { throw new Oops("The 8 player app was not opened."); }
     }
     static string hashOf, hashIs;
     public static string Build() {                        // the game's build by its exe; "" = one that the list does not know
@@ -308,7 +334,7 @@ static class Core {
         var t = Encoding.UTF8.GetString(Download("mods.json", null)).TrimStart('\uFEFF'); var b = Book.Read(t);
         if (b.Number < Book.Number) return;
         Book = b;
-        try { Directory.CreateDirectory(Home); File.WriteAllText(Path.Combine(Home, "mods.json"), t, Utf8); } catch { }
+        try { Directory.CreateDirectory(Home); File.WriteAllText(Path.Combine(Home, BookFile), t, Utf8); } catch { }
     }
     public static bool AppOld { get { return Compare(Version, Book.AppVersion) < 0; } }
     public static List<Mod> Old() { return Book.Mods.Where(Outdated).ToList(); }
@@ -409,6 +435,8 @@ static class Core {
         return l;
     }
     static readonly Regex Bike = new Regex(@"^(?:no_dirt_bikes|zz_q_vehicle): (.*) \(player -?\d+\) tried to spawn a dirt bike: refused$"), Listed = new Regex(@"^vehicle_whitelist: (.*) \(player -?\d+\) tried to spawn \[(.*)\]: refused$");
+    static readonly Regex Shut = new Regex(@"^host_tools: (.*) \(player -?\d+\) tried to spawn \[(.*)\] in the lockdown: refused$");
+    static readonly Regex Most = new Regex(@"^host_tools: (.*) \(player -?\d+\) wanted \[(.*)\]: at the limit$");
     static readonly Regex Gone = new Regex(@"^force_despawn: removed (.*) of (.*)$");
     static readonly Regex Brought = new Regex(@"^zz_q_vehicle: Q: (.*) \(player -?\d+\) got (.*)$");
     static readonly List<string> seenAt = new List<string>(); static bool seenAny;       // when this window saw each line, for want of a time in the log
@@ -417,6 +445,8 @@ static class Core {
         try {
             foreach (var s in Shared(LoaderLog).Split('\n')) {
                 var t = s.TrimEnd('\r'); var m = Bike.Match(t); if (m.Success) { l.Add(new Try { Who = Who(m.Groups[1].Value), What = "Dirt bike" }); continue; }
+                m = Most.Match(t); if (m.Success) { l.Add(new Try { Who = Who(m.Groups[1].Value), What = Clean(m.Groups[2].Value), Got = true, How = "At the limit" }); continue; }
+                m = Shut.Match(t); if (m.Success) { l.Add(new Try { Who = Who(m.Groups[1].Value), What = Clean(m.Groups[2].Value) }); continue; }
                 m = Listed.Match(t); if (m.Success) { l.Add(new Try { Who = Who(m.Groups[1].Value), What = Clean(m.Groups[2].Value) }); continue; }
                 m = Brought.Match(t); if (m.Success) l.Add(new Try { Who = Who(m.Groups[1].Value), What = Clean(m.Groups[2].Value), Got = true, How = "Got with Q" }); m = Gone.Match(t); if (m.Success) l.Add(new Try { Who = Who(m.Groups[2].Value), What = Clean(m.Groups[1].Value), Got = true, How = "Despawned" });
             }
@@ -428,6 +458,44 @@ static class Core {
         for (int i = 1; i <= no.Count && i <= kept.Count; i++) { var a = no[no.Count - i]; var b = kept[kept.Count - i]; if (a.Who != b.Who || a.What != b.What) break; a.When = b.When; }
         return l;
     }
+    // ---- the game that is being hosted: Host Tools writes it to live.txt every two seconds
+    public class Player { public int Place; public string Steam, Name; public int Here, X, Z; }
+    public class Machine { public int Number, Owner, Driver, Out, Idle, X, Z; public string Id, Name, State, Stays, Serial; public bool Modded; }
+    public class LiveGame { public string State = "", Run = ""; public int Seconds; public List<Player> Players = new List<Player>(); public List<Machine> Machines = new List<Machine>(); }
+    static string LiveFile { get { return Path.Combine(ModDir("host_tools"), "live.txt"); } }
+    public static LiveGame Live() {                       // null = nothing fresh: no game, no mod, or half a file
+        try {
+            var f = new FileInfo(LiveFile); if (!Running || !f.Exists) return null;
+            var all = Shared(LiveFile).Split('\n').Select(s => s.TrimEnd('\r').Split('\t')).ToList(); if (all.Count < 2 || all[0].Length < 6 || all[0][0] != "live" || all[0][1] != "2" || !all.Any(a => a[0] == "end")) return null;
+            var g = new LiveGame { State = all[0][2], Seconds = Num(all[0][4]), Run = all[0][5] }; if (g.State != "guest" && DateTime.UtcNow - f.LastWriteTimeUtc > TimeSpan.FromSeconds(8)) return null;
+            if (f.LastWriteTime < Started()) return null;     // from the last time the game ran
+            foreach (var a in all) {
+                if (a[0] == "player" && a.Length >= 7) g.Players.Add(new Player { Place = Num(a[1]), Steam = Regex.IsMatch(a[2], "^[0-9]{17}$") ? a[2] : "", Name = Who(a[3]), Here = Num(a[4]), X = Num(a[5]), Z = Num(a[6]) });
+                if (a[0] == "vehicle" && a.Length >= 15) g.Machines.Add(new Machine { Number = Num(a[1]), Id = a[2], Name = Clean(a[3]), Owner = Num(a[4]), Driver = Num(a[5]), State = a[6], Out = Num(a[7]), Idle = Num(a[8]), X = Num(a[9]), Z = Num(a[10]), Modded = a[11] == "mod", Stays = Clean(a[12]), Serial = a[13] });
+            }
+            if (g.State == "alone" && g.Machines.Count == 1 && g.Machines[0].Owner < 0 && g.Machines[0].X == 60 && g.Machines[0].Z == 70) return null;      // the show vehicle behind the main menu
+            if (g.State == "hosting" && g.Players.All(x => x.Place != 0)) g.Players.Insert(0, new Player { Name = "You", Steam = "", Here = g.Seconds });
+            return g;
+        } catch { return null; }
+    }
+    static int Num(string s) { int n; return int.TryParse(s, out n) ? n : 0; }
+    // the vehicles that guests may not send back, by the numbers that Host Tools gave them; they count until the game is closed
+    static string KeptFile { get { return Path.Combine(ModDir("host_tools"), "protected.txt"); } }
+    public static HashSet<string> Kept(LiveGame g) {
+        var s = new HashSet<string>(); try { var l = File.ReadAllLines(KeptFile); if (l.Length > 0 && g != null && l[0] == "run\t" + g.Run) foreach (var x in l.Skip(1)) if (x != "") s.Add(x); } catch { } return s;
+    }
+    public static void Keep(LiveGame g, string serial, bool on) {
+        var s = Kept(g); if (on) s.Add(serial); else s.Remove(serial); s.IntersectWith(g.Machines.Select(m => m.Serial)); SwapIn(KeptFile, "run\t" + g.Run + "\r\n" + string.Concat(s.Select(x => x + "\r\n").ToArray()));
+    }
+    // the most of each kind: "excavator <tab> 2"; one that is not in there has no limit
+    static string LimitFile { get { return Path.Combine(ListDir, "limits.txt"); } }
+    public static Dictionary<string, int> Limits() {
+        var d = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase); int n; try { foreach (var l in File.ReadAllLines(LimitFile)) { var p = l.Split('\t'); if (p.Length == 2 && !l.StartsWith("#") && int.TryParse(p[1], out n) && n >= 0) d[p[0]] = n; } } catch { } return d;
+    }
+    public static void SaveLimits(Dictionary<string, int> d) { Directory.CreateDirectory(ListDir); SwapIn(LimitFile, "# The most of each vehicle that may be out in a game you host. The mod manager writes this.\r\n" + string.Concat(d.OrderBy(p => p.Key).Select(p => p.Key + "\t" + p.Value + "\r\n").ToArray())); }
+    static void SwapIn(string path, string t) { var f = path + ".new"; File.WriteAllText(f, t, Utf8); File.Copy(f, path, true); File.Delete(f); }
+    public static bool Locked { get { return Installed("host_tools") != "" && On(GetIni("host_tools", "lockdown") ?? "false"); } set { PutIni("host_tools", "lockdown", value ? "true" : "false"); } }
+
     // ---- what the game did with the mods, by the loader's own log
     static string LoaderLog { get { return Path.Combine(Mods, "modloader.log"); } }
     static DateTime Started() { try { foreach (var p in Process.GetProcessesByName("dirttown")) using (p) return p.StartTime; } catch { } return DateTime.MinValue; }

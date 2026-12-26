@@ -283,7 +283,9 @@ static const char* QMenu(uintptr_t site, const Text* row) { g_inMenu = true; con
 static bool Seats() { return g_seat && On("automatic entry"); }
 static float Most(float a, float b) { return a > b ? a : b; }
 static float Off(float a) { return a < 0 ? -a : a; }
-static int g_for = -1;                                    // the player this delivery is for
+static int g_for = -1, g_old = -1;                        // the player this delivery is for, and the one that goes back for it
+// for Host Tools, which counts vehicles: the one that goes back is not there any more in a moment
+extern "C" __declspec(dllexport) int PG_Replaces(int player) { return g_inBring && player == g_for ? g_old : -1; }
 // the three steps of a bike's delivery, for a vehicle of any size
 static int Make(uintptr_t site, const Text* row) { return g_make(site, g_inBring ? &g_want : row); }
 static Spot* Place(Spot* out, uintptr_t site, uintptr_t walker, int machine) {
@@ -314,7 +316,7 @@ static void Put(uintptr_t site, uint64_t machine, float x, float z, float yaw, v
 static int Bring(BringFn to, uintptr_t site, int player, const Text* row, void* why, int call) {
     if (!(call & 0xFF) || !IsBike(row) || !Swaps()) return to(site, player, row, why, call);
     const int old = On("one each") ? LastOf(site, player) : -1;
-    g_inBring = true; g_for = player;
+    g_inBring = true; g_for = player; g_old = old;
     const int number = to(site, player, row, why, call);
     g_inBring = false;
     if (number < 0) return number;

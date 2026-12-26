@@ -1,9 +1,9 @@
 {
-  "number": 8,
+  "number": 9,
   "app": {
-    "version": "2.3",
-    "file": "files/app-2.3.exe",
-    "sha256": "b8089c89ac6d49f524ed78c035a9b963997f5e62e75094eb0b82b884cc7ba240"
+    "version": "2.4",
+    "file": "files/app-2.4.exe",
+    "sha256": "d0cec0c86483519b9d9b82a3f8e4aff90df2061b4c84b55e329db3bb7b352f54"
   },
   "loader": {
     "version": "4.0.12",

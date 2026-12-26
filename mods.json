@@ -1,9 +1,9 @@
 {
-  "number": 5,
+  "number": 9,
   "app": {
-    "version": "2.0",
-    "file": "files/app-2.0.exe",
-    "sha256": "fcdb8f578e4947e0fb53132fa51e06a6614838f44dfd71d8e7b19fe8345aaf8e"
+    "version": "2.4",
+    "file": "files/app-2.4.exe",
+    "sha256": "d0cec0c86483519b9d9b82a3f8e4aff90df2061b4c84b55e329db3bb7b352f54"
   },
   "loader": {
     "version": "4.0.12",
@@ -27,9 +27,9 @@
       "games": [
         "8bc760ee0dcf"
       ],
-      "version": "3.2",
-      "file": "files/zz_q_vehicle-3.2.zip",
-      "sha256": "ddfb58795f12b0659d15295670d169c2549d362deebec83984b190fb678885f8"
+      "version": "3.3",
+      "file": "files/zz_q_vehicle-3.3.zip",
+      "sha256": "c29cdd56bb22a89cf281287d7cb1c217f5df0d7ee4b9f3ca3b023bc275b6c8a0"
     },
     {
       "id": "vehicle_whitelist",
@@ -52,6 +52,19 @@
       "version": "1.2",
       "file": "files/vehicle_whitelist-1.2.zip",
       "sha256": "360d95a8eeff4792e77ca5c02a3d8cf278e3bfbda72252508c64c23e3b09115a"
+    },
+    {
+      "id": "host_tools",
+      "name": "Host Tools",
+      "line": "Watch your game, set limits and lock it down.",
+      "icon": "shield",
+      "button": "game",
+      "games": [
+        "8bc760ee0dcf"
+      ],
+      "version": "1.1",
+      "file": "files/host_tools-1.1.zip",
+      "sha256": "89a4b3b48f93141d1ce837603b6c23c0cc42239c41504557a2cd4254ba55b2bf"
     },
     {
       "id": "force_despawn",
