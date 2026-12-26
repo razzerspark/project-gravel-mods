@@ -1,9 +1,9 @@
 {
-  "number": 10,
+  "number": 11,
   "app": {
-    "version": "2.5",
-    "file": "files/app-2.5.exe",
-    "sha256": "5381bb4c180d7c97afc2f0e3fc954c26b4f3686ade6f17aed33ebde63c43e9d1"
+    "version": "3.0",
+    "file": "files/app-3.0.exe",
+    "sha256": "568b2d71d2c50fd98fd55243d729e66212b204ab495ead8d0daad23599e384b1"
   },
   "loader": {
     "version": "4.0.12",
@@ -56,15 +56,15 @@
     {
       "id": "host_tools",
       "name": "Host Tools",
-      "line": "Players, limits, spawn bans and lockdown.",
+      "line": "Players, vehicles, limits, bans and lockdown.",
       "icon": "shield",
       "button": "game",
       "games": [
         "8bc760ee0dcf"
       ],
-      "version": "1.2",
-      "file": "files/host_tools-1.2.zip",
-      "sha256": "cb73ec4e11cc1502c97a212e53870f1ddb0759849406d8fcab1636895da1daff"
+      "version": "1.3",
+      "file": "files/host_tools-1.3.zip",
+      "sha256": "07a374a62880ca25607268489abc3ac2bce3eb715e27f0d797bb894e816afeb7"
     },
     {
       "id": "force_despawn",

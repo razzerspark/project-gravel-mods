@@ -43,7 +43,7 @@ static class People {
     // ---- groups
     public static PermissionGroup Group(string id) { return Book.Groups.First(g => g.Id == id); }
     public static bool May(string group, string right) { Effect e; return Group(group).Rules.Actions.TryGetValue(right, out e) && e == Effect.Allow; }
-    public static void Set(string group, string right, bool on) { Group(group).Rules.Actions[right] = on ? Effect.Allow : Effect.Deny; Save(); }
+    public static void Set(string group, string right, bool on) { Group(group).Rules.Actions[right] = on ? Effect.Allow : Effect.Deny; Save(); Journal.Add("permission_change", "", "", "", "ok", Title(group) + ": " + Rights.First(r => r[0] == right)[1].ToLowerInvariant() + (on ? " on" : " off"), "Host"); }
     public static void SetMost(string group, int n) { Group(group).Rules.MaxVehicles = n < 1 ? (int?)null : n; Save(); }
     public static void Reset() { foreach (var id in Groups) Normal(Book, id); Save(); }
     public static string Title(string id) { int i = Array.IndexOf(Groups, id); return i < 0 ? Group(id).Name : Titles[i]; }
@@ -56,13 +56,13 @@ static class People {
 
     // ---- players
     public static PlayerRecord Find(string key) { return Book.Players.FirstOrDefault(p => p.Key == key); }
-    public static void Put(string key, string group) { var p = Find(key); if (p == null) return; p.GroupId = group; Save(); }
+    public static void Put(string key, string group) { var p = Find(key); if (p == null) return; p.GroupId = group; Save(); Journal.Add("permission_change", p.Name, "", "", "ok", "group: " + Title(group), "Host"); }
     public static void Forget(string key) { Book.Players.RemoveAll(p => p.Key == key); Book.Restrictions.RemoveAll(r => r.PlayerKey == key); Save(); }
     public static Restriction Ban(string key) { return Book.Restrictions.FirstOrDefault(r => r.PlayerKey == key && r.Action == "" && (r.UntilUtc == null || r.UntilUtc > DateTime.UtcNow)); }
     public static void Stop(string key, TimeSpan? how, string run) {      // no time and no run: for good
-        Book.Restrictions.RemoveAll(r => r.PlayerKey == key); Book.Restrict(key, "", "", DateTime.UtcNow, how, false, run != "").Run = run; Save();
+        Book.Restrictions.RemoveAll(r => r.PlayerKey == key); Book.Restrict(key, "", "", DateTime.UtcNow, how, false, run != "").Run = run; Save(); var p = Find(key); Journal.Add("restriction", p == null ? key : p.Name, "", "", "ok", "stopped " + Left(Ban(key)), "Host");
     }
-    public static void Lift(string key) { Book.Restrictions.RemoveAll(r => r.PlayerKey == key); Save(); }
+    public static void Lift(string key) { Book.Restrictions.RemoveAll(r => r.PlayerKey == key); Save(); var p = Find(key); Journal.Add("restriction", p == null ? key : p.Name, "", "", "ok", "may spawn again", "Host"); }
     public static string Left(Restriction r) {
         if (r.UntilSessionEnds) return "until the game is closed"; if (r.UntilUtc == null) return "until you let them";
         double m = Math.Ceiling((r.UntilUtc.Value - DateTime.UtcNow).TotalMinutes); return m <= 1 ? "for 1 more minute" : m <= 120 ? "for " + m + " more minutes" : m <= 2880 ? "for " + Math.Ceiling(m / 60) + " more hours" : "for " + Math.Ceiling(m / 1440) + " more days";

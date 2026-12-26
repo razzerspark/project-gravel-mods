@@ -8,7 +8,7 @@
 
 <p align="center"><b>Only the host needs it.</b> Your friends install nothing.</p>
 
-<p align="center"><a href="#the-mods">The mods</a> · <a href="#get-started">Get started</a> · <a href="#see-it">See it</a> · <a href="#new-in-25">New in 2.5</a> · <a href="#coming-next">Coming next</a> · <a href="#questions">Questions</a></p>
+<p align="center"><a href="#the-mods">The mods</a> · <a href="#get-started">Get started</a> · <a href="#see-it">See it</a> · <a href="#new-in-30">New in 3.0</a> · <a href="#coming-next">Coming next</a> · <a href="#questions">Questions</a></p>
 
 ---
 
@@ -28,7 +28,7 @@
 <tr>
 <td width="96" align="center"><img src="images/icon-host-tools.png" width="64" height="64" alt=""></td>
 <td width="190"><b>Host Tools</b></td>
-<td>See who is playing and what they drive. Trust some players, stop others from spawning, set limits, or lock everything down with one key.</td>
+<td>See who is playing and what they drive. Trust some players, stop others from spawning, set limits, send vehicles back, close off places, or lock everything down with one key.</td>
 </tr>
 <tr>
 <td width="96" align="center"><img src="images/icon-despawn.png" width="64" height="64" alt=""></td>
@@ -92,6 +92,26 @@ One click allows or blocks a vehicle. It counts within two seconds, even while y
 
 <img src="images/q-options.png" alt="The Q options page" width="100%">
 
+**History:** a report of every session you host.
+
+<img src="images/history.png" alt="The History page with a made-up session" width="100%">
+
+**Cleanup:** send back what nobody uses. Off until you switch it on, and you get a minute to call it off.
+
+<img src="images/cleanup.png" alt="The Cleanup page with made-up vehicles" width="100%">
+
+**No-spawn zones:** close off the crusher or the haul road.
+
+<img src="images/zones.png" alt="The No-spawn zones page" width="100%">
+
+**Presets:** one set of rules for public sessions, another for friends.
+
+<img src="images/presets.png" alt="The Presets page" width="100%">
+
+**Backups:** make one, check it, put it back.
+
+<img src="images/backups.png" alt="The Backups page" width="100%">
+
 **Players:** everybody who joined a game you hosted.
 
 <img src="images/players.png" alt="The Players page with made-up players" width="100%">
@@ -108,24 +128,31 @@ One click allows or blocks a vehicle. It counts within two seconds, even while y
 
 <a name="try-the-beta"></a>
 
-## New in 2.5
+## New in 3.0
 
-- **Players:** a page for each player. Stop them from spawning for a while, or put them in a group
-- **Groups:** Trusted players can spawn during a lockdown. You decide what each group may do
-- **Workshop mods switch:** play without your Workshop mods, and have them all back with one click. Nothing is deleted
+- **Fleet:** every vehicle gets a number, like EX01 or DT02, and you can send it back from the app
+- **Cleanup:** sends back vehicles nobody uses. Off until you switch it on
+- **No-spawn zones:** guests cannot spawn where you do not want them to
+- **History:** who joined, what they spawned, who was blocked, with a report of each session
+- **Backups:** make your own, check them and put your saves back
+- **Presets and shift handover:** switch between sets of rules, or pass yours on to the next host
+- **Discord messages and Windows notes:** both off until you want them
+- **A small card on your screen** while you host, and a **simple mode** that hides the extras
+
+New in 2.5, the update before: trusted players, spawn bans and the Workshop mods switch.
 
 **Have the app already?** Close Dirt Town, click **CHECK FOR UPDATES** and restart the app.
 
-Spawn bans and groups are brand new, so tell us on **[Discord](https://discord.gg/dirttownhub)** how they work for you.
+> [!NOTE]
+> Fleet, cleanup, zones and the card are brand new and were tried in a test setup, not yet in a full game. Please tell us on **[Discord](https://discord.gg/dirttownhub)** how they work for you.
 
 **Something broke?** Send us `mods\modloader.log` from your Dirt Town folder before you start the game again, because each start clears it. It holds the names of the players in your game, so send it in a private message. You can switch a mod off or remove it in the app if it gives you trouble.
 
 ## Coming next
 
-- A page for your save backups
-- Clearing away vehicles nobody uses, only if you switch it on
-- Game history, session reports, site presets and shift handovers
-- Messages to your Discord server, only if you set them up
+- Getting stuck or rolled vehicles free, if the game allows it
+- Messages from the host to everybody in the game, if the game allows it
+- Whatever you tell us is missing
 
 Plans can change. Got an idea? Tell us on [Discord](https://discord.gg/dirttownhub).
 
@@ -136,7 +163,8 @@ Plans can change. Got an idea? Tell us on [Discord](https://discord.gg/dirttownh
 <details><summary><b>How does Force Despawn work?</b></summary><br>Stand beside a vehicle and press Delete to see which one it is and whose. Press it again within 6 seconds to remove it. "Send back" in the game's own list also goes through at once. It is for the host only, and it does not remove a vehicle with somebody in it.</details>
 <details><summary><b>What are the keys?</b></summary><br>F6 turns Q Vehicle on or off, F7 does the same for the whitelist, F8 shows blocked attempts, F11 is Lockdown, F9 reads your list again and Delete is for Force Despawn. You can change them all in Settings. Q is the game's own key and stays as it is.</details>
 <details><summary><b>How do I play without my Workshop mods?</b></summary><br>Close Dirt Town and use the switch at the top of the Mods page. It uses the game's own list of mods that are off, so nothing is moved or deleted. Vehicles from those mods are missing from your sites until you switch them on again.</details>
-<details><summary><b>Are my saves safe?</b></summary><br>The app copies your saves to a backup folder before it installs, updates or removes a mod. It keeps the last ten copies.</details>
+<details><summary><b>What does the app send over the internet?</b></summary><br>It asks GitHub for updates. Nothing else, unless you set up Discord messages yourself. Your player list and history stay on your PC.</details>
+<details><summary><b>Are my saves safe?</b></summary><br>The app backs up your saves before it installs, updates or removes a mod, and keeps the last twenty. You can make your own and put them back on the Backups page.</details>
 <details><summary><b>Dirt Town updated and the mods stopped. What now?</b></summary><br>They switch off when the game changes, until I have updated them. Click CHECK FOR UPDATES later.</details>
 <details><summary><b>How do I remove it?</b></summary><br>Click Remove on each mod, then delete the app. To take the mod loader out too, delete <code>version.dll</code> in your Dirt Town folder. Leave it if other mods use it.</details>
 

@@ -53,7 +53,7 @@ class Book {                                              // mods.json: what the
 }
 
 static class Core {
-    public const string Version = "2.5";
+    public const string Version = "3.0";
     public const string GitHub = "https://github.com/razzerspark", Discord = "https://discord.gg/dirttownhub";
     public const string PsychoPage = "https://github.com/blakeorlwnad/DirtTownMorePlayers", PsychoDownload = PsychoPage + "/releases/latest";
 #if BETA        // the beta has its own list of mods and its own updates; a normal version is put in that list when a beta is over
@@ -74,7 +74,8 @@ static class Core {
     public static readonly string[][] Defaults = {
         new[] { "backup", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Dirt Town Backups") }, new[] { "game", "" }, new[] { "psycho", "" },
         new[] { "key q", "F6" }, new[] { "key whitelist", "F7" }, new[] { "key show", "F8" }, new[] { "key reload", "F9" }, new[] { "key despawn", "Delete" }, new[] { "key lockdown", "F11" },
-        new[] { "check on startup", "true" }, new[] { "back up saves", "true" }, new[] { "tell the host", "true" }, new[] { "host can spawn anything", "false" } };
+        new[] { "check on startup", "true" }, new[] { "back up saves", "true" }, new[] { "tell the host", "true" }, new[] { "host can spawn anything", "false" },
+        new[] { "notify", "false" }, new[] { "simple", "false" }, new[] { "cleanup on", "false" }, new[] { "cleanup minutes", "60" }, new[] { "cleanup keep", "3" }, new[] { "cleanup left", "true" }, new[] { "cleanup careful", "true" } };
     // which settings of which mods a line of the Settings page stands for: setting, mod, the mod's own name for it
     static readonly string[][] Links = {
         new[] { "key q", "zz_q_vehicle", "switch key" }, new[] { "key whitelist", "vehicle_whitelist", "switch key" },
@@ -98,7 +99,7 @@ static class Core {
         try { var kept = Book.Read(File.ReadAllText(Path.Combine(Home, BookFile))); if (kept.Number > Book.Number) Book = kept; } catch { }
         try { File.Delete(Assembly.GetExecutingAssembly().Location + ".old"); } catch { }
         Game = IsGame(Set["game"]) ? Set["game"] : FindGame();
-        ReadBack(); People.Load(); try { People.Push(); } catch { }
+        ReadBack(); People.Load(); try { People.Push(); } catch { } Places.Load(); Journal.Load(); Hook.Load(); if (Hook.Settings.Enabled) Hook.Save();
     }
     static string SettingsFile { get { return Path.Combine(Home, "settings.ini"); } }
     public static void SaveSettings() {
@@ -247,6 +248,16 @@ static class Core {
     // ---- a mod's settings file, which the loader reads again while the game runs
     static string Ini(string id) { return Path.Combine(Path.Combine(Game, "mod_configs"), id + ".ini"); }
     static Match Line(string t, string name) { return Regex.Match(t, "(?mi)^[ \\t]*" + Regex.Escape(name) + "[ \\t]*=[ \\t]*([^\\r\\n]*?)[ \\t]*\\r?$"); }
+    static readonly Regex AnyLine = new Regex(@"(?m)^[ \t]*([A-Za-z][A-Za-z0-9 _-]*?)[ \t]*=[ \t]*([^\r\n]*?)[ \t]*\r?$");
+    public static Dictionary<string, string> AllIni(string id) { var d = new Dictionary<string, string>(); try { foreach (Match m in AnyLine.Matches(File.ReadAllText(Ini(id)))) d[m.Groups[1].Value] = m.Groups[2].Value; } catch { } return d; }
+    // ---- which site is loaded, by the game's own log
+    static string site = "", siteMark = ""; static DateTime siteAt;
+    public static string SiteName(bool now = false) {
+        if (!now && DateTime.UtcNow - siteAt < TimeSpan.FromSeconds(20)) return site == "" ? "Unknown site" : site; siteAt = DateTime.UtcNow;
+        try { var f = new FileInfo(Path.Combine(SavesRoot, "dirttown.log")); string k = f.Length + "|" + f.LastWriteTimeUtc.Ticks; if (k == siteMark) return site; siteMark = k; var m = Regex.Matches(Shared(f.FullName), @"(?m)^site '([^\r\n]*)' loaded in").Cast<Match>().LastOrDefault(x => x.Groups[1].Value != "start"); site = m == null ? "" : Clean(m.Groups[1].Value); } catch { } return site == "" ? "Unknown site" : site;
+    }
+    public static DateTime LogTime() { try { return File.GetLastWriteTimeUtc(LoaderLog); } catch { return DateTime.MinValue; } }
+    public static void PutTools(string file, string text) { var d = ModDir("host_tools"); if (Directory.Exists(d)) SwapIn(Path.Combine(d, file), text); }
     public static string GetIni(string id, string name) { try { var m = Line(File.ReadAllText(Ini(id)), name); return m.Success ? m.Groups[1].Value : null; } catch { return null; } }
     public static void PutIni(string id, string name, string value) {
         value = Regex.Replace(value, "[\\r\\n]", ""); string t = "";
@@ -282,8 +293,9 @@ static class Core {
 
     // ---- install, update, remove
     static void Closed() { if (Running) throw new Oops("Dirt Town is running. Save and close it first, then try again."); }
-    public static void BackUp() {                         // the game's saves, the last ten times
+    public static void BackUp(string why = "Before changing mods") {                         // the game's saves, the last ten times
         if (!On(Set["back up saves"]) || !Directory.Exists(SavesRoot)) return;
+        try { if (Vault.Make("Automatic", why, false).Done) return; } catch { }      // else as it was done before: a plain copy of the saves
         var to = Path.Combine(Path.Combine(Set["backup"], "saves"), DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss")); bool any = false;
         foreach (var who in Directory.GetDirectories(SavesRoot)) { var s = Path.Combine(who, "saves"); if (Directory.Exists(s)) { CopyAll(s, Path.Combine(to, Path.GetFileName(who))); any = true; } }
         if (!any) return;
@@ -365,6 +377,7 @@ static class Core {
     static readonly Regex OffPart = new Regex(@"(?m)^[ \t]*\[\[[ \t]*mod_off[ \t]*\]\][^\n]*(?:\n(?![ \t]*\[)[^\n]*)*\n?"), ItemNumber = new Regex("^[0-9]{5,20}$");
     static string OffFile { get { return Path.Combine(Home, "workshop off.txt"); } }
     static string GameSet(string who) { return Path.Combine(who, "settings.machine.toml"); }
+    public static List<string> Homes() { try { return Directory.GetDirectories(SavesRoot).ToList(); } catch { return new List<string>(); } }      // a folder for each Steam account that played here
     static List<string> Accounts() { try { return Directory.GetDirectories(SavesRoot).Where(d => File.Exists(GameSet(d))).ToList(); } catch { return new List<string>(); } }
     static List<string> OffList(string toml) { return OffPart.Matches(toml).Cast<Match>().Select(m => Value(m.Value, "id")).Where(s => s != "").Distinct().ToList(); }
     static readonly Dictionary<string, KeyValuePair<string, List<string>>> shop = new Dictionary<string, KeyValuePair<string, List<string>>>();
@@ -385,7 +398,7 @@ static class Core {
         File.WriteAllText(f + ".pg", b.ToString(), Utf8); File.Replace(f + ".pg", f, null);      // the whole file or none of it
     }
     public static void SwitchShop(bool on) {
-        Closed(); BackUp(); var ours = Ours(); var all = Accounts(); if (all.Count == 0) throw new Oops("I could not find the game's settings. Start Dirt Town once, close it and try again.");
+        Closed(); BackUp("Before switching Workshop mods " + (on ? "on" : "off")); var ours = Ours(); var all = Accounts(); if (all.Count == 0) throw new Oops("I could not find the game's settings. Start Dirt Town once, close it and try again.");
         var keep = Path.Combine(Set["backup"], "game settings"); Directory.CreateDirectory(keep); foreach (var who in all) File.Copy(GameSet(who), Path.Combine(keep, "settings.machine " + Path.GetFileName(who) + " " + DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss") + ".toml"), true);
         if (on) { foreach (var who in all) { var mine = new HashSet<string>(ours.Where(o => o[0] == Path.GetFileName(who)).Select(o => o[1])); PutOff(who, OffList(File.ReadAllText(GameSet(who))).Where(i => !mine.Contains(i)).ToList()); } File.Delete(OffFile); }
         else More(true);
@@ -478,7 +491,7 @@ static class Core {
     static readonly Regex Bike = new Regex(@"^(?:no_dirt_bikes|zz_q_vehicle): (.*) \(player -?\d+\) tried to spawn a dirt bike: refused$"), Listed = new Regex(@"^vehicle_whitelist: (.*) \(player -?\d+\) tried to spawn \[(.*)\]: refused$");
     static readonly Regex Shut = new Regex(@"^host_tools: (.*) \(player -?\d+\) (?:tried to spawn \[(.*)\] in the lockdown: refused|wanted \[(.*)\]: refused, the host .*)$");
     static readonly Regex Most = new Regex(@"^host_tools: (.*) \(player -?\d+\) wanted \[(.*)\]: at the limit$");
-    static readonly Regex Gone = new Regex(@"^force_despawn: removed (.*) of (.*)$");
+    static readonly Regex Gone = new Regex(@"^(?:force_despawn: removed|host_tools: sent back) (.*) of (.*)$");
     static readonly Regex Brought = new Regex(@"^zz_q_vehicle: Q: (.*) \(player -?\d+\) got (.*)$");
     static readonly List<string> seenAt = new List<string>(); static bool seenAny;       // when this window saw each line, for want of a time in the log
     public static List<Try> ThisGame() {                  // the loader's log is begun afresh by each start of the game
