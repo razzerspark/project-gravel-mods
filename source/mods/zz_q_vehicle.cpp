@@ -9,6 +9,7 @@ static const char kMod[] = "zz_q_vehicle";              // zz: loaded last, so t
 static const char kBuild[] = "8bc760ee0dcf";
 static const char kWhy[] = "dirt bikes are turned off by the host";
 static const char kBusy[] = "your last one is still in use";
+static const char kWait[] = "wait a few seconds, then press Q again";
 static const uint32_t kCheck = 0xD52AD0;                  // the order check: (site, player, row) -> why not, or null
 static const uint32_t kMenuCheck = 0xD52B80;              // the same as the menu and Q ask it: (site, row)
 static const uint32_t kAsk = 0xD52C60;                    // this player's order beside them: (site, row, why, call)
@@ -77,6 +78,16 @@ static bool On(const char* name) {                        // a true / false sett
     char v[16] = "";
     ml->Setting(kMod, name, v, sizeof v);
     return _stricmp(v, "false") && _stricmp(v, "off") && _stricmp(v, "no") && strcmp(v, "0");
+}
+static int Num(const char* name, int normal, int least, int most) {   // a whole number, read live; anything else counts as the normal one
+    char v[16] = "";
+    ml->Setting(kMod, name, v, sizeof v);
+    const char* p = v;
+    while (*p == ' ') p++;
+    if (*p < '0' || *p > '9') return normal;
+    int n = 0;
+    while (*p >= '0' && *p <= '9' && n < 10000) n = n * 10 + *p++ - '0';
+    return n < least ? least : n > most ? most : n;
 }
 static bool Guest() { int me = 0; return ml->Session(&me) && me != 0; }   // in someone else's game: their rules
 static bool IsBike(const Text* r) { return r && r->p && r->n == 8 && !memcmp(r->p, "dirtbike", 8); }
@@ -157,7 +168,7 @@ static bool Blocked(const Text* row, int player) {
     return !(player == me && On("host can spawn anything"));
 }
 
-struct Last { uintptr_t site, machine; int number; };
+struct Last { uintptr_t site, machine; int number; ULONGLONG when; };
 static Last g_last[8];
 static uintptr_t MachineAt(uintptr_t site, int number) {
     const uintptr_t* list = *(const uintptr_t* const*)(site + 0x15760);
@@ -238,6 +249,9 @@ static void Tick(uintptr_t site) {
 // every delivery beside a player, a guest's request included: the one that decides
 static const char* Order(uintptr_t site, int player, const Text* row) {
     if (g_inBring) {
+        // Presses in a row: the second one would take the vehicle away that the player is just getting into.
+        const ULONGLONG wait = (ULONGLONG)Num("q cooldown seconds", 5, 0, 600) * 1000;
+        if (player >= 0 && player < 8 && g_last[player].site == site && GetTickCount64() - g_last[player].when < wait) return kWait;
         const int old = On("one each") ? LastOf(site, player) : -1;
         if (old >= 0 && Game<CheckFnNo>(kMayGo)(site, player, old)) return kBusy;
         return g_order(site, player, &g_want);
@@ -266,6 +280,7 @@ static const char* Menu(uintptr_t site, int player, const Text* row) {
 static const char* QMenu(uintptr_t site, const Text* row) { g_inMenu = true; const char* r = g_qMenu(site, row); g_inMenu = false; return r; }
 
 // ---- the delivery: a call for a bike becomes an ordinary delivery of the chosen vehicle
+static bool Seats() { return g_seat && On("automatic entry"); }
 static float Most(float a, float b) { return a > b ? a : b; }
 static float Off(float a) { return a < 0 ? -a : a; }
 static int g_for = -1;                                    // the player this delivery is for
@@ -280,9 +295,12 @@ static Spot* Place(Spot* out, uintptr_t site, uintptr_t walker, int machine) {
         Game<WhereFn>(kWhere)(at, walker);
         const float yaw = *(const float*)(walker + 0x1190), wide = Most(Off(s.minX), Off(s.maxX)), lng = Most(Off(s.minZ), Off(s.maxZ));
         // as near as it can be without touching the player: a long one by its length, a squarish one by its corners
-        const float from = wide * 1.6f < lng ? lng + 1.2f : wide + lng + 1.2f;
-        out->ok = Game<SearchFn>(kSearch)(site, &s, (float)at[0], (float)at[2], yaw, 0.0f, from, from + 12.0f, &out->x, &out->z, 1);
-        out->yaw = yaw;
+        const float from = Most(wide * 1.6f < lng ? lng + 1.2f : wide + lng + 1.2f, (float)Num("q distance", 3, 1, 30));
+        const float to = from + (float)Num("q search radius", 12, 2, 60);
+        for (int way = 0; way < (On("match player direction") ? 1 : 2) && !out->ok; way++) {      // the player's way, else across it
+            out->yaw = yaw + (float)way * 1.5707964f;
+            out->ok = Game<SearchFn>(kSearch)(site, &s, (float)at[0], (float)at[2], out->yaw, 0.0f, from, to, &out->x, &out->z, 1);
+        }
     }
     if (s.bodies) Game<FreeFn>(kFree)(s.bodies);
     return out;
@@ -301,7 +319,7 @@ static int Bring(BringFn to, uintptr_t site, int player, const Text* row, void* 
     g_inBring = false;
     if (number < 0) return number;
     if (old >= 0 && old != number) Game<SendBackFn>(kSendBack)(site, player, old, 0);
-    if (player >= 0 && player < 8) g_last[player] = { site, MachineAt(site, number), number };
+    if (player >= 0 && player < 8) g_last[player] = { site, MachineAt(site, number), number, GetTickCount64() };
     int me = 0;
     ml->Session(&me);
     char who[41];
@@ -317,7 +335,7 @@ static int BringMe(uintptr_t site, int player, const Text* row, void* why, int c
     const bool swap = (call & 0xFF) && IsBike(row) && Swaps();
     const int r = Bring(g_bringMe, site, player, row, why, call);
     if (!swap || r < 0) return r;
-    if (g_seat) g_getIn = r;
+    if (Seats()) g_getIn = r;
     return -2;
 }
 static int QAsk(uintptr_t site, const Text* row, void* why, int call) {
@@ -330,13 +348,14 @@ static int QAsk(uintptr_t site, const Text* row, void* why, int call) {
 }
 static int BringGuest(uintptr_t site, int player, const Text* row, void* why, int call) { return Bring(g_bringGuest, site, player, row, why, call); }
 static int CallGuest(uintptr_t site, int player, const Text* row, void* why, int call) { return Bring(g_callGuest, site, player, row, why, call); }
-// The answer to everyone. Kind 6 is "called": that player's game gets in by itself. A trailer has no seat, so it is just brought.
+// The answer to everyone. Kind 6 is "called": that player's game gets in by itself. A trailer has no seat, so it is just brought,
+// and so is everything when automatic entry is off.
 static void* Reply(void* out, uintptr_t site, int kind, int player, int machine, const Text* row, Text* why) {
     if (!g_inBring) return g_reply(out, site, kind, player, machine, row, why);
     static const char kBike[] = "no clear ground near you for the dirt bike", kRoom[] = "no clear flat ground here, move and retry";
     static_assert(sizeof kRoom <= sizeof kBike, "it is written over the other");
     if (machine < 0 && why && why->n == sizeof kBike - 1 && !memcmp(why->p, kBike, sizeof kBike - 1)) { memcpy((char*)why->p, kRoom, sizeof kRoom); why->n = sizeof kRoom - 1; }
-    return g_reply(out, site, machine >= 0 && !g_seat ? 0 : kind, player, machine, &g_want, why);
+    return g_reply(out, site, machine >= 0 && !Seats() ? 0 : kind, player, machine, &g_want, why);
 }
 
 static bool Starts(uint32_t rva, const char* bytes, size_t n) { return !memcmp((const char*)ml->game + rva, bytes, n); }

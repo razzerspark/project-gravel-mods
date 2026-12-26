@@ -53,7 +53,7 @@ class Book {                                              // mods.json: what the
 }
 
 static class Core {
-    public const string Version = "1.3";
+    public const string Version = "2.0";
     public const string GitHub = "https://github.com/razzerspark", Discord = "https://discord.gg/dirttownhub";
     public const string PsychoPage = "https://github.com/blakeorlwnad/DirtTownMorePlayers", PsychoDownload = PsychoPage + "/releases/latest";
     static string Base = "https://raw.githubusercontent.com/razzerspark/project-gravel-mods/main/";
