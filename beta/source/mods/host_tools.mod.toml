@@ -1,0 +1,58 @@
+name = "Host Tools"
+version = "1.1"
+author = "razzerspark"
+description = "Shows the players and vehicles of the game you host, limits how many are out, protects them, and locks spawning down with one key. Only the host needs this."
+loader = "4.0"
+game = ["8bc760ee0dcf"]
+needs = ["host_tools.dll"]
+events = ["tick"]
+
+[[setting]]
+name = "lockdown"
+default = false
+help = "true: only the host can spawn vehicles. false: the game as it was."
+
+[[setting]]
+name = "lockdown stops send back"
+default = true
+help = "true: while locked down, guests cannot send vehicles back either. false: they still can."
+
+[[setting]]
+name = "lockdown key"
+default = "F11"
+help = "Turns the lockdown on and off while you host."
+
+[[setting]]
+name = "live list"
+default = true
+help = "true: writes who and what is in your game to live.txt in this mod's folder, for the mod manager. false: writes nothing."
+
+[[setting]]
+name = "tell the host"
+default = true
+help = "true: a note on the host's screen says who tried during a lockdown. false: no notes."
+
+[[setting]]
+name = "vehicles per player"
+default = "0"
+help = "The most vehicles one player may have out. 0: no limit."
+
+[[setting]]
+name = "vehicles on the site"
+default = "0"
+help = "The most vehicles on the whole site. 0: only the limit of the game itself, which is 20."
+
+[[setting]]
+name = "modded vehicles"
+default = "0"
+help = "The most modded vehicles on the whole site. 0: no limit."
+
+[[setting]]
+name = "limits for the host too"
+default = false
+help = "true: the limits hold for you as well. false: only for guests."
+
+[[setting]]
+name = "protect my vehicles"
+default = false
+help = "true: guests cannot send your vehicles back, not even when you do not answer in time."

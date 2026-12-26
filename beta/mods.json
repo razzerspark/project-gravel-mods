@@ -1,0 +1,94 @@
+{
+  "number": 8,
+  "app": {
+    "version": "2.3",
+    "file": "files/app-2.3.exe",
+    "sha256": "b8089c89ac6d49f524ed78c035a9b963997f5e62e75094eb0b82b884cc7ba240"
+  },
+  "loader": {
+    "version": "4.0.12",
+    "file": "files/loader-4.0.12.zip",
+    "sha256": "80f643ba48211a97d83e3eadb974a6fe9ec7059f86754d9548e2200d1ac4a16a"
+  },
+  "builds": {
+    "9f02cd8c62056b51927afb3ed1f094f2ffa8d0e5589c74083d604a2231cc906c": "8bc760ee0dcf"
+  },
+  "mods": [
+    {
+      "id": "zz_q_vehicle",
+      "name": "Q Vehicle",
+      "line": "No dirt bikes. Q puts everyone in your pick.",
+      "replaces": [
+        "no_dirt_bikes"
+      ],
+      "icon": "truck",
+      "switch": "q vehicle on",
+      "pick": "q vehicle",
+      "games": [
+        "8bc760ee0dcf"
+      ],
+      "version": "3.3",
+      "file": "files/zz_q_vehicle-3.3.zip",
+      "sha256": "c29cdd56bb22a89cf281287d7cb1c217f5df0d7ee4b9f3ca3b023bc275b6c8a0"
+    },
+    {
+      "id": "vehicle_whitelist",
+      "name": "Vehicle Whitelist",
+      "line": "Choose which vehicles can be spawned.",
+      "icon": "list",
+      "switch": "whitelist on",
+      "button": "vehicles",
+      "games": [
+        "8bc760ee0dcf"
+      ],
+      "brings": {
+        "1.0": [
+          "blocked_attempts_log"
+        ],
+        "1.1": [
+          "blocked_attempts_log"
+        ]
+      },
+      "version": "1.2",
+      "file": "files/vehicle_whitelist-1.2.zip",
+      "sha256": "360d95a8eeff4792e77ca5c02a3d8cf278e3bfbda72252508c64c23e3b09115a"
+    },
+    {
+      "id": "host_tools",
+      "name": "Host Tools",
+      "line": "Watch your game, set limits and lock it down.",
+      "icon": "shield",
+      "button": "game",
+      "games": [
+        "8bc760ee0dcf"
+      ],
+      "version": "1.1",
+      "file": "files/host_tools-1.1.zip",
+      "sha256": "89a4b3b48f93141d1ce837603b6c23c0cc42239c41504557a2cd4254ba55b2bf"
+    },
+    {
+      "id": "force_despawn",
+      "name": "Force Despawn",
+      "line": "Remove any empty vehicle without asking.",
+      "icon": "despawn",
+      "switch": "force despawn on",
+      "games": [
+        "8bc760ee0dcf"
+      ],
+      "version": "1.0",
+      "file": "files/force_despawn-1.0.zip",
+      "sha256": "0339e95a8f26d1d66b8737cbaf5dc408ae4100d096643cef9af4e47a08191fe8"
+    },
+    {
+      "id": "blocked_attempts_log",
+      "name": "Blocked Attempts Log",
+      "line": "See who tried to spawn what.",
+      "icon": "clip",
+      "switch": "log on",
+      "button": "log",
+      "version": "1.2",
+      "file": "files/blocked_attempts_log-1.2.zip",
+      "sha256": "c9ab6ae2adc417b79b8e0d4f74a6f18dc01fa45ba9edefa6a6a365eaecc8bd54"
+    }
+  ]
+}

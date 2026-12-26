@@ -8,7 +8,7 @@
 
 <p align="center"><b>Only the host needs it.</b> Your friends install nothing.</p>
 
-<p align="center"><a href="#the-mods">The mods</a> · <a href="#get-started">Get started</a> · <a href="#see-it">See it</a> · <a href="#help-us-test">Help us test</a> · <a href="#coming-next">Coming next</a> · <a href="#questions">Questions</a></p>
+<p align="center"><a href="#the-mods">The mods</a> · <a href="#get-started">Get started</a> · <a href="#see-it">See it</a> · <a href="#try-the-beta">Try the beta</a> · <a href="#coming-next">Coming next</a> · <a href="#questions">Questions</a></p>
 
 ---
 
@@ -79,36 +79,43 @@ One click allows or blocks a vehicle. It counts within two seconds, even while y
 
 </details>
 
-## Help us test
+## Try the beta
 
-Q Vehicle 3.2 and Force Despawn are new and need more real games. If you host, try these with a friend:
+Want the new things first? The beta is a **separate download for hosts who want to test**. It starts fine in the real game, but it has **not been tested with a full game of players yet**, so expect a bug or two.
 
-- [ ] You both press Q. Do you each end up in the driver's seat?
-- [ ] Press Q again straight away. Does it tell you to wait?
-- [ ] Press Q on a slope, beside a building and next to other vehicles.
-- [ ] Have your friend sit in your vehicle, then press Q. Does theirs stay?
-- [ ] Stand beside an empty vehicle and press Delete twice. Is it gone on both screens?
+<p align="center"><a href="https://github.com/razzerspark/project-gravel-mods/raw/main/beta/Project%20Gravel%20BETA.exe"><img src="images/download-beta.png" alt="Download the beta" height="54"></a></p>
+
+<img src="images/your-game.png" alt="The Your Game page with made-up players" width="100%">
+
+<p align="center"><i>The new Your Game page, with made-up players.</i></p>
+
+**New in beta 2.3**
+- **Your Game:** who is playing, who drives what, and what has been standing around
+- **Lockdown:** one key, F11, stops all guests from spawning
+- **Limits:** the most vehicles for each player, each kind or the whole site
+- **Protection:** mark a vehicle, and guests cannot send it back
+- **8 player mod:** see if PSYCHO's app is open, and open it from here
+- **Q Vehicle 3.3:** works together with the limits, and you can switch off getting in automatically
+
+**How to join**
+1. Close Dirt Town and open the beta. If Windows warns you, click **More info**, then **Run anyway**. The code is in [beta/source](beta/source). Your mods and settings stay as they are.
+2. Install **Host Tools** and update **Q Vehicle**.
+3. Host a game. For fixes, click **CHECK FOR UPDATES**. When the beta is over, the same button moves you to the normal version.
+
+**Please try**
+- [ ] Your friends press Q. Does everyone end up in their own driver's seat?
+- [ ] Is everybody shown under Your Game, with the right vehicles?
+- [ ] Turn Lockdown on. Are your friends refused, by Q and by the menu? Can you still spawn?
+- [ ] Set a limit of 1 vehicle for each player. Does it hold?
+- [ ] Protect a vehicle. Can your friends still send it back?
+- [ ] Stand beside an empty vehicle and press Delete twice. Is it gone on every screen?
 
 Then tell us on **[Discord](https://discord.gg/dirttownhub)** what you did, what happened and how many of you were playing.
 
-**Something broke?** Send us `mods\modloader.log` from your Dirt Town folder before you start the game again, because each start clears it. It holds the names of the players in your game. You can switch a mod off in the app if it gives you trouble.
+**Something broke?** Send us `mods\modloader.log` from your Dirt Town folder before you start the game again, because each start clears it. It holds the names of the players in your game, so send it in a private message. To leave the beta, click Remove on Host Tools and use the normal app again.
 
 ## Coming next
 
-> [!IMPORTANT]
-> This part is **not in the download yet**. It goes in once it has worked in real games.
-
-<img src="images/your-game.png" alt="A preview of the Your Game page with made-up players" width="100%">
-
-<p align="center"><i>A preview with made-up players.</i></p>
-
-**Being tested: Host Tools**
-- **Your Game:** who is playing, who drives what, and what has been standing around
-- **Lockdown:** one key stops all guests from spawning
-- **Limits:** the most vehicles for each player, each kind or the whole site
-- **Protection:** mark a vehicle, and guests cannot send it back
-
-**Planned**
 - Trusted players and timed spawn bans, by Steam account and not by name
 - Clearing away vehicles nobody uses, only if you switch it on
 - Game history, session reports, site presets and shift handovers

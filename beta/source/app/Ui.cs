@@ -1,0 +1,587 @@
+// Project Gravel Mod Manager, the window. Everything is drawn here on a 1585 x 992 sheet and scaled to the window.
+// Made by razzerspark.
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
+using System.Drawing.Text;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Threading;
+using System.Windows.Forms;
+
+[assembly: AssemblyTitle("Project Gravel Mod Manager")]
+[assembly: AssemblyProduct("Project Gravel Mod Manager")]
+[assembly: AssemblyDescription("Installs and updates razzerspark's mods for Dirt Town")]
+[assembly: AssemblyCompany("razzerspark")]
+[assembly: AssemblyVersion("2.3.0.0")]
+[assembly: AssemblyFileVersion("2.3.0.0")]
+[assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.6.2")]
+
+class Face {                                              // a font and where its capitals sit
+    readonly PrivateFontCollection all = new PrivateFontCollection();      // one each, and kept: the font lives in it
+    readonly FontFamily family; public FontFamily Family { get { return family; } } readonly float up, cap; readonly Dictionary<float, Font> sizes = new Dictionary<float, Font>();
+    public Face(string file, string name, float capital, float ascent) {
+        var b = Core.Resource(file); var p = Marshal.AllocCoTaskMem(b.Length); Marshal.Copy(b, 0, p, b.Length); all.AddMemoryFont(p, b.Length);
+        uint n; try { AddFontMemResourceEx(p, (uint)b.Length, IntPtr.Zero, out n); } catch { }
+        family = all.Families.FirstOrDefault(f => f.Name == name) ?? FontFamily.GenericSansSerif;
+#if TEST
+        family = new FontFamily(name);
+#endif
+        cap = capital; up = ascent;
+    }
+    public Face(FontFamily f) { family = f; cap = .7f; up = (float)f.GetCellAscent(FontStyle.Regular) / f.GetEmHeight(FontStyle.Regular); }
+    public Font At(float px) { Font f; if (!sizes.TryGetValue(px, out f)) sizes[px] = f = new Font(family, px, FontStyle.Regular, GraphicsUnit.Pixel); return f; }
+    public float Top(float px, float middle) { return middle + cap * px / 2 - up * px; }
+    [DllImport("gdi32.dll")] static extern IntPtr AddFontMemResourceEx(IntPtr p, uint n, IntPtr r, out uint c);
+}
+
+class Window : Form {
+    const float W = 1585, H = 992;
+    static readonly Color Dark = Color.FromArgb(11, 12, 15), Panel_ = Color.FromArgb(38, 40, 45), Edge = Color.FromArgb(67, 70, 77), Yellow = Color.FromArgb(255, 186, 0), Bright = Color.FromArgb(255, 208, 77), White = Color.FromArgb(255, 248, 230), Grey = Color.FromArgb(160, 164, 171), Faint = Color.FromArgb(52, 55, 62), Green = Color.FromArgb(77, 184, 92), Red = Color.FromArgb(232, 85, 62), Orange = Color.FromArgb(245, 154, 27), GreenLine = Color.FromArgb(47, 122, 58), RedLine = Color.FromArgb(148, 54, 38), OrangeLine = Color.FromArgb(154, 92, 8);
+    Face head, text, bold, sys;
+    readonly Dictionary<string, Image> pics = new Dictionary<string, Image>();
+    float scale = 1, ox, oy; Graphics g;
+
+    class Spot { public RectangleF At; public string Id; public Action Do; public bool Drag; public string Bar; public float Knob; }
+    readonly List<Spot> spots = new List<Spot>(); string hot = "", down = "";
+    string page = "mods"; readonly Dictionary<string, float> scroll = new Dictionary<string, float>(), longest = new Dictionary<string, float>();
+
+    // what is going on
+    bool busy; string status = ""; int progress = 100; bool running; Core.Report now_ = new Core.Report(); string build = ""; bool quiet;
+    class Question { public string Title, Text, Yes, No; public Action Do; }
+    Question ask;
+    string qNow = "";
+    Dictionary<string, string> draft; string catching = "", keyNote = "";
+    List<Core.Vehicle> white = new List<Core.Vehicle>();
+    bool locked, fleet, eight, eightKnown; Core.LiveGame game; bool allTime; List<Core.Try> tries = new List<Core.Try>();
+    readonly System.Windows.Forms.Timer tick = new System.Windows.Forms.Timer { Interval = 1000 };
+
+    public Window() {
+        Text = "Project Gravel Mod Manager"; FormBorderStyle = FormBorderStyle.None; DoubleBuffered = true; BackColor = Dark; KeyPreview = true; StartPosition = FormStartPosition.CenterScreen; MinimumSize = new Size(900, 563);
+        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+        using (var s = new MemoryStream(Core.Resource("app.ico"))) Icon = new Icon(s);
+        head = new Face("head.ttf", "PG Slant2", .7f, .968f); text = new Face("text.ttf", "PG Text2", .7275f, .96875f); bold = new Face("bold.ttf", "PG Bold2", .7275f, .96875f);
+        string ui = "Segoe UI";
+#if TEST
+        ui = "DejaVu Sans";
+#endif
+        FontFamily f; try { f = new FontFamily(ui); } catch { f = FontFamily.GenericSansSerif; } sys = new Face(f);      // names of players: any alphabet
+        float dpi = 1; using (var x = CreateGraphics()) dpi = x.DpiX / 96f;
+        var area = Screen.PrimaryScreen.WorkingArea; float w = Math.Min(1320 * dpi, Math.Min(area.Width * .94f, area.Height * .94f * W / H)); ClientSize = new Size((int)w, (int)(w * H / W));
+        MakeBox();
+        tick.Tick += (a, b) => Look(false); tick.Start();
+        Shown += (a, b) => { ThreadPool.QueueUserWorkItem(o => { try { Core.ScanMods(); BeginInvoke((Action)(() => { qMark = ""; Look(true); })); } catch { } }); Look(true); if (Core.Game == "") Ask("Dirt Town was not found", "I looked where Steam keeps its games and could not find Dirt Town. I can search your drives, which takes a few minutes, or you can show me the folder in Settings.", "SEARCH", FindIt); else if (Core.On(Core.Set["check on startup"])) CheckOnly(); };
+        Look(true);
+    }
+    protected override CreateParams CreateParams { get { var c = base.CreateParams; c.Style |= 0x20000 | 0x80000; c.ClassStyle |= 8; return c; } }    // minimises from the taskbar
+
+    // ---- once a second: is the game running, did a file change
+    string mark = "", qMark = ""; List<Core.Vehicle> qList = new List<Core.Vehicle>();
+    void Look(bool now) {
+        try {
+            now_ = Core.Now(); running = now_.Running; build = Core.Game == "" ? "" : Core.Build();
+            string m = running + build + Core.Game;
+            foreach (var x in Core.Book.Mods) { m += "|" + Core.Installed(x.Id); if (x.Switch != "") m += Core.GetIni(x.Id, x.Switch); }
+            qNow = Core.GetIni("zz_q_vehicle", "q vehicle") ?? "truck"; m += qNow;
+            if (m != qMark) { qMark = m; qList = Core.ForQ(); }
+            m += now_.LoaderRan; foreach (var x in Core.Book.Mods) m += now_.Loaded(x) ? "1" : "0";
+            locked = Core.Locked; if (now || DateTime.Now.Second % 3 == 0) { eight = Core.PsychoRuns(); eightKnown = eight || Core.HasPsycho; } m += locked + "" + eight + eightKnown; if (page == "game") { game = Core.Live(); m += "|" + DateTime.Now.Second / 2; }
+            if (page == "live") { tries = allTime ? Core.AllTime() : Core.ThisGame(); m += "|" + allTime + tries.Count; }
+            if (!busy && !quiet) { status = Resting(); progress = 100; }
+            m += status; if (m != mark || now) { mark = m; Invalidate(); }
+        } catch { }
+    }
+    string Resting() {
+        if (Core.Game == "") return "Dirt Town not found";
+        if (build == "") return "Dirt Town has changed: check for updates";
+        int n = Core.Old().Count + (Core.AppOld ? 1 : 0);
+        var mine = Core.Book.Mods.Where(m => Core.Installed(m.Id) != "" && !Core.Outdated(m)).ToList();
+        if (n == 0 && mine.Count > 0) {
+            if (now_.Starting) return "Dirt Town is starting";
+            if (running && !now_.LoaderRan) return "The mods did not start with the game";
+            if (mine.Any(m => !now_.Loaded(m))) return running ? "Restart Dirt Town to use the new mods" : "Start Dirt Town to use the mods";
+            if (running) return "Your mods are running";
+        }
+        if (n == 0 && !Core.Book.Mods.Any(m => Core.Installed(m.Id) != "")) return "Click INSTALL on a mod to begin";
+        return n == 0 ? "Everything is ready" : n == 1 ? "1 update ready" : n + " updates ready";
+    }
+
+    // ---- drawing: flat shapes with the top right and the bottom left corner cut off, as in the logos
+    Image Pic(string n) { Image i; if (!pics.TryGetValue(n, out i)) { var b = Core.Resource(n + ".png"); pics[n] = i = b == null ? null : Image.FromStream(new MemoryStream(b)); } return i; }
+    void Pic(Image i, float cx, float cy, float k, Color c) {
+        if (i == null) return;
+        Image q; string key = "tint " + i.GetHashCode() + " " + c.ToArgb();
+        if (!pics.TryGetValue(key, out q)) {              // the white picture in that color
+            var n = new Bitmap(i.Width, i.Height, PixelFormat.Format32bppArgb); using (var s = new Bitmap(i)) for (int y = 0; y < s.Height; y++) for (int x = 0; x < s.Width; x++) n.SetPixel(x, y, Color.FromArgb(s.GetPixel(x, y).A, c.R, c.G, c.B)); pics[key] = q = n;
+        }
+        float w = i.Width * k, h = i.Height * k; g.DrawImage(q, new RectangleF(cx - w / 2, cy - h / 2, w, h));
+    }
+    void Icon_(string n, float cx, float cy, float size, Color c) { var i = Pic(n); if (i != null) Pic(i, cx, cy, size / Math.Max(i.Width, i.Height), c); }
+    static readonly StringFormat Tight = new StringFormat(StringFormat.GenericTypographic) { FormatFlags = StringFormatFlags.NoWrap | StringFormatFlags.NoClip | StringFormatFlags.MeasureTrailingSpaces }, Wrapped = new StringFormat(StringFormat.GenericTypographic) { FormatFlags = 0 };
+    float Wide(string s, Face f, float px) { return g.MeasureString(s, f.At(px), new PointF(0, 0), Tight).Width; }
+    float T(string s, Face f, float px, Color c, float x, float middle, int align = 0) {     // align: 0 from x, 1 around x, 2 up to x
+        float w = Wide(s, f, px); if (align > 0) x -= align == 1 ? w / 2 : w;
+        using (var b = new SolidBrush(c)) g.DrawString(s, f.At(px), b, x, f.Top(px, middle), Tight); return x + w;
+    }
+    Face For(string s, Face f) { foreach (char c in s) if (c >= 0x250 && c != '\u2026') return sys; return f; }      // a name in another alphabet
+    string Cut(string s, Face f, float px, float most) { if (Wide(s, f, px) <= most) return s; while (s.Length > 1 && Wide(s + "...", f, px) > most) s = s.Substring(0, s.Length - 1); return s + "..."; }
+    void N(string s, Face f, float px, Color c, float x, float middle, float most) { f = For(s, f); T(Cut(s, f, px, most), f, px, c, x, middle); }
+    float Tall(string s, Face f, float px, float w) { return g.MeasureString(s, f.At(px), new SizeF(w, 5000), Wrapped).Height; }
+    float Words(string s, Face f, float px, Color c, float x, float y, float w) { float h = Tall(s, f, px, w); using (var b = new SolidBrush(c)) g.DrawString(s, f.At(px), b, new RectangleF(x, y, w + 2, h + 10), Wrapped); return y + h; }
+    static GraphicsPath Shape(float x, float y, float w, float h, float c) {
+        var p = new GraphicsPath(); if (c <= 0) p.AddRectangle(new RectangleF(x, y, w, h)); else p.AddPolygon(new[] { new PointF(x, y), new PointF(x + w - c, y), new PointF(x + w, y + c), new PointF(x + w, y + h), new PointF(x + c, y + h), new PointF(x, y + h - c) }); return p;
+    }
+    void Box(float x, float y, float w, float h, float c, Color? fill, Color? line, float thick = 1.5f) {
+        using (var p = Shape(x, y, w, h, c)) { if (fill != null) using (var b = new SolidBrush(fill.Value)) g.FillPath(b, p); if (line != null) using (var e = new Pen(line.Value, thick) { LineJoin = LineJoin.Miter }) g.DrawPath(e, p); }
+    }
+    void Rule(float x0, float y0, float x1, float y1, Color c, float thick = 1.5f) { using (var p = new Pen(c, thick)) g.DrawLine(p, x0, y0, x1, y1); }
+    void Dot(float x, float y, Color c) { using (var b = new SolidBrush(c)) g.FillEllipse(b, x - 6, y - 6, 12, 12); }
+    void Slashes(float x, float y) { using (var b = new SolidBrush(Yellow)) for (int i = 0; i < 3; i++) g.FillPolygon(b, new[] { new PointF(x + 13 + i * 15, y), new PointF(x + 23.5f + i * 15, y), new PointF(x + 10.5f + i * 15, y + 30), new PointF(x + i * 15, y + 30) }); }
+    bool Hot(string id) { return hot == id && ask == null; }
+    void Spot_(string id, float x, float y, float w, float h, Action a) { spots.Add(new Spot { Id = id, At = new RectangleF(x, y, w, h), Do = a }); }
+    void Solid(string id, string t, float x, float y, float w, float h, float px, Action a, bool on = true) { Box(x, y, w, h, 12, !on ? Color.FromArgb(118, 92, 22) : Hot(id) ? Bright : Yellow, null); T(t, head, px, Dark, x + w / 2, y + h / 2, 1); if (on) Spot_(id, x, y, w, h, a); }
+    void Hollow(string id, string t, float x, float y, float w, float h, float px, Action a, bool on = true) { Box(x, y, w, h, 12, Hot(id) && on ? Faint : Dark, !on ? Edge : Hot(id) ? Yellow : White, 1.5f); T(t, head, px, on ? White : Grey, x + w / 2, y + h / 2, 1); if (on) Spot_(id, x, y, w, h, a); }
+    void Link(string id, string t, float px, float x, float middle, Action a) { float w = Wide(t, text, px); var c = Hot(id) ? White : Grey; T(t, text, px, c, x, middle); Rule(x, middle + px * .62f, x + w, middle + px * .62f, c, 1); Spot_(id, x - 8, middle - 16, w + 16, 32, a); }
+    void Toggle(string id, bool on, float x, float y, Action a) { Box(x, y, 52, 27, 8, on ? Hot(id) ? Bright : Yellow : Hot(id) ? Grey : Edge, null); using (var b = new SolidBrush(Dark)) g.FillRectangle(b, on ? x + 28 : x + 5, y + 4, 19, 19); Spot_(id, x - 6, y - 6, 64, 39, a); }
+    float Chip(string t, float x, float middle, Color c, Color line) { float w = Wide(t, bold, 14) + 30; Box(x, middle - 14, w, 28, 0, Dark, line, 1.3f); T(t, bold, 14, c, x + 15, middle); return x + w; }
+    void State(string t, float x, float middle, float w, Color c) { Box(x, middle - 14, w, 28, 0, Dark, Color.FromArgb(170, c), 1.3f); T(t, bold, 14, c, x + w / 2, middle, 1); }
+    void Title(string t, float end = 1553) { Slashes(265, 184); float x = T(t, head, 42, White, 325, 199); if (end > x + 40) Rule(x + 32, 199, end, 199, Edge, 2); }
+    void Tab(string id, string t, float x, float y, float w, float h, bool on, Action a) { Box(x, y, w, h, 10, on ? Yellow : Hot(id) ? Faint : Panel_, on ? (Color?)null : Edge); T(t, head, 15, on ? Dark : White, x + w / 2, y + h / 2, 1); Spot_(id, x, y, w, h, a); }
+    void Bar(string id, float x, float y, float h, float total, float view) {      // a scroll bar, and how far one can go
+        longest[id] = Math.Max(0, total - view); scroll[id] = Math.Min(Off(id), longest[id]); if (total <= view) return;
+        float k = Math.Max(60, h * view / total); bool on = pulling == id || Hot("bar " + id); Box(x, y, 15, h, 0, Panel_, Edge, 1); Box(x, y + (h - k) * scroll[id] / longest[id], 15, k, 0, on ? Bright : Yellow, null);
+        spots.Add(new Spot { Id = "bar " + id, At = new RectangleF(x - 4, y, 23, h), Bar = id, Knob = k });
+    }
+    string pulling = ""; float pullTop, pullRoom, pullAt;       // the bar in hand: its top, how far its knob can go, where the hand holds it
+    void Pull(float y) { float most; if (!longest.TryGetValue(pulling, out most) || pullRoom <= 0) return; scroll[pulling] = Math.Max(0, Math.Min(most, (y - pullAt - pullTop) / pullRoom * most)); Invalidate(); }
+    float Off(string id) { float v; return scroll.TryGetValue(id, out v) ? v : 0; }
+    void Keep(int from, RectangleF inside) { for (int i = spots.Count - 1; i >= from; i--) { var r = RectangleF.Intersect(spots[i].At, inside); if (r.IsEmpty) spots.RemoveAt(i); else spots[i].At = r; } }     // nothing to click outside of a list
+
+    protected override void OnPaint(PaintEventArgs e) {
+        g = e.Graphics; scale = Math.Min(ClientSize.Width / W, ClientSize.Height / H); if (scale <= 0) return; ox = (ClientSize.Width - W * scale) / 2; oy = (ClientSize.Height - H * scale) / 2;
+        g.Clear(Dark); g.TranslateTransform(ox, oy); g.ScaleTransform(scale, scale); g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = TextRenderingHint.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+        spots.Clear(); Frame();
+        if (page == "mods") ModsPage(); else if (page == "live") LivePage(); else if (page == "game") GamePage(); else if (page == "rules") RulesPage(); else if (page == "settings") SettingsPage(); else if (page == "vehicles") VehiclesPage(); else if (page == "pick") PickPage(); else if (page == "options") OptionsPage(); else HelpPage();
+        Foot(); if (ask != null) Asking();
+        if (IsHandleCreated) BeginInvoke((Action)PlaceBox);
+        g.ResetTransform(); using (var p = new Pen(Edge)) g.DrawRectangle(p, 0, 0, ClientSize.Width - 1, ClientSize.Height - 1);
+    }
+    void Go(string p) { page = p; find = ""; box.Text = ""; scroll[p] = 0; catching = keyNote = ""; draft = p == "settings" ? new Dictionary<string, string>(Core.Set) : null; if (p == "settings") draft["game"] = Core.Game; if (p == "rules") limits = Core.Limits(); if (p == "vehicles" || p == "rules") try { white = Core.Whitelist(); } catch { } if (p == "pick") { choice = Core.ForQ(); from = "ALL"; } if (p == "pick" || p == "vehicles" || p == "rules") Scan(); Look(true); }
+    void Frame() {
+        g.DrawImage(Pic("header"), 790, -24, 402, 175); g.DrawImage(Pic("logo"), 25, 17.5f, 348, 116);
+        spots.Add(new Spot { Id = "drag", At = new RectangleF(0, 0, W, 152), Drag = true });
+        // window buttons
+        for (int i = 0; i < 3; i++) { string id = new[] { "min", "max", "close" }[i]; float x = 1434 + i * 50, cx = x + 25; Box(x, 0, 50, 41, 0, Hot(id) ? id == "close" ? Red : Faint : Dark, Edge, 1.3f); var c = Hot(id) ? White : Grey; if (i == 0) Rule(cx - 6, 21, cx + 6, 21, c, 1.8f); else if (i == 1) using (var p = new Pen(c, 1.8f)) g.DrawRectangle(p, cx - 5.5f, 15, 11, 11); else { Rule(cx - 5, 16, cx + 5, 26, c, 1.8f); Rule(cx + 5, 16, cx - 5, 26, c, 1.8f); } Spot_(id, x, 0, 50, 41, i == 0 ? (Action)(() => WindowState = FormWindowState.Minimized) : i == 1 ? (Action)Max : Close); }
+        // is the game there
+        Dot(414, 76, Core.Game == "" ? Red : running ? Yellow : Green); T(Core.Game == "" ? "Dirt Town not found" : running ? "Dirt Town is running" : "Dirt Town found", bold, 18, White, 431, 76);
+        if (eightKnown) { Dot(414, 106, eight ? Green : Red); T(eight ? "8 player mod is open" : "8 player mod is closed", text, 17, White, 431, 106); }      // only for those who have it
+        if (locked) { float lx = eightKnown ? 640 : 431, ly = eightKnown ? 60 : 98; Box(lx, ly, 190, 32, 8, Hot("locked") ? White : Red, null); Icon_("lock", lx + 22, ly + 16, 18, Dark); T("LOCKDOWN ON", head, 15, Dark, lx + 105, ly + 16, 1); Spot_("locked", lx, ly, 190, 32, () => Go("game")); }
+        if (Core.Beta) { Box(1186, 88, 78, 32, 8, Yellow, null); T("BETA", head, 16, Dark, 1225, 104, 1); }
+        Solid("check", "CHECK FOR UPDATES", 1278, 81, 278, 47, 17, CheckAll, !busy);
+        // the side
+        using (var b = new SolidBrush(Panel_)) g.FillRectangle(b, 0, 153, 239, 791); Rule(0, 152, W, 152, Edge, 2); Rule(239, 153, 239, 944, Edge, 2);
+        Nav("mods", "Mods", 211); Nav("game", "Your Game", 282); Nav("live", "Live List", 353); Nav("settings", "Settings", 424); Nav("help", "Help", 495);
+        Rule(26, 544, 214, 544, Edge); Out("github", "GitHub", 576, Core.GitHub); Out("discord", "Discord", 629, Core.Discord);
+    }
+    void Foot() { using (var b = new SolidBrush(Dark)) g.FillRectangle(b, 0, 944, W, 48); Rule(0, 944, W, 944, Edge); T("Made by razzerspark", text, 16, Grey, W / 2, 969, 1); T("v" + Core.Version + (Core.Beta ? " BETA" : ""), bold, 15, Core.Beta ? Yellow : Grey, 1553, 969, 2); }
+    void Nav(string id, string t, float y) {
+        bool on = page == id || id == "mods" && (page == "vehicles" || page == "pick" || page == "options") || id == "game" && page == "rules"; if (on || Hot("nav " + id)) Box(15, y - 31, 209, 62, 0, on ? Yellow : Faint, null); if (on || Hot("nav " + id)) using (var b = new SolidBrush(Panel_)) g.FillPolygon(b, new[] { new PointF(207, y - 32), new PointF(225, y - 32), new PointF(225, y - 14) });
+        var c = on ? Dark : White; Icon_("nav_" + id, 44, y, 28, c); T(t, bold, 19.5f, c, 73, y); Spot_("nav " + id, 15, y - 31, 209, 62, () => Go(id));
+    }
+    void Out(string id, string t, float y, string to) { var c = Hot(id) ? Yellow : White; Icon_("nav_" + id, 43, y, 27, c); T(t, text, 18, c, 73, y); Icon_("out", 203, y - 1, 17, Hot(id) ? Yellow : Grey); Spot_(id, 15, y - 26, 209, 52, () => Safe(() => Core.Open(to))); }
+
+    // ---- Mods
+    void ModsPage() {
+        Title("MODS"); var l = Core.Book.Mods; const float top = 236, view = 400, step = 206; float all = (l.Count + 1) / 2 * step - 13;
+        var old = g.Clip; var inside = new RectangleF(262, top, 1296, view); g.SetClip(inside); int before = spots.Count;
+        for (int i = 0; i < l.Count; i++) { float y = top + 1 + i / 2 * step - Off("mods"); if (y > top + view || y + step < top) continue; Card(l[i], i % 2 == 0 ? 267 : 920, y); }
+        if (l.Count % 2 == 1) { float y = top + 1 + l.Count / 2 * step - Off("mods"); using (var q = Shape(920, y, 633, 191, 16)) using (var e = new Pen(Edge, 2) { DashStyle = DashStyle.Dash }) g.DrawPath(e, q); T("MORE MODS ON THE WAY", head, 22, Grey, 1236, y + 80, 1); T("They show up here by themselves.", text, 17, Grey, 1236, y + 112, 1); }
+        Keep(before, inside); g.Clip = old; Bar("mods", 1562, top, view, all, view);
+        // somebody else's mod
+        Box(267, 651, 1286, 148, 18, Panel_, Yellow, 2); using (var b = new SolidBrush(Yellow)) g.FillPolygon(b, new[] { new PointF(267, 651), new PointF(547, 651), new PointF(527, 682), new PointF(267, 682) }); T("COMMUNITY SPOTLIGHT", head, 15, Dark, 286, 667);
+        T("Dirt Town More Players", bold, 25, White, 288, 708); T("Lets the host allow up to 8 players.", text, 17, White, 288, 738); T("Created by PSYCHO. Separate mod, installed on its own.", text, 15.5f, Grey, 288, 765);
+        if (eightKnown) {                                 // it is on this PC: open it from here
+            State(eight ? "Open" : "Closed", 288 + Wide("Dirt Town More Players", bold, 25) + 18, 708, 92, eight ? Green : Red);
+            Link("psycho page", "His page", 15.5f, 902, 750, () => Safe(() => Core.Open(Core.PsychoPage))); Hollow("psycho find", "CHANGE", 1010, 727, 138, 46, 16, FindPsycho); Solid("psycho open", eight ? "IT IS OPEN" : "OPEN 8 PLAYER MOD", 1160, 727, 372, 46, 16, () => Safe(() => { Core.OpenPsycho(); Say("Opening the 8 player mod"); }), !eight);
+        } else { Hollow("psycho find", "I HAVE IT", 975, 727, 160, 46, 16, FindPsycho); Hollow("psycho page", "VIEW ON GITHUB", 1148, 727, 223, 46, 16, () => Safe(() => Core.Open(Core.PsychoPage))); Solid("psycho get", "DOWNLOAD", 1384, 727, 148, 46, 16, () => Safe(() => Core.Open(Core.PsychoDownload))); }
+        // the bottom
+        Rule(267, 820, 1553, 820, Edge); bool wait = status.StartsWith("Restart") || status.StartsWith("The mods did not") || status.Contains("update") || status.Contains("changed"); Dot(294, 854, Core.Game == "" ? Red : busy || wait ? Orange : Green); T(Cut(status, bold, 18, 740), bold, 18, White, 310, 854);
+        Box(287, 875, 787, 13, 0, Panel_, Edge, 1.3f); if (progress > 0) { float w = Math.Max(12, 781 * progress / 100f); using (var b = new SolidBrush(Yellow)) g.FillPolygon(b, new[] { new PointF(290, 878), new PointF(290 + w, 878), new PointF(290 + w - 5, 885), new PointF(290, 885) }); }
+        bool can = !busy && Core.Game != ""; Box(1103, 837, 450, 72, 18, !can ? Color.FromArgb(118, 92, 22) : Hot("launch") ? Bright : Yellow, White, 2); using (var b = new SolidBrush(Dark)) g.FillPolygon(b, new[] { new PointF(1133, 859), new PointF(1151, 873), new PointF(1133, 887) }); T("LAUNCH DIRT TOWN", head, 27, Dark, 1340, 873, 1);
+        if (can) Spot_("launch", 1103, 837, 450, 72, () => Safe(() => { if (running) throw new Oops("Dirt Town is already running."); Core.Open("steam://rungameid/5275590"); }));
+    }
+    void FindPsycho() {                                   // where PSYCHO's app is on this PC
+        using (var f = new OpenFileDialog { Title = "Show me DirtTownMorePlayers.exe", Filter = "Dirt Town More Players|DirtTownMorePlayers*.exe", CheckFileExists = true }) {
+            try { if (Core.HasPsycho) f.InitialDirectory = Path.GetDirectoryName(Core.Set["psycho"]); } catch { }
+            if (f.ShowDialog(this) != DialogResult.OK) return; string got = f.FileName; Safe(() => { if (!Core.IsPsycho(got)) throw new Oops("That is not the 8 player app. Unzip his download first, then pick DirtTownMorePlayers.exe."); Core.Set["psycho"] = got; Core.SaveSettings(); if (draft != null) draft["psycho"] = got; Look(true); });
+        }
+    }
+    void Card(Mod m, float x, float y) {
+        const float w = 633, h = 191; Box(x, y, w, h, 16, Panel_, Edge); var v = Core.Installed(m.Id); bool have = v != "", old = Core.Outdated(m), fits = Core.Game == "" || Core.Fits(m), pick = m.Pick != "" && have;
+        Box(x + 20, y + 21, 70, 70, 10, Dark, Edge); var i = Pic(pick ? "stock_" + qNow.ToLowerInvariant() : m.Icon) ?? Pic(m.Icon); if (i == null && m.IconPng != "") try { if (!pics.TryGetValue("mod " + m.Id, out i)) pics["mod " + m.Id] = i = Image.FromStream(new MemoryStream(Convert.FromBase64String(m.IconPng))); } catch { }
+        i = i ?? Pic("nav_mods"); Pic(i, x + 55, y + 56, Math.Min(54f / i.Width, 42f / i.Height), have ? Yellow : Grey);
+        N(m.Name, bold, 24, White, x + 108, y + 33, 430); N(m.Line, text, 17, White, x + 108, y + 65, 505);
+        string was = have ? "" : Core.Before(m); float e = Chip("v" + (have ? v : was != "" ? was : m.Version), x + 108, y + 97, White, Edge) + 9;
+        if (!fits) Chip(have ? "Waiting for an update" : "Not ready for this game version", e, y + 97, Red, RedLine);
+        else if (old) Chip("Update available", e, y + 97, Orange, OrangeLine); else if (have && now_.Refused(m)) Chip("Not working with this game", e, y + 97, Red, RedLine); else if (have && running && !now_.Starting && !now_.Loaded(m)) Chip("Restart the game", e, y + 97, Orange, OrangeLine); else if (have) Chip(running ? "Running" : "Installed", e, y + 97, Green, GreenLine); else Chip("Not installed", e, y + 97, Grey, Edge);
+        if (have && m.Switch != "") { bool on = Core.On(Core.GetIni(m.Id, m.Switch) ?? "true"); Toggle("on " + m.Id, on, x + 561, y + 22, () => Safe(() => { Core.PutIni(m.Id, m.Switch, on ? "false" : "true"); Look(true); })); }
+        Rule(x + 20, y + 128, x + w - 20, y + 128, Edge); float b = y + 140, r = x + w - 20; const float bw = 152;
+        if (!have) { if (fits) Solid("get " + m.Id, was != "" ? "UPDATE" : "INSTALL", r - bw, b, bw, 38, 16, () => Do(new[] { m }), !busy); return; }
+        Link("rm " + m.Id, "Remove", 15.5f, x + 20, b + 19, () => { if (busy) return; Ask("Remove " + m.Name + "?", "Your settings and lists are kept, in case you install it again.", "REMOVE", () => Run("Removing " + m.Name, say => Core.Remove(m), null)); });
+        bool up = old && fits; if (up) { Solid("up " + m.Id, "UPDATE", r - bw, b, bw, 38, 16, () => Do(new[] { m }), !busy); r -= bw + 12; }
+        if (m.Button == "vehicles") Hollow("open " + m.Id, "VEHICLES", r - bw, b, bw, 38, 16, () => Go("vehicles")); else if (m.Button == "log") Hollow("open " + m.Id, "OPEN LOG", r - bw, b, bw, 38, 16, OpenLog); else if (m.Button == "game") Hollow("open " + m.Id, "OPEN", r - bw, b, bw, 38, 16, () => Go("game"));
+        if (pick) {
+            var q = qList.FirstOrDefault(z => string.Equals(z.Id, qNow, StringComparison.OrdinalIgnoreCase) || string.Equals(z.Name, qNow, StringComparison.OrdinalIgnoreCase)); string id = "pick " + m.Id; float px = x + 125, pw = r - px;
+            Box(px, b, pw, 38, 0, Hot(id) ? Faint : Dark, Hot(id) ? Yellow : Edge); N(q == null ? qNow == "" || qNow == "none" ? "Choose a vehicle" : qNow : q.Name, bold, 16, White, px + 14, b + 19, pw - 50); using (var p = new Pen(White, 2)) g.DrawLines(p, new[] { new PointF(r - 23, b + 17), new PointF(r - 18, b + 22), new PointF(r - 13, b + 17) });
+            Spot_(id, px, b, pw, 38, () => Go("pick"));
+        }
+    }
+
+    // ---- Q Vehicle: every vehicle of this player's game and mods, to click
+    List<Core.Vehicle> choice = new List<Core.Vehicle>(); string find = "", from = "ALL", typing = "";
+    static bool Has(Core.Vehicle v, string s) { foreach (var w in s.Split(' ')) if (w != "" && (v.Name + " " + v.From + " " + v.Id).IndexOf(w, StringComparison.CurrentCultureIgnoreCase) < 0) return false; return true; }
+    void SearchBox(float x, float y, float w) {
+        Spot_("search", x, y, w - 40, 46, () => box.Focus()); Box(x, y, w, 46, 0, Dark, find != "" ? Yellow : Edge, 2); Icon_("search", x + 25, y + 23, 21, Grey); boxAt = new RectangleF(x + 45, y + 7, w - 90, 32);
+        if (find != "") { var c = Hot("clear") ? White : Grey; Rule(x + w - 28, y + 17, x + w - 16, y + 29, c, 2.2f); Rule(x + w - 16, y + 17, x + w - 28, y + 29, c, 2.2f); Spot_("clear", x + w - 40, y, 40, 46, () => { box.Text = ""; box.Focus(); }); }
+    }
+    // the place to type in: Windows' own text box, laid over the drawn one
+    readonly TextBox box = new TextBox { BorderStyle = BorderStyle.None, Visible = false, MaxLength = 40, TabStop = false }; RectangleF boxAt;
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr SendMessage(IntPtr h, int m, IntPtr w, string l);
+    void MakeBox() {
+        box.BackColor = Dark; box.ForeColor = White; Controls.Add(box);
+        box.TextChanged += (a, b) => { if (find == box.Text) return; find = box.Text; scroll[page] = 0; Invalidate(); };
+        box.HandleCreated += (a, b) => { try { SendMessage(box.Handle, 0x1501, (IntPtr)1, "Type to search"); } catch { } };
+        box.MouseWheel += (a, b) => { var h = b as HandledMouseEventArgs; if (h != null) h.Handled = true; OnMouseWheel(new MouseEventArgs(b.Button, b.Clicks, box.Left + b.X, box.Top + b.Y, b.Delta)); };
+    }
+    float boxPx;
+    void PlaceBox() {
+        bool show = (page == "pick" || page == "vehicles" || page == "rules") && ask == null && boxAt.Width > 0;
+        if (show) {
+            float px = Math.Max(8, 17.5f * scale); if (Math.Abs(px - boxPx) > .3f) { boxPx = px; box.Font = new Font(sys.Family, px, FontStyle.Regular, GraphicsUnit.Pixel); }
+            int w = (int)(boxAt.Width * scale), y = (int)(oy + (boxAt.Y + boxAt.Height / 2) * scale - box.Height / 2f); var at = new Rectangle((int)(ox + boxAt.X * scale), y, w, box.Height); if (box.Bounds != at) box.Bounds = at;
+        }
+        if (show != box.Visible) { box.Visible = show; if (show) box.Focus(); else { ActiveControl = null; Focus(); } }
+    }
+    protected override void OnKeyPress(KeyPressEventArgs e) {     // typed without clicking the box first
+        if (!box.Visible || box.Focused || char.IsControl(e.KeyChar)) return;
+        box.Focus(); box.AppendText(e.KeyChar.ToString()); e.Handled = true;
+    }
+    // photos: read and made small beside the window's own work
+    readonly Dictionary<string, Bitmap> photos = new Dictionary<string, Bitmap>(); readonly Queue<string> photoAge = new Queue<string>();
+    Bitmap Photo(string path) {
+        Bitmap b; if (path == null) return null; if (photos.TryGetValue(path, out b)) return b; photos[path] = null;
+        ThreadPool.QueueUserWorkItem(o => { Bitmap s = null; try { using (var i = Image.FromStream(new MemoryStream(File.ReadAllBytes(path)))) { s = new Bitmap(480, 270, PixelFormat.Format32bppPArgb); using (var q = Graphics.FromImage(s)) { q.InterpolationMode = InterpolationMode.HighQualityBilinear; float k = Math.Max(480f / i.Width, 270f / i.Height); q.DrawImage(i, 240 - i.Width * k / 2, 135 - i.Height * k / 2, i.Width * k, i.Height * k); } } } catch { }
+            try { BeginInvoke((Action)(() => { photos[path] = s; photoAge.Enqueue(path); while (photoAge.Count > 150) { var x = photoAge.Dequeue(); if (photos[x] != null) photos[x].Dispose(); photos.Remove(x); } Invalidate(); })); } catch { } });
+        return null;
+    }
+    void Scan() { typing = "Reading your mods..."; ThreadPool.QueueUserWorkItem(o => { try { Core.ScanMods(); } catch { } try { BeginInvoke((Action)(() => { typing = ""; if (page == "pick") choice = Core.ForQ(); if (page == "vehicles" || page == "rules") Safe(() => white = Core.Whitelist()); Invalidate(); })); } catch { } }); }
+    void PickPage() {
+        Title("Q VEHICLE", 0); SearchBox(622, 175, 290); float tx = 922; foreach (var t in new[] { "ALL", "MODS", "GAME" }) { string t1 = t; float w = t == "ALL" ? 80 : 92; Tab("from " + t, t, tx, 175, w, 46, from == t, () => { from = t1; scroll["pick"] = 0; Invalidate(); }); tx += w + 8; }
+        Hollow("q options", "OPTIONS", 1214, 175, 164, 46, 16, () => Go("options")); Hollow("pick back", "BACK", 1390, 175, 163, 46, 16, () => Go("mods"));
+        var l = choice.Where(v => (from == "ALL" || v.Modded == (from == "MODS")) && Has(v, find)).OrderByDescending(v => v.Modded).ToList(); var now = choice.FirstOrDefault(v => string.Equals(v.Id, qNow, StringComparison.OrdinalIgnoreCase) || string.Equals(v.Name, qNow, StringComparison.OrdinalIgnoreCase));
+        float e = T("Q brings:", bold, 19, White, 267, 248) + 16; N(now == null ? "nothing picked yet" : now.Name, bold, 19, Yellow, e, 248, 700); T(typing != "" ? typing : l.Count == 1 ? "1 vehicle" : l.Count + " vehicles", text, 17, Grey, 1519, 249, 2);
+        const float top = 275, view = 669, cw = 303, ch = 282; var inside = new RectangleF(262, top, 1262, view); Bar("pick", 1538, 278, 649, (l.Count + 3) / 4 * ch + 6, view); var old = g.Clip; int before = spots.Count; g.SetClip(inside);
+        if (l.Count == 0 && typing == "") T(find != "" ? "Nothing matches your search." : "No vehicle mods found. Get some from the Workshop, on the game's MODS page.", text, 18, Grey, 267, 300);
+        for (int i = 0; i < l.Count; i++) {
+            float x = 267 + i % 4 * 316, y = top + 3 + i / 4 * ch - Off("pick"); if (y + ch < top || y > top + view) continue; var v = l[i]; string id = "q " + v.Id; bool on = v == now;
+            Box(x, y, cw, 265, 16, Hot(id) ? Faint : Panel_, on || Hot(id) ? Yellow : Edge, on ? 4 : 1.5f); var pic = Photo(v.Picture);
+            using (var q = Shape(x + 11, y + 11, cw - 22, 183, 10)) {
+                using (var b = new SolidBrush(Dark)) g.FillPath(b, q);
+                if (pic != null) { var c = g.Clip; g.SetClip(q, CombineMode.Intersect); g.DrawImage(pic, new RectangleF(x + 11, y + 11, cw - 22, 183), new RectangleF(32, 0, 415, 270), GraphicsUnit.Pixel); g.Clip = c; }
+                else { var own = v.Modded ? null : Pic("stock_" + v.Id); Pic(own ?? Pic("truck"), x + cw / 2, y + 102, own == null ? .9f : .82f, own == null ? Grey : White); }
+                using (var p = new Pen(Edge, 1.5f)) g.DrawPath(p, q);
+            }
+            if (on) { using (var b = new SolidBrush(Yellow)) g.FillPolygon(b, new[] { new PointF(x + 194, y), new PointF(x + cw - 16, y), new PointF(x + cw, y + 16), new PointF(x + cw, y + 37), new PointF(x + 183, y + 37) }); T("Q KEY", head, 15, Dark, x + 244, y + 20, 1); }
+            N(v.Name, bold, 19, White, x + 18, y + 217, cw - 34); N(!v.Modded ? "Dirt Town" : v.From == "" ? "From a mod" : v.From, text, 15.5f, Grey, x + 18, y + 243, cw - 34);
+            Spot_(id, x, y, cw, 265, () => Safe(() => { Core.PutIni("zz_q_vehicle", "q vehicle", v.Id); Look(true); }));
+        }
+        Keep(before, inside); g.Clip = old;
+    }
+
+    // ---- how Q works: written at once, the mod reads it while the game runs
+    static readonly string[][] QHow = {                   // setting, title, what it does, normal, unit, the steps ("" = a switch)
+        new[] { "automatic entry", "Get in automatically", "Q puts the player in the driver's seat. Off: the vehicle is only put beside them.", "true", "", "" },
+        new[] { "one each", "One vehicle per player", "A new one sends their last one back. One with somebody in it is never taken.", "true", "", "" },
+        new[] { "match player direction", "Face the way the player does", "Off: it may also stand crosswise, where there is only room for that.", "true", "", "" },
+        new[] { "q cooldown seconds", "Wait between presses", "How long each player waits before Q brings another one.", "5", "seconds", "0 3 5 10 15 30 60 120" },
+        new[] { "q distance", "Nearest distance", "How close it may be put. A bigger vehicle is put as far away as its size needs.", "3", "metres", "1 2 3 4 5 8 12 20 30" },
+        new[] { "q search radius", "How far to look", "How much further out to look for clear, flat, dry ground.", "12", "metres", "4 8 12 16 20 30 45 60" } };
+    void OptionsPage() {
+        const string id = "zz_q_vehicle"; Title("Q OPTIONS", 1370); Hollow("options back", "BACK", 1390, 175, 163, 46, 16, () => Go("pick")); string v = Core.Installed(id); bool old = v != "" && Core.Compare(v, "3.2") < 0;
+        T(old ? "These need Q Vehicle 3.2. Update it on the Mods page first." : "For everybody in the game you host. A change counts within two seconds.", text, 18, old ? Orange : White, 267, 251);
+        Box(267, 279, 1286, 540, 16, Panel_, Edge);
+        for (int i = 0; i < QHow.Length; i++) {
+            var o = QHow[i]; float y = 325 + i * 89; string s = Core.GetIni(id, o[0]) ?? o[3]; T(o[1], bold, 20, White, 290, y - 12); T(o[2], text, 17, Grey, 290, y + 17); if (i > 0) Rule(290, y - 45, 1530, y - 45, Edge);
+            if (o[5] == "") { bool on = Core.On(s); Toggle("how " + i, on, 1478, y - 13, () => Put_(o[0], on ? "false" : "true")); continue; }
+            int n; if (!int.TryParse(s, out n)) n = int.Parse(o[3]); var steps = o[5].Split(' ').Select(int.Parse).ToArray(); int less = steps.LastOrDefault(z => z < n), more = steps.FirstOrDefault(z => z > n); bool any = steps.Any(z => z < n);
+            Step("less " + i, false, 1270, y, any, () => Put_(o[0], less.ToString())); Box(1318, y - 20, 164, 40, 0, Dark, Edge); T(n + " " + (n == 1 ? o[4].TrimEnd('s') : o[4]), bold, 17, White, 1400, y, 1); Step("more " + i, true, 1490, y, more != 0, () => Put_(o[0], more.ToString()));
+        }
+        Hollow("how reset", "RESET TO DEFAULTS", 1310, 845, 243, 46, 16, () => Safe(() => { foreach (var o in QHow) Core.PutIni(id, o[0], o[3]); Look(true); }));
+        T("Always on: it only goes on clear, flat, dry ground. With no room, the player is told so and nothing is spawned.", text, 17, Grey, 267, 868);
+    }
+    void Put_(string name, string value) { Safe(() => { Core.PutIni("zz_q_vehicle", name, value); Look(true); }); }
+    void Step(string id, bool plus, float x, float y, bool on, Action a) { Box(x, y - 20, 40, 40, 8, Hot(id) && on ? Faint : Dark, !on ? Edge : Hot(id) ? Yellow : White); var c = on ? White : Edge; Rule(x + 13, y, x + 27, y, c, 2.4f); if (plus) Rule(x + 20, y - 7, x + 20, y + 7, c, 2.4f); if (on) Spot_(id, x, y - 20, 40, 40, a); }
+    void OpenLog() { Safe(() => { if (!File.Exists(Core.LogFile)) throw new Oops("There is no log yet. It begins the first time somebody is blocked."); Core.Open(Core.LogFile); }); }
+
+    // ---- Vehicles (the whitelist)
+    void VehiclesPage() {
+        Title("VEHICLES", 0); SearchBox(640, 175, 332); Hollow("white all", "ALLOW ALL", 986, 175, 175, 46, 16, () => White_(true)); Hollow("white none", "BLOCK ALL", 1174, 175, 175, 46, 16, () => White_(false)); Hollow("white back", "BACK", 1362, 175, 191, 46, 16, () => Go("mods"));
+        T(find != "" ? "ALLOW ALL and BLOCK ALL change only what your search shows." : "Click a vehicle to allow or block it. It counts within two seconds, even while you host.", text, 18, White, 267, 252);
+        T(white.Count(v => v.Allowed) + " allowed, " + white.Count(v => !v.Allowed) + " blocked", bold, 18, Yellow, 1553, 252, 2);
+        const float top = 281, view = 663, step = 88; var old = g.Clip; var inside = new RectangleF(262, top, 1262, view);
+        var l = white.Where(v => Has(v, find)).ToList(); Bar("vehicles", 1538, 285, 642, (l.Count + 2) / 3 * step + 6, view); int before = spots.Count; g.SetClip(inside);
+        if (l.Count == 0) T("Nothing matches your search.", text, 18, Grey, 267, 306);
+        for (int i = 0; i < l.Count; i++) {
+            float x = 267 + i % 3 * 422, y = top + 4 + i / 3 * step - Off("vehicles"); if (y + step < top || y > top + view) continue; var v = l[i]; string id = "v " + v.Id; const float w = 408, h = 74;
+            Box(x, y, w, h, 12, Hot(id) ? Faint : Panel_, Hot(id) ? Yellow : Edge); Box(x + 18, y + 17, 40, 40, 6, v.Allowed ? Yellow : Red, null);
+            using (var p = new Pen(Dark, 2.6f)) if (v.Allowed) g.DrawLines(p, new[] { new PointF(x + 29, y + 37), new PointF(x + 35, y + 44), new PointF(x + 48, y + 31) }); else { g.DrawLine(p, x + 31, y + 30, x + 45, y + 44); g.DrawLine(p, x + 45, y + 30, x + 31, y + 44); }
+            N(v.Name, bold, 18.5f, v.Allowed ? White : Grey, x + 75, y + 37, v.Allowed ? 316 : 230); if (!v.Allowed) T("Blocked", bold, 15.5f, Red, x + w - 20, y + 37, 2);
+            Spot_(id, x, y, w, h, () => Safe(() => { v.Allowed = !v.Allowed; Core.SaveWhitelist(white); Look(true); }));
+        }
+        Keep(before, inside); g.Clip = old;
+    }
+    void White_(bool on) { Safe(() => { foreach (var v in white.Where(z => Has(z, find))) v.Allowed = on; Core.SaveWhitelist(white); Look(true); }); }
+
+    // ---- Your Game: who and what is in the game you host, and the lockdown
+    static string For_(int s) { return s < 60 ? s + " s" : s < 3600 ? s / 60 + " min" : s / 3600 + " h " + s / 60 % 60 + " min"; }
+    void GamePage() {
+        var m = Core.Find("host_tools"); bool have = Core.Installed("host_tools") != "", works = have && m != null && now_.Loaded(m) && !now_.Refused(m); var l = game;
+        Title("YOUR GAME", have ? 1130 : 1553);
+        string say = !have ? "Install Host Tools to see who and what is in the game you host." : !running ? "Start Dirt Town and host a game." : !works ? now_.Starting ? "Dirt Town is starting." : now_.Refused(m) ? "Host Tools does not work with this version of Dirt Town yet." : "Restart Dirt Town, so that it loads Host Tools." : l == null ? "Waiting for a site. Load a map or host a game." : l.State == "guest" ? "You are in somebody else's game. This only works in a game you host." : l.State == "alone" ? "You are playing on your own." : "Live. You have hosted for " + For_(l.Seconds) + ".";
+        bool live = works && l != null && l.State != "guest"; Dot(275, 253, live ? Green : running && have ? Orange : Grey); T(say, text, 18, White, 291, 253);
+        if (!have) { if (m != null) Solid("get host_tools", "INSTALL HOST TOOLS", 267, 285, 260, 46, 16, () => Do(new[] { m }), !busy); return; }
+        // the lockdown
+        bool hot = Hot("lockdown"); Box(1160, 172, 393, 107, 16, locked ? hot ? Color.FromArgb(255, 118, 92) : Red : hot ? Faint : Panel_, locked ? White : Red, 2.4f); var c = locked ? Dark : White; Icon_("lock", 1200, 212, 32, locked ? Dark : Red);
+        T(locked ? "LOCKDOWN ON" : "LOCKDOWN", head, 25, c, 1232, 212); T(locked ? "Click to let everybody spawn again" : "Click to let only you spawn vehicles", text, 16.5f, c, 1184, 251); Spot_("lockdown", 1160, 172, 393, 107, () => Safe(() => { Core.Locked = !locked; Look(true); }));
+        Hollow("rules", "LIMITS AND RULES", 1300, 297, 253, 46, 16, () => Go("rules"));
+        if (!live) return;
+        int np = l.Players.Count, nv = l.Machines.Count; Tab("tab players", np == 1 ? "1 PLAYER" : np + " PLAYERS", 267, 297, 190, 46, !fleet, () => { fleet = false; scroll["game"] = 0; Look(true); }); Tab("tab fleet", nv == 1 ? "1 VEHICLE" : nv + " VEHICLES", 465, 297, 190, 46, fleet, () => { fleet = true; scroll["game"] = 0; Look(true); });
+        Box(267, 355, 1286, 565, 16, Panel_, Edge); const float top = 410, view = 498, row = 56; int n = fleet ? nv : np;
+        string[] heads = fleet ? new[] { "Vehicle", "Owner", "Driver", "Status", "Out for", "Can it go back?", "" } : new[] { "Player", "In your game", "Driving", "Vehicles owned", "Steam account" }; float[] at = fleet ? new[] { 288f, 530, 700, 870, 985, 1085, 1385 } : new[] { 288f, 600, 790, 1090, 1290 };
+        for (int i = 0; i < heads.Length; i++) T(heads[i], bold, 16, Grey, at[i], 385); Rule(288, 408, 1531, 408, Edge);
+        Func<int, string> name = p => { if (p < 0) return "Nobody"; var q = l.Players.FirstOrDefault(z => z.Place == p); return q != null ? q.Name : p == 0 ? "You" : "Player " + p; };
+        if (n == 0) T(fleet ? "No vehicles yet." : "Nobody yet. You are playing on your own.", text, 17, Grey, 288, 436);
+        var keep = Core.Kept(l); var old = g.Clip; var inside = new RectangleF(270, top, 1262, view); int before = spots.Count; g.SetClip(inside);
+        for (int i = 0; i < n; i++) {
+            float y = top + row / 2 + i * row - Off("game"); if (y < top - row || y > top + view + row) continue; Rule(288, y + row / 2, 1531, y + row / 2, Edge);
+            if (fleet) {
+                var v = l.Machines[i]; N(v.Name, bold, 17.5f, White, at[0], y, 230); N(name(v.Owner), text, 17, v.Owner < 0 ? Grey : White, at[1], y, 160); N(v.Driver < 0 ? "-" : name(v.Driver), text, 17, v.Driver < 0 ? Grey : White, at[2], y, 160);
+                T(v.State == "used" ? "In use" : v.State == "moving" ? "Moving" : "Idle " + For_(v.Idle), bold, 16, v.State == "used" ? Green : v.State == "moving" ? Orange : White, at[3], y); T(For_(v.Out), text, 17, White, at[4], y); N(v.Stays == "" ? "Yes" : "No, " + v.Stays, text, 16.5f, v.Stays == "" ? White : Grey, at[5], y, 290);
+                bool mine = v.Owner == 0 && Core.On(Core.GetIni("host_tools", "protect my vehicles") ?? "false"), kept = mine || keep.Contains(v.Serial); string id = "keep " + v.Serial; Box(at[6], y - 18, 136, 36, 8, kept ? Yellow : Hot(id) ? Faint : Dark, kept ? (Color?)null : Hot(id) ? Yellow : Edge); T(kept ? "PROTECTED" : "PROTECT", head, 14, kept ? Dark : White, at[6] + 68, y, 1);
+                if (!mine) Spot_(id, at[6], y - 18, 136, 36, () => Safe(() => { Core.Keep(l, v.Serial, !kept); Look(true); }));
+            } else {
+                var p = l.Players[i]; var d = l.Machines.FirstOrDefault(z => z.Driver == p.Place); N(p.Name, bold, 18, White, at[0], y, 290); T(p.Place == 0 ? "Host" : For_(p.Here), text, 17, p.Place == 0 ? Yellow : White, at[1], y); N(d == null ? "On foot" : d.Name, text, 17, d == null ? Grey : White, at[2], y, 285); T(l.Machines.Count(z => z.Owner == p.Place).ToString(), text, 17, White, at[3], y);
+                if (p.Place == 0) T("You", text, 17, Grey, at[4], y); else if (p.Steam == "") T("Not known", text, 17, Grey, at[4], y); else { string s = p.Steam; Link("steam " + s, "Open Steam profile", 16.5f, at[4], y, () => Safe(() => Core.Open("https://steamcommunity.com/profiles/" + s))); }
+            }
+        }
+        Keep(before, inside); g.Clip = old; Bar("game", 1534, top, view, n * row, view);
+    }
+
+    // ---- the rules of the game you host: how many vehicles, and whose may be sent back
+    Dictionary<string, int> limits = new Dictionary<string, int>();
+    static readonly string[][] Most = { new[] { "vehicles per player", "For each player" }, new[] { "modded vehicles", "Modded, for the whole site" }, new[] { "vehicles on the site", "All, for the whole site" } };
+    static readonly int[] Few = { 1, 2, 3, 4, 5, 6, 8, 10, 12, 15 };
+    // [-] value [+]: past the last step there is no limit (-1); least 0 also offers "None"
+    void Steps(string id, int now, int least, float x, float y, Action<int> put) {
+        var all = least == 0 ? new[] { 0 }.Concat(Few).ToArray() : Few; int less = now < 0 ? 5 : all.Where(z => z < now).DefaultIfEmpty(-1).Last(), more = all.Where(z => z > now).DefaultIfEmpty(-1).First();
+        Step("less " + id, false, x, y, now < 0 || less >= 0, () => put(less)); T(now < 0 ? "No limit" : now == 0 ? "None" : now.ToString(), bold, 16.5f, now < 0 ? Grey : Yellow, x + 85, y, 1); Step("more " + id, true, x + 130, y, now >= 0, () => put(more));
+    }
+    void RulesPage() {
+        const string h = "host_tools"; Title("LIMITS AND RULES", 1370); Hollow("rules back", "BACK", 1390, 175, 163, 46, 16, () => Go("game")); string v = Core.Installed(h); bool old = v == "" || Core.Compare(v, "1.1") < 0;
+        T(old ? "These need Host Tools 1.1. Install or update it on the Mods page first." : "For the game you host. A change counts within a few seconds. Nothing that is out already is taken away.", text, 18, old ? Orange : White, 267, 251);
+        Box(267, 279, 1286, 196, 16, Panel_, Edge); T("THE MOST THAT MAY BE OUT", head, 19, White, 290, 306); T("ALSO", head, 19, White, 930, 306); Rule(905, 296, 905, 458, Edge);
+        for (int i = 0; i < 3; i++) { var o = Most[i]; int n; if (!int.TryParse(Core.GetIni(h, o[0]) ?? "0", out n) || n <= 0) n = -1; float y = 344 + i * 46; T(o[1], text, 18, White, 290, y); Steps("most " + i, n, 1, 700, y, z => Rule_(o[0], Math.Max(0, z).ToString())); }
+        for (int i = 0; i < 2; i++) { string s = i == 0 ? "protect my vehicles" : "limits for the host too"; bool on = Core.On(Core.GetIni(h, s) ?? "false"); float y = 344 + i * 46; T(i == 0 ? "Guests cannot send my vehicles back" : "The limits count for me too", text, 18, White, 930, y); Toggle("rule " + i, on, 1478, y - 14, () => Rule_(s, on ? "false" : "true")); }
+        T("The game itself never allows more than 20 vehicles on a site.", text, 16, Grey, 930, 436);
+        T("FOR EACH KIND", head, 24, White, 267, 512); SearchBox(1246, 489, 307);
+        const float top = 545, view = 399, step = 74; var l = white.Where(z => Has(z, find)).ToList(); var clip = g.Clip; var inside = new RectangleF(262, top, 1262, view); Bar("rules", 1538, 549, 380, (l.Count + 2) / 3 * step + 6, view); int before = spots.Count; g.SetClip(inside);
+        if (l.Count == 0) T("Nothing matches your search.", text, 18, Grey, 267, 570);
+        for (int i = 0; i < l.Count; i++) {
+            float x = 267 + i % 3 * 422, y = top + 4 + i / 3 * step - Off("rules"); if (y + step < top || y > top + view) continue; var c = l[i]; int n; if (!limits.TryGetValue(c.Id, out n)) n = -1;
+            Box(x, y, 408, 62, 12, Panel_, n < 0 ? Edge : Yellow); N(c.Name, bold, 17.5f, White, x + 18, y + 31, 195); Steps("kind " + c.Id, n, 0, x + 222, y + 31, z => Safe(() => { if (z < 0) limits.Remove(c.Id); else limits[c.Id] = z; Core.SaveLimits(limits); Look(true); }));
+        }
+        Keep(before, inside); g.Clip = clip;
+    }
+    void Rule_(string name, string value) { Safe(() => { Core.PutIni("host_tools", name, value); Look(true); }); }
+
+    // ---- Live List
+    string When(string t) { DateTime d; return t == "" ? "Earlier" : !DateTime.TryParse(t, out d) ? t : d.ToString(allTime ? "d MMM HH:mm" : "HH:mm", System.Globalization.CultureInfo.InvariantCulture); }
+    void LivePage() {
+        Title("LIVE LIST"); var able = Core.Book.Mods.Where(m => (m.Id == "zz_q_vehicle" || m.Id == "vehicle_whitelist" || m.Id == "force_despawn" || m.Id == "host_tools") && Core.Installed(m.Id) != "").ToList(); bool works = running && able.Any(m => now_.Loaded(m) && !now_.Refused(m));
+        string say = able.Count == 0 ? "Install Q Vehicle or Vehicle Whitelist first." : works ? "Live. Shows what happens in the game you host." : now_.Starting ? "Dirt Town is starting." : running && !now_.LoaderRan ? "The mods did not start. Close Dirt Town and start it again." : running ? "Restart Dirt Town, so that it loads the mods." : tries.Count > 0 && !allTime ? "Dirt Town is closed. This is your last game." : "Start Dirt Town and host a game.";
+        Dot(275, 253, works ? Green : running ? Orange : Grey); T(say, text, 18, White, 291, 253);
+        Tab("tab this", "THIS GAME", 1018, 233, 132, 46, !allTime, () => { allTime = false; Look(true); }); Tab("tab all", "ALL TIME", 1158, 233, 116, 46, allTime, () => { allTime = true; Look(true); }); Hollow("log", "OPEN LOG FILE", 1287, 233, 266, 46, 15.5f, OpenLog);
+        var no = tries.Where(t => !t.Got).ToList();
+        Box(267, 297, 407, 612, 16, Panel_, Edge); Box(691, 297, 862, 612, 16, Panel_, Edge); T("WHO WAS BLOCKED", head, 23, White, 288, 333); T(no.Count == 1 ? "1 time" : no.Count + " times", bold, 18, Yellow, 652, 334, 2); T("LATEST", head, 23, White, 713, 333);
+        T("Player", bold, 16, Grey, 288, 385); T("Times", bold, 16, Grey, 652, 385, 2); T("When", bold, 16, Grey, 713, 385); T("Player", bold, 16, Grey, 830, 385); T("Vehicle", bold, 16, Grey, 1062, 385); Rule(288, 405, 652, 405, Edge); Rule(712, 405, 1531, 405, Edge);
+        const float top = 406, view = 488, row = 56; var old = g.Clip;
+        if (no.Count == 0) T("Nobody yet.", text, 17, Grey, 288, 434);
+        if (tries.Count == 0) { T(allTime ? Core.Installed("blocked_attempts_log") == "" ? "Install Blocked Attempts Log to keep a history of every game." : "Nobody has been blocked yet." : "Blocked vehicles and Q vehicles show up here as they happen.", text, 17, Grey, 713, 434); longest["who"] = longest["latest"] = 0; return; }
+        var who = no.GroupBy(t => t.Who).OrderByDescending(x => x.Count()).ToList(); g.SetClip(new RectangleF(270, top, 385, view));
+        for (int i = 0; i < who.Count; i++) { float y = top + row / 2 + i * row - Off("who"); if (y < top - row || y > top + view + row) continue; N(who[i].Key, bold, 18, White, 288, y, 290); T(who[i].Count().ToString(), bold, 19, Yellow, 652, y, 2); Rule(288, y + row / 2, 652, y + row / 2, Edge); }
+        g.SetClip(new RectangleF(694, top, 839, view));
+        for (int i = 0; i < tries.Count; i++) {
+            float y = top + row / 2 + i * row - Off("latest"); if (y < top - row) continue; if (y > top + view + row) break; var t = tries[tries.Count - 1 - i];
+            T(When(t.When), text, 17, White, 713, y); N(t.Who, bold, 17.5f, White, 830, y, 215); N(t.What, text, 17.5f, White, 1062, y, 300); State(t.How, 1380, y, 151, t.How == "Despawned" || t.How == "At the limit" ? Orange : t.Got ? Green : Red); Rule(712, y + row / 2, 1531, y + row / 2, Edge);
+        }
+        g.Clip = old; Bar("who", 656, top, view, who.Count * row, view); Bar("latest", 1536, top, view, tries.Count * row, view);
+    }
+
+    // ---- Settings: a draft, until Save
+    void SettingsPage() {
+        Title("SETTINGS"); Box(267, 239, 1286, 300, 16, Panel_, Edge); T("FOLDERS", head, 24, White, 288, 268);
+        Folder("Dirt Town folder", draft["game"] == "" ? "Not found" : draft["game"], 312, () => Pick("Choose the Dirt Town folder (the one with dirttown.exe in it)", d => { var x = Core.Resolve(d); if (x == "") throw new Oops("Dirt Town is not in that folder. In Steam, right-click Dirt Town, then Manage, then Browse local files. That is the one."); draft["game"] = x; }), draft["game"]);
+        Folder("Mods folder", draft["game"] == "" ? "Not found" : Path.Combine(draft["game"], "mods"), 371, null, draft["game"] == "" ? "" : Path.Combine(draft["game"], "mods")); Folder("Backup folder", draft["backup"], 430, () => Pick("Choose where backups are kept", d => draft["backup"] = d), draft["backup"]);
+        Hollow("find", "FIND MY GAME", 288, 478, 229, 43, 16, FindIt, !busy); if (busy) N(status, text, 17, Grey, 540, 500, 980);
+        Box(267, 554, 633, 318, 16, Panel_, Edge); T("KEY BINDS", head, 24, White, 288, 582); string[,] keys = { { "Q Vehicle on/off", "key q" }, { "Whitelist on/off", "key whitelist" }, { "Show blocked attempts", "key show" }, { "Reload settings", "key reload" }, { "Force despawn", "key despawn" }, { "Lockdown", "key lockdown" } };
+        for (int i = 0; i < 6; i++) { Key(keys[i, 0], keys[i, 1], 618 + i * 45); if (i < 5) Rule(288, 640.5f + i * 45, 878, 640.5f + i * 45, Edge); }
+        Box(920, 554, 633, 318, 16, Panel_, Edge); T("OPTIONS", head, 24, White, 942, 582); Option_("Check for updates on startup", "check on startup", 629); Option_("Back up saves before updating", "back up saves", 687); Option_("Show notes on screen when someone is blocked", "tell the host", 745); Option_("Let the host spawn anything", "host can spawn anything", 803);
+        for (int i = 0; i < 3; i++) Rule(942, 658 + i * 58, 1530, 658 + i * 58, Edge);
+        bool changed = draft.Any(p => (p.Key == "game" ? Core.Game : Core.Set[p.Key]) != p.Value); T(keyNote != "" ? keyNote : changed ? "You have changes to save." : quiet ? status : "The key binds are for the host. They work while you play.", text, 17, changed || keyNote != "" ? Yellow : Grey, 267, 909);
+        Hollow("reset", "RESET TO DEFAULTS", 1190, 887, 239, 44, 15.5f, () => { foreach (var d in Core.Defaults) if (d[0] != "game" && d[0] != "psycho") draft[d[0]] = d[1]; catching = keyNote = ""; Invalidate(); });
+        Solid("save", "SAVE", 1440, 887, 113, 44, 16, () => Safe(() => { catching = keyNote = ""; var g0 = Core.Game; foreach (var p in draft) Core.Set[p.Key] = p.Value; Core.Game = draft["game"]; if (g0 != Core.Game) Core.ReadBack(); foreach (var p in draft) Core.Set[p.Key] = p.Value; Core.SaveSettings(); Core.PushSettings(); Say("Saved."); }));
+    }
+    void Folder(string t, string path, float y, Action browse, string open) {
+        T(t, bold, 17.5f, White, 288, y); Box(493, y - 21, 748, 43, 0, Dark, Edge); N(path, text, 16.5f, White, 508, y, 715);
+        if (browse != null) Hollow("browse " + t, "BROWSE", 1253, y - 21, 140, 43, 15, browse); Hollow("open " + t, "OPEN", 1405, y - 21, 127, 43, 15, () => Safe(() => { if (open == "") throw new Oops("Dirt Town was not found yet."); if (!Directory.Exists(open)) throw new Oops("This folder is not there yet. It is made when it is needed."); Core.Open(open); }));
+    }
+    void Pick(string t, Action<string> take) { using (var f = new FolderBrowserDialog { Description = t }) if (f.ShowDialog(this) == DialogResult.OK) Safe(() => take(f.SelectedPath)); Invalidate(); }
+    void Key(string t, string id, float y) {
+        bool on = catching == id; T(t, text, 17, White, 288, y); Box(545, y - 18, 180, 36, 6, Dark, on ? Yellow : Edge, on ? 2.4f : 1.5f); T(on ? "Press a key..." : draft[id], bold, 16.5f, on ? Yellow : White, 635, y, 1);
+        Hollow("key " + id, "CHANGE", 738, y - 18, 139, 36, 15, () => { catching = catching == id ? "" : id; keyNote = catching == "" ? "" : "Press the key you want, or Esc to cancel."; Invalidate(); });
+    }
+    void Option_(string t, string id, float y) { T(t, text, 17, White, 942, y); bool on = Core.On(draft[id]); Toggle("opt " + id, on, 1478, y - 14, () => { draft[id] = on ? "false" : "true"; Invalidate(); }); }
+    static string KeyName(Keys k) {                       // as the mod loader writes it; "" = one that it does not take
+        var c = k & Keys.KeyCode; string n = "";
+        if (c >= Keys.F1 && c <= Keys.F24 || c >= Keys.A && c <= Keys.Z) n = c.ToString(); else if (c >= Keys.D0 && c <= Keys.D9) n = ((char)('0' + (c - Keys.D0))).ToString(); else if (c >= Keys.NumPad0 && c <= Keys.NumPad9) n = "Num" + (c - Keys.NumPad0);
+        else switch (c) { case Keys.PageUp: n = "PgUp"; break; case Keys.PageDown: n = "PgDn"; break; case Keys.Home: n = "Home"; break; case Keys.End: n = "End"; break; case Keys.Insert: n = "Insert"; break; case Keys.Delete: n = "Delete"; break; case Keys.Pause: n = "Pause"; break; }
+        if (n == "") return ""; return ((k & Keys.Control) != 0 ? "Ctrl+" : "") + ((k & Keys.Alt) != 0 ? "Alt+" : "") + ((k & Keys.Shift) != 0 ? "Shift+" : "") + n;
+    }
+    protected override bool ProcessCmdKey(ref Message m, Keys k) {
+        var c = k & Keys.KeyCode;
+        if (ask != null) { if (c == Keys.Escape) { ask = null; Invalidate(); } else if (c == Keys.Enter) { var q = ask; ask = null; Invalidate(); if (q.Do != null) q.Do(); } return true; }
+        if (c == Keys.Escape && (page == "pick" || page == "vehicles" || page == "options" || page == "rules")) { if (page == "options") Go("pick"); else if (page == "rules" && find == "") Go("game"); else if (find != "") box.Text = ""; else Go("mods"); return true; }
+        if (c == Keys.PageDown || c == Keys.PageUp || c == Keys.Down || c == Keys.Up) { string id = page == "live" ? "latest" : page; float most; if (catching == "" && longest.TryGetValue(id, out most) && most > 0) { scroll[id] = Math.Max(0, Math.Min(most, Off(id) + (c == Keys.PageDown ? 500 : c == Keys.PageUp ? -500 : c == Keys.Down ? 80 : -80))); Invalidate(); return true; } }
+        if (catching == "") return base.ProcessCmdKey(ref m, k);
+        if (c == Keys.ControlKey || c == Keys.ShiftKey || c == Keys.Menu) return true;
+        if (c == Keys.Escape) { catching = keyNote = ""; Invalidate(); return true; }
+        var n = KeyName(k); string[] all = { "key q", "key whitelist", "key show", "key reload", "key despawn", "key lockdown" };
+        if (n == "") keyNote = "That key can't be used. Try an F key, a letter or a number."; else if (n == "Q") keyNote = "Q is the game's own key for the vehicle. Pick another."; else if (all.Any(a => a != catching && string.Equals(draft[a], n, StringComparison.OrdinalIgnoreCase))) keyNote = n + " is already used for something else here."; else { draft[catching] = n; catching = keyNote = ""; }
+        Invalidate(); return true;
+    }
+
+    // ---- Help
+    static readonly string[][] Faq = {
+        new[] { "How do I start?", "Close Dirt Town, click INSTALL on the mods you want, then click LAUNCH DIRT TOWN and host a game." },
+        new[] { "Do my friends need this?", "No. Only the host installs the mods. They do nothing when you join somebody else's game." },
+        new[] { "Can I change things while playing?", "Yes. The switches, the Q vehicle, its options and the vehicle list all count within two seconds. Only installing, updating and removing need the game closed." },
+        new[] { "What does the Q key do?", "Nobody gets a dirt bike. Q puts everybody in the vehicle the host picked, on clear ground beside them. The map must have the dirt bike unlocked." },
+        new[] { "What does the lockdown do?", "With Host Tools, only you can spawn vehicles until you turn it off again, on the Your Game page or with F11. Guests are told why. Nothing that is already out is taken away." },
+        new[] { "How do limits and protection work?", "On the Your Game page, LIMITS AND RULES sets how many vehicles may be out. PROTECT stops guests sending one back, until you close the game." },
+        new[] { "How do I open the 8 player mod from here?", "Unzip PSYCHO's download, then click I HAVE IT on the Mods page and pick DirtTownMorePlayers.exe. A green dot means that it is open. Keep it open while you host." },
+        new[] { "How do I force a vehicle away?", "With Force Despawn, stand beside it and press Delete twice: the first shows which one. Or use Send back in the game's own list. Not while somebody is in it." },
+        new[] { "Dirt Town updated and the mods stopped", "A game update can switch the mods off until razzerspark updates them. Your saves are fine. Click CHECK FOR UPDATES later." },
+        new[] { "Where are my backups?", "In the Backup folder shown in Settings. Your saves are copied there before each install, update or removal. The last ten copies are kept." },
+        new[] { "How do I remove everything?", "Click Remove on each mod. The mod loader stays, as other mods may use it. To take that out too, delete version.dll in the Dirt Town folder." } };
+    int opened = 0;                                       // the question whose answer shows, -1 = none
+    void HelpPage() {
+        Title("HELP"); float y = 238; const float w = 711; g.DrawImage(Pic("badge"), 1008, 300, 536, 357.5f);
+        for (int i = 0; i < Faq.Length; i++) {
+            int n = i; bool on = opened == i; string id = "faq " + i; float h = 43 + (on ? Tall(Faq[i][1], text, 17.5f, 660) + 14 : 0); Box(267, y, w, h, 12, Hot(id) ? Faint : Panel_, on || Hot(id) ? Yellow : Edge); T(Faq[i][0], bold, 19, Yellow, 289, y + 21.5f);
+            using (var p = new Pen(Yellow, 2.2f)) { float d = on ? -3 : 3; g.DrawLines(p, new[] { new PointF(939, y + 21.5f - d), new PointF(946, y + 21.5f + d), new PointF(953, y + 21.5f - d) }); } if (on) Words(Faq[i][1], text, 17.5f, White, 289, y + 41, 660);
+            Spot_(id, 267, y, w, h, () => { opened = opened == n ? -1 : n; Invalidate(); }); y += h + 7;
+        }
+        T("Still stuck? Ask on Discord.", bold, 18, White, 267, 895); Solid("ask", "OPEN DISCORD", 540, 872, 229, 46, 16, () => Safe(() => Core.Open(Core.Discord)));
+        T("Mod loader: Dirt Town Community Loader by Fabinext,", text, 15.5f, Grey, 1553, 884, 2); T("based on veilednet's Dirt Town Mod Loader.", text, 15.5f, Grey, 1553, 906, 2);
+    }
+
+    // ---- questions and work
+    void Ask(string title, string t, string yes, Action a, string no = "CANCEL") { ask = new Question { Title = title, Text = t, Yes = yes, No = a == null ? null : no, Do = a }; Invalidate(); }
+    void Asking() {
+        using (var b = new SolidBrush(Color.FromArgb(178, 11, 12, 15))) g.FillRectangle(b, -2000, -2000, W + 4000, H + 4000); spots.Clear();
+        float h = Tall(ask.Text, text, 19, 660) + 176, x = W / 2 - 361, y = H / 2 - h / 2; Box(x, y, 722, h, 20, Panel_, White, 2.4f); T(ask.Title.ToUpperInvariant(), head, 28, White, x + 28, y + 29); Rule(x + 1, y + 54, x + 721, y + 54, Yellow, 2); Words(ask.Text, text, 19, White, x + 28, y + 78, 660);
+        var q = ask; float r = x + 694, w = Math.Max(150, Wide(q.Yes, head, 17) + 90); ask = null; Solid("ask yes", q.Yes, r - w, y + h - 78, w, 50, 17, () => { if (q.Do != null) q.Do(); }); if (q.No != null) Hollow("ask no", q.No, r - w - 174, y + h - 78, 159, 50, 17, () => { }); ask = q;
+    }
+    void Safe(Action a) { try { a(); } catch (Oops e) { Ask("Hold on", e.Message, "OK", null); } catch (UnauthorizedAccessException) { Ask("Hold on", "Windows would not let me change that file. Is it open somewhere else?", "OK", null); } catch (IOException) { Ask("Hold on", "That file is in use, or the disk is full. Close Dirt Town and try again.", "OK", null); } catch (Exception e) { Ask("Something went wrong", e.Message, "OK", null); } Invalidate(); }
+    void Say(string t) { status = t; quiet = true; var x = new System.Windows.Forms.Timer { Interval = 5000 }; x.Tick += (a, b) => { x.Dispose(); quiet = false; Look(true); }; x.Start(); Look(true); }
+    void Run(string what, Action<Action<string, int>> work, Action after) {
+        if (busy) return; busy = true; quiet = false; status = what; progress = 0; Invalidate();
+        new Thread(() => {
+            Exception bad = null;
+            try { work((s, p) => BeginInvoke((Action)(() => { status = s; progress = Math.Max(0, Math.Min(100, p)); Invalidate(); }))); } catch (Exception e) { bad = e; }
+            try { BeginInvoke((Action)(() => { busy = false; progress = 100; Look(true); if (bad != null) Safe(() => { throw bad; }); else if (after != null) after(); })); } catch { }
+        }) { IsBackground = true }.Start();
+    }
+    void Do(IEnumerable<Mod> mods, Action after = null) {   // what has to be settled first, then the work
+        var l = mods.ToList(); if (running && after != null && Core.AppOld) { after(); return; } if (running) { Ask("Close Dirt Town first", "Save your game and close Dirt Town, then try again. Nothing was changed.", "OK", null); return; }
+        if (!Core.CanWrite()) { Ask("Windows needs your permission", "Your Dirt Town folder is protected. I can start again as administrator, and Windows will ask you to click Yes.", "RESTART", () => Safe(() => { try { Process.Start(new ProcessStartInfo(Application.ExecutablePath) { Verb = "runas", UseShellExecute = true }); } catch { throw new Oops("Permission was not given, so nothing was changed."); } Close(); })); return; }
+        Action go = () => Run("Starting", say => Core.Install(l, say), after ?? (() => Say(l.Count == 1 ? l[0].Name + " is ready" : "Everything is ready")));
+        if (Core.LoaderVersion() == "?") Ask("Another mod is in the way", "There is a version.dll in your Dirt Town folder that is not the loader these mods need. Another mod may have put it there. If you replace it, that mod may stop working. A copy goes in your Backup folder.", "REPLACE", go); else go();
+    }
+    void CheckOnly() { Run("Checking for updates", say => { say("Checking for updates", 40); try { Core.FetchBook(); } catch (Oops) { } }, null); }     // on startup: only looks, and never complains
+    void CheckAll() {
+        Run("Checking for updates", say => { say("Checking for updates", 40); Core.FetchBook(); }, () => {
+            var l = Core.Game == "" ? new List<Mod>() : Core.Old().Where(Core.Fits).ToList(); Action app = () => { if (!Core.AppOld) { if (l.Count > 0) Ask("All up to date", "Updated: " + string.Join(", ", l.Select(m => m.Name).ToArray()) + ".", "OK", null); return; }
+                Run("Updating this app", say => Core.UpdateApp(say), () => Ask("This app was updated", "Version " + Core.Book.AppVersion + " is ready. It starts after a restart.", "RESTART", () => { Process.Start(Application.ExecutablePath); Close(); }, "LATER")); };
+            if (l.Count == 0 && !Core.AppOld) Say(build == "" && Core.Game != "" ? "No update yet for this game version" : "Everything is up to date"); else if (l.Count == 0) app(); else Do(l, app);
+        });
+    }
+    void FindIt() {
+        string found = ""; Run("Looking for Dirt Town", say => { found = Core.FindGame(); if (found == "") found = Core.SearchDrives(s => say(s, 50)); }, () => {
+            if (found == "") { Ask("Still not found", "I could not find Dirt Town on your drives. In Steam, right-click Dirt Town, then Manage, then Browse local files, to see where it is. Then pick that folder in Settings.", "OK", null); return; }
+            Core.Game = found; Core.Set["game"] = found; if (draft != null) draft["game"] = found; Safe(Core.SaveSettings); Core.ReadBack(); Say("Dirt Town found"); });
+    }
+
+    // ---- mouse and window
+    PointF Sheet(Point p) { return new PointF((p.X - ox) / scale, (p.Y - oy) / scale); }
+    Spot At(Point p) { var q = Sheet(p); for (int i = spots.Count - 1; i >= 0; i--) if (spots[i].At.Contains(q)) return spots[i]; return null; }
+    protected override void OnMouseMove(MouseEventArgs e) { if (pulling != "") { if ((e.Button & MouseButtons.Left) != 0) { Pull(Sheet(e.Location).Y); return; } pulling = ""; } var s = At(e.Location); string n = s == null || s.Drag ? "" : s.Id; if (n != hot) { hot = n; Cursor = n == "" ? Cursors.Default : Cursors.Hand; Invalidate(); } }
+    protected override void OnMouseLeave(EventArgs e) { if (hot != "") { hot = ""; Invalidate(); } }
+    protected override void OnMouseDown(MouseEventArgs e) {
+        if (e.Button != MouseButtons.Left) return; var s = At(e.Location); down = s == null ? "" : s.Id; if (s == null || s.Id != "search" && s.Id != "clear") if (box.Visible && box.Focused) { ActiveControl = null; Focus(); }
+        if (s != null && s.Bar != null) { float y = Sheet(e.Location).Y, knob = s.At.Y + (s.At.Height - s.Knob) * Off(s.Bar) / Math.Max(1, longest[s.Bar]); pulling = s.Bar; pullTop = s.At.Y; pullRoom = s.At.Height - s.Knob; pullAt = y >= knob && y <= knob + s.Knob ? y - knob : s.Knob / 2; Pull(y); return; }
+        if (s != null && s.Drag) { if (e.Clicks == 2) Max(); else try { ReleaseCapture(); SendMessage(Handle, 0xA1, (IntPtr)2, IntPtr.Zero); } catch { } }
+    }
+    protected override void OnMouseUp(MouseEventArgs e) {
+        if (e.Button != MouseButtons.Left) return; if (pulling != "") { pulling = ""; Invalidate(); OnMouseMove(e); return; } var s = At(e.Location); if (s == null || s.Drag || s.Id != down || s.Do == null) return;
+        if (ask != null) ask = null; else if (catching != "" && s.Id != "key " + catching) catching = keyNote = ""; Invalidate(); s.Do(); if (!IsDisposed) OnMouseMove(e);
+    }
+    protected override void OnMouseWheel(MouseEventArgs e) {
+        var q = Sheet(e.Location); string id = page == "live" ? q.X < 683 ? "who" : "latest" : page; float most; if (ask != null || !longest.TryGetValue(id, out most)) return;
+        scroll[id] = Math.Max(0, Math.Min(most, Off(id) - e.Delta / 120f * 80)); Invalidate();
+    }
+    void Max() { MaximizedBounds = Screen.FromHandle(Handle).WorkingArea; WindowState = WindowState == FormWindowState.Maximized ? FormWindowState.Normal : FormWindowState.Maximized; }
+    protected override void OnFormClosing(FormClosingEventArgs e) { if (busy && e.CloseReason == CloseReason.UserClosing && status.StartsWith("Installing")) { e.Cancel = true; return; } base.OnFormClosing(e); }
+    protected override void WndProc(ref Message m) {
+        if (m.Msg == 0x84 && WindowState == FormWindowState.Normal) {      // the edges: resize
+            base.WndProc(ref m); long v = m.LParam.ToInt64(); var p = PointToClient(new Point((short)(v & 0xFFFF), (short)(v >> 16 & 0xFFFF))); int b = 4; bool l = p.X < b, r = p.X >= ClientSize.Width - b, t = p.Y < b, d = p.Y >= ClientSize.Height - b;
+            int h = t ? l ? 13 : r ? 14 : 12 : d ? l ? 16 : r ? 17 : 15 : l ? 10 : r ? 11 : 0; if (h != 0) m.Result = (IntPtr)h; return;
+        }
+        if (m.Msg == 0x214) {                             // and keep the shape
+            var r = (Box4)Marshal.PtrToStructure(m.LParam, typeof(Box4)); int e = m.WParam.ToInt32(), w = r.R - r.L, h = r.B - r.T;
+            if (e == 3 || e == 6) r.R = r.L + (int)(h * W / H); else if (e == 4 || e == 5) r.T = r.B - (int)(w * H / W); else r.B = r.T + (int)(w * H / W); Marshal.StructureToPtr(r, m.LParam, false); m.Result = (IntPtr)1; return;
+        }
+        base.WndProc(ref m);
+    }
+    struct Box4 { public int L, T, R, B; }
+    [DllImport("user32.dll")] static extern bool ReleaseCapture();
+    [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int m, IntPtr w, IntPtr l);
+}
+
+static class Program {
+    [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
+    [STAThread] static void Main() {
+        try { SetProcessDPIAware(); } catch { }
+        Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
+        try { Core.Start(); Application.Run(new Window()); } catch (Exception e) {
+#if TEST
+            Console.WriteLine(e);
+#endif
+            MessageBox.Show("The mod manager could not start.\n\n" + e.Message, "Project Gravel Mod Manager"); }
+    }
+}

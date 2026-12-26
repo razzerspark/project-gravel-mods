@@ -1,0 +1,398 @@
+// Host Tools: what is going on in the game you host, and a lockdown. By razzerspark.
+// Once every two seconds it reads the game's own lists of players and vehicles and writes them to live.txt beside this mod,
+// for the mod manager to show. It changes nothing there. In a lockdown the game's own checks say no to every guest: the order
+// check for a new vehicle and the "may it go" check for sending one back, so the guest is told why. Guests need nothing.
+// The same two checks hold the host's limits (how many vehicles may be out) and protect vehicles from being sent back.
+#include "modloader.h"
+#include <string.h>
+
+static const char kMod[] = "host_tools";
+static const char kBuild[] = "8bc760ee0dcf";
+static const char kLocked[] = "the host has locked spawning for now";
+static const char kKept[] = "the host has protected this one";
+static const char kStay[] = "the host has locked this for now";
+static const uint32_t kCheck = 0xD52AD0;                  // the order check: (site, player, row) -> why not, or null
+static const uint32_t kMayGo = 0x109D710;                 // may it go: (site, player, number) -> why not, or null
+static const uint32_t kInUse = 0x109C1E0;                 // is somebody in it: (site, number)
+static const uint32_t kRowOf = 0xD521B0;                  // the catalog id of a machine on the site: (site, number)
+static const uint32_t kCatalog = 0x5837E0;                // the station's catalog: its own rows, then the mods'
+static const uint64_t kStock = 34;                        // how many rows are the game's own
+struct Text { const char* p; uint64_t n; };
+struct Row { const char *id, *name, *low; uint64_t type; };
+struct Span { const Row* p; uint64_t n; };
+struct Person { int player; int pad; Text name; char rest[0x10]; };
+static_assert(sizeof(Person) == 0x28 && sizeof(Row) == 0x20, "the game's layouts");
+typedef const char* (*CheckFn)(uintptr_t site, int player, const Text* row);
+typedef const char* (*MayGoFn)(uintptr_t site, int player, int machine);
+typedef bool (*InUseFn)(uintptr_t site, uint64_t machine);
+typedef const Text* (*RowFn)(uintptr_t site, uint64_t machine);
+typedef void* (*CatalogFn)(Span* out);
+typedef void* (*WhereFn)(double* out, uintptr_t machine);
+
+static const MLApi* ml;
+static CheckFn g_order;
+static MayGoFn g_mayGo;
+template <class F> static F Game(uint32_t rva) { return (F)((uintptr_t)ml->game + rva); }
+static bool On(const char* name) {
+    char v[16] = "";
+    ml->Setting(kMod, name, v, sizeof v);
+    return !_stricmp(v, "true") || !_stricmp(v, "on") || !_stricmp(v, "yes") || !strcmp(v, "1");
+}
+static int Num(const char* name, int most) {              // a whole number, read live; 0 = no limit
+    char v[16] = "";
+    ml->Setting(kMod, name, v, sizeof v);
+    const char* p = v;
+    while (*p == ' ') p++;
+    int n = 0;
+    while (*p >= '0' && *p <= '9' && n < 10000) n = n * 10 + *p++ - '0';
+    return n > most ? most : n;
+}
+static uint64_t Hash(const char* t, size_t n) {           // letter case does not count
+    uint64_t h = 1469598103934665603ull;
+    for (size_t i = 0; i < n; i++) { unsigned char c = (unsigned char)t[i]; if (c >= 'A' && c <= 'Z') c += 32; h = (h ^ c) * 1099511628211ull; }
+    return h;
+}
+static bool Guest() { int me = 0; return ml->Session(&me) && me != 0; }
+static int Me() { int me = 0; ml->Session(&me); return me; }
+
+// ---- small text helpers
+static size_t Add(char* out, size_t n, size_t at, const char* t) { while (*t && at + 1 < n) out[at++] = *t++; out[at] = 0; return at; }
+static size_t AddCut(char* out, size_t n, size_t at, const char* t, size_t len, size_t most) {   // at most `most` bytes, whole letters only
+    if (len > most) { len = most; while (len && ((unsigned char)t[len] & 0xC0) == 0x80) len--; }
+    for (size_t i = 0; i < len && at + 1 < n; i++) out[at++] = (unsigned char)t[i] < 32 ? ' ' : t[i];
+    out[at] = 0;
+    return at;
+}
+static size_t AddNo(char* out, size_t n, size_t at, uint64_t v) {
+    char d[24]; int k = 24;
+    d[--k] = 0;
+    do d[--k] = (char)('0' + v % 10); while (v /= 10);
+    return Add(out, n, at, d + k);
+}
+static size_t AddInt(char* out, size_t n, size_t at, int64_t v) { if (v < 0) { at = Add(out, n, at, "-"); v = -v; } return AddNo(out, n, at, (uint64_t)v); }
+
+// ---- the game's lists
+static uintptr_t MachineAt(uintptr_t site, int64_t number) {
+    const uintptr_t* list = *(const uintptr_t* const*)(site + 0x15760);
+    return list && number >= 0 && (uint64_t)number < *(const uint64_t*)(site + 0x15768) ? list[number] : 0;
+}
+static int OwnerOf(uintptr_t site, int number) {          // -1: nobody's
+    const unsigned char* owner = *(const unsigned char* const*)(site + 0x15EC8);
+    return owner ? (int)owner[number] - 1 : -1;
+}
+static int DriverOf(uintptr_t site, int number) {         // the player whose game moves it: its driver's, while somebody is in it
+    const int* who = *(const int* const*)(site + 0x15C18);
+    return who ? who[number] : -1;
+}
+static uint64_t SteamOf(uintptr_t site, int player) {     // from the Steam connection itself, as the game's own ban uses it; 0 for the host
+    return player >= 0 && player < 8 ? *(const uint64_t*)(site + 0x15F10 + 8 * (size_t)player) : 0;
+}
+static void Where(uintptr_t machine, double* out) {
+    alignas(32) double p[8] = {};
+    const uintptr_t* table = *(const uintptr_t* const*)machine;
+    ((WhereFn)table[0xF0 / 8])(p, machine);
+    out[0] = p[0]; out[1] = p[1]; out[2] = p[2];
+}
+static void NameOf(uintptr_t site, int player, char* out, size_t n) {
+    const char no[2] = { (char)(player >= 0 && player <= 9 ? '0' + player : '?'), 0 };
+    Add(out, n, Add(out, n, 0, "Player "), no);
+    const Person* p = *(const Person* const*)(site + 0x16328);
+    const uint64_t count = *(const uint64_t*)(site + 0x16330);
+    if (!p || count > 64) return;
+    for (uint64_t i = 0; i < count; i++)
+        if (p[i].player == player && p[i].name.p && p[i].name.n && p[i].name.n <= 256) { AddCut(out, n, 0, p[i].name.p, (size_t)p[i].name.n, 32); return; }
+}
+static const Row* RowNamed(const Span& c, const Text* id, bool* own) {
+    if (!id || !id->p || !c.p || c.n > 4096) return nullptr;
+    for (uint64_t i = 0; i < c.n; i++) {
+        const uint16_t t = (uint16_t)c.p[i].type;
+        if ((t != 0x100 && t != 0x102) || !c.p[i].id || strlen(c.p[i].id) != id->n || memcmp(c.p[i].id, id->p, (size_t)id->n)) continue;
+        if (own) *own = i < kStock;
+        return &c.p[i];
+    }
+    return nullptr;
+}
+static const char* Shown(const Row* r) { return r->name && *r->name ? r->name : r->id; }
+
+// ---- live.txt: one line a player and one a vehicle, tabs between, "end" last so that half a file is never taken for a whole one
+struct Seen { uintptr_t machine; ULONGLONG first, used; double at[3]; uint32_t serial; };
+static const int kMost = 1024;
+static Seen g_seen[kMost];
+static ULONGLONG g_joined[8], g_since;
+static uint64_t g_who[8];
+static uintptr_t g_site;
+static uint32_t g_serial;                                 // each vehicle gets its own number, never used twice while the game runs
+static uint64_t g_run;                                    // and this start of the game too, so that yesterday's numbers mean nothing
+static wchar_t g_live[MAX_PATH + 32], g_new[MAX_PATH + 32], g_keepFile[MAX_PATH + 32], g_limitFile[MAX_PATH + 32];
+static char g_text[128 * 1024];
+static bool g_blank;                                      // the file already says that there is nothing to show
+
+// ---- two small files from the mod manager, read again when they are saved
+struct Limit { uint64_t id; int most; };
+static Limit g_limit[512];
+static int g_limits, g_kepts;
+static uint32_t g_kept[256];
+static bool Changed(const wchar_t* path, uint64_t& stamp) {
+    WIN32_FILE_ATTRIBUTE_DATA a = {};
+    uint64_t now = 0;
+    if (GetFileAttributesExW(path, GetFileExInfoStandard, &a)) now = ((((uint64_t)a.ftLastWriteTime.dwHighDateTime << 32) | a.ftLastWriteTime.dwLowDateTime) ^ ((uint64_t)a.nFileSizeLow << 40)) | 1;
+    if (now == stamp) return false;
+    stamp = now;
+    return true;
+}
+static size_t Read(const wchar_t* path) {
+    HANDLE f = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, 0, nullptr);
+    if (f == INVALID_HANDLE_VALUE) return 0;
+    DWORD n = 0;
+    if (!ReadFile(f, g_text, (DWORD)sizeof g_text - 1, &n, nullptr)) n = 0;
+    CloseHandle(f);
+    g_text[n] = 0;
+    return n;
+}
+static uint64_t Digits(const char* t, const char* end) { uint64_t v = 0; while (t < end && *t >= '0' && *t <= '9') v = v * 10 + (uint64_t)(*t++ - '0'); return v; }
+template <class F> static void Lines(size_t n, F each) {   // each(start, tab or end, end)
+    for (size_t i = 0, from = 0; i <= n; i++) {
+        if (i < n && g_text[i] != '\n' && g_text[i] != '\r') continue;
+        const char *a = g_text + from, *b = g_text + i, *c = a;
+        while (c < b && *c != '\t') c++;
+        if (b > a) each(a, c, b);
+        from = i + 1;
+    }
+}
+static void Files() {
+    static uint64_t limits, kept;
+    if (Changed(g_limitFile, limits)) {                   // "excavator <tab> 2"
+        g_limits = 0;
+        Lines(Read(g_limitFile), [](const char* a, const char* tab, const char* end) {
+            if (*a == '#' || tab == end || g_limits >= 512 || tab[1] < '0' || tab[1] > '9') return;
+            const uint64_t most = Digits(tab + 1, end);
+            g_limit[g_limits++] = { Hash(a, (size_t)(tab - a)), most > 999 ? 999 : (int)most };
+        });
+        ml->Log(kMod, "limits read: %d kind(s) of vehicle have one", g_limits);
+    }
+    if (Changed(g_keepFile, kept)) {                      // "run <tab> this start of the game", then one of its numbers a line
+        g_kepts = 0;
+        static bool ours;
+        ours = false;
+        Lines(Read(g_keepFile), [](const char* a, const char* tab, const char* end) {
+            if (tab != end) { ours = tab - a == 3 && !memcmp(a, "run", 3) && Digits(tab + 1, end) == g_run; return; }
+            if (ours && g_kepts < 256) g_kept[g_kepts++] = (uint32_t)Digits(a, end);
+        });
+    }
+}
+static bool Kept(uintptr_t site, int number) {            // protected by the host
+    const uintptr_t m = MachineAt(site, number);
+    if (!m || number >= kMost) return false;
+    if (g_site == site && g_seen[number].machine == m) for (int i = 0; i < g_kepts; i++) if (g_kept[i] == g_seen[number].serial) return true;
+    return OwnerOf(site, number) == Me() && On("protect my vehicles");
+}
+
+static void Write(size_t n) {
+    HANDLE f = CreateFileW(g_new, GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (f == INVALID_HANDLE_VALUE) return;
+    DWORD w = 0;
+    const bool ok = WriteFile(f, g_text, (DWORD)n, &w, nullptr) && w == n;
+    CloseHandle(f);
+    if (ok) MoveFileExW(g_new, g_live, MOVEFILE_REPLACE_EXISTING);
+}
+static size_t Tab(size_t at) { return Add(g_text, sizeof g_text, at, "\t"); }
+static size_t No(size_t at, int64_t v) { return AddInt(g_text, sizeof g_text, Tab(at), v); }
+static size_t Str(size_t at, const char* t, size_t most) { return AddCut(g_text, sizeof g_text, Tab(at), t, strlen(t), most); }
+static size_t Head(const char* state, bool locked) {
+    size_t at = Add(g_text, sizeof g_text, 0, "live\t2\t");
+    at = Add(g_text, sizeof g_text, at, state);
+    return Add(g_text, sizeof g_text, at, locked ? "\tlocked" : "\topen");
+}
+static void Live(uintptr_t site, ULONGLONG now) {
+    int me = 0;
+    const bool online = ml->Session(&me) != 0;
+    if (online && me != 0) {                              // somebody else's game: their business, nothing of it is written
+        if (g_blank) return;
+        g_blank = true; g_site = 0;
+        Write(Add(g_text, sizeof g_text, Head("guest", false), "\t0\t0\r\nend\r\n"));
+        return;
+    }
+    g_blank = false;
+    const uint64_t n = *(const uint64_t*)(site + 0x15768);
+    if (n > (uint64_t)kMost) return;
+    if (site != g_site) { g_site = site; g_since = now; memset(g_seen, 0, sizeof g_seen); memset(g_joined, 0, sizeof g_joined); memset(g_who, 0, sizeof g_who); }
+    size_t at = Head(online ? "hosting" : "alone", On("lockdown"));
+    at = No(at, (int64_t)((now - g_since) / 1000));
+    at = Add(g_text, sizeof g_text, AddNo(g_text, sizeof g_text, Tab(at), g_run), "\r\n");
+
+    // players: the roster, their Steam connection, where their walker stands
+    const Person* p = *(const Person* const*)(site + 0x16328);
+    const uint64_t count = *(const uint64_t*)(site + 0x16330), walkers = *(const uint64_t*)(site + 0x15690);
+    bool here[8] = {};
+    for (uint64_t i = 0; online && p && count <= 64 && i < count; i++) {
+        const int who = p[i].player;
+        if (who < 0 || who > 7 || here[who]) continue;
+        here[who] = true;
+        const uint64_t steam = SteamOf(site, who);
+        if (!g_joined[who] || g_who[who] != steam) { g_joined[who] = now; g_who[who] = steam; }     // another player in the same place
+        char name[41];
+        NameOf(site, who, name, sizeof name);
+        at = Add(g_text, sizeof g_text, at, "player");
+        at = No(at, who);
+        at = AddNo(g_text, sizeof g_text, Tab(at), steam);
+        at = Str(at, name, 40);
+        at = No(at, (int64_t)((now - g_joined[who]) / 1000));
+        const uintptr_t w = MachineAt(site, (int64_t)(walkers + (uint64_t)who));
+        double xyz[3] = {};
+        if (w) Where(w, xyz);
+        at = No(at, (int64_t)xyz[0]); at = No(at, (int64_t)xyz[2]);
+        at = Add(g_text, sizeof g_text, at, "\r\n");
+    }
+    for (int i = 0; i < 8; i++) if (!here[i]) { g_joined[i] = 0; g_who[i] = 0; }
+
+    // vehicles: what can be ordered at the station, so no walkers, buckets or buildings
+    Span c = {};
+    Game<CatalogFn>(kCatalog)(&c);
+    for (int i = 0; i < (int)n && at + 600 < sizeof g_text; i++) {
+        const uintptr_t m = MachineAt(site, i);
+        if (!m) { g_seen[i].machine = 0; continue; }
+        bool own = false;
+        const Row* r = RowNamed(c, Game<RowFn>(kRowOf)(site, (uint64_t)i), &own);
+        if (!r) continue;
+        const bool used = Game<InUseFn>(kInUse)(site, (uint64_t)i);
+        double xyz[3];
+        Where(m, xyz);
+        Seen& s = g_seen[i];
+        if (s.machine != m) { s.machine = m; s.serial = ++g_serial; s.first = s.used = now; memcpy(s.at, xyz, sizeof xyz); }
+        const double x = xyz[0] - s.at[0], y = xyz[1] - s.at[1], z = xyz[2] - s.at[2];
+        const bool moved = x * x + y * y + z * z > 0.25;
+        if (used || moved) s.used = now;
+        if (moved) memcpy(s.at, xyz, sizeof xyz);
+        const char* stays = Game<MayGoFn>(kMayGo)(site, me, i);
+        at = Add(g_text, sizeof g_text, at, "vehicle");
+        at = No(at, i);
+        at = Str(at, r->id, 120);
+        at = Str(at, Shown(r), 60);
+        at = No(at, OwnerOf(site, i));
+        at = No(at, used ? DriverOf(site, i) : -1);
+        at = Add(g_text, sizeof g_text, at, used ? "\tused" : moved ? "\tmoving" : "\tidle");
+        at = No(at, (int64_t)((now - s.first) / 1000)); at = No(at, (int64_t)((now - s.used) / 1000));
+        at = No(at, (int64_t)xyz[0]); at = No(at, (int64_t)xyz[2]);
+        at = Add(g_text, sizeof g_text, at, own ? "\tgame" : "\tmod");
+        at = Str(at, stays ? stays : "", 80);
+        at = No(at, s.serial); at = No(at, Kept(site, i));
+        at = Add(g_text, sizeof g_text, at, "\r\n");
+    }
+    Write(Add(g_text, sizeof g_text, at, "end\r\n"));
+}
+
+// ---- the limits
+// The Q Vehicle mod, when it is installed: the vehicle that goes back for the one it is bringing right now, or -1.
+static int Replaced(int player) {
+    typedef int (*Fn)(int);
+    const HMODULE m = GetModuleHandleW(L"zz_q_vehicle.dll");
+    const Fn f = m ? (Fn)(void*)GetProcAddress(m, "PG_Replaces") : nullptr;
+    return f ? f(player) : -1;
+}
+static const char* Full(uintptr_t site, int player, const Span& c, const Row* want, bool own) {   // the first limit that is reached, else null
+    static char t[96];
+    const uint64_t n = *(const uint64_t*)(site + 0x15768);
+    if (!want || n > (uint64_t)kMost) return nullptr;
+    int most = -1;
+    const uint64_t id = Hash(want->id, strlen(want->id));
+    for (int i = 0; i < g_limits; i++) if (g_limit[i].id == id) most = g_limit[i].most;
+    const int each = Num("vehicles per player", 99), all = Num("vehicles on the site", 99), mods = Num("modded vehicles", 99);
+    if (most < 0 && !each && !all && !mods) return nullptr;
+    int same = 0, theirs = 0, total = 0, modded = 0;
+    int gone = Replaced(player);
+    if (gone >= 0 && Kept(site, gone)) gone = -1;         // that one will stay
+    for (int i = 0; i < (int)n; i++) {
+        if (i == gone || !MachineAt(site, i)) continue;
+        bool o = false;
+        const Row* r = RowNamed(c, Game<RowFn>(kRowOf)(site, (uint64_t)i), &o);
+        if (!r) continue;
+        total++; modded += !o; same += r == want; theirs += OwnerOf(site, i) == player;
+    }
+    size_t k = 0;
+    if (most == 0) return "the host does not allow this one right now";
+    if (most > 0 && same >= most) { k = AddNo(t, sizeof t, 0, (uint64_t)most); k = Add(t, sizeof t, k, " of these is the most here, and "); k = AddNo(t, sizeof t, k, (uint64_t)same); Add(t, sizeof t, k, same == 1 ? " is out" : " are out"); return t; }
+    if (each && theirs >= each) { k = Add(t, sizeof t, 0, "you have your "); k = AddNo(t, sizeof t, k, (uint64_t)each); Add(t, sizeof t, k, each == 1 ? " vehicle: send it back first" : " vehicles: send one back first"); return t; }
+    if (mods && !own && modded >= mods) { k = Add(t, sizeof t, 0, "this site has its "); k = AddNo(t, sizeof t, k, (uint64_t)mods); Add(t, sizeof t, k, mods == 1 ? " modded vehicle already" : " modded vehicles already"); return t; }
+    if (all && total >= all) { k = Add(t, sizeof t, 0, "this site has its "); k = AddNo(t, sizeof t, k, (uint64_t)all); Add(t, sizeof t, k, all == 1 ? " vehicle: it has to go back first" : " vehicles: send one back first"); return t; }
+    return nullptr;
+}
+
+// ---- the lockdown
+// The Blocked Attempts Log mod, when it is installed: it writes down who tried what.
+static void Keep(const char* who, const char* what) {
+    typedef void (*KeepFn)(const char*, const char*);
+    const HMODULE m = GetModuleHandleW(L"blocked_attempts_log.dll");
+    const KeepFn f = m ? (KeepFn)(void*)GetProcAddress(m, "PG_Keep") : nullptr;
+    if (f) f(who, what);
+}
+static ULONGLONG g_noted, g_next, g_remind;
+static bool Locked(int player) { return !Guest() && player != Me() && On("lockdown"); }
+static const char* Order(uintptr_t site, int player, const Text* row) {
+    const bool locked = Locked(player);
+    if (!locked && (Guest() || (player == Me() && !On("limits for the host too")))) return g_order(site, player, row);
+    Span c = {};
+    Game<CatalogFn>(kCatalog)(&c);
+    bool own = false;
+    const Row* r = RowNamed(c, row, &own);
+    const char* full = locked ? nullptr : Full(site, player, c, r, own);
+    if (!locked && !full) return g_order(site, player, row);
+    char who[41], what[64] = "a vehicle";
+    NameOf(site, player, who, sizeof who);
+    if (r) AddCut(what, sizeof what, 0, Shown(r), strlen(Shown(r)), 60);
+    if (full) { ml->Log(kMod, "%s (player %d) wanted [%s]: at the limit", who, player, what); return full; }     // nothing wrong done, so no note about it
+    ml->Log(kMod, "%s (player %d) tried to spawn [%s] in the lockdown: refused", who, player, what);
+    Keep(who, what);
+    const ULONGLONG now = GetTickCount64();
+    if (On("tell the host") && now >= g_noted) {          // one note in five seconds, however often they press
+        char t[128];
+        Add(t, sizeof t, Add(t, sizeof t, Add(t, sizeof t, 0, who), " tried to spawn in the lockdown: "), what);
+        ml->Toast(t);
+        g_noted = now + 5000;
+    }
+    return kLocked;
+}
+static const char* MayGo(uintptr_t site, int player, int machine) {
+    if (Locked(player) && On("lockdown stops send back")) return kStay;
+    return !Guest() && player != Me() && Kept(site, machine) ? kKept : g_mayGo(site, player, machine);
+}
+static void Tick(uintptr_t site) {
+    if (ml->KeyPressed(kMod, "lockdown key") && !Guest()) {
+        const bool on = !On("lockdown");
+        ml->SetSetting(kMod, "lockdown", on ? "true" : "false");
+        ml->Toast(on ? "LOCKDOWN ON: only you can spawn vehicles" : "Lockdown off: everybody can spawn again");
+        ml->Log(kMod, on ? "lockdown on" : "lockdown off");
+        g_next = 0;
+        g_remind = GetTickCount64() + 300000;
+    }
+    const ULONGLONG now = GetTickCount64();
+    if (now < g_next) return;
+    g_next = now + 2000;
+    if (!Guest()) Files();
+    if (On("live list")) Live(site, now);
+    if (Guest() || !On("lockdown")) { g_remind = 0; return; }
+    if (now >= g_remind) { ml->Toast("The lockdown is on: only you can spawn vehicles"); g_remind = now + 300000; }     // so that nobody forgets it
+}
+
+static bool Starts(uint32_t rva, const char* bytes, size_t n) { return !memcmp((const char*)ml->game + rva, bytes, n); }
+BOOL WINAPI DllMain(HINSTANCE h, DWORD why, LPVOID) {
+    if (why != DLL_PROCESS_ATTACH) return TRUE;
+    DisableThreadLibraryCalls(h);
+    if (!(ml = MLBind())) return TRUE;
+    if (ml->version < 5 || !ml->game_id || strcmp(ml->game_id, kBuild)) { ml->Log(kMod, "OFF: made for game build %s only", kBuild); return TRUE; }
+    DWORD n = GetModuleFileNameW(h, g_live, MAX_PATH);
+    while (n && g_live[n - 1] != L'\\' && g_live[n - 1] != L'/') n--;
+    g_live[n] = 0;
+    lstrcpyW(g_new, g_live); lstrcpyW(g_keepFile, g_live); lstrcpyW(g_limitFile, g_live);
+    lstrcatW(g_live, L"live.txt"); lstrcatW(g_new, L"live.new"); lstrcatW(g_keepFile, L"protected.txt"); lstrcatW(g_limitFile, L"..\\whitelist\\limits.txt");
+    SYSTEMTIME st;
+    GetLocalTime(&st);
+    g_run = ((((uint64_t)st.wDay * 24 + st.wHour) * 60 + st.wMinute) * 60 + st.wSecond) * 1000 + st.wMilliseconds + 1;
+    const bool ok = n && Starts(kMayGo, "\x53\x48\x83\xEC\x30\x89\xD3\x45\x89\xC1\x4C\x3B\x89\x68\x57\x01", 16) &&
+        Starts(kInUse, "\x48\x8B\x81\x18\x5C\x01\x00\x44\x8B\x91\x14\x5C\x01\x00\x44\x39", 16) &&
+        Starts(kRowOf, "\x57\x56\x53\x48\x83\xEC\x20\x4C\x8B\x81\x68\x57\x01", 13) &&
+        Starts(kCatalog, "\x41\x57\x41\x56\x41\x55\x41\x54\x55\x57\x56\x53\x48\x81\xEC\x68", 16) &&
+        ml->HookCall(kMod, 0x10BAEEE, kCheck, (void*)&Order, (void**)&g_order) && ml->HookCall(kMod, 0x10BE705, kMayGo, (void*)&MayGo, (void**)&g_mayGo) &&
+        ml->Subscribe(kMod, ML_TICK, (void*)&Tick);
+    ml->Log(kMod, ok ? "ON: watching the game you host, limits and lockdown ready" : "OFF: this game is not as expected");
+    return TRUE;
+}
