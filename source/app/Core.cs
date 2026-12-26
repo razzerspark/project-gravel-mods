@@ -23,7 +23,7 @@ class Mod {
     public Dictionary<string, string[]> Brings = new Dictionary<string, string[]>();
 }
 class Book {                                              // mods.json: what there is and which versions
-    public int Number; public string AppVersion, AppFile, AppSha, LoaderVersion, LoaderFile, LoaderSha;
+    public int Number; public string News = "", AppVersion, AppFile, AppSha, LoaderVersion, LoaderFile, LoaderSha;
     public List<Mod> Mods = new List<Mod>(); public Dictionary<string, string> Builds = new Dictionary<string, string>(); public string Text;
 
     static string S(IDictionary<string, object> d, string k) { object v; return d.TryGetValue(k, out v) && v != null ? v.ToString() : ""; }
@@ -37,7 +37,7 @@ class Book {                                              // mods.json: what the
         var b = new Book { Text = text };
         int.TryParse(S(d, "number"), out b.Number);
         var a = d["app"] as IDictionary<string, object>; var l = d["loader"] as IDictionary<string, object>;
-        b.AppVersion = Check(S(a, "version"), VersionPattern, "app version"); b.AppFile = Check(S(a, "file"), FilePattern, "app file"); b.AppSha = Check(S(a, "sha256"), ShaPattern, "app check");
+        b.News = System.Text.RegularExpressions.Regex.Replace(S(a, "news"), @"[\s\p{C}]+", " ").Trim(); if (b.News.Length > 400) b.News = b.News.Substring(0, 400).Trim() + "..."; b.AppVersion = Check(S(a, "version"), VersionPattern, "app version"); b.AppFile = Check(S(a, "file"), FilePattern, "app file"); b.AppSha = Check(S(a, "sha256"), ShaPattern, "app check");
         b.LoaderVersion = Check(S(l, "version"), VersionPattern, "loader version"); b.LoaderFile = Check(S(l, "file"), FilePattern, "loader file"); b.LoaderSha = Check(S(l, "sha256"), ShaPattern, "loader check");
         object g; if (d.TryGetValue("builds", out g)) foreach (var p in (IDictionary<string, object>)g) b.Builds[p.Key] = p.Value.ToString();
         foreach (IDictionary<string, object> m in (IEnumerable)d["mods"]) {
@@ -53,8 +53,10 @@ class Book {                                              // mods.json: what the
 }
 
 static class Core {
-    public const string Version = "3.5";
+    public const string Version = "3.5.1";
     public const string GitHub = "https://github.com/razzerspark", Discord = "https://discord.gg/dirttownhub";
+    // a new report on GitHub, with the versions filled in; nothing is sent until the person sends it there
+    public static string NewReport() { string mods = ""; try { mods = string.Join(", ", Book.Mods.Where(m => Installed(m.Id) != "").Select(m => m.Name + " " + Installed(m.Id)).ToArray()); } catch { } return GitHub + "/project-gravel-mods/issues/new?body=" + Uri.EscapeDataString("What did you do?\n\n\nWhat happened, and what did you expect?\n\n\nApp: " + Version + (Beta ? " BETA" : "") + "\nMods: " + (mods == "" ? "none" : mods) + "\nDirt Town: " + (Build() == "" ? "not known" : Build()) + "\n\n(Everybody can read this. Please leave out names of players and your log file.)"); }
     public const string PsychoPage = "https://github.com/blakeorlwnad/DirtTownMorePlayers", PsychoDownload = PsychoPage + "/releases/latest";
 #if BETA        // the beta has its own list of mods and its own updates; a normal version is put in that list when a beta is over
     public const bool Beta = true; const string BookFile = "mods-beta.json";
@@ -75,12 +77,13 @@ static class Core {
         new[] { "backup", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Dirt Town Backups") }, new[] { "game", "" }, new[] { "psycho", "" },
         new[] { "key q", "F6" }, new[] { "key whitelist", "F7" }, new[] { "key show", "F8" }, new[] { "key reload", "F9" }, new[] { "key despawn", "Delete" }, new[] { "key lockdown", "F11" },
         new[] { "check on startup", "true" }, new[] { "back up saves", "true" }, new[] { "tell the host", "true" }, new[] { "host can spawn anything", "false" },
-        new[] { "notify", "false" }, new[] { "simple", "false" }, new[] { "window", "" }, new[] { "dash on", "false" }, new[] { "dash port", "8527" }, new[] { "cleanup on", "false" }, new[] { "cleanup minutes", "60" }, new[] { "cleanup keep", "3" }, new[] { "cleanup left", "true" }, new[] { "cleanup careful", "true" } };
+        new[] { "notify", "false" }, new[] { "simple", "false" }, new[] { "window", "" }, new[] { "dash on", "false" }, new[] { "dash port", "8527" }, new[] { "cleanup on", "false" }, new[] { "cleanup minutes", "60" }, new[] { "cleanup keep", "3" }, new[] { "cleanup left", "true" }, new[] { "cleanup careful", "true" }, new[] { "cleanup warn", "true" },
+        new[] { "quiet", "false" }, new[] { "tell joins", "false" }, new[] { "tell leaves", "false" }, new[] { "note gap", "8" }, new[] { "note join", "true" }, new[] { "note leave", "true" }, new[] { "note blocked", "true" }, new[] { "note spawn", "false" }, new[] { "note return", "false" }, new[] { "note cleanup", "true" }, new[] { "note lockdown", "true" }, new[] { "note session", "true" }, new[] { "note preset", "true" }, new[] { "site done", "" }, new[] { "note update", "true" }, new[] { "note problem", "true" }, new[] { "told", "0" } };
     // which settings of which mods a line of the Settings page stands for: setting, mod, the mod's own name for it
     static readonly string[][] Links = {
         new[] { "key q", "zz_q_vehicle", "switch key" }, new[] { "key whitelist", "vehicle_whitelist", "switch key" },
         new[] { "key show", "blocked_attempts_log", "show key" }, new[] { "key reload", "vehicle_whitelist", "reload key" },
-        new[] { "key despawn", "force_despawn", "despawn key" }, new[] { "key lockdown", "host_tools", "lockdown key" }, new[] { "tell the host", "host_tools", "tell the host" }, new[] { "tell the host", "vehicle_whitelist", "tell the host" }, new[] { "tell the host", "zz_q_vehicle", "tell the host" },
+        new[] { "key despawn", "force_despawn", "despawn key" }, new[] { "key lockdown", "host_tools", "lockdown key" }, new[] { "tell the host", "host_tools", "tell the host" }, new[] { "tell the host", "vehicle_whitelist", "tell the host" }, new[] { "tell the host", "zz_q_vehicle", "tell the host" }, new[] { "tell joins", "host_tools", "tell joins" }, new[] { "tell leaves", "host_tools", "tell leaves" },
         new[] { "host can spawn anything", "vehicle_whitelist", "host can spawn anything" }, new[] { "host can spawn anything", "zz_q_vehicle", "host can spawn anything" } };
     public static readonly string[] Stock = { "truck|Pickup truck", "excavator|Excavator", "large_loader|Large wheel loader", "dozer|Crawler dozer", "compactor|Single drum roller", "hauler|Articulated hauler", "hooklift|Hooklift truck", "bandvagn|Tracked carrier", "dirtbike|Dirt bike", "snowmobile|Snowmobile", "feeder|Track feeder", "trailer|Tipping trailer", "bale_trailer|Bale trailer", "wheeled_crusher|Wheeled crusher", "screener|Screener" };
     static readonly Encoding Utf8 = new UTF8Encoding(false), Latin = Encoding.GetEncoding(28591);
@@ -107,8 +110,12 @@ static class Core {
         File.WriteAllLines(SettingsFile, Set.Select(p => p.Key + " = " + p.Value).ToArray(), Utf8);
     }
     // the mods' own files count: a key may have been changed there
-    public static void ReadBack() { foreach (var l in Links) { var v = Installed(l[1]) == "" ? null : GetIni(l[1], l[2]); if (!string.IsNullOrEmpty(v)) Set[l[0]] = v; } }
-    public static void PushSettings(string only = null) { foreach (var l in Links) if ((only == null || l[1] == only) && Installed(l[1]) != "") PutIni(l[1], l[2], Set[l[0]]); }
+    public static bool NotePart(string k) { return k == "notify" || k == "quiet" || k.StartsWith("note ") || k.StartsWith("tell "); }      // what the Notifications page looks after
+    static bool Knows(string[] l) { return l[0] != "tell joins" && l[0] != "tell leaves" || Compare(Installed("host_tools"), "1.6") >= 0; }
+    // in quiet mode the mods are told no, whatever the host has set
+    public static void ReadBack() { bool quiet = Quiet.On; foreach (var l in Links) { if (quiet && l[0].StartsWith("tell ")) continue; var v = Installed(l[1]) == "" ? null : GetIni(l[1], l[2]); if (!string.IsNullOrEmpty(v)) Set[l[0]] = v; } }
+    public static void PushSettings(string only = null) { foreach (var l in Links) if ((only == null || l[1] == only) && Installed(l[1]) != "" && Knows(l)) PutIni(l[1], l[2], Quiet.On && l[0].StartsWith("tell ") ? "false" : Set[l[0]]); if ((only == null || only == "host_tools") && Compare(Installed("host_tools"), "1.6") >= 0) PutIni("host_tools", "quiet", Quiet.On ? "true" : "false"); }
+    public static void PushTells() { foreach (var l in Links.Where(x => x[0].StartsWith("tell "))) if (Installed(l[1]) != "" && Knows(l)) PutIni(l[1], l[2], Quiet.On ? "false" : Set[l[0]]); if (Compare(Installed("host_tools"), "1.6") >= 0) PutIni("host_tools", "quiet", Quiet.On ? "true" : "false"); }
     public static bool On(string v) { v = (v ?? "").Trim().ToLowerInvariant(); return v != "false" && v != "off" && v != "no" && v != "0"; }
 
     // ---- the game's folder
@@ -571,8 +578,9 @@ static class Core {
     public static HashSet<string> Kept(LiveGame g) {
         var s = new HashSet<string>(); try { var l = File.ReadAllLines(KeptFile); if (l.Length > 0 && g != null && l[0] == "run\t" + g.Run) foreach (var x in l.Skip(1)) if (x != "") s.Add(x); } catch { } return s;
     }
-    public static void Keep(LiveGame g, string serial, bool on) {
-        var s = Kept(g); if (on) s.Add(serial); else s.Remove(serial); s.IntersectWith(g.Machines.Select(m => m.Serial)); SwapIn(KeptFile, "run\t" + g.Run + "\r\n" + string.Concat(s.Select(x => x + "\r\n").ToArray()));
+    public static void Keep(LiveGame g, string serial, bool on) { Keep(g, new[] { serial }, on); }
+    public static void Keep(LiveGame g, IEnumerable<string> serials, bool on) {
+        var s = Kept(g); if (on) s.UnionWith(serials); else s.ExceptWith(serials); s.IntersectWith(g.Machines.Select(m => m.Serial)); SwapIn(KeptFile, "run\t" + g.Run + "\r\n" + string.Concat(s.Select(x => x + "\r\n").ToArray()));
     }
     // the most of each kind: "excavator <tab> 2"; one that is not in there has no limit
     static string LimitFile { get { return Path.Combine(ListDir, "limits.txt"); } }
@@ -586,7 +594,17 @@ static class Core {
         if (d.Keys.Any(k => k.StartsWith("="))) foreach (var v in Whitelist()) { var k = TypeOf(v); if (d.ContainsKey("=" + k)) t.Append(v.Id + "\t@" + k + "\r\n"); }
         try { if (File.ReadAllText(LimitFile) == t.ToString()) return; } catch { } Directory.CreateDirectory(ListDir); SwapIn(LimitFile, t.ToString());
     }
-    public static void FreshTypes() { try { var d = Limits(); if (d.Keys.Any(k => k.StartsWith("="))) SaveLimits(d); } catch { } }      // a new mod may bring another excavator
+    // keep.txt: the kinds of vehicle that guests cannot send back. "=Excavators" for a whole type, and behind it the ids, as Host Tools knows only those
+    static string KeepFile { get { return Path.Combine(ListDir, "keep.txt"); } } static string keepMark = ""; static HashSet<string> keepNow = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    public static HashSet<string> KeptKinds() {
+        try { var f = new FileInfo(KeepFile); string k = !f.Exists ? "none" : f.FullName + f.Length + "|" + f.LastWriteTimeUtc.Ticks; if (k != keepMark) { var s = new HashSet<string>(StringComparer.OrdinalIgnoreCase); if (f.Exists) foreach (var l in File.ReadAllLines(KeepFile)) if (l != "" && l != "end" && !l.StartsWith("#") && !l.Contains("\t")) s.Add(l); keepNow = s; keepMark = k; } } catch { } return new HashSet<string>(keepNow, StringComparer.OrdinalIgnoreCase);
+    }
+    public static void SaveKeptKinds(HashSet<string> d) {
+        var t = new StringBuilder("# The vehicles that guests cannot send back in a game you host. The mod manager writes this.\r\n"); foreach (var k in d.OrderBy(k => k, StringComparer.OrdinalIgnoreCase)) t.Append(k + "\r\n");
+        if (d.Any(k => k.StartsWith("="))) foreach (var v in Whitelist()) { var k = TypeOf(v); if (d.Contains("=" + k) && !d.Contains(v.Id)) t.Append(v.Id + "\t@" + k + "\r\n"); } t.Append("end\r\n");
+        keepMark = ""; try { if (File.ReadAllText(KeepFile) == t.ToString()) return; } catch { } Directory.CreateDirectory(ListDir); SwapIn(KeepFile, t.ToString());
+    }
+    public static void FreshTypes() { try { var k = KeptKinds(); if (k.Any(x => x.StartsWith("="))) SaveKeptKinds(k); } catch { } try { var d = Limits(); if (d.Keys.Any(k => k.StartsWith("="))) SaveLimits(d); } catch { } }      // a new mod may bring another excavator
     public static void PutPlayers(string t) { var f = Path.Combine(ListDir, "players.txt"); try { if (File.ReadAllText(f) == t) return; } catch { } Directory.CreateDirectory(ListDir); SwapIn(f, t); }
     static void SwapIn(string path, string t) { var f = path + ".new"; File.WriteAllText(f, t, Utf8); File.Copy(f, path, true); File.Delete(f); }
     public static bool Locked { get { return Installed("host_tools") != "" && On(GetIni("host_tools", "lockdown") ?? "false"); } set { PutIni("host_tools", "lockdown", value ? "true" : "false"); } }

@@ -16,6 +16,7 @@ namespace ProjectGravel
         public List<string> DenyCategories = new List<string>();
         public int? MaxVehicles, CooldownSeconds;
         public string QVehicle = "";
+        public bool? InZones;                             // zones do not count for them. Not an action: an older app would take the whole list for damaged
     }
 
     public class PermissionGroup { public string Id, Name, Colour; public int Priority; public bool BuiltIn; public RuleSet Rules = new RuleSet(); }
@@ -149,7 +150,7 @@ namespace ProjectGravel
                 Actions = new Dictionary<string, Effect>(rules.Actions, StringComparer.Ordinal),
                 AllowVehicles = new List<string>(rules.AllowVehicles), DenyVehicles = new List<string>(rules.DenyVehicles),
                 AllowCategories = new List<string>(rules.AllowCategories), DenyCategories = new List<string>(rules.DenyCategories),
-                MaxVehicles = rules.MaxVehicles, CooldownSeconds = rules.CooldownSeconds, QVehicle = rules.QVehicle
+                MaxVehicles = rules.MaxVehicles, CooldownSeconds = rules.CooldownSeconds, QVehicle = rules.QVehicle, InZones = rules.InZones ?? groupId == "trusted_operator"
             };
             return copy;
         }

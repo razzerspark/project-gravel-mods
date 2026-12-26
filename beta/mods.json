@@ -1,9 +1,10 @@
 {
-  "number": 16,
+  "number": 21,
   "app": {
-    "version": "3.5",
-    "file": "files/app-3.5.exe",
-    "sha256": "f72e8203d0d1f0f1543e741cd746f72127cf8e6e3a50f19b4b7cecaf7727dde5"
+    "version": "3.5.1",
+    "news": "Your own groups, ban times of any length, notes on players and vehicles, better zones, protection for whole types of vehicle, presets that you can compare and that load by themselves for a site, notifications with a quiet mode, a card in the game that you can move, and the app now finds updates by itself.",
+    "file": "files/app-3.5.1.exe",
+    "sha256": "a057d3c6912a5b8567c0ea9b0a9d204d5e81690f0b40ec6ba80822000dc909fc"
   },
   "loader": {
     "version": "4.0.12",
@@ -62,9 +63,9 @@
       "games": [
         "8bc760ee0dcf"
       ],
-      "version": "1.5",
-      "file": "files/host_tools-1.5.zip",
-      "sha256": "4555aac551eb2b7e0ccdfd8d09a45d99d70e22f71eae075b8f68e4a054f63cbc"
+      "version": "1.6",
+      "file": "files/host_tools-1.6.zip",
+      "sha256": "cf695c60298c80fac08efb62e4a99a0b300281d46a1de52aa3bd17dcd559fd8d"
     },
     {
       "id": "force_despawn",

@@ -43,29 +43,39 @@ static class Vault {
     }
 }
 
-// ---- where guests cannot spawn, for each site
-class Place { public string Site = "", Name = ""; public int X, Z, R = 30; public bool On = true; }
+// ---- zones, for each site: what guests may spawn there, and whether the cleanup leaves it alone
+class Place { public string Site = "", Name = ""; public int X, Z, R = 30; public bool On = true, Free, Light, Keep; }      // neither Free nor Light: nothing may be spawned, as in the zones from before
 static class Places {
     public static List<Place> All = new List<Place>(); static string sent = "";
     public static void Load() { All = Files.Get<List<Place>>(Files.In("zones.json")) ?? new List<Place>(); All.RemoveAll(p => p == null || p.Name == null || p.Site == null); }
     public static void Save() { Files.Put(Files.In("zones.json"), Files.Json().Serialize(All)); sent = ""; }
+    static string here = ""; static List<Core.Vehicle> small = new List<Core.Vehicle>(); static DateTime smallAt;
+    public static List<Core.Vehicle> Small { get { if (DateTime.UtcNow - smallAt > TimeSpan.FromSeconds(30)) { try { small = Core.Whitelist().Where(v => Core.TypeOf(v) == "Light vehicles").ToList(); } catch { } smallAt = DateTime.UtcNow; } return small; } }
+    // the zone that keeps the cleanup away from this spot, or "". While the site is not known yet, those of every site count
+    public static string Spares(int x, int z) { var p = All.FirstOrDefault(q => q.On && q.Keep && (q.Site == here || here == "") && (double)(x - q.X) * (x - q.X) + (double)(z - q.Z) * (z - q.Z) <= (double)q.R * q.R); return p == null ? "" : p.Name; }
     public static void Push(string run, string site) {    // only those of the site that is loaded
-        var t = new StringBuilder("run\t" + run + "\r\n"); foreach (var p in All.Where(p => p.On && p.Site == site)) t.Append("zone\t" + p.X + "\t" + p.Z + "\t" + p.R + "\t" + p.Name.Replace('\t', ' ') + "\r\n"); t.Append("end\r\n");
+        here = site ?? ""; bool can = Core.Compare(Core.Installed("host_tools"), "1.6") >= 0; var l = All.Where(p => p.On && !p.Free && p.Site == site && (can || !p.Light)).ToList(); var t = new StringBuilder("run\t" + run + "\r\n"); if (l.Any(p => p.Light)) foreach (var v in Small.Take(500)) t.Append("small\t" + v.Id + "\r\n");
+        foreach (var p in l) t.Append((p.Light ? "light" : "zone") + "\t" + p.X + "\t" + p.Z + "\t" + p.R + "\t" + p.Name.Replace('\t', ' ') + "\r\n"); t.Append("end\r\n");
         if (t.ToString() == sent) return; Core.PutTools("zones.txt", t.ToString()); sent = t.ToString();
     }
 }
 
 // ---- the vehicles on the site: numbers as in a real fleet, sending back, clearing away
 static class Fleet {
-    class Kept { public string Run = "", Json = ""; }
+    class Kept { public string Run = "", Json = ""; public Dictionary<string, string> Notes = new Dictionary<string, string>(); }
+    static Dictionary<string, string> notes = new Dictionary<string, string>();      // what the host wrote about a vehicle, for as long as it is there
+    public static string NoteOf(string serial) { string n; return notes.TryGetValue(serial, out n) ? n : ""; }
+    public static void SetNote(string serial, string text) { text = People.CleanNote(text); if (text == "") notes.Remove(serial); else notes[serial] = text; Save(); }
     static FleetNumbers numbers = FleetNumbers.CreateDefault(); static string run = ""; static HashSet<string> known = new HashSet<string>();
     static string Store { get { return Files.In("fleet.json"); } }
+    // protected with all of its kind: for that Host Tools 1.6 has to know about it
+    public static bool ByKind(Core.Machine m, HashSet<string> kinds) { return kinds.Count > 0 && (kinds.Contains(m.Id) || kinds.Contains("=" + Kind(m))) && Core.Compare(Core.Installed("host_tools"), "1.6") >= 0; }
     public static string Kind(Core.Machine m) { return VehicleCategories.Guess(m.Id, m.Name, m.Modded, false); }
-    static void Save() { try { Files.Put(Store, Files.Json().Serialize(new Kept { Run = run, Json = numbers.ToJson() })); } catch { } }
+    static void Save() { try { Files.Put(Store, Files.Json().Serialize(new Kept { Run = run, Json = numbers.ToJson(), Notes = notes })); } catch { } }
     public static void Look(Core.LiveGame g) {
-        if (g.Run != run) { run = g.Run; numbers = FleetNumbers.CreateDefault(); known.Clear(); Pending.Clear(); Spared.Clear(); var k = Files.Get<Kept>(Store); if (k != null && k.Run == run) try { numbers = FleetNumbers.FromJson(k.Json); } catch { } }
+        if (g.Run != run) { run = g.Run; numbers = FleetNumbers.CreateDefault(); known.Clear(); Pending.Clear(); Spared.Clear(); notes = new Dictionary<string, string>(); var k = Files.Get<Kept>(Store); if (k != null && k.Run == run) { notes = k.Notes ?? notes; try { numbers = FleetNumbers.FromJson(k.Json); } catch { } } }
         bool changed = false; var now = new HashSet<string>(g.Machines.Select(m => m.Serial)); foreach (var m in g.Machines) if (known.Add(m.Serial)) { numbers.Assign(m.Serial, Kind(m)); changed = true; }
-        foreach (var gone in known.Where(s => !now.Contains(s)).ToList()) { known.Remove(gone); numbers.Release(gone); changed = true; } if (changed) Save();
+        foreach (var gone in known.Where(s => !now.Contains(s)).ToList()) { known.Remove(gone); numbers.Release(gone); notes.Remove(gone); changed = true; } if (changed) Save();
     }
     public static string No(string serial) { return numbers.Get(serial) ?? ""; }
     public static void Rename(string serial, string to) { string why; if (!Regex.IsMatch(to, "^[A-Za-z0-9-]{1,7}$")) throw new Oops("Use up to 7 letters and digits, like EX07 or BOSS1."); if (!numbers.Rename(serial, to.ToUpperInvariant(), out why)) throw new Oops(why); Save(); }
@@ -83,16 +93,22 @@ static class Fleet {
     public static int Number(string set, int normal) { int n; return int.TryParse(Core.Set[set], out n) && n >= 0 ? n : normal; }
     static readonly HashSet<string> Beds = new HashSet<string> { "Haul trucks", "Trailers", "Crushers", "Screeners", "Feeders", "Custom vehicles", "Uncategorised" };      // may carry something that the game does not tell us
     public static List<CleanupChoice> Choose(Core.LiveGame g, bool asIfOn) {
-        var here = new HashSet<int>(g.Players.Select(p => p.Place)); var kept = Core.Kept(g); bool mine = Core.On(Core.GetIni("host_tools", "protect my vehicles") ?? "false"); var kinds = g.Machines.GroupBy(m => m.Id).ToDictionary(x => x.Key, x => Kind(x.First()));
+        var here = new HashSet<int>(g.Players.Select(p => p.Place)); var kept = Core.Kept(g); { var by = Core.KeptKinds(); foreach (var m in g.Machines) if (ByKind(m, by)) kept.Add(m.Serial); } bool mine = Core.On(Core.GetIni("host_tools", "protect my vehicles") ?? "false"); var kinds = g.Machines.GroupBy(m => m.Id).ToDictionary(x => x.Key, x => Kind(x.First()));
         var s = new CleanupSettings { Enabled = asIfOn || On, OnlyOffline = Core.On(Core.Set["cleanup left"]), OnlyQVehicles = false, MinimumIdleMinutes = Number("cleanup minutes", 60), KeepAtLeast = Number("cleanup keep", 3) }; bool beds = Core.On(Core.Set["cleanup careful"]);
-        var l = g.Machines.Select(m => new VehicleInfo { Number = m.Number, VehicleId = m.Id, Name = m.Name, OwnerKey = m.Serial, Occupied = m.State == "used", Moving = m.State == "moving", Attached = m.Stays != "", Loaded = beds && Beds.Contains(kinds[m.Id]), Protected = kept.Contains(m.Serial) || mine && m.Owner == 0 || Spared.Contains(m.Serial), OwnerOnline = m.Owner >= 0 && here.Contains(m.Owner), FromMod = m.Modded, LastUsedUtc = DateTime.UtcNow.AddSeconds(-m.Idle) }).ToList();
-        var c = Cleanup.Choose(s, l, id => kinds[id], DateTime.UtcNow); foreach (var x in c) if (!x.Remove) { if (Spared.Contains(x.Vehicle.OwnerKey)) x.Reason = "Kept: you called it off."; else if (x.Reason.Contains("is attached")) x.Reason = "Kept: the game says it cannot go."; else if (x.Reason.Contains("is loaded")) x.Reason = "Kept: it may be carrying something."; } return c;
+        var l = g.Machines.Select(m => new VehicleInfo { Number = m.Number, VehicleId = m.Id, Name = m.Name, OwnerKey = m.Serial, Occupied = m.State == "used", Moving = m.State == "moving", Attached = m.Stays != "", Loaded = beds && Beds.Contains(kinds[m.Id]), Protected = kept.Contains(m.Serial) || Places.Spares(m.X, m.Z) != "" || mine && m.Owner == 0 || Spared.Contains(m.Serial), OwnerOnline = m.Owner >= 0 && here.Contains(m.Owner), FromMod = m.Modded, LastUsedUtc = DateTime.UtcNow.AddSeconds(-m.Idle) }).ToList();
+        var zone = g.Machines.ToDictionary(m => m.Number, m => kept.Contains(m.Serial) ? "" : Places.Spares(m.X, m.Z)); var c = Cleanup.Choose(s, l, id => kinds[id], DateTime.UtcNow); foreach (var x in c) if (!x.Remove) { if (Spared.Contains(x.Vehicle.OwnerKey)) x.Reason = "Kept: you called it off."; else if (zone[x.Vehicle.Number] != "") x.Reason = "Kept: in " + zone[x.Vehicle.Number] + "."; else if (x.Reason.Contains("is attached")) x.Reason = "Kept: the game says it cannot go."; else if (x.Reason.Contains("is loaded")) x.Reason = "Kept: it may be carrying something."; } return c;
     }
-    public static void CallOff() { foreach (var s in Pending) Spared.Add(s); Pending.Clear(); }
+    // the guests are told as well, once for each round, so that whoever wants a vehicle can get in and keep it
+    static bool warned; static string Warning(Core.LiveGame g) {
+        var l = g.Machines.Where(m => Pending.Contains(m.Serial)).Select(m => (No(m.Serial) + " " + m.Name).Trim()).ToList(); if (l.Count == 0) return ""; string end = l.Count == 1 ? " goes back in 1 minute. Get in to keep it." : " go back in 1 minute. Get in to keep one.";
+        string all = string.Join(", ", l.ToArray()) + end; return all.Length <= Speech.Most ? all : l.Count + " unused vehicles" + end;
+    }
+    static void Warn(Core.LiveGame g, string text) { if (text == "" || !g.Players.Any(p => p.Place != 0) || Core.Compare(Core.Installed("host_tools"), "1.5") < 0) return; Tell(g, -1, Speech.Clean(text)); warned = true; }
+    public static void CallOff(Core.LiveGame g) { bool said = warned; warned = false; foreach (var s in Pending) Spared.Add(s); Pending.Clear(); if (said && g != null && g.State == "hosting") { Warn(g, "The cleanup was called off. The vehicles stay."); warned = false; } }
     public static void Clean(Core.LiveGame g) {           // every second while hosting
         if (!On || g.State != "hosting") { Pending.Clear(); return; } var go = new HashSet<string>(Choose(g, false).Where(c => c.Remove).Select(c => c.Vehicle.OwnerKey)); Pending.RemoveAll(s => !go.Contains(s));
-        if (Pending.Count == 0) { if (go.Count == 0) return; Pending = go.ToList(); Due = DateTime.UtcNow.AddSeconds(60); Note.Show("Cleanup in a minute", (Pending.Count == 1 ? "1 unused vehicle goes" : Pending.Count + " unused vehicles go") + " back. You can call it off in the app."); return; }
-        if (DateTime.UtcNow < Due) return; var l = Pending.ToList(); Pending.Clear(); foreach (var s in l) Spared.Add(s); SendBack(g, l);      // asked once: what the game keeps stays
+        if (Pending.Count == 0) { if (go.Count == 0) return; Pending = go.ToList(); Due = DateTime.UtcNow.AddSeconds(60); Note.Show("cleanup", "Cleanup in a minute", (Pending.Count == 1 ? "1 unused vehicle goes" : Pending.Count + " unused vehicles go") + " back. You can call it off in the app."); warned = false; if (Core.On(Core.Set["cleanup warn"])) Warn(g, Warning(g)); return; }
+        if (DateTime.UtcNow < Due) return; warned = false; var l = Pending.ToList(); Pending.Clear(); foreach (var s in l) Spared.Add(s); SendBack(g, l);      // asked once: what the game keeps stays
         foreach (var m in g.Machines.Where(m => l.Contains(m.Serial))) Journal.Add("cleanup", g.Players.Where(p => p.Place == m.Owner).Select(p => p.Name).FirstOrDefault() ?? "", m.Name, No(m.Serial), "ok", "not used for " + m.Idle / 60 + " min", "Cleanup");
     }
 }
@@ -130,10 +146,10 @@ static class Journal {
             var same = Sessions.FirstOrDefault(s => Math.Abs((s.StartUtc.ToUniversalTime() - Now.StartUtc).TotalSeconds) < 20); if (same != null) { same.EndUtc = t; Now = same; } else { Sessions.Add(Now); Hook.Send("session_start", Now.Id, "Session started", "Hosted by " + Now.HostName + " on " + Now.SiteName + "."); }
             firstTries = true; logTime = DateTime.MinValue; Save(); Changes++;
         } else {
-            foreach (var p in g.Players.Where(p => p.Place != 0 && !last.Players.Any(q => q.Place == p.Place && q.Steam == p.Steam))) { Add("join", p.Name); Note.Show(p.Name + " joined", "There are " + g.Players.Count + " of you now."); }
-            foreach (var p in last.Players.Where(p => p.Place != 0 && !g.Players.Any(q => q.Place == p.Place && q.Steam == p.Steam))) { Add("leave", p.Name); Note.Show(p.Name + " left", g.Players.Count == 1 ? "You are on your own now." : "There are " + g.Players.Count + " of you now."); }
-            foreach (var m in g.Machines.Where(m => !last.Machines.Any(o => o.Serial == m.Serial))) Add("spawn", Name(g, m.Owner), m.Name, Fleet.No(m.Serial));
-            foreach (var m in last.Machines.Where(m => !g.Machines.Any(o => o.Serial == m.Serial))) Add("return", Name(last, m.Owner), m.Name, Numbers(m.Serial));
+            foreach (var p in g.Players.Where(p => p.Place != 0 && !last.Players.Any(q => q.Place == p.Place && q.Steam == p.Steam))) { Add("join", p.Name); Note.Show("join", p.Name + " joined", "There are " + g.Players.Count + " of you now."); }
+            foreach (var p in last.Players.Where(p => p.Place != 0 && !g.Players.Any(q => q.Place == p.Place && q.Steam == p.Steam))) { Add("leave", p.Name); Note.Show("leave", p.Name + " left", g.Players.Count == 1 ? "You are on your own now." : "There are " + g.Players.Count + " of you now."); }
+            foreach (var m in g.Machines.Where(m => !last.Machines.Any(o => o.Serial == m.Serial))) { Add("spawn", Name(g, m.Owner), m.Name, Fleet.No(m.Serial)); string by = Name(g, m.Owner); if (m.Owner != 0) Note.Show("spawn", (by == "" ? "Somebody" : by) + " brought out " + m.Name, ""); }
+            foreach (var m in last.Machines.Where(m => !g.Machines.Any(o => o.Serial == m.Serial))) { Add("return", Name(last, m.Owner), m.Name, Numbers(m.Serial)); Note.Show("return", (Numbers(m.Serial) + " " + m.Name).Trim() + " went back", ""); }
             if (g.Players.Count != last.Players.Count) Now.Counts.Add(new PlayerCount { Utc = t, Players = g.Players.Count });
         }
         foreach (var m in g.Machines) names[m.Serial] = Fleet.No(m.Serial); last = g; lastSeen = Now.EndUtc = t; Tries(); if (t - savedAt > TimeSpan.FromMinutes(1)) Save();
@@ -142,12 +158,12 @@ static class Journal {
     static void Tries() {                                 // what the mods wrote down since: blocked, Q, sent back
         var w = Core.LogTime(); if (w == logTime) return; logTime = w; var l = Core.ThisGame(); if (firstTries || l.Count < tries) { firstTries = false; tries = l.Count; return; }
         for (; tries < l.Count; tries++) { var x = l[tries];
-            if (!x.Got) { Add("blocked", x.Who, x.What, "", "blocked"); Note.Show(x.Who + " was blocked", "Wanted: " + x.What); } else if (x.How == "At the limit") Add("blocked", x.Who, x.What, "", "blocked", "at the limit"); else if (x.How == "Got with Q") Add("q_request", x.Who, x.What); }
+            if (!x.Got) { Add("blocked", x.Who, x.What, "", "blocked"); Note.Show("blocked", x.Who + " was blocked", "Wanted: " + x.What); } else if (x.How == "At the limit") Add("blocked", x.Who, x.What, "", "blocked", "at the limit"); else if (x.How == "Got with Q") Add("q_request", x.Who, x.What); }
     }
     public static void End() {
         var s = Now; if (s == null) return; try { if (store != null) store.Flush(); } catch { } Now = null; last = null; names.Clear(); Save(); Changes++; if ((s.EndUtc - s.StartUtc).TotalMinutes < 1) return;
         var r = Report(s); Hook.Send("session_end", s.Id, "Session ended", s.SiteName + ", hosted by " + s.HostName, r); if (r.Blocked > 0) Hook.Send("blocked_summary", s.Id, "Blocked attempts", r.Blocked + " in this session. Most wanted: " + string.Join(", ", r.TopBlocked.Take(5).Select(n => n.Name + " (" + n.Count + ")").ToArray()));
-        if (r.TopVehicles.Count > 0) Hook.Send("fleet_summary", s.Id, "Vehicles used", string.Join(", ", r.TopVehicles.Take(8).Select(n => n.Name + " (" + n.Count + ")").ToArray())); Note.Show("Session ended", "The report is on the History page.");
+        if (r.TopVehicles.Count > 0) Hook.Send("fleet_summary", s.Id, "Vehicles used", string.Join(", ", r.TopVehicles.Take(8).Select(n => n.Name + " (" + n.Count + ")").ToArray())); Note.Show("session", "Session ended", "The report is on the History page.");
     }
     public static List<ActivityEvent> Events(string session) { try { return store == null ? new List<ActivityEvent>() : store.Find(new ActivityQuery { Session = session, Take = 100000 }).Events; } catch { return new List<ActivityEvent>(); } }
     public static SessionReport Report(SessionInfo s) { var r = SessionReports.Build(s, Events(s.Id)); r.UniquePlayers = Math.Max(r.UniquePlayers, r.PeakPlayers ?? 0); return r; }      // also those who were there before this app was opened
@@ -159,27 +175,41 @@ static class Journal {
 // ---- a whole set of rules, to keep and to pass on
 static class Sets {
     static PresetStore store; public static PresetStore Store { get { return store ?? (store = new PresetStore(Files.In("presets"))); } }
-    static readonly string[] Cleaning = { "cleanup on", "cleanup minutes", "cleanup keep", "cleanup left", "cleanup careful" };
+    static readonly string[] Cleaning = { "cleanup on", "cleanup minutes", "cleanup keep", "cleanup left", "cleanup careful", "cleanup warn" };
     static string Js(object o) { return Files.Json().Serialize(o); }
+    // what is the host's own and no rule of the site: key binds, notes, the card, and a lockdown or quiet mode that happens to be on
+    public static bool Own(string k) { return k.Contains("key") || k == "lockdown" || k == "quiet" || k == "host display" || k.StartsWith("display ") || k.StartsWith("tell "); }
     public static SitePreset Capture(string name) {
         var p = new SitePreset { Id = "", Name = name, Notes = "", ChangedUtc = DateTime.UtcNow };
-        foreach (var m in Core.Book.Mods) { var v = Core.Installed(m.Id); if (v == "") continue; p.ModVersions[m.Id] = v; var d = Core.AllIni(m.Id).Where(x => !x.Key.Contains("key") && x.Key != "lockdown").ToDictionary(x => x.Key, x => x.Value); if (d.Count > 0) p.ModSettings[m.Id] = d; }      // no key binds, and no lockdown that happens to be on
-        p.Parts["limits"] = Js(Core.Limits()); try { p.Parts["blocked vehicles"] = Js(Core.Whitelist().Where(v => !v.Allowed).Select(v => v.Id).ToList()); } catch { }
-        p.Parts["groups"] = Js(People.Groups.ToDictionary(g => g, g => new Dictionary<string, object> { { "may", People.Rights.Where(r => People.May(g, r[0])).Select(r => r[0]).ToList() }, { "most", People.Group(g).Rules.MaxVehicles ?? 0 }, { "q", People.OwnQ(g) }, { "not", People.Group(g).Rules.DenyVehicles } })); p.Parts["cleanup"] = Js(Cleaning.ToDictionary(c => c, c => Core.Set[c])); return p;
+        foreach (var m in Core.Book.Mods) { var v = Core.Installed(m.Id); if (v == "") continue; p.ModVersions[m.Id] = v; var d = Core.AllIni(m.Id).Where(x => !Own(x.Key)).ToDictionary(x => x.Key, x => x.Value); if (d.Count > 0) p.ModSettings[m.Id] = d; }
+        p.Parts["limits"] = Js(Core.Limits()); p.Parts["protected kinds"] = Js(Core.KeptKinds().OrderBy(k => k, StringComparer.OrdinalIgnoreCase).ToList()); try { p.Parts["blocked vehicles"] = Js(Core.Whitelist().Where(v => !v.Allowed).Select(v => v.Id).ToList()); } catch { }
+        p.Parts["groups"] = Js(People.Every.ToDictionary(g => g, g => new Dictionary<string, object> { { "name", People.Groups.Contains(g) ? "" : People.Title(g) }, { "colour", People.Colour(g) }, { "may", People.Rights.Where(r => People.May(g, r[0])).Select(r => r[0]).ToList() }, { "zones", People.May(g, People.Zones) }, { "most", People.Group(g).Rules.MaxVehicles ?? 0 }, { "q", People.OwnQ(g) }, { "not", People.Group(g).Rules.DenyVehicles } })); p.Parts["cleanup"] = Js(Cleaning.ToDictionary(c => c, c => Core.Set[c])); return p;
     }
-    static object Part(SitePreset p, string key) { string j; try { return p.Parts.TryGetValue(key, out j) ? Files.Json().DeserializeObject(j) : null; } catch { return null; } }
-    public static List<string> Apply(SitePreset p) {      // what it could not do
-        var r = Vault.Make("Before the preset " + p.Name, "Before loading a preset", false); if (!r.Done) throw new Oops("I could not back up your settings first, so nothing was changed. " + r.Problem); var no = new List<string>();
-        foreach (var m in p.ModSettings) { var mod = Core.Find(m.Key); if (mod == null) continue; if (Core.Installed(m.Key) == "") { no.Add(mod.Name + " is not installed"); continue; } var now = Core.AllIni(m.Key); foreach (var x in m.Value) if ((now.ContainsKey(x.Key) || now.Count == 0) && !x.Key.Contains("key") && x.Key != "lockdown" && x.Value.Length < 200 && x.Value.IndexOfAny(new[] { '\r', '\n' }) < 0) Core.PutIni(m.Key, x.Key, x.Value); }
+    // the group that a part of a preset is meant for: the same one, one of that name, or a new one. The host's other groups stay as they are
+    static string Mine(string key, Dictionary<string, object> d) {
+        if (People.Groups.Contains(key)) return key; string name = d.ContainsKey("name") ? d["name"] as string ?? "" : "", colour = d.ContainsKey("colour") ? d["colour"] as string ?? "" : ""; name = People.CleanNote(name); if (name.Length > 24) name = name.Substring(0, 24).Trim(); if (name == "") return null;
+        var g = People.Mine.FirstOrDefault(x => x.Id == key) ?? People.Mine.FirstOrDefault(x => string.Equals(x.Name, name, StringComparison.CurrentCultureIgnoreCase)); string id = g == null ? "" : g.Id;
+        if (id == "") try { id = People.AddGroup(name, "guest"); } catch (Oops) { return null; } if (Regex.IsMatch(colour, "^#[0-9A-Fa-f]{6}$")) People.Group(id).Colour = colour; return id;
+    }
+    public static object Part(SitePreset p, string key) { string j; try { return p.Parts.TryGetValue(key, out j) ? Files.Json().DeserializeObject(j) : null; } catch { return null; } }
+    // how it was before the last preset, to go back to
+    static string BeforeFile { get { return Files.In("before the preset.json"); } }
+    public static SitePreset Before { get { try { if (!File.Exists(BeforeFile)) return null; string why; return PresetStore.Import(File.ReadAllText(BeforeFile), out why); } catch { return null; } } }
+    public static bool HasBefore { get { return File.Exists(BeforeFile); } }
+    public static void GoBack() { var b = Before; if (b == null) throw new Oops("What was there before could not be read, so nothing was changed."); Apply(b, false); try { File.Delete(BeforeFile); File.Delete(BeforeFile + ".bak"); } catch { } }
+    public static List<string> Apply(SitePreset p, bool backup = true) {      // what it could not do
+        if (backup) { var r = Vault.Make("Before the preset " + p.Name, "Before loading a preset", false); if (!r.Done) throw new Oops("I could not back up your settings first, so nothing was changed. " + r.Problem); } Files.Put(BeforeFile, PresetStore.Export(Capture("Before " + p.Name))); var no = new List<string>();
+        foreach (var m in p.ModSettings) { var mod = Core.Find(m.Key); if (mod == null) continue; if (Core.Installed(m.Key) == "") { no.Add(mod.Name + " is not installed"); continue; } var now = Core.AllIni(m.Key); foreach (var x in m.Value) if ((now.ContainsKey(x.Key) || now.Count == 0) && !Own(x.Key) && x.Value.Length < 200 && x.Value.IndexOfAny(new[] { '\r', '\n' }) < 0) Core.PutIni(m.Key, x.Key, x.Value); }
         var limits = Part(p, "limits") as Dictionary<string, object>; if (limits != null) Core.SaveLimits(limits.Where(x => x.Value is int && (int)x.Value >= 0 && x.Key.IndexOfAny(new[] { '\t', '\r', '\n' }) < 0).ToDictionary(x => x.Key, x => (int)x.Value));
+        var held = Part(p, "protected kinds") as object[]; if (held != null) Core.SaveKeptKinds(new HashSet<string>(held.OfType<string>().Where(k => Regex.IsMatch(k, "^=?[A-Za-z0-9_. -]{1,120}$")), StringComparer.OrdinalIgnoreCase));
         var blocked = Part(p, "blocked vehicles") as object[]; if (blocked != null && Core.Installed("vehicle_whitelist") != "") try { var off = new HashSet<string>(blocked.OfType<string>(), StringComparer.OrdinalIgnoreCase); var l = Core.Whitelist(); foreach (var v in l) v.Allowed = !off.Contains(v.Id); if (l.Count > 0) Core.SaveWhitelist(l); } catch { no.Add("the vehicle list could not be changed"); }
-        var groups = Part(p, "groups") as Dictionary<string, object>; if (groups != null) foreach (var id in People.Groups) { object o; var d = groups.TryGetValue(id, out o) ? o as Dictionary<string, object> : null; if (d == null || !d.ContainsKey("may")) continue; var may = (d["may"] as object[] ?? new object[0]).OfType<string>().ToList(); foreach (var x in People.Rights) People.Group(id).Rules.Actions[x[0]] = may.Contains(x[0]) ? Effect.Allow : Effect.Deny; int n = d.ContainsKey("most") && d["most"] is int ? (int)d["most"] : 0; People.Group(id).Rules.MaxVehicles = n > 0 && n < 100 ? (int?)n : null; var fine = new Regex(@"^[A-Za-z0-9_.-]{1,120}$"); if (d.ContainsKey("q")) { var s = d["q"] as string ?? ""; People.Group(id).Rules.QVehicle = fine.IsMatch(s) ? s : ""; } if (d.ContainsKey("not")) People.Group(id).Rules.DenyVehicles = (d["not"] as object[] ?? new object[0]).OfType<string>().Where(s => fine.IsMatch(s)).Take(2000).ToList(); } if (groups != null) People.Save();
+        var groups = Part(p, "groups") as Dictionary<string, object>; if (groups != null) foreach (var key in groups.Keys.ToList()) { var d = groups[key] as Dictionary<string, object>; if (d == null || !d.ContainsKey("may")) continue; string id = Mine(key, d); if (id == null) { no.Add("there is no room for the group " + (d.ContainsKey("name") ? d["name"] as string : key)); continue; } var may = (d["may"] as object[] ?? new object[0]).OfType<string>().ToList(); foreach (var x in People.Rights) if (x[0] != People.Zones) People.Let(id, x[0], may.Contains(x[0])); else if (d.ContainsKey("zones") && d["zones"] is bool) People.Let(id, x[0], (bool)d["zones"]); int n = d.ContainsKey("most") && d["most"] is int ? (int)d["most"] : 0; People.Group(id).Rules.MaxVehicles = n > 0 && n < 100 ? (int?)n : null; var fine = new Regex(@"^[A-Za-z0-9_.-]{1,120}$"); if (d.ContainsKey("q")) { var s = d["q"] as string ?? ""; People.Group(id).Rules.QVehicle = fine.IsMatch(s) ? s : ""; } if (d.ContainsKey("not")) People.Group(id).Rules.DenyVehicles = (d["not"] as object[] ?? new object[0]).OfType<string>().Where(s => fine.IsMatch(s)).Take(2000).ToList(); } if (groups != null) People.Save();
         var clean = Part(p, "cleanup") as Dictionary<string, object>; if (clean != null) { foreach (var c in Cleaning) { object o; if (clean.TryGetValue(c, out o) && o is string && Regex.IsMatch((string)o, "^(true|false|[0-9]{1,4})$")) Core.Set[c] = (string)o; } Core.SaveSettings(); }
         Core.ReadBack(); Journal.Add("config_change", "", "", "", "ok", "preset " + p.Name, "Host"); return no;
     }
     public static Handover Over(string notes, Core.LiveGame g) {
         var h = new Handover { SiteName = g == null ? "" : Core.SiteName(), HostName = g == null ? "" : g.Players.Where(p => p.Place == 0).Select(p => p.Name).FirstOrDefault() ?? "", AppVersion = Core.Version, GameBuild = Core.Build(), OperationalNotes = DiscordSecrets.Hide(notes), OutstandingIssues = "", WorkAreas = string.Join(", ", Places.All.Where(p => g != null && p.On && p.Site == Core.SiteName()).Select(p => p.Name).ToArray()), NextShift = "", MadeUtc = DateTime.UtcNow, StartedUtc = Journal.Now == null ? DateTime.UtcNow : Journal.Now.StartUtc, Settings = Capture("Handover " + DateTime.Now.ToString("d MMM yyyy HH:mm", CultureInfo.InvariantCulture)) };
-        if (g != null) { var kept = Core.Kept(g); foreach (var m in g.Machines) { var o = g.Players.FirstOrDefault(p => p.Place == m.Owner); h.FleetLines.Add(Fleet.No(m.Serial) + " " + m.Name + (o == null ? "" : ", " + o.Name)); if (kept.Contains(m.Serial)) h.ProtectedLines.Add(Fleet.No(m.Serial) + " " + m.Name); } }
+        if (g != null) { var kept = Core.Kept(g); foreach (var m in g.Machines) { var o = g.Players.FirstOrDefault(p => p.Place == m.Owner); h.FleetLines.Add(Fleet.No(m.Serial) + " " + m.Name + (o == null ? "" : ", " + o.Name) + (Fleet.NoteOf(m.Serial) == "" ? "" : " (" + DiscordSecrets.Hide(Fleet.NoteOf(m.Serial)) + ")")); if (kept.Contains(m.Serial)) h.ProtectedLines.Add(Fleet.No(m.Serial) + " " + m.Name); } }
         if (Journal.Now != null) { try { Journal.Store.Flush(); } catch { } var r = Journal.Report(Journal.Now); h.Statistics["Players"] = r.UniquePlayers; h.Statistics["Spawned"] = r.Spawned; h.Statistics["Blocked"] = r.Blocked; h.Statistics["Minutes"] = (int)r.Length.TotalMinutes; } return h;
     }
 }
@@ -210,8 +240,3 @@ static class Hook {
     public static void Close() { stop = true; }
 }
 
-// ---- notes from Windows, for a host who is in the game or elsewhere; off until wanted
-static class Note {
-    public static Action<string, string> Out; static DateTime last; static int held;
-    public static void Show(string title, string text) { if (Out == null || !Core.On(Core.Set["notify"])) return; if (DateTime.UtcNow - last < TimeSpan.FromSeconds(8)) { held++; return; } last = DateTime.UtcNow; if (held > 0) text += " (" + held + " more since the last note)"; held = 0; try { Out(title, text); } catch { } }
-}
