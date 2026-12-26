@@ -1,73 +1,112 @@
-<p align="center"><img src="images/banner.png" alt="Project Gravel Mod Manager: host mods for Dirt Town. One app, one click." width="100%"></p>
+<p align="center"><img src="images/banner.png" alt="Project Gravel: host your game, your way. Free mods for Dirt Town hosts." width="100%"></p>
 
 <p align="center">
-<a href="https://github.com/razzerspark/project-gravel-mods/raw/main/Project%20Gravel%20Mod%20Manager.exe"><img src="images/download.png" alt="Download the app" height="52"></a>
+<a href="https://github.com/razzerspark/project-gravel-mods/raw/main/Project%20Gravel%20Mod%20Manager.exe"><img src="images/download.png" alt="Download the app" height="54"></a>
 &nbsp;
-<a href="https://discord.gg/dirttownhub"><img src="images/discord.png" alt="Join the Discord" height="52"></a>
+<a href="https://discord.gg/dirttownhub"><img src="images/discord.png" alt="Join the Discord" height="54"></a>
 </p>
 
-<p align="center">Take control of the Dirt Town games you host.<br><b>Only the host needs it.</b> Your friends install nothing.</p>
+<p align="center"><b>Only the host needs it.</b> Your friends install nothing.</p>
 
-![The mods page, with three mods installed](images/mods.png)
+<p align="center"><a href="#the-mods">The mods</a> · <a href="#get-started">Get started</a> · <a href="#see-it">See it</a> · <a href="#help-us-test">Help us test</a> · <a href="#coming-next">Coming next</a> · <a href="#questions">Questions</a></p>
+
+---
 
 ## The mods
 
-| | Mod | What it does |
+| | | |
 |:-:|---|---|
-| 🛻 | **Q Vehicle** | No dirt bikes. When anyone in your game presses Q, they land in the driver's seat of the vehicle you picked, from the game or from your own vehicle mods |
-| ✅ | **Vehicle Whitelist** | You choose which vehicles can be spawned |
-| 🧹 | **Force Despawn** | You remove any empty vehicle without asking its owner |
-| 📋 | **Blocked Attempts Log** | Keeps a list of who tried to spawn what |
+| <img src="images/icon-q-vehicle.png" width="56" alt=""> | **Q Vehicle** | Goodbye dirt bikes. Press Q and you are in the driver's seat of the vehicle the host picked, modded ones included. |
+| <img src="images/icon-whitelist.png" width="56" alt=""> | **Vehicle Whitelist** | You decide which vehicles can be spawned. Everything else is refused. |
+| <img src="images/icon-despawn.png" width="56" alt=""> | **Force Despawn** | Clear away any empty vehicle without waiting for its owner. |
+| <img src="images/icon-log.png" width="56" alt=""> | **Blocked Attempts Log** | See who tried to spawn what, and when. |
 
-Install only the ones you want. You can switch them on and off while you play.
+Take one or take them all. You can switch each one on and off while you play.
 
 ## Get started
 
-1. **[Download the app](https://github.com/razzerspark/project-gravel-mods/raw/main/Project%20Gravel%20Mod%20Manager.exe)** and close Dirt Town.
-2. Open it. It finds your game by itself.
-3. Click **INSTALL** on the mods you want.
-4. Click **LAUNCH DIRT TOWN** and host a game.
+<img src="images/steps.png" alt="1. Download the app and close Dirt Town. 2. Install the mods you want. 3. Launch Dirt Town and host." width="100%">
+
+**[Download Project Gravel Mod Manager](https://github.com/razzerspark/project-gravel-mods/raw/main/Project%20Gravel%20Mod%20Manager.exe)** for Windows. To update later, click **CHECK FOR UPDATES** in the app.
 
 > [!NOTE]
-> Windows may say it does not know this app, because it is new and not signed. Click **More info**, then **Run anyway**. The code is in the [source](source) folder if you want to look first.
+> Windows may warn you, because the app is new and not signed. Click **More info**, then **Run anyway**. Want to look first? All the code is in the [source](source) folder.
 
-To update, click **CHECK FOR UPDATES** in the app. New mods show up there too.
+## See it
 
-## Help test version 2.0
+### Everything in one place
 
-Q Vehicle 3.2 and Force Despawn are new and have not been through many real games yet. If you host, please try these with a friend:
+<img src="images/mods.png" alt="The Mods page with three mods installed" width="100%">
 
-1. You both press Q. Do you each end up in the driver's seat?
-2. Press Q again straight away. It should tell you to wait a few seconds.
-3. Press Q on a slope, beside a building and next to other vehicles.
-4. Have a friend sit in your vehicle, then press Q. Their vehicle should stay.
-5. With Force Despawn, stand beside an empty vehicle and press Delete twice. Does it disappear on both screens?
+### Pick what Q brings
 
-Tell us how it went on [Discord](https://discord.gg/dirttownhub): what you did, what happened and how many of you were playing. If something went wrong, add the file `mods\modloader.log` from your Dirt Town folder before you start the game again, because each start clears it. It holds the names of the players in your game. If a mod gives you trouble, switch it off in the app.
+Search every vehicle in your game, your own mods included, and click one.
 
-## Pick what Q brings
+<img src="images/q-vehicle.png" alt="The Q Vehicle page with the excavator picked" width="100%">
 
-![The Q Vehicle page, with every vehicle to choose from](images/q-vehicle.png)
+### Choose what can be spawned
 
-**OPTIONS** on that page sets how Q works: getting in automatically, one vehicle per player, how long to wait between presses, and how close it appears.
+One click allows or blocks a vehicle. It counts within two seconds, even while you host.
 
-![The Q options page](images/q-options.png)
+<img src="images/vehicles.png" alt="The Vehicles page with four vehicles blocked" width="100%">
 
-## Pick what can be spawned
+<details><summary><b>More pictures</b></summary>
+<br>
 
-![The vehicles page, with four vehicles blocked](images/vehicles.png)
+**Q options:** getting in automatically, one vehicle for each player, the wait between presses and how close it appears.
 
-## See who tried
+<img src="images/q-options.png" alt="The Q options page" width="100%">
 
-![The live list of players who tried to spawn a blocked vehicle](images/live-list.png)
+**Live List:** what happens in your game, as it happens.
+
+<img src="images/live-list.png" alt="The Live List page with made-up players" width="100%">
+
+</details>
+
+## Help us test
+
+Q Vehicle 3.2 and Force Despawn are new and need more real games. If you host, try these with a friend:
+
+- [ ] You both press Q. Do you each end up in the driver's seat?
+- [ ] Press Q again straight away. Does it tell you to wait?
+- [ ] Press Q on a slope, beside a building and next to other vehicles.
+- [ ] Have your friend sit in your vehicle, then press Q. Does theirs stay?
+- [ ] Stand beside an empty vehicle and press Delete twice. Is it gone on both screens?
+
+Then tell us on **[Discord](https://discord.gg/dirttownhub)** what you did, what happened and how many of you were playing.
+
+**Something broke?** Send us `mods\modloader.log` from your Dirt Town folder before you start the game again, because each start clears it. It holds the names of the players in your game. You can switch a mod off in the app if it gives you trouble.
+
+## Coming next
+
+> [!IMPORTANT]
+> This part is **not in the download yet**. It goes in once it has worked in real games.
+
+<img src="images/your-game.png" alt="A preview of the Your Game page with made-up players" width="100%">
+
+<p align="center"><i>A preview with made-up players.</i></p>
+
+**Being tested: Host Tools**
+- **Your Game:** who is playing, who drives what, and what has been standing around
+- **Lockdown:** one key stops all guests from spawning
+- **Limits:** the most vehicles for each player, each kind or the whole site
+- **Protection:** mark a vehicle, and guests cannot send it back
+
+**Planned**
+- Trusted players and timed spawn bans, by Steam account and not by name
+- Clearing away vehicles nobody uses, only if you switch it on
+- Game history, session reports, site presets and shift handovers
+- Messages to your Discord server, only if you set them up
+
+Plans can change. Got an idea? Tell us on [Discord](https://discord.gg/dirttownhub).
 
 ## Questions
 
 <details><summary><b>Do my friends need it?</b></summary><br>No. Only the host installs it. The mods do nothing when you join somebody else's game.</details>
-<details><summary><b>How does Q Vehicle work?</b></summary><br>Pick a vehicle in the app and host a game. Everyone who presses Q gets that vehicle instead of a dirt bike, one each. It appears on clear, flat ground a few steps away, and they are put in the driver's seat. Each player waits 5 seconds between vehicles, which you can change. If there is no safe spot, nothing spawns and the game says so. Nobody can get a dirt bike from the menu either, and dirt bikes already parked on the map go back to the yard. The map must have the dirt bike unlocked, because the game checks that before it asks the host. On maps with a sled, Q still calls the sled.</details>
+<details><summary><b>How does Q Vehicle work?</b></summary><br>Everyone who presses Q gets the vehicle you picked instead of a dirt bike, one each. It appears on clear, flat ground a few steps away, and they are put in the driver's seat. Each player waits 5 seconds between vehicles, which you can change. If there is no safe spot, nothing spawns and the game says so.<br><br>Dirt bikes cannot be spawned from the menu either, and parked ones go back to the yard. The map must have the dirt bike unlocked, because the game checks that first. On maps with a sled, Q still calls the sled.</details>
 <details><summary><b>How does Force Despawn work?</b></summary><br>Stand beside a vehicle and press Delete to see which one it is and whose. Press it again within 6 seconds to remove it. "Send back" in the game's own list also goes through at once. It is for the host only, and it does not remove a vehicle with somebody in it.</details>
-<details><summary><b>Can I change the keys?</b></summary><br>Yes, in Settings. F6 turns Q Vehicle on or off, F7 does the same for the whitelist, F8 shows blocked attempts, F9 reads your list again and Delete is for Force Despawn. Q itself is the game's own key and stays as it is.</details>
-<details><summary><b>Are my saves safe?</b></summary><br>The app copies your saves to a backup folder before it installs, updates or removes a mod. The last ten copies are kept.</details>
+<details><summary><b>What are the keys?</b></summary><br>F6 turns Q Vehicle on or off, F7 does the same for the whitelist, F8 shows blocked attempts, F9 reads your list again and Delete is for Force Despawn. You can change them all in Settings. Q is the game's own key and stays as it is.</details>
+<details><summary><b>Are my saves safe?</b></summary><br>The app copies your saves to a backup folder before it installs, updates or removes a mod. It keeps the last ten copies.</details>
 <details><summary><b>Dirt Town updated and the mods stopped. What now?</b></summary><br>They switch off when the game changes, until I have updated them. Click CHECK FOR UPDATES later.</details>
 <details><summary><b>How do I remove it?</b></summary><br>Click Remove on each mod, then delete the app. To take the mod loader out too, delete <code>version.dll</code> in your Dirt Town folder. Leave it if other mods use it.</details>
 
@@ -75,8 +114,8 @@ Tell us how it went on [Discord](https://discord.gg/dirttownhub): what you did, 
 
 **[Dirt Town More Players](https://github.com/blakeorlwnad/DirtTownMorePlayers)** by PSYCHO lets the host allow up to 8 players. It is his own separate mod, so get it from his page and ask him about it.
 
-## Credits
+---
 
-Made by **razzerspark**. The mods run on the Dirt Town Community Loader by Fabinext, based on veilednet's Dirt Town Mod Loader. The fonts are changed versions of Montserrat and Inter, and the icons are from Lucide. Their licences are in [licenses](licenses).
+<p align="center">Made by <b>razzerspark</b></p>
 
-This is a fan project. It is not made or endorsed by the developers of Dirt Town.
+<sub>The mods run on the Dirt Town Community Loader by Fabinext, based on veilednet's Dirt Town Mod Loader. The fonts are changed versions of Montserrat and Inter, and the icons are from Lucide. Their licences are in [licenses](licenses). This is a fan project, not made or endorsed by the developers of Dirt Town.</sub>
