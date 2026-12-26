@@ -1,9 +1,9 @@
 {
-  "number": 1,
+  "number": 2,
   "app": {
-    "version": "1.0",
+    "version": "1.1",
     "file": "Project Gravel Mod Manager.exe",
-    "sha256": "ab7c2f0fca1be24d0409cdbd1a8ae8f4e10a67cb7a994b4b63803e65c051100f"
+    "sha256": "4440b1a47ab6b8ad38f7d00a07904103d353060b2915ed22268d4b1d6dea05c1"
   },
   "loader": {
     "version": "4.0.12",
@@ -15,36 +15,21 @@
   },
   "mods": [
     {
-      "id": "no_dirt_bikes",
-      "name": "No Dirt Bikes",
-      "line": "Blocks dirt bikes in games you host.",
-      "icon": "bike",
-      "switch": "block dirt bikes",
-      "games": [
-        "8bc760ee0dcf"
-      ],
-      "brings": {
-        "2.0": [
-          "zz_q_vehicle"
-        ]
-      },
-      "version": "2.1",
-      "file": "files/no_dirt_bikes-2.1.zip",
-      "sha256": "15937a64e0e64c1a3352d6761609c9ff737296665cbd2d2f4187430b5ca76c81"
-    },
-    {
       "id": "zz_q_vehicle",
       "name": "Q Vehicle",
-      "line": "Choose what the Q key brings.",
+      "line": "No dirt bikes. Q brings everyone your pick.",
+      "replaces": [
+        "no_dirt_bikes"
+      ],
       "icon": "truck",
       "switch": "q vehicle on",
       "pick": "q vehicle",
       "games": [
         "8bc760ee0dcf"
       ],
-      "version": "2.1",
-      "file": "files/zz_q_vehicle-2.1.zip",
-      "sha256": "66bcaec51b8cb49d6d202d75113105ecaa43191492af9b0ca66cacfe788d65a9"
+      "version": "3.0",
+      "file": "files/zz_q_vehicle-3.0.zip",
+      "sha256": "ddce301bcb639e9e765d6939c80dd1b4d5a2de617a556bee17786c3ae93d7df5"
     },
     {
       "id": "vehicle_whitelist",
@@ -66,7 +51,7 @@
       },
       "version": "1.2",
       "file": "files/vehicle_whitelist-1.2.zip",
-      "sha256": "7d7bf9b3135820813d984b054072025524d792075bc54efed76aee54258ae353"
+      "sha256": "360d95a8eeff4792e77ca5c02a3d8cf278e3bfbda72252508c64c23e3b09115a"
     },
     {
       "id": "blocked_attempts_log",
@@ -77,7 +62,7 @@
       "button": "log",
       "version": "1.2",
       "file": "files/blocked_attempts_log-1.2.zip",
-      "sha256": "91738d05724e960c41974377423304d14b98a19c139a1f531d65c17215f41e8a"
+      "sha256": "c9ab6ae2adc417b79b8e0d4f74a6f18dc01fa45ba9edefa6a6a365eaecc8bd54"
     }
   ]
 }

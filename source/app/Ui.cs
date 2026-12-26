@@ -18,8 +18,8 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("Project Gravel Mod Manager")]
 [assembly: AssemblyDescription("Installs and updates razzerspark's mods for Dirt Town")]
 [assembly: AssemblyCompany("razzerspark")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.6.2")]
 
 class Face {                                              // a font and where its capitals sit
@@ -202,6 +202,7 @@ class Window : Form {
         Title("MODS"); var l = Core.Book.Mods; const float top = 266, view = 386, step = 195; float all = (l.Count + 1) / 2 * step - 8;
         var old = g.Clip; g.SetClip(new RectangleF(236, top - 1, 1334, view + 2)); int before = spots.Count;
         for (int i = 0; i < l.Count; i++) { float y = top + 2 + i / 2 * step - Off("mods"); if (y > top + view || y + step < top) continue; Card(l[i], i % 2 == 0 ? 239 : 904, y, i % 2 == 0 ? 650 : 660); }
+        if (l.Count % 2 == 1) { float y = top + 2 + l.Count / 2 * step - Off("mods"); using (var q = Round(new RectangleF(904, y, 660, 186), 10)) using (var e = new Pen(Faint, 2) { DashStyle = DashStyle.Dash }) g.DrawPath(e, q); T("MORE MODS ON THE WAY", slant, 28, Color.FromArgb(120, 122, 130), 1234, y + 80, 1); T("They show up here by themselves.", text, 20, Color.FromArgb(120, 122, 130), 1234, y + 115, 1); }
         for (int i = spots.Count - 1; i >= before; i--) { var r = RectangleF.Intersect(spots[i].At, new RectangleF(236, top, 1334, view)); if (r.IsEmpty) spots.RemoveAt(i); else spots[i].At = r; }
         g.Clip = old; Bar("mods", 1572, top, view, all, view);
         // somebody else's mod
@@ -217,12 +218,12 @@ class Window : Form {
         var i = Pic(m.Icon); if (i == null && m.IconPng != "") try { if (!pics.TryGetValue("mod " + m.Id, out i)) pics["mod " + m.Id] = i = Image.FromStream(new MemoryStream(Convert.FromBase64String(m.IconPng))); } catch { } Pic(i ?? Pic("nav_mods"), x + 82, y + 94, 1, White);
         Rule(x + 158, y + 26, x + 158, y + 160, Edge, 2); float a = x + 185, c1 = pick ? 36 : 45, c2 = pick ? 71 : 82, c3 = pick ? 107 : 129;
         T(Cut(m.Name, bold, 34, w - 290), bold, 34, White, a, y + c1); T(Cut(m.Line, text, 23, w - 200), text, 23, White, a, y + c2);
-        float e = Chip("v" + (have ? v : m.Version), a + 2, y + c3, Color.FromArgb(56, 58, 65), Edge) + 20;
+        string was = have ? "" : Core.Before(m); float e = Chip("v" + (have ? v : was != "" ? was : m.Version), a + 2, y + c3, Color.FromArgb(56, 58, 65), Edge) + 20;
         if (!fits) Chip(have ? "Waiting for an update" : "Not ready for this game version", e, y + c3, Color.FromArgb(120, 40, 30), Color.FromArgb(190, 80, 60));
         else if (old) Chip("Update available", e, y + c3, Color.FromArgb(172, 72, 8), Color.FromArgb(214, 110, 40)); else if (have) Chip("Installed", e, y + c3, Color.FromArgb(24, 110, 24), Color.FromArgb(52, 150, 52)); else Chip("Not installed", e, y + c3, Color.FromArgb(82, 84, 92), Color.FromArgb(128, 130, 138));
         if (have && m.Switch != "") { bool on = Core.On(Core.GetIni(m.Id, m.Switch) ?? "true"); Toggle("on " + m.Id, on, x + w - 98, y + c1 - 19, () => Safe(() => { Core.PutIni(m.Id, m.Switch, on ? "false" : "true"); Look(true); })); }
         float r = x + w - 24;
-        if (!have) { if (fits) Solid("get " + m.Id, "INSTALL", r - 157, y + c3 - 20, 157, 40, 27, () => Do(new[] { m }), !busy); }
+        if (!have) { if (fits) Solid("get " + m.Id, was != "" ? "UPDATE" : "INSTALL", r - 157, y + c3 - 20, 157, 40, 27, () => Do(new[] { m }), !busy); }
         else {
             if (old && fits) Solid("up " + m.Id, "UPDATE", r - 131, y + c3 - 20, 131, 40, 25, () => Do(new[] { m }), !busy);
             else if (m.Button == "vehicles") Hollow("open " + m.Id, "VEHICLES", r - 131, y + c3 - 20, 131, 40, 21, () => Go("vehicles"));
@@ -231,8 +232,8 @@ class Window : Form {
         }
         if (pick) {
             var q = qList.FirstOrDefault(z => string.Equals(z.Id, qNow, StringComparison.OrdinalIgnoreCase) || string.Equals(z.Name, qNow, StringComparison.OrdinalIgnoreCase)); string id = "pick " + m.Id;
-            Box(x + 191, y + 130, 374, 41, 6, Hot(id) ? Faint : Panel_, Hot(id) ? Yellow : Color.FromArgb(190, 190, 194), 1.6f); T(Cut(q == null ? qNow == "" || qNow == "none" ? "Choose a vehicle" : qNow : q.Name, text, 23, 310), text, 23, White, x + 207, y + 151); using (var p = new Pen(White, 2.4f)) g.DrawLines(p, new[] { new PointF(x + 533, y + 147), new PointF(x + 540, y + 155), new PointF(x + 547, y + 147) });
-            Spot_(id, x + 191, y + 130, 374, 41, () => Go("pick"));
+            Box(x + 191, y + 130, 360, 41, 6, Hot(id) ? Faint : Panel_, Hot(id) ? Yellow : Color.FromArgb(190, 190, 194), 1.6f); T(Cut(q == null ? qNow == "" || qNow == "none" ? "Choose a vehicle" : qNow : q.Name, text, 23, 296), text, 23, White, x + 207, y + 151); using (var p = new Pen(White, 2.4f)) g.DrawLines(p, new[] { new PointF(x + 519, y + 147), new PointF(x + 526, y + 155), new PointF(x + 533, y + 147) });
+            Spot_(id, x + 191, y + 130, 360, 41, () => Go("pick"));
         }
     }
 
@@ -294,9 +295,9 @@ class Window : Form {
 
     // ---- Live List
     void LivePage() {
-        Title("LIVE LIST"); bool any = Core.Installed("no_dirt_bikes") != "" || Core.Installed("vehicle_whitelist") != "";
+        Title("LIVE LIST"); bool any = Core.Installed("zz_q_vehicle") != "" || Core.Installed("vehicle_whitelist") != "";
         using (var b = new SolidBrush(running && any ? Color.FromArgb(38, 160, 38) : Grey)) g.FillEllipse(b, 246, 270, 16, 16);
-        T(!any ? "Install No Dirt Bikes or Vehicle Whitelist first." : running ? "Live. Names appear here as it happens." : tries.Count > 0 && !allTime ? "Dirt Town is closed. This is your last game." : "Start Dirt Town and host a game.", text, 23, White, 274, 278);
+        T(!any ? "Install Q Vehicle or Vehicle Whitelist first." : running ? "Live. Names appear here as it happens." : tries.Count > 0 && !allTime ? "Dirt Town is closed. This is your last game." : "Start Dirt Town and host a game.", text, 23, White, 274, 278);
         Tab("THIS GAME", 958, !allTime, () => { allTime = false; Look(true); }); Tab("ALL TIME", 1108, allTime, () => { allTime = true; Look(true); }); Hollow("log", "OPEN LOG FILE", 1378, 257, 186, 42, 20, OpenLog);
         Box(239, 318, 560, 600, 10, Panel_, Edge); Box(815, 318, 750, 600, 10, Panel_, Edge); T("WHO TRIED", slant, 33, White, 262, 348); T(tries.Count == 1 ? "1 try" : tries.Count + " tries", semi, 21, Yellow, 776, 348, 2); T("LATEST", slant, 33, White, 838, 348);
         T("Player", semi, 19, Grey, 262, 386); T("Tries", semi, 19, Grey, 776, 386, 2); T("When", semi, 19, Grey, 838, 386); T("Player", semi, 19, Grey, 1050, 386); T("Vehicle", semi, 19, Grey, 1310, 386); Rule(255, 402, 784, 402, Edge); Rule(831, 402, 1550, 402, Edge);
@@ -358,7 +359,7 @@ class Window : Form {
         new[] { "How do I start?", "Close Dirt Town, click INSTALL on the mods you want, then click LAUNCH DIRT TOWN and host a game." },
         new[] { "Do my friends need this?", "No. Only the host installs the mods. They do nothing when you join somebody else's game." },
         new[] { "Can I change things while playing?", "Yes. The switches, the Q vehicle and the vehicle list all count within two seconds. Only installing, updating and removing need the game closed." },
-        new[] { "What does the Q key do?", "With Q Vehicle on, Q brings the vehicle you picked instead of a dirt bike. A vehicle from a mod must be turned on in the game, and not blocked in the whitelist." },
+        new[] { "What does the Q key do?", "Nobody gets a dirt bike, and Q brings everybody the vehicle the host picked. The map must have the dirt bike unlocked, as the game checks that first." },
         new[] { "Dirt Town updated and the mods stopped", "A game update can switch the mods off until razzerspark updates them. Your saves are fine. Click CHECK FOR UPDATES later." },
         new[] { "Where are my backups?", "In the Backup folder shown in Settings. Your saves are copied there before each install, update or removal. The last ten copies are kept." },
         new[] { "Is the 8 player mod part of this?", "No. PSYCHO made it. It is installed on its own from his page, and he is the one to ask about it." },

@@ -8,14 +8,13 @@
 
 <p align="center">Take control of the Dirt Town games you host.<br><b>Only the host needs it.</b> Your friends install nothing.</p>
 
-![The mods page, with four mods installed](images/mods.png)
+![The mods page, with three mods installed](images/mods.png)
 
 ## The mods
 
 | | Mod | What it does |
 |:-:|---|---|
-| 🚫 | **No Dirt Bikes** | Nobody can spawn a dirt bike in your game |
-| 🛻 | **Q Vehicle** | Q brings the vehicle you picked, from the game or from your own vehicle mods |
+| 🛻 | **Q Vehicle** | No dirt bikes. When anyone in your game presses Q, they get the vehicle you picked, from the game or from your own vehicle mods |
 | ✅ | **Vehicle Whitelist** | You choose which vehicles can be spawned |
 | 📋 | **Blocked Attempts Log** | Keeps a list of who tried to spawn what |
 
@@ -44,6 +43,7 @@ To update, click **CHECK FOR UPDATES** in the app. New mods show up there too.
 ## Questions
 
 <details><summary><b>Do my friends need it?</b></summary><br>No. Only the host installs it. The mods do nothing when you join somebody else's game.</details>
+<details><summary><b>How does Q Vehicle work?</b></summary><br>Pick a vehicle in the app and host a game. Everyone who presses Q gets that vehicle instead of a dirt bike, one each. Nobody can get a dirt bike from the menu either, and dirt bikes already parked on the map go back to the yard. The map must have the dirt bike unlocked, because the game checks that before it asks the host. On maps with a sled, Q still calls the sled.</details>
 <details><summary><b>Can I change the keys?</b></summary><br>Yes, in Settings. F6 turns Q Vehicle on or off, F7 does the same for the whitelist, F8 shows blocked attempts and F9 reads your list again. Q itself is the game's own key and stays as it is.</details>
 <details><summary><b>Are my saves safe?</b></summary><br>The app copies your saves to a backup folder before it installs, updates or removes a mod. The last ten copies are kept.</details>
 <details><summary><b>Dirt Town updated and the mods stopped. What now?</b></summary><br>They switch off when the game changes, until I have updated them. Click CHECK FOR UPDATES later.</details>

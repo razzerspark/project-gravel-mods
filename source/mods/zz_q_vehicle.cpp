@@ -1,4 +1,4 @@
-// Q Vehicle: in a game you host, the Q key brings the vehicle of your choice instead of a dirt bike.
+// Q Vehicle: in a game you host nobody gets a dirt bike, and the Q key brings everybody the vehicle of your choice.
 // By razzerspark. Q (the game's "call the dirt bike") asks the host for a bike to be put beside the player. The host's
 // game gets that request here first and has its ordinary delivery bring the chosen vehicle. Guests need nothing.
 #include "modloader.h"
@@ -6,6 +6,7 @@
 
 static const char kMod[] = "zz_q_vehicle";              // zz: loaded last, so that the other mods judge the vehicle, not the bike
 static const char kBuild[] = "8bc760ee0dcf";
+static const char kWhy[] = "dirt bikes are turned off by the host";
 static const char kBusy[] = "your last one is still in use";
 static const uint32_t kCheck = 0xD52AD0;                  // the order check: (site, player, row) -> why not, or null
 static const uint32_t kMenuCheck = 0xD52B80;              // the same as the menu and Q ask it: (site, row)
@@ -14,6 +15,7 @@ static const uint32_t kBring = 0x10BAC40;                 // the host's delivery
 static const uint32_t kReply = 0x109E700;                 // the host's answer to everyone
 static const uint32_t kSendBack = 0x10BE590;              // the host sends one back for a player: (site, player, number, 0)
 static const uint32_t kMayGo = 0x109D710;                 // may it go: (site, player, number) -> why not, or null
+static const uint32_t kRowOf = 0xD521B0;                 // the catalog id of a machine on the site: (site, number)
 static const uint32_t kCatalog = 0x5837E0;                // the station's catalog: its own rows, then the mods'
 struct Text { const char* p; uint64_t n; };               // how the game passes a name
 struct Row { const char *id, *name, *low; uint64_t type; };
@@ -25,6 +27,7 @@ typedef int (*AskFn)(uintptr_t site, const Text* row, void* why, int call);
 typedef int (*BringFn)(uintptr_t site, int player, const Text* row, void* why, int call);
 typedef void* (*ReplyFn)(void* out, uintptr_t site, int kind, int player, int machine, const Text* row, const Text* why);
 typedef bool (*SendBackFn)(uintptr_t site, int player, int machine, int board);
+typedef const Text* (*RowFn)(uintptr_t site, uint64_t machine);
 typedef void* (*CatalogFn)(Span* out);
 
 static const MLApi* ml;
@@ -116,6 +119,20 @@ static void Look() {                                      // once a second: anot
 }
 
 // ---- each player's last one, so that a Q takes the old one away
+// The Blocked Attempts Log mod, when it is installed: it writes down who tried what.
+static void Keep(const char* who, const char* what) {
+    typedef void (*KeepFn)(const char*, const char*);
+    const HMODULE m = GetModuleHandleW(L"blocked_attempts_log.dll");
+    const KeepFn f = m ? (KeepFn)(void*)GetProcAddress(m, "PG_Keep") : nullptr;
+    if (f) f(who, what);
+}
+static bool Blocked(const Text* row, int player) {
+    if (!IsBike(row) || Guest() || !On("q vehicle on")) return false;
+    int me = 0;
+    ml->Session(&me);
+    return !(player == me && On("host can spawn anything"));
+}
+
 struct Last { uintptr_t site, machine; int number; };
 static Last g_last[8];
 static uintptr_t MachineAt(uintptr_t site, int number) {
@@ -144,6 +161,7 @@ static void NameOf(uintptr_t site, int player, char* out, size_t n) {
 }
 
 // ---- the host's note. The loader shows one for 2.5 s, so it is handed in again until its time is up.
+static bool g_ready;                                      // kRowOf is where it should be
 static char g_note[96];
 static ULONGLONG g_until, g_next, g_look;
 static void Note(const char* a, const char* b, const char* c) {
@@ -153,14 +171,40 @@ static void Note(const char* a, const char* b, const char* c) {
     g_next = now + 1000;
     g_until = now + 4000;                                 // the last one stays its 2.5 s: about 6 s in all
 }
-static void Tick(uintptr_t) {
+// Q first calls a dirt bike that stands about on the map, without asking the host. So none is left standing: once a second the
+// free ones go back the game's own way. One with somebody in it stays until they get off.
+static void Clear(uintptr_t site) {
+    if (Guest() || !On("q vehicle on")) return;
+    const unsigned char* owner = *(const unsigned char* const*)(site + 0x15EC8);
+    const uint64_t n = *(const uint64_t*)(site + 0x15768);
+    if (!owner || n > 4096) return;
+    int me = 0;
+    ml->Session(&me);
+    static struct { uintptr_t machine; ULONGLONG again; } tried[16];
+    static unsigned next;
+    const ULONGLONG now = GetTickCount64();
+    for (uint64_t i = 0; i < n; i++) {
+        const uintptr_t m = MachineAt(site, (int)i);
+        if (!m || !IsBike(Game<RowFn>(kRowOf)(site, i))) continue;
+        const int whose = owner[i] ? owner[i] - 1 : me;
+        if (whose == me && On("host can spawn anything")) continue;
+        bool wait = false;
+        for (const auto& t : tried) wait |= t.machine == m && now < t.again;
+        if (wait || Game<CheckFnNo>(kMayGo)(site, whose, (int)i)) continue;
+        tried[next++ % 16] = { m, now + 30000 };          // the game may say no after all: not again at once
+        Game<SendBackFn>(kSendBack)(site, whose, (int)i, 0);
+        ml->Log(kMod, "a parked dirt bike went back to the yard");
+        return;                                           // one a second: the list may have changed
+    }
+}
+static void Tick(uintptr_t site) {
     if (ml->KeyPressed(kMod, "switch key") && !Guest()) {
         const bool on = !On("q vehicle on");
         ml->SetSetting(kMod, "q vehicle on", on ? "true" : "false");
-        ml->Toast(on ? "Q Vehicle on" : "Q Vehicle off");
+        ml->Toast(on ? "No dirt bikes: on" : "No dirt bikes: off, Q is a dirt bike again");
     }
     const ULONGLONG now = GetTickCount64();
-    if (now >= g_look) { g_look = now + 1000; Look(); }
+    if (now >= g_look) { g_look = now + 1000; Look(); if (g_ready) Clear(site); }
     if (!g_until) return;
     if (now >= g_until) { g_until = 0; return; }
     if (now >= g_next) { ml->Toast(g_note); g_next = now + 1000; }
@@ -174,15 +218,25 @@ static const char* Order(uintptr_t site, int player, const Text* row) {
         if (old >= 0 && Game<CheckFnNo>(kMayGo)(site, player, old)) return kBusy;
         return g_order(site, player, row);
     }
-    return g_order(site, player, row);
+    if (!Blocked(row, player)) return g_order(site, player, row);
+    int me = 0;
+    ml->Session(&me);
+    if (player != me) {
+        char who[41];
+        NameOf(site, player, who, sizeof who);
+        ml->Log(kMod, "%s (player %d) tried to spawn a dirt bike: refused", who, player);
+        Keep(who, "Dirt bike");
+        if (On("tell the host")) Note(who, " tried to spawn a dirt bike", "");
+    }
+    return kWhy;
 }
 static const char* Beside(uintptr_t site, int player, const Text* row) {
     if (g_inAsk && IsBike(row) && Swaps()) return g_beside(site, player, &g_want);
-    return g_beside(site, player, row);
+    return Blocked(row, player) ? kWhy : g_beside(site, player, row);
 }
 static const char* Menu(uintptr_t site, int player, const Text* row) {
     if (g_inMenu && IsBike(row) && Swaps()) return g_menu(site, player, &g_want);
-    return g_menu(site, player, row);
+    return Blocked(row, player) ? kWhy : g_menu(site, player, row);
 }
 // the host pressed Q: first "could I have one?", then, a moment later, the order
 static const char* QMenu(uintptr_t site, const Text* row) { g_inMenu = true; const char* r = g_qMenu(site, row); g_inMenu = false; return r; }
@@ -240,7 +294,7 @@ BOOL WINAPI DllMain(HINSTANCE h, DWORD why, LPVOID) {
         ml->HookCall(kMod, 0xD60E8A, kMenuCheck, (void*)&QMenu, (void**)&g_qMenu) && ml->HookCall(kMod, 0xDB19A2, kAsk, (void*)&QAsk, (void**)&g_qAsk) &&
         ml->HookCall(kMod, 0xD52DC5, kBring, (void*)&BringMe, (void**)&g_bringMe) && ml->HookCall(kMod, 0xC266FA, kBring, (void*)&BringGuest, (void**)&g_bringGuest) &&
         ml->HookCall(kMod, 0xC26772, kBring, (void*)&CallGuest, (void**)&g_callGuest) && ml->HookCall(kMod, 0x10BADBA, kReply, (void*)&Reply, (void**)&g_reply) &&
-        ml->Subscribe(kMod, ML_TICK, (void*)&Tick);
-    ml->Log(kMod, q ? "ON: Q brings the vehicle you chose while you host" : "OFF: this game is not as expected");
+        (g_ready = Starts(kRowOf, "\x57\x56\x53\x48\x83\xEC\x20\x4C\x8B\x81\x68\x57\x01", 13), ml->Subscribe(kMod, ML_TICK, (void*)&Tick));
+    ml->Log(kMod, q ? "ON: no dirt bikes while you host, and Q brings the vehicle you chose" : "OFF: this game is not as expected");
     return TRUE;
 }

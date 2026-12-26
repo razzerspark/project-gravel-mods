@@ -19,7 +19,7 @@ class Oops : Exception { public Oops(string t) : base(t) { } }        // somethi
 
 class Mod {
     public string Id, Name, Line, Version, File, Sha, Icon, IconPng, Switch, Pick, Button;
-    public string[] Games = new string[0];
+    public string[] Games = new string[0], Replaces = new string[0];    // Replaces: older mods that this one took over
     public Dictionary<string, string[]> Brings = new Dictionary<string, string[]>();
 }
 class Book {                                              // mods.json: what there is and which versions
@@ -44,6 +44,7 @@ class Book {                                              // mods.json: what the
             var x = new Mod { Id = Check(S(m, "id"), "[a-z0-9][a-z0-9_]{0,40}", "mod id"), Name = S(m, "name"), Line = S(m, "line"), Icon = S(m, "icon"), IconPng = S(m, "icon_png"), Switch = S(m, "switch"), Pick = S(m, "pick"), Button = S(m, "button") };
             x.Version = Check(S(m, "version"), VersionPattern, x.Id); x.File = Check(S(m, "file"), FilePattern, x.Id); x.Sha = Check(S(m, "sha256"), ShaPattern, x.Id);
             object o; if (m.TryGetValue("games", out o)) x.Games = L(o);
+            if (m.TryGetValue("replaces", out o)) x.Replaces = L(o).Where(r => Regex.IsMatch(r, "^[a-z0-9][a-z0-9_]{0,40}$")).ToArray();
             if (m.TryGetValue("brings", out o) && o is IDictionary<string, object>) foreach (var p in (IDictionary<string, object>)o) x.Brings[p.Key] = L(p.Value);
             b.Mods.Add(x);
         }
@@ -52,7 +53,7 @@ class Book {                                              // mods.json: what the
 }
 
 static class Core {
-    public const string Version = "1.0";
+    public const string Version = "1.1";
     public const string GitHub = "https://github.com/razzerspark", Discord = "https://discord.gg/dirttownhub";
     public const string PsychoPage = "https://github.com/blakeorlwnad/DirtTownMorePlayers", PsychoDownload = PsychoPage + "/releases/latest";
     static string Base = "https://raw.githubusercontent.com/razzerspark/project-gravel-mods/main/";
@@ -72,8 +73,8 @@ static class Core {
     static readonly string[][] Links = {
         new[] { "key q", "zz_q_vehicle", "switch key" }, new[] { "key whitelist", "vehicle_whitelist", "switch key" },
         new[] { "key show", "blocked_attempts_log", "show key" }, new[] { "key reload", "vehicle_whitelist", "reload key" },
-        new[] { "tell the host", "no_dirt_bikes", "tell the host" }, new[] { "tell the host", "vehicle_whitelist", "tell the host" }, new[] { "tell the host", "zz_q_vehicle", "tell the host" },
-        new[] { "host can spawn anything", "vehicle_whitelist", "host can spawn anything" }, new[] { "host can spawn anything", "no_dirt_bikes", "host can spawn anything" } };
+        new[] { "tell the host", "vehicle_whitelist", "tell the host" }, new[] { "tell the host", "zz_q_vehicle", "tell the host" },
+        new[] { "host can spawn anything", "vehicle_whitelist", "host can spawn anything" }, new[] { "host can spawn anything", "zz_q_vehicle", "host can spawn anything" } };
     public static readonly string[] Stock = { "truck|Pickup truck", "excavator|Excavator", "large_loader|Large wheel loader", "dozer|Crawler dozer", "compactor|Single drum roller", "hauler|Articulated hauler", "hooklift|Hooklift truck", "bandvagn|Tracked carrier", "dirtbike|Dirt bike", "snowmobile|Snowmobile", "feeder|Track feeder", "trailer|Tipping trailer", "bale_trailer|Bale trailer", "wheeled_crusher|Wheeled crusher", "screener|Screener" };
     static readonly Encoding Utf8 = new UTF8Encoding(false), Latin = Encoding.GetEncoding(28591);
 
@@ -214,7 +215,8 @@ static class Core {
             var m = Regex.Match(File.ReadAllText(f), "(?m)^\\s*version\\s*=\\s*\"([^\"]+)\""); return m.Success ? m.Groups[1].Value : "0.0";
         } catch { return ""; }
     }
-    public static bool Outdated(Mod m) { var v = Installed(m.Id); return v != "" && Compare(v, m.Version) < 0; }
+    public static string Before(Mod m) { foreach (var r in m.Replaces) { var v = Installed(r); if (v != "") return v; } return ""; }      // the version of what it takes over
+    public static bool Outdated(Mod m) { var v = Installed(m.Id); return v != "" && Compare(v, m.Version) < 0 || Before(m) != ""; }
 
     // ---- a mod's settings file, which the loader reads again while the game runs
     static string Ini(string id) { return Path.Combine(Path.Combine(Game, "mod_configs"), id + ".ini"); }
@@ -294,6 +296,7 @@ static class Core {
             string was = Installed(m.Id); Directory.CreateDirectory(dir);
             foreach (var f in files.OrderBy(f => f.Key == "mod.toml")) Replace(Path.Combine(dir, f.Key), f.Value);    // mod.toml, with the version, last
             if (m.Id == "zz_q_vehicle" && was == "") foreach (var k in new[] { "q vehicle", "one each" }) { var v = GetIni("no_dirt_bikes", k); if (v != null && GetIni(m.Id, k) == null) PutIni(m.Id, k, v); }   // its choice in No Dirt Bikes 2.0
+            foreach (var r in m.Replaces) if (Directory.Exists(ModDir(r))) Directory.Delete(ModDir(r), true);
             PushSettings(m.Id);
         }
         say("Done", 100);
@@ -405,7 +408,7 @@ static class Core {
         foreach (var f in new[] { Path.Combine(ListDir, "blocked attempts log (older).txt"), LogFile }) try { foreach (var s in Shared(f).Split('\n')) { var p = s.TrimEnd('\r').Split('\t'); if (p.Length == 4) l.Add(new Try { When = p[0], Who = Who(p[1]), What = Clean(p[3]) }); } } catch { }
         return l;
     }
-    static readonly Regex Bike = new Regex(@"^no_dirt_bikes: (.*) \(player -?\d+\) tried to spawn a dirt bike: refused$"), Listed = new Regex(@"^vehicle_whitelist: (.*) \(player -?\d+\) tried to spawn \[(.*)\]: refused$");
+    static readonly Regex Bike = new Regex(@"^(?:no_dirt_bikes|zz_q_vehicle): (.*) \(player -?\d+\) tried to spawn a dirt bike: refused$"), Listed = new Regex(@"^vehicle_whitelist: (.*) \(player -?\d+\) tried to spawn \[(.*)\]: refused$");
     public static List<Try> ThisGame() {                  // the loader's log is begun afresh by each start of the game
         var l = new List<Try>();
         try {
