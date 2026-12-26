@@ -13,5 +13,5 @@ public class ActivityEvent {
     public string Admin;         // who did it, for host actions, else ""
 }
 public static class ActivityTypes {
-    public static readonly string[] All = { "spawn", "blocked", "q_request", "q_failed", "return", "recovery", "owner_change", "join", "leave", "permission_change", "restriction", "cleanup", "protection", "lockdown", "config_change", "mod_error" };
+    public static readonly string[] All = { "spawn", "blocked", "q_request", "q_failed", "return", "recovery", "owner_change", "join", "leave", "permission_change", "restriction", "cleanup", "protection", "lockdown", "config_change", "message", "mod_error" };
 }}

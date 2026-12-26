@@ -1,5 +1,5 @@
 name = "Q Vehicle"
-version = "3.4"
+version = "3.5"
 author = "razzerspark"
 description = "No dirt bikes in games you host: Q brings everybody the vehicle you chose. Only the host needs this."
 loader = "4.0"
@@ -31,6 +31,11 @@ help = "true: Q puts the player in the driver's seat. false: the vehicle is only
 name = "q cooldown seconds"
 default = "5"
 help = "How long a player waits before Q brings another one. 0 to 600."
+
+[[setting]]
+name = "longer waits"
+default = true
+help = "true: a guest who asks for more than three in a row waits longer each time, up to two minutes. false: always the same wait."
 
 [[setting]]
 name = "q distance"

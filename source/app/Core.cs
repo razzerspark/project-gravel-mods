@@ -53,7 +53,7 @@ class Book {                                              // mods.json: what the
 }
 
 static class Core {
-    public const string Version = "3.0";
+    public const string Version = "3.5";
     public const string GitHub = "https://github.com/razzerspark", Discord = "https://discord.gg/dirttownhub";
     public const string PsychoPage = "https://github.com/blakeorlwnad/DirtTownMorePlayers", PsychoDownload = PsychoPage + "/releases/latest";
 #if BETA        // the beta has its own list of mods and its own updates; a normal version is put in that list when a beta is over
@@ -75,7 +75,7 @@ static class Core {
         new[] { "backup", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Dirt Town Backups") }, new[] { "game", "" }, new[] { "psycho", "" },
         new[] { "key q", "F6" }, new[] { "key whitelist", "F7" }, new[] { "key show", "F8" }, new[] { "key reload", "F9" }, new[] { "key despawn", "Delete" }, new[] { "key lockdown", "F11" },
         new[] { "check on startup", "true" }, new[] { "back up saves", "true" }, new[] { "tell the host", "true" }, new[] { "host can spawn anything", "false" },
-        new[] { "notify", "false" }, new[] { "simple", "false" }, new[] { "cleanup on", "false" }, new[] { "cleanup minutes", "60" }, new[] { "cleanup keep", "3" }, new[] { "cleanup left", "true" }, new[] { "cleanup careful", "true" } };
+        new[] { "notify", "false" }, new[] { "simple", "false" }, new[] { "window", "" }, new[] { "dash on", "false" }, new[] { "dash port", "8527" }, new[] { "cleanup on", "false" }, new[] { "cleanup minutes", "60" }, new[] { "cleanup keep", "3" }, new[] { "cleanup left", "true" }, new[] { "cleanup careful", "true" } };
     // which settings of which mods a line of the Settings page stands for: setting, mod, the mod's own name for it
     static readonly string[][] Links = {
         new[] { "key q", "zz_q_vehicle", "switch key" }, new[] { "key whitelist", "vehicle_whitelist", "switch key" },
@@ -99,7 +99,7 @@ static class Core {
         try { var kept = Book.Read(File.ReadAllText(Path.Combine(Home, BookFile))); if (kept.Number > Book.Number) Book = kept; } catch { }
         try { File.Delete(Assembly.GetExecutingAssembly().Location + ".old"); } catch { }
         Game = IsGame(Set["game"]) ? Set["game"] : FindGame();
-        ReadBack(); People.Load(); try { People.Push(); } catch { } Places.Load(); Journal.Load(); Hook.Load(); if (Hook.Settings.Enabled) Hook.Save();
+        ReadBack(); People.Load(); try { People.Push(); } catch { } Places.Load(); Speech.Load(); Journal.Load(); Hook.Load(); if (Hook.Settings.Enabled) Hook.Save();
     }
     static string SettingsFile { get { return Path.Combine(Home, "settings.ini"); } }
     public static void SaveSettings() {
@@ -397,20 +397,49 @@ static class Core {
         var f = GameSet(who); var t = File.ReadAllText(f); var b = new StringBuilder(OffPart.Replace(t, "").TrimEnd('\r', '\n', ' ', '\t') + "\n"); foreach (var id in off) b.Append("\n[[mod_off]]\nid = '" + id + "'\n");
         File.WriteAllText(f + ".pg", b.ToString(), Utf8); File.Replace(f + ".pg", f, null);      // the whole file or none of it
     }
-    public static void SwitchShop(bool on) {
-        Closed(); BackUp("Before switching Workshop mods " + (on ? "on" : "off")); var ours = Ours(); var all = Accounts(); if (all.Count == 0) throw new Oops("I could not find the game's settings. Start Dirt Town once, close it and try again.");
+    static bool shopSafe;                                 // saves and settings were copied since this app was opened
+    static List<string> Safely() {                        // what is needed before the list is changed
+        Closed(); var all = Accounts(); if (all.Count == 0) throw new Oops("I could not find the game's settings. Start Dirt Town once, close it and try again."); if (shopSafe) return all; BackUp("Before switching Workshop mods");
         var keep = Path.Combine(Set["backup"], "game settings"); Directory.CreateDirectory(keep); foreach (var who in all) File.Copy(GameSet(who), Path.Combine(keep, "settings.machine " + Path.GetFileName(who) + " " + DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss") + ".toml"), true);
+        shopSafe = true; return all;
+    }
+    public static void SwitchShop(bool on) {
+        var all = Safely(); var ours = Ours(); if (on && !ShopOff) { foreach (var who in all) { var ids = ShopIds(who); PutOff(who, OffList(File.ReadAllText(GameSet(who))).Where(i => !ids.Contains(i)).ToList()); } CountShop(); return; }
         if (on) { foreach (var who in all) { var mine = new HashSet<string>(ours.Where(o => o[0] == Path.GetFileName(who)).Select(o => o[1])); PutOff(who, OffList(File.ReadAllText(GameSet(who))).Where(i => !mine.Contains(i)).ToList()); } File.Delete(OffFile); }
         else More(true);
         CountShop();
     }
-    // Off: also those that were subscribed to since. One that the player switched on again in the game's own menu is left on.
+    // Off: also those that were subscribed to since, but not once the player has switched one of them on again.
     public static bool More(bool first = false) {
         if (!first && !ShopOff || Running) return false; var ours = Ours(); var add = new Dictionary<string, List<string>>();
-        foreach (var who in Accounts()) { string a = Path.GetFileName(who); var off = OffList(File.ReadAllText(GameSet(who))); var l = ShopIds(who).Where(i => !off.Contains(i) && !ours.Any(o => o[0] == a && o[1] == i)).ToList(); if (l.Count > 0) { add[who] = off.Concat(l).ToList(); ours.AddRange(l.Select(i => new[] { a, i })); } }
+        foreach (var who in Accounts()) { string a = Path.GetFileName(who); var off = OffList(File.ReadAllText(GameSet(who))); var l = ShopIds(who).Where(i => !off.Contains(i) && (first || !ours.Any(o => o[0] == a && o[1] == i))).ToList(); if (!first && ours.Any(o => o[0] == a && !off.Contains(o[1]))) continue; if (l.Count > 0) { add[who] = off.Concat(l).ToList(); ours.RemoveAll(o => o[0] == a && l.Contains(o[1])); ours.AddRange(l.Select(i => new[] { a, i })); } }
         if (add.Count == 0 && !first) return false;
         Directory.CreateDirectory(Home); File.WriteAllLines(OffFile + ".new", ours.Select(o => o[0] + "\t" + o[1]).ToArray(), Utf8); File.Copy(OffFile + ".new", OffFile, true); File.Delete(OffFile + ".new");      // first what to undo, then do it
         foreach (var x in add) PutOff(x.Key, x.Value); return true;
+    }
+    // the Workshop page: every mod in the game's two folders, by itself
+    public class ShopMod { public string Who, Id, Name, Author, Version, Number, Folder, Picture; public int Vehicles; public long Size; public bool On, Own; }
+    static readonly Dictionary<string, long> weighed = new Dictionary<string, long>();
+    public static long Weigh(ShopMod m) {                 // slow the first time: a mod is dozens of files
+        string k; try { k = m.Folder + Directory.GetLastWriteTimeUtc(m.Folder).Ticks; } catch { return 0; } long n; lock (weighed) if (weighed.TryGetValue(k, out n)) return n; try { n = new DirectoryInfo(m.Folder).GetFiles("*", SearchOption.AllDirectories).Sum(f => f.Length); } catch { n = 0; } lock (weighed) weighed[k] = n; return n;
+    }
+    public static List<ShopMod> ReadShop() {
+        var l = new List<ShopMod>(); foreach (var who in Accounts()) try {
+            var off = OffList(File.ReadAllText(GameSet(who))); var pics = new Dictionary<string, FileInfo>(StringComparer.OrdinalIgnoreCase); try { foreach (var f in new DirectoryInfo(Path.Combine(who, "mod-pictures")).GetFiles("*-p1.jpg")) { var m = Regex.Match(f.Name, "^(.+)-[0-9a-f]{16}-p1\\.jpg$"); FileInfo o; if (m.Success && (!pics.TryGetValue(m.Groups[1].Value, out o) || o.LastWriteTimeUtc < f.LastWriteTimeUtc)) pics[m.Groups[1].Value] = f; } } catch { }
+            foreach (var d in new[] { "mods", "workshop-mods" }) { string[] dirs; try { dirs = Directory.GetDirectories(Path.Combine(who, d)); } catch { continue; }
+                foreach (var dir in dirs) try {
+                    var t = File.ReadAllText(Path.Combine(dir, "mod.toml")); var top = Top(t); string id = Value(top, "id"), n = Clean(Value(top, "name")), no = Path.GetFileName(dir); if (id == "" || Regex.IsMatch(id, @"['\p{C}]") || l.Any(x => x.Who == who && x.Id == id)) continue; var v = Regex.Match(top, @"(?m)^[ \t]*version[ \t]*=[ \t]*([0-9.]+)");
+                    var s = new ShopMod { Who = who, Id = id, Name = n == "" ? id : n, Author = Clean(Value(top, "author")), Version = v.Success ? v.Groups[1].Value : "", Folder = dir, Own = !ItemNumber.IsMatch(no), On = !off.Contains(id) }; if (!s.Own) s.Number = no;
+                    foreach (var part in ItemHead.Split(t).Skip(1)) { var it = Value(Top(part), "id"); if (it == "") continue; s.Vehicles++; FileInfo p; if (s.Picture == null && pics.TryGetValue(it, out p)) s.Picture = p.FullName; } l.Add(s);
+                } catch { } }
+        } catch { }
+        return l.OrderBy(m => m.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+    }
+    public static void SetShop(List<ShopMod> mods, bool on, bool remember) {
+        Safely(); var ours = Ours(); foreach (var g in mods.GroupBy(m => m.Who)) { string a = Path.GetFileName(g.Key); var ids = new HashSet<string>(g.Select(m => m.Id)); var off = OffList(File.ReadAllText(GameSet(g.Key))); var now = on ? off.Where(i => !ids.Contains(i)).ToList() : off.Concat(ids.Where(i => !off.Contains(i))).ToList();
+            bool whole = remember && !on && ShopIds(g.Key).All(now.Contains); var note = whole ? ids.Where(i => !off.Contains(i)).ToList() : on && ShopOff ? ids.ToList() : new List<string>();      // only "all off" is remembered as such; one that is on again is noted, so that More leaves it on
+            if (note.Count > 0) { foreach (var i in note) { ours.RemoveAll(o => o[0] == a && o[1] == i); ours.Add(new[] { a, i }); } Directory.CreateDirectory(Home); File.WriteAllLines(OffFile, ours.Select(o => o[0] + "\t" + o[1]).ToArray(), Utf8); } PutOff(g.Key, now); }
+        foreach (var m in mods) m.On = on; CountShop(); if (ShopOn == ShopAll) try { File.Delete(OffFile); } catch { }
     }
     // the player's own vehicle mods, read from the game's mods folders: a machine with a seat, or a trailer with a tow eye;
     // what has neither is a bucket or another attachment, which nobody can order on its own
@@ -494,6 +523,10 @@ static class Core {
     static readonly Regex Gone = new Regex(@"^(?:force_despawn: removed|host_tools: sent back) (.*) of (.*)$");
     static readonly Regex Brought = new Regex(@"^zz_q_vehicle: Q: (.*) \(player -?\d+\) got (.*)$");
     static readonly List<string> seenAt = new List<string>(); static bool seenAny;       // when this window saw each line, for want of a time in the log
+    static readonly Regex Helped = new Regex(@"^host_tools: (?:(stood up|put by the station:) (.*) of (.*)|left \[(.*)\] of (.*): (.*))$");
+    public static List<string[]> Helps() {                // vehicles that were helped or not: what, whose, why not
+        var l = new List<string[]>(); try { foreach (var s in Shared(LoaderLog).Split('\n')) { var m = Helped.Match(s.TrimEnd('\r')); if (m.Success) l.Add(m.Groups[1].Success ? new[] { Clean(m.Groups[2].Value), Clean(m.Groups[3].Value), "", m.Groups[1].Value } : new[] { Clean(m.Groups[4].Value), Clean(m.Groups[5].Value), Clean(m.Groups[6].Value), "" }); } } catch { } return l;
+    }
     public static List<Try> ThisGame() {                  // the loader's log is begun afresh by each start of the game
         var l = new List<Try>();
         try {
@@ -514,7 +547,7 @@ static class Core {
     }
     // ---- the game that is being hosted: Host Tools writes it to live.txt every two seconds
     public class Player { public int Place; public string Steam, Name; public int Here, X, Z; }
-    public class Machine { public int Number, Owner, Driver, Out, Idle, X, Z; public string Id, Name, State, Stays, Serial; public bool Modded; }
+    public class Machine { public int Number, Owner, Driver, Out, Idle, X, Z, Up = 100; public string Id, Name, State, Stays, Serial; public bool Modded; }
     public class LiveGame { public string State = "", Run = ""; public int Seconds; public List<Player> Players = new List<Player>(); public List<Machine> Machines = new List<Machine>(); }
     static string LiveFile { get { return Path.Combine(ModDir("host_tools"), "live.txt"); } }
     public static LiveGame Live() {                       // null = nothing fresh: no game, no mod, or half a file
@@ -525,7 +558,7 @@ static class Core {
             if (f.LastWriteTime < Started()) return null;     // from the last time the game ran
             foreach (var a in all) {
                 if (a[0] == "player" && a.Length >= 7) g.Players.Add(new Player { Place = Num(a[1]), Steam = Regex.IsMatch(a[2], "^[0-9]{17}$") ? a[2] : "", Name = Who(a[3]), Here = Num(a[4]), X = Num(a[5]), Z = Num(a[6]) });
-                if (a[0] == "vehicle" && a.Length >= 15) g.Machines.Add(new Machine { Number = Num(a[1]), Id = a[2], Name = Clean(a[3]), Owner = Num(a[4]), Driver = Num(a[5]), State = a[6], Out = Num(a[7]), Idle = Num(a[8]), X = Num(a[9]), Z = Num(a[10]), Modded = a[11] == "mod", Stays = Clean(a[12]), Serial = a[13] });
+                if (a[0] == "vehicle" && a.Length >= 15) g.Machines.Add(new Machine { Number = Num(a[1]), Id = a[2], Name = Clean(a[3]), Owner = Num(a[4]), Driver = Num(a[5]), State = a[6], Out = Num(a[7]), Idle = Num(a[8]), X = Num(a[9]), Z = Num(a[10]), Modded = a[11] == "mod", Stays = Clean(a[12]), Serial = a[13], Up = a.Length > 15 && a[15] != "" ? Num(a[15]) : 100 });
             }
             if (g.State == "alone" && g.Machines.Count == 1 && g.Machines[0].Owner < 0 && g.Machines[0].X == 60 && g.Machines[0].Z == 70) return null;      // the show vehicle behind the main menu
             if (g.State == "hosting" && g.Players.All(x => x.Place != 0)) g.Players.Insert(0, new Player { Name = "You", Steam = "", Here = g.Seconds });
@@ -546,7 +579,14 @@ static class Core {
     public static Dictionary<string, int> Limits() {
         var d = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase); int n; try { foreach (var l in File.ReadAllLines(LimitFile)) { var p = l.Split('\t'); if (p.Length == 2 && !l.StartsWith("#") && int.TryParse(p[1], out n) && n >= 0) d[p[0]] = n; } } catch { } return d;
     }
-    public static void SaveLimits(Dictionary<string, int> d) { Directory.CreateDirectory(ListDir); SwapIn(LimitFile, "# The most of each vehicle that may be out in a game you host. The mod manager writes this.\r\n" + string.Concat(d.OrderBy(p => p.Key).Select(p => p.Key + "\t" + p.Value + "\r\n").ToArray())); }
+    // "=Excavators <tab> 3" is the most of a whole type; which vehicles are one is written behind it, as Host Tools knows only their ids
+    public static string TypeOf(Vehicle v) { return ProjectGravel.VehicleCategories.Guess(v.Id, v.Name, !Stock.Any(s => s.StartsWith(v.Id + "|", StringComparison.OrdinalIgnoreCase)), false); }
+    public static void SaveLimits(Dictionary<string, int> d) {
+        var t = new StringBuilder("# The most of each vehicle that may be out in a game you host. The mod manager writes this.\r\n"); foreach (var p in d.OrderBy(p => p.Key)) t.Append(p.Key + "\t" + p.Value + "\r\n");
+        if (d.Keys.Any(k => k.StartsWith("="))) foreach (var v in Whitelist()) { var k = TypeOf(v); if (d.ContainsKey("=" + k)) t.Append(v.Id + "\t@" + k + "\r\n"); }
+        try { if (File.ReadAllText(LimitFile) == t.ToString()) return; } catch { } Directory.CreateDirectory(ListDir); SwapIn(LimitFile, t.ToString());
+    }
+    public static void FreshTypes() { try { var d = Limits(); if (d.Keys.Any(k => k.StartsWith("="))) SaveLimits(d); } catch { } }      // a new mod may bring another excavator
     public static void PutPlayers(string t) { var f = Path.Combine(ListDir, "players.txt"); try { if (File.ReadAllText(f) == t) return; } catch { } Directory.CreateDirectory(ListDir); SwapIn(f, t); }
     static void SwapIn(string path, string t) { var f = path + ".new"; File.WriteAllText(f, t, Utf8); File.Copy(f, path, true); File.Delete(f); }
     public static bool Locked { get { return Installed("host_tools") != "" && On(GetIni("host_tools", "lockdown") ?? "false"); } set { PutIni("host_tools", "lockdown", value ? "true" : "false"); } }

@@ -1,9 +1,9 @@
 {
-  "number": 11,
+  "number": 16,
   "app": {
-    "version": "3.0",
-    "file": "files/app-3.0.exe",
-    "sha256": "568b2d71d2c50fd98fd55243d729e66212b204ab495ead8d0daad23599e384b1"
+    "version": "3.5",
+    "file": "files/app-3.5.exe",
+    "sha256": "9982bf6e1b325ec2580de15874fc1f96bee6ee8530d856d81a0b9658a4c0fb16"
   },
   "loader": {
     "version": "4.0.12",
@@ -27,9 +27,9 @@
       "games": [
         "8bc760ee0dcf"
       ],
-      "version": "3.4",
-      "file": "files/zz_q_vehicle-3.4.zip",
-      "sha256": "cfcb0fbe0899e41fde266015d05d8a5947a8b5f08b1875e87f88d6a61902f419"
+      "version": "3.5",
+      "file": "files/zz_q_vehicle-3.5.zip",
+      "sha256": "cd58b0ef65a4f270008e0fbff48e4481f37c0e93f2dbe631e0e2f26c9938b887"
     },
     {
       "id": "vehicle_whitelist",
@@ -62,9 +62,9 @@
       "games": [
         "8bc760ee0dcf"
       ],
-      "version": "1.3",
-      "file": "files/host_tools-1.3.zip",
-      "sha256": "07a374a62880ca25607268489abc3ac2bce3eb715e27f0d797bb894e816afeb7"
+      "version": "1.5",
+      "file": "files/host_tools-1.5.zip",
+      "sha256": "4555aac551eb2b7e0ccdfd8d09a45d99d70e22f71eae075b8f68e4a054f63cbc"
     },
     {
       "id": "force_despawn",
@@ -78,6 +78,16 @@
       "version": "1.0",
       "file": "files/force_despawn-1.0.zip",
       "sha256": "0339e95a8f26d1d66b8737cbaf5dc408ae4100d096643cef9af4e47a08191fe8"
+    },
+    {
+      "id": "live_dash",
+      "name": "Live Dash",
+      "line": "Speed on a second screen. Early, limited data.",
+      "icon": "nav_dash",
+      "button": "dash",
+      "version": "1.0",
+      "file": "files/live_dash-1.0.zip",
+      "sha256": "af80b7ef72350ba57ec0c61b831ccbe6bbdebd6bcfd92fd6fc00a30a98f43a06"
     },
     {
       "id": "blocked_attempts_log",

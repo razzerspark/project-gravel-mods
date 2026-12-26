@@ -4,9 +4,12 @@
 // check for a new vehicle and the "may it go" check for sending one back, so the guest is told why. Guests need nothing.
 // The same two checks hold the host's limits (how many vehicles may be out) and protect vehicles from being sent back.
 // The mod manager can also ask for vehicles to be sent back (orders.txt) and name places where guests cannot spawn (zones.txt).
+// It can also ask for one to be set upright on the nearest clear ground, or beside the station, both with the game's own calls; and it
+// can say something to the guests: the game shows a guest what the host answers, and this is such an answer. Guests need nothing for it.
 // What each guest may do goes by their Steam account, which the game takes from the Steam connection itself: see players.txt below.
 #include "modloader.h"
 #include <string.h>
+#include <math.h>
 
 static const char kMod[] = "host_tools";
 static const char kBuild[] = "8bc760ee0dcf";
@@ -19,6 +22,14 @@ static const uint32_t kInUse = 0x109C1E0;                 // is somebody in it: 
 static const uint32_t kSendBack = 0x10BE590;              // send it back: (site, who, number, agreed) -> did it go
 static const uint32_t kRowOf = 0xD521B0;                  // the catalog id of a machine on the site: (site, number)
 static const uint32_t kCatalog = 0x5837E0;                // the station's catalog: its own rows, then the mods'
+static const uint32_t kMayMove = 0xF58A50;                // may it be put somewhere else: (site, number) -> why not, or null
+static const uint32_t kSize = 0xD4E440;                   // the ground a vehicle takes up when it stands: (site, number, 0, out Size)
+static const uint32_t kSearch = 0xD4FBF0;                 // room for that near a point: flat, dry, nothing in the way
+static const uint32_t kPut = 0xFA6860;                    // stands it there: (site, number, x, z, yaw, null)
+static const uint32_t kStation = 0xFA6910;                // beside the forward station that is nearest to a walker: (site, number, walker) -> why not
+static const uint32_t kPose = 0x4B4180;                   // how a body lies: (out, physics, body)
+static const uint32_t kFree = 0x1CFA970;
+static const uint32_t kAnswer = 0x10A31D0;                // the host's answer to a player: (site, kind, player, number, row, why)
 static const uint64_t kStock = 34;                        // how many rows are the game's own
 struct Text { const char* p; uint64_t n; };
 struct Row { const char *id, *name, *low; uint64_t type; };
@@ -32,6 +43,18 @@ typedef bool (*InUseFn)(uintptr_t site, uint64_t machine);
 typedef const Text* (*RowFn)(uintptr_t site, uint64_t machine);
 typedef void* (*CatalogFn)(Span* out);
 typedef void* (*WhereFn)(double* out, uintptr_t machine);
+struct Bodies { uint32_t* p; uint64_t n, room; };
+struct Size { float minX, maxX, minZ, maxZ, high; int pad; Bodies bodies; };
+struct Pose { float x[4], y[4], z[4], w[4]; double at[4]; char more[0x60]; };
+static_assert(sizeof(Size) == 0x30, "the game's layout");
+typedef const char* (*MayMoveFn)(uintptr_t site, uint64_t machine);
+typedef bool (*SizeFn)(uintptr_t site, uint64_t machine, int world, Size* out);
+typedef bool (*SearchFn)(uintptr_t site, const Size* size, float x, float z, float yaw, float turn, float from, float to, float* outX, float* outZ, int vehicle);
+typedef void (*PutFn)(uintptr_t site, uint64_t machine, float x, float z, float yaw, void* none);
+typedef const char* (*StationFn)(uintptr_t site, uint64_t machine, uintptr_t walker);
+typedef void* (*PoseFn)(void* out, uintptr_t physics, uint32_t body);
+typedef void (*FreeFn)(void* p);
+typedef void (*AnswerFn)(uintptr_t site, int kind, int player, int machine, const Text* row, const char* why);
 
 static const MLApi* ml;
 static CheckFn g_order;
@@ -97,6 +120,19 @@ static void Where(uintptr_t machine, double* out) {
     ((WhereFn)table[0xF0 / 8])(p, machine);
     out[0] = p[0]; out[1] = p[1]; out[2] = p[2];
 }
+static int Upright(uintptr_t site, uintptr_t machine) {   // 100 stands, 0 lies on its side, -100 is upside down
+    Bodies b = {};
+    const uintptr_t* table = *(const uintptr_t* const*)machine;
+    ((void (*)(uintptr_t, Bodies*))table[0x100 / 8])(machine, &b);
+    int up = 100;
+    if (b.p && b.n) {
+        alignas(32) Pose p = {};
+        Game<PoseFn>(kPose)(&p, site + 0x4A40, b.p[0]);
+        up = (int)(p.y[1] * 100);
+    }
+    if (b.p) Game<FreeFn>(kFree)(b.p);
+    return up;
+}
 static void NameOf(uintptr_t site, int player, char* out, size_t n) {
     const char no[2] = { (char)(player >= 0 && player <= 9 ? '0' + player : '?'), 0 };
     Add(out, n, Add(out, n, 0, "Player "), no);
@@ -127,29 +163,43 @@ static uint64_t g_who[8];
 static uintptr_t g_site;
 static uint32_t g_serial;                                 // each vehicle gets its own number, never used twice while the game runs
 static uint64_t g_run;                                    // and this start of the game too, so that yesterday's numbers mean nothing
-static wchar_t g_live[MAX_PATH + 32], g_new[MAX_PATH + 32], g_keepFile[MAX_PATH + 32], g_limitFile[MAX_PATH + 32], g_playerFile[MAX_PATH + 32], g_orderFile[MAX_PATH + 32], g_zoneFile[MAX_PATH + 32];
-static char g_text[128 * 1024];
+static wchar_t g_live[MAX_PATH + 32], g_new[MAX_PATH + 32], g_keepFile[MAX_PATH + 32], g_limitFile[MAX_PATH + 32], g_playerFile[MAX_PATH + 32], g_orderFile[MAX_PATH + 32], g_welcomeFile[MAX_PATH + 32], g_zoneFile[MAX_PATH + 32];
+static char g_text[512 * 1024];
 static char g_shown[96];                                  // for the host's display: "3 players, 8 vehicles, 1 h 5 min"
 static bool g_blank;                                      // the file already says that there is nothing to show
 
 // ---- small files from the mod manager, read again when they are saved
 struct Limit { uint64_t id; int most; };
 static Limit g_limit[512];
-static int g_limits, g_kepts;
+static int g_limits, g_kepts, g_types, g_typed;
+struct Type { uint64_t id; int most; char name[33]; };     // "=Excavators <tab> 3", and "excavator <tab> @Excavators" for each that is one
+static Type g_type[32];
+static struct { uint64_t vehicle, type; } g_typeOf[2048];
 static uint32_t g_kept[256];
 // players.txt: "guest <tab> what they may <tab> most vehicles" for everybody who is not named, and one line for each Steam account
-// that is: "76561... <tab> what they may <tab> most vehicles <tab> no spawning until (Unix time, 0 = no ban) <tab> only in this start of the game"; "end" last
+// that is: "76561... <tab> what they may <tab> most vehicles <tab> no spawning until (Unix time, 0 = no ban) <tab> only in this start of the game
+// <tab> their own Q vehicle <tab> their list", the last two may be empty; "not <tab> list <tab> vehicle" for each that a list does not allow; "end" last
 enum { kMaySpawn = 1, kMayQ = 2, kMayMods = 4, kMayInLock = 8, kNoLimits = 16 };
 static const uint64_t kForGood = 9999999999ull;
-struct Rights { uint64_t steam, until, run; int may, most; };
-static Rights g_guest = { 0, 0, 0, kMaySpawn | kMayQ | kMayMods, 0 }, g_player[1024];
+struct Rights { uint64_t steam, until, run; int may, most, list; char q[64]; };
+static Rights g_guest = { 0, 0, 0, kMaySpawn | kMayQ | kMayMods, 0, 0, "" }, g_player[1024];
+struct Not { uint64_t id; int list; };
+static Not g_not[8192];
+static int g_nots;
 static int g_players;
-// orders.txt: "run <tab> this start of the game", then the numbers of vehicles to send back; done one by one, with the game's own checks.
+// orders.txt: "run <tab> this start of the game", then the numbers of vehicles to send back, "right <tab> number" to set one upright or
+// "station <tab> number" to put it beside the station; done one by one, with the game's own checks.
 // zones.txt: the same first line, then "zone <tab> x <tab> z <tab> metres <tab> name": no spawning for guests who stand in there. "end" last.
 struct Zone { double x, z, r; char name[41]; };
 static Zone g_zone[64];
 static int g_zones, g_orders;
-static uint32_t g_orderOf[128];
+enum { kBack, kRight, kToStation };
+static struct { uint32_t serial; int what; } g_orderOf[128];
+// "say <tab> player, -1 for all <tab> text" in orders.txt too. A guest sees a line for five seconds, so it is said three times: the
+// same line again only stays longer. welcome.txt: "welcome <tab> text" for everybody who joins.
+struct Say { char text[176]; ULONGLONG next; int left; };
+static Say g_say[8];
+static char g_welcome[176];
 static bool Changed(const wchar_t* path, uint64_t& stamp) {
     WIN32_FILE_ATTRIBUTE_DATA a = {};
     uint64_t now = 0;
@@ -182,8 +232,13 @@ static bool Whole(size_t n) {                             // the last line is th
     return n >= 3 && !memcmp(g_text + n - 3, "end", 3);
 }
 static int64_t Signed(const char* t, const char* end) { const bool minus = t < end && *t == '-'; const int64_t v = (int64_t)Digits(t + minus, end); return minus ? -v : v; }
+static void Tell(int player, const char* text, size_t len, ULONGLONG when) {
+    if (player < 0 || player > 7 || !len) return;
+    AddCut(g_say[player].text, sizeof g_say[player].text, Add(g_say[player].text, sizeof g_say[player].text, 0, "Host: "), text, len, 160);
+    g_say[player].next = when; g_say[player].left = 3;
+}
 static void Files() {
-    static uint64_t orders, zones;
+    static uint64_t orders, zones, hello;
     static bool mine;
     if (Changed(g_orderFile, orders)) {
         const size_t n = Read(g_orderFile);
@@ -191,8 +246,21 @@ static void Files() {
         else {
             mine = false;
             Lines(n, [](const char* a, const char* tab, const char* end) {
-                if (tab != end) { mine = tab - a == 3 && !memcmp(a, "run", 3) && Digits(tab + 1, end) == g_run; return; }
-                if (mine && *a >= '0' && *a <= '9' && g_orders < 128) g_orderOf[g_orders++] = (uint32_t)Digits(a, end);
+                const size_t k = (size_t)(tab - a);
+                if (tab != end && k == 3 && !memcmp(a, "run", 3)) { mine = Digits(tab + 1, end) == g_run; return; }
+                if (!mine) return;
+                if (tab == end) { if (*a >= '0' && *a <= '9' && g_orders < 128) g_orderOf[g_orders++] = { (uint32_t)Digits(a, end), kBack }; return; }
+                const int what = k == 5 && !memcmp(a, "right", 5) ? kRight : k == 7 && !memcmp(a, "station", 7) ? kToStation : kBack;
+                if (what != kBack) { if (g_orders < 128) g_orderOf[g_orders++] = { (uint32_t)Digits(tab + 1, end), what }; return; }
+                if (k != 3 || memcmp(a, "say", 3)) return;
+                const char* text = tab + 1;
+                while (text < end && *text != '\t') text++;
+                if (text >= end) return;
+                const int64_t who = Signed(tab + 1, text);
+                for (int p = 0; p < 8; p++) if (p != Me() && (who < 0 || who == p)) Tell(p, text + 1, (size_t)(end - text - 1), 0);
+                char said[161];
+                AddCut(said, sizeof said, 0, text + 1, (size_t)(end - text - 1), 160);
+                ml->Log(kMod, who < 0 ? "said to everybody: %s" : "said to one player: %s", said);
             });
         }
     }
@@ -216,33 +284,53 @@ static void Files() {
             ml->Log(kMod, "zones read: %d without spawning", g_zones);
         }
     }
+    if (Changed(g_welcomeFile, hello)) {
+        const size_t n = Read(g_welcomeFile);
+        if (hello && !Whole(n)) hello = 2;
+        else {
+            g_welcome[0] = 0;
+            Lines(n, [](const char* a, const char* tab, const char* end) { if (tab - a == 7 && !memcmp(a, "welcome", 7) && tab < end) AddCut(g_welcome, sizeof g_welcome, 0, tab + 1, (size_t)(end - tab - 1), 160); });
+        }
+    }
     static uint64_t limits, kept, people;
     if (Changed(g_limitFile, limits)) {                   // "excavator <tab> 2"
-        g_limits = 0;
+        g_limits = g_types = g_typed = 0;
         Lines(Read(g_limitFile), [](const char* a, const char* tab, const char* end) {
-            if (*a == '#' || tab == end || g_limits >= 512 || tab[1] < '0' || tab[1] > '9') return;
+            if (*a == '#' || tab == end) return;
+            if (tab[1] == '@') { if (g_typed < 2048) g_typeOf[g_typed++] = { Hash(a, (size_t)(tab - a)), Hash(tab + 2, (size_t)(end - tab - 2)) }; return; }
+            if (*a == '=' && tab[1] >= '0' && tab[1] <= '9' && g_types < 32) {
+                Type& y = g_type[g_types++];
+                const uint64_t n = Digits(tab + 1, end);
+                y.id = Hash(a + 1, (size_t)(tab - a - 1)); y.most = n > 999 ? 999 : (int)n;
+                AddCut(y.name, sizeof y.name, 0, a + 1, (size_t)(tab - a - 1), 32);
+                return;
+            }
+            if (g_limits >= 512 || tab[1] < '0' || tab[1] > '9') return;
             const uint64_t most = Digits(tab + 1, end);
             g_limit[g_limits++] = { Hash(a, (size_t)(tab - a)), most > 999 ? 999 : (int)most };
         });
-        ml->Log(kMod, "limits read: %d kind(s) of vehicle have one", g_limits);
+        ml->Log(kMod, "limits read: %d kind(s) of vehicle have one", g_limits + g_types);
     }
     if (Changed(g_playerFile, people)) {
         const size_t got = Read(g_playerFile);
         if (people && !Whole(got)) { people = 2; return; }     // caught half written: the old rules stay, look again
-        g_players = 0;
-        g_guest = { 0, 0, 0, kMaySpawn | kMayQ | kMayMods, 0 };
+        g_players = g_nots = 0;
+        g_guest = { 0, 0, 0, kMaySpawn | kMayQ | kMayMods, 0, 0, "" };
         Lines(got, [](const char* a, const char* tab, const char* end) {
             if (*a == '#' || tab == end) return;
-            const char* at = tab;
-            uint64_t v[4] = {};
-            int n = 0;
-            for (; n < 4 && at < end; n++) {
-                if (at[1] < '0' || at[1] > '9') break;    // cut off or not ours
-                v[n] = Digits(at + 1, end);
-                for (at++; at < end && *at != '\t'; at++) {}
+            const char* f[8] = { a };                     // where each part begins
+            int n = 1;
+            for (const char* c = tab; c < end && n < 8; c++) if (*c == '\t') f[n++] = c + 1;
+            const auto number = [&](int k) { return k < n && f[k] < end && *f[k] >= '0' && *f[k] <= '9'; };
+            if (tab - a == 3 && !memcmp(a, "not", 3)) {
+                if (n >= 3 && number(1) && g_nots < 8192 && end > f[2]) g_not[g_nots++] = { Hash(f[2], (size_t)(end - f[2])), (int)Digits(f[1], end) };
+                return;
             }
-            if (n < 2) return;
-            Rights r = { Digits(a, tab), v[2], v[3], (int)(v[0] & 31), v[1] > 99 ? 99 : (int)v[1] };
+            if (!number(1) || !number(2)) return;         // cut off or not ours
+            Rights r = { Digits(a, tab), number(3) ? Digits(f[3], end) : 0, number(4) ? Digits(f[4], end) : 0, (int)(Digits(f[1], end) & 31), 0, number(6) ? (int)Digits(f[6], end) : 0, "" };
+            const uint64_t most = Digits(f[2], end);
+            r.most = most > 99 ? 99 : (int)most;
+            if (n > 5) { const char* e = n > 6 ? f[6] - 1 : end; if ((size_t)(e - f[5]) < sizeof r.q) AddCut(r.q, sizeof r.q, 0, f[5], (size_t)(e - f[5]), sizeof r.q - 1); }
             if (tab - a == 5 && !memcmp(a, "guest", 5)) { r.steam = r.until = r.run = 0; g_guest = r; }
             else if (tab - a == 17 && r.steam && g_players < 1024) g_player[g_players++] = r;
         });
@@ -334,7 +422,11 @@ static void Live(uintptr_t site, ULONGLONG now) {
         here[who] = true;
         people++;
         const uint64_t steam = SteamOf(site, who);
-        if (!g_joined[who] || g_who[who] != steam) { g_joined[who] = now; g_who[who] = steam; }     // another player in the same place
+        if (!g_joined[who] || g_who[who] != steam) {      // another player in the same place
+            g_joined[who] = now; g_who[who] = steam;
+            g_say[who].left = 0;
+            if (g_welcome[0] && who != me && now - g_since > 5000) Tell(who, g_welcome, strlen(g_welcome), now + 20000);     // once they stand on the site
+        }
         char name[41];
         NameOf(site, who, name, sizeof name);
         at = Add(g_text, sizeof g_text, at, "player");
@@ -348,7 +440,7 @@ static void Live(uintptr_t site, ULONGLONG now) {
         at = No(at, (int64_t)xyz[0]); at = No(at, (int64_t)xyz[2]);
         at = Add(g_text, sizeof g_text, at, "\r\n");
     }
-    for (int i = 0; i < 8; i++) if (!here[i]) { g_joined[i] = 0; g_who[i] = 0; }
+    for (int i = 0; i < 8; i++) if (!here[i]) { g_joined[i] = 0; g_who[i] = 0; g_say[i].left = 0; }
 
     // vehicles: what can be ordered at the station, so no walkers, buckets or buildings
     Span c = {};
@@ -381,7 +473,7 @@ static void Live(uintptr_t site, ULONGLONG now) {
         at = No(at, (int64_t)xyz[0]); at = No(at, (int64_t)xyz[2]);
         at = Add(g_text, sizeof g_text, at, own ? "\tgame" : "\tmod");
         at = Str(at, stays ? stays : "", 80);
-        at = No(at, s.serial); at = No(at, Kept(site, i));
+        at = No(at, s.serial); at = No(at, Kept(site, i)); at = No(at, used || moved ? 100 : Upright(site, m));
         at = Add(g_text, sizeof g_text, at, "\r\n");
     }
     const uint64_t minutes = (now - g_since) / 60000;
@@ -403,6 +495,12 @@ static int Replaced(int player) {
     const Fn f = m ? (Fn)(void*)GetProcAddress(m, "PG_Replaces") : nullptr;
     return f ? f(player) : -1;
 }
+static const Type* TypeOf(const Row* r) {
+    if (!g_types || !r) return nullptr;
+    const uint64_t id = Hash(r->id, strlen(r->id));
+    for (int i = 0; i < g_typed; i++) if (g_typeOf[i].vehicle == id) for (int k = 0; k < g_types; k++) if (g_type[k].id == g_typeOf[i].type) return &g_type[k];
+    return nullptr;
+}
 static bool Bringing(int player) {                        // is this order the Q key's? (Q Vehicle 3.4 and later say so)
     typedef int (*Fn)(int);
     const HMODULE m = GetModuleHandleW(L"zz_q_vehicle.dll");
@@ -417,8 +515,9 @@ static const char* Full(uintptr_t site, int player, const Span& c, const Row* wa
     const uint64_t id = Hash(want->id, strlen(want->id));
     for (int i = 0; i < g_limits; i++) if (g_limit[i].id == id) most = g_limit[i].most;
     const int all = Num("vehicles on the site", 99), mods = Num("modded vehicles", 99);
-    if (most < 0 && !each && !all && !mods) return nullptr;
-    int same = 0, theirs = 0, total = 0, modded = 0;
+    const Type* type = TypeOf(want);
+    if (most < 0 && !each && !all && !mods && !type) return nullptr;
+    int same = 0, alike = 0, theirs = 0, total = 0, modded = 0;
     int gone = Replaced(player);
     if (gone >= 0 && Kept(site, gone)) gone = -1;         // that one will stay
     for (int i = 0; i < (int)n; i++) {
@@ -426,11 +525,13 @@ static const char* Full(uintptr_t site, int player, const Span& c, const Row* wa
         bool o = false;
         const Row* r = RowNamed(c, Game<RowFn>(kRowOf)(site, (uint64_t)i), &o);
         if (!r) continue;
-        total++; modded += !o; same += r == want; theirs += OwnerOf(site, i) == player;
+        total++; modded += !o; same += r == want; alike += type && TypeOf(r) == type; theirs += OwnerOf(site, i) == player;
     }
     size_t k = 0;
     if (most == 0) return "the host does not allow this one right now";
     if (most > 0 && same >= most) { k = AddNo(t, sizeof t, 0, (uint64_t)most); k = Add(t, sizeof t, k, " of these is the most here, and "); k = AddNo(t, sizeof t, k, (uint64_t)same); Add(t, sizeof t, k, same == 1 ? " is out" : " are out"); return t; }
+    if (type && type->most == 0) { Add(t, sizeof t, Add(t, sizeof t, 0, "the host allows none of these right now: "), type->name); return t; }
+    if (type && alike >= type->most) { k = Add(t, sizeof t, 0, type->name); k = Add(t, sizeof t, k, ": the most here is "); k = AddNo(t, sizeof t, k, (uint64_t)type->most); Add(t, sizeof t, k, ", send one back first"); return t; }
     if (each && theirs >= each) { k = Add(t, sizeof t, 0, "you have your "); k = AddNo(t, sizeof t, k, (uint64_t)each); Add(t, sizeof t, k, each == 1 ? " vehicle: send it back first" : " vehicles: send one back first"); return t; }
     if (mods && !own && modded >= mods) { k = Add(t, sizeof t, 0, "this site has its "); k = AddNo(t, sizeof t, k, (uint64_t)mods); Add(t, sizeof t, k, mods == 1 ? " modded vehicle already" : " modded vehicles already"); return t; }
     if (all && total >= all) { k = Add(t, sizeof t, 0, "this site has its "); k = AddNo(t, sizeof t, k, (uint64_t)all); Add(t, sizeof t, k, all == 1 ? " vehicle: it has to go back first" : " vehicles: send one back first"); return t; }
@@ -445,6 +546,8 @@ static void Keep(const char* who, const char* what) {
     const KeepFn f = m ? (KeepFn)(void*)GetProcAddress(m, "PG_Keep") : nullptr;
     if (f) f(who, what);
 }
+// For the Q Vehicle mod: the vehicle that Q brings this player, "" for the usual one.
+extern "C" __declspec(dllexport) const char* PG_QOf(uintptr_t site, int player) { return Guest() || player == Me() ? "" : RightsOf(site, player).q; }
 static const char* Zoned(uintptr_t site, int player) {    // stands where the host allows no spawning
     if (!g_zones) return nullptr;
     const uint64_t n = *(const uint64_t*)(site + 0x15768);
@@ -460,9 +563,30 @@ static const char* Zoned(uintptr_t site, int player) {    // stands where the ho
     }
     return nullptr;
 }
-// one vehicle that the mod manager wants sent back, a moment apart
+// Stands a vehicle up on the nearest clear, flat, dry ground. It is what the game does itself when it brings one to the station.
+static const char* Right(uintptr_t site, int number, uintptr_t machine) {
+    Size s = {};
+    if (!Game<SizeFn>(kSize)(site, (uint64_t)number, 0, &s) || !s.bodies.p) { if (s.bodies.p) Game<FreeFn>(kFree)(s.bodies.p); return "the game cannot measure it"; }
+    alignas(32) Pose p = {};
+    Game<PoseFn>(kPose)(&p, site + 0x4A40, s.bodies.p[0]);
+    double at[3];
+    Where(machine, at);
+    float x = 0, z = 0, yaw = 0;
+    bool ok = false;
+    for (int way = 0; way < 2 && !ok; way++) {            // the way it points now, else across it
+        yaw = atan2f(p.z[0], p.z[2]) + (float)way * 1.5707964f;
+        ok = Game<SearchFn>(kSearch)(site, &s, (float)at[0], (float)at[2], yaw, 0.0f, 0.0f, 25.0f, &x, &z, 1);
+    }
+    Game<FreeFn>(kFree)(s.bodies.p);
+    if (!ok) return "no clear flat ground within 25 metres";
+    *(char*)(machine + 0x5E9) = 0;                        // as the game does before it
+    Game<PutFn>(kPut)(site, (uint64_t)number, x, z, yaw, nullptr);
+    return nullptr;
+}
+// one vehicle that the mod manager wants sent back or helped, a moment apart
 static void Send(uintptr_t site) {
-    const uint32_t want = g_orderOf[0];
+    const uint32_t want = g_orderOf[0].serial;
+    const int how = g_orderOf[0].what;
     memmove(g_orderOf, g_orderOf + 1, (size_t)--g_orders * sizeof g_orderOf[0]);
     const uint64_t n = *(const uint64_t*)(site + 0x15768);
     for (int i = 0; i < (int)n && i < kMost; i++) {
@@ -476,6 +600,22 @@ static void Send(uintptr_t site) {
         AddCut(what, sizeof what, 0, Shown(r), strlen(Shown(r)), 60);
         const int owner = OwnerOf(site, i);
         if (owner >= 0) NameOf(site, owner, whose, sizeof whose);
+        if (how != kBack) {
+            const char* why = Game<InUseFn>(kInUse)(site, (uint64_t)i) ? "someone is in it" : Game<MayMoveFn>(kMayMove)(site, (uint64_t)i);
+            if (!why && how == kRight) why = Right(site, i, m);
+            else if (!why) {
+                const uintptr_t w = MachineAt(site, (int64_t)(*(const uint64_t*)(site + 0x15690) + (uint64_t)Me()));
+                why = w ? Game<StationFn>(kStation)(site, (uint64_t)i, w) : "not now";
+            }
+            char t[176];
+            size_t k = Add(t, sizeof t, 0, why ? "Not moved: " : how == kRight ? "Back on its wheels: " : "Beside the station: ");
+            k = Add(t, sizeof t, k, what);
+            if (why) Add(t, sizeof t, Add(t, sizeof t, k, ", "), why);
+            ml->Toast(t);
+            if (why) ml->Log(kMod, "left [%s] of %s: %s", what, whose, why);
+            else ml->Log(kMod, how == kRight ? "stood up %s of %s" : "put by the station: %s of %s", what, whose);
+            return;
+        }
         const char* no = Kept(site, i) ? "it is protected" : Game<InUseFn>(kInUse)(site, (uint64_t)i) ? "someone is in it" : Game<MayGoFn>(kMayGo)(site, Me(), i);
         if (!no && Game<SendBackFn>(kSendBack)(site, Me(), i, 1)) ml->Log(kMod, "sent back %s of %s", what, whose);
         else ml->Log(kMod, "kept [%s] of %s: %s", what, whose, no ? no : "the game said no");
@@ -506,6 +646,10 @@ static const char* Order(uintptr_t site, int player, const Text* row) {
             no = t; how = " tried to spawn in a closed area: ";
         }
         else if (!(mine.may & kMayMods) && r && !own) { no = "the host does not let you spawn modded vehicles"; how = " may not spawn modded vehicles, but tried: "; }
+        else if (mine.list && r) {
+            const uint64_t id = Hash(r->id, strlen(r->id));
+            for (int i = 0; i < g_nots && !no; i++) if (g_not[i].list == mine.list && g_not[i].id == id) { no = "the host does not let you spawn this one"; how = " tried one that is not on their list: "; }
+        }
     }
     const char* full = no || (!host && (mine.may & kNoLimits)) ? nullptr : Full(site, player, c, r, own, !host && mine.most ? mine.most : Num("vehicles per player", 99));
     if (!no && !full) return g_order(site, player, row);
@@ -547,6 +691,14 @@ static void Tick(uintptr_t site) {
     }
     static ULONGLONG sent;
     if (g_orders && now >= sent) { sent = now + 700; if (Guest()) g_orders = 0; else Send(site); }
+    for (int i = 0; i < 8; i++) {
+        Say& y = g_say[i];
+        if (!y.left || now < y.next) continue;
+        if (Guest() || !g_joined[i]) { y.left = 0; continue; }
+        static const Text kAny = { "truck", 5 };          // the answer names a vehicle, but a guest is only shown the text
+        Game<AnswerFn>(kAnswer)(site, 2, i, -1, &kAny, y.text);
+        y.next = now + 4000; y.left--;
+    }
     if (now < g_next) return;
     g_next = now + 2000;
     if (!Guest()) Files();
@@ -564,15 +716,15 @@ BOOL WINAPI DllMain(HINSTANCE h, DWORD why, LPVOID) {
     DWORD n = GetModuleFileNameW(h, g_live, MAX_PATH);
     while (n && g_live[n - 1] != L'\\' && g_live[n - 1] != L'/') n--;
     g_live[n] = 0;
-    lstrcpyW(g_new, g_live); lstrcpyW(g_keepFile, g_live); lstrcpyW(g_limitFile, g_live); lstrcpyW(g_playerFile, g_live); lstrcpyW(g_orderFile, g_live); lstrcpyW(g_zoneFile, g_live);
-    lstrcatW(g_live, L"live.txt"); lstrcatW(g_new, L"live.new"); lstrcatW(g_keepFile, L"protected.txt"); lstrcatW(g_limitFile, L"..\\whitelist\\limits.txt"); lstrcatW(g_playerFile, L"..\\whitelist\\players.txt"); lstrcatW(g_orderFile, L"orders.txt"); lstrcatW(g_zoneFile, L"zones.txt");
+    lstrcpyW(g_new, g_live); lstrcpyW(g_keepFile, g_live); lstrcpyW(g_limitFile, g_live); lstrcpyW(g_playerFile, g_live); lstrcpyW(g_orderFile, g_live); lstrcpyW(g_zoneFile, g_live); lstrcpyW(g_welcomeFile, g_live);
+    lstrcatW(g_live, L"live.txt"); lstrcatW(g_new, L"live.new"); lstrcatW(g_keepFile, L"protected.txt"); lstrcatW(g_limitFile, L"..\\whitelist\\limits.txt"); lstrcatW(g_playerFile, L"..\\whitelist\\players.txt"); lstrcatW(g_orderFile, L"orders.txt"); lstrcatW(g_zoneFile, L"zones.txt"); lstrcatW(g_welcomeFile, L"welcome.txt");
     SYSTEMTIME st;
     GetLocalTime(&st);
     g_run = ((((uint64_t)st.wDay * 24 + st.wHour) * 60 + st.wMinute) * 60 + st.wSecond) * 1000 + st.wMilliseconds + 1;
     const bool ok = n && Starts(kSendBack, "\x41\x57\x41\x56\x41\x55\x41\x54\x55\x57\x56\x53\x48\x83\xEC\x58", 16) && Starts(kMayGo, "\x53\x48\x83\xEC\x30\x89\xD3\x45\x89\xC1\x4C\x3B\x89\x68\x57\x01", 16) &&
         Starts(kInUse, "\x48\x8B\x81\x18\x5C\x01\x00\x44\x8B\x91\x14\x5C\x01\x00\x44\x39", 16) &&
         Starts(kRowOf, "\x57\x56\x53\x48\x83\xEC\x20\x4C\x8B\x81\x68\x57\x01", 13) &&
-        Starts(kCatalog, "\x41\x57\x41\x56\x41\x55\x41\x54\x55\x57\x56\x53\x48\x81\xEC\x68", 16) &&
+        Starts(kCatalog, "\x41\x57\x41\x56\x41\x55\x41\x54\x55\x57\x56\x53\x48\x81\xEC\x68", 16) && Starts(kMayMove, "\x53\x48\x83\xEC\x20\x49\x89\xC8\x80\xB9\xBA\x63\x01\x00\x00\x75", 16) && Starts(kSize, "\x41\x57\x41\x56\x41\x55\x41\x54\x55\x57\x56\x53\x48\x81\xEC\x58", 16) && Starts(kSearch, "\x41\x54\x55\x57\x56\x53\x48\x81\xEC\xB0\x00\x00\x00\xC5\xF8\x11", 16) && Starts(kPut, "\x57\x56\x53\x48\x81\xEC\x90\x00\x00\x00\xC5\xF8\x11\xB4\x24\x80", 16) && Starts(kStation, "\x41\x56\x55\x57\x56\x53\x48\x81\xEC\x10\x01\x00\x00\xC5\xF8\x11", 16) && Starts(kPose, "\x53\x48\x83\xEC\x20\x48\x8B\x42\x28\x48\x8B\x50\x38\x44\x89\x44", 16) && Starts(kFree, "\xE9\xAB\x58\xCD\xFF\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90", 16) && Starts(kAnswer, "\x41\x57\x41\x56\x41\x55\x41\x54\x55\x57\x56\x53\x48\x81\xEC\x48", 16) &&
         ml->HookCall(kMod, 0x10BAEEE, kCheck, (void*)&Order, (void**)&g_order) && ml->HookCall(kMod, 0x10BE705, kMayGo, (void*)&MayGo, (void**)&g_mayGo) &&
         ml->Subscribe(kMod, ML_TICK, (void*)&Tick);
     ml->Log(kMod, ok ? "ON: watching the game you host, limits and lockdown ready" : "OFF: this game is not as expected");

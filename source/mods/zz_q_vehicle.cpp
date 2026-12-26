@@ -9,7 +9,6 @@ static const char kMod[] = "zz_q_vehicle";              // zz: loaded last, so t
 static const char kBuild[] = "8bc760ee0dcf";
 static const char kWhy[] = "dirt bikes are turned off by the host";
 static const char kBusy[] = "your last one is still in use";
-static const char kWait[] = "wait a few seconds, then press Q again";
 static const uint32_t kCheck = 0xD52AD0;                  // the order check: (site, player, row) -> why not, or null
 static const uint32_t kMenuCheck = 0xD52B80;              // the same as the menu and Q ask it: (site, row)
 static const uint32_t kAsk = 0xD52C60;                    // this player's order beside them: (site, row, why, call)
@@ -95,6 +94,9 @@ static bool IsBike(const Text* r) { return r && r->p && r->n == 8 && !memcmp(r->
 // ---- what Q brings
 static char g_id[128], g_show[44];                        // "" = Q brings nothing, as before
 static Text g_want = { g_id, 0 };
+// The usual one, or for this order the player's own: Host Tools 1.4 knows who gets what.
+struct Choice { const Text* id; const char* show; bool seat; };
+static Choice g_now = { &g_want, g_show, false };
 static bool Swaps() { return g_want.n != 0 && !Guest() && On("q vehicle on"); }
 static bool g_inMenu, g_inAsk, g_inBring;                 // this very check / order / delivery is Q's
 static wchar_t g_names[MAX_PATH + 32];
@@ -168,7 +170,7 @@ static bool Blocked(const Text* row, int player) {
     return !(player == me && On("host can spawn anything"));
 }
 
-struct Last { uintptr_t site, machine; int number; ULONGLONG when; };
+struct Last { uintptr_t site, machine; int number; ULONGLONG when; int quick; };      // quick: how many in a row, each soon after the one before
 static Last g_last[8];
 static uintptr_t MachineAt(uintptr_t site, int number) {
     const uintptr_t* list = *(const uintptr_t* const*)(site + 0x15760);
@@ -246,15 +248,32 @@ static void Tick(uintptr_t site) {
 }
 
 // ---- the checks
+// How long until the next Q. Somebody who asks for one after the other waits longer each time, from the fourth on; a quiet
+// minute after the wait and it is as at first. Not the host.
+static ULONGLONG Wait(int player) {
+    ULONGLONG wait = (ULONGLONG)Num("q cooldown seconds", 5, 0, 600) * 1000;
+    int me = 0;
+    ml->Session(&me);
+    const int more = g_last[player].quick - 2;
+    if (more > 0 && player != me && wait < 120000 && On("longer waits")) { wait <<= more > 5 ? 5 : more; if (wait > 120000) wait = 120000; }
+    return wait;
+}
 // every delivery beside a player, a guest's request included: the one that decides
 static const char* Order(uintptr_t site, int player, const Text* row) {
     if (g_inBring) {
         // Presses in a row: the second one would take the vehicle away that the player is just getting into.
-        const ULONGLONG wait = (ULONGLONG)Num("q cooldown seconds", 5, 0, 600) * 1000;
-        if (player >= 0 && player < 8 && g_last[player].site == site && GetTickCount64() - g_last[player].when < wait) return kWait;
+        if (player >= 0 && player < 8 && g_last[player].site == site) {
+            const ULONGLONG wait = Wait(player), gone = GetTickCount64() - g_last[player].when;
+            if (gone < wait) {
+                static char t[64];
+                const char s[4] = { (char)('0' + (wait - gone + 999) / 1000 / 100 % 10), (char)('0' + (wait - gone + 999) / 1000 / 10 % 10), (char)('0' + (wait - gone + 999) / 1000 % 10), 0 };
+                Add(t, sizeof t, Add(t, sizeof t, Add(t, sizeof t, 0, "wait "), s[0] != '0' ? s : s[1] != '0' ? s + 1 : s + 2), " s, then press Q again");
+                return t;
+            }
+        }
         const int old = On("one each") ? LastOf(site, player) : -1;
         if (old >= 0 && Game<CheckFnNo>(kMayGo)(site, player, old)) return kBusy;
-        return g_order(site, player, &g_want);
+        return g_order(site, player, g_now.id);
     }
     if (!Blocked(row, player)) return g_order(site, player, row);
     int me = 0;
@@ -280,7 +299,7 @@ static const char* Menu(uintptr_t site, int player, const Text* row) {
 static const char* QMenu(uintptr_t site, const Text* row) { g_inMenu = true; const char* r = g_qMenu(site, row); g_inMenu = false; return r; }
 
 // ---- the delivery: a call for a bike becomes an ordinary delivery of the chosen vehicle
-static bool Seats() { return g_seat && On("automatic entry"); }
+static bool Seats(bool seat) { return seat && On("automatic entry"); }
 static float Most(float a, float b) { return a > b ? a : b; }
 static float Off(float a) { return a < 0 ? -a : a; }
 static int g_for = -1, g_old = -1;                        // the player this delivery is for, and the one that goes back for it
@@ -288,7 +307,7 @@ static int g_for = -1, g_old = -1;                        // the player this del
 extern "C" __declspec(dllexport) int PG_Replaces(int player) { return g_inBring && player == g_for ? g_old : -1; }
 extern "C" __declspec(dllexport) int PG_Bringing(int player) { return g_inBring && player == g_for; }      // is it the Q key that asks
 // the three steps of a bike's delivery, for a vehicle of any size
-static int Make(uintptr_t site, const Text* row) { return g_make(site, g_inBring ? &g_want : row); }
+static int Make(uintptr_t site, const Text* row) { return g_make(site, g_inBring ? g_now.id : row); }
 static Spot* Place(Spot* out, uintptr_t site, uintptr_t walker, int machine) {
     if (!g_inBring) return g_spot(out, site, walker, machine);
     *out = {};
@@ -314,21 +333,46 @@ static void Put(uintptr_t site, uint64_t machine, float x, float z, float yaw, v
     Game<PutDownFn>(kPutDown)(site, machine, g_for, at, 1);
 }
 
+static void Choose(uintptr_t site, int player) {          // what this player gets; the usual one when theirs is not in the game
+    static char id[128], show[44];
+    static Text own = { id, 0 };
+    g_now = { &g_want, g_show, g_seat };
+    typedef const char* (*Fn)(uintptr_t, int);
+    const HMODULE m = GetModuleHandleW(L"host_tools.dll");
+    const Fn f = m ? (Fn)(void*)GetProcAddress(m, "PG_QOf") : nullptr;
+    const char* want = f ? f(site, player) : nullptr;
+    if (!want || !*want || !strcmp(want, "dirtbike")) return;
+    Span c = {};
+    Game<CatalogFn>(kCatalog)(&c);
+    if (!c.p || c.n > 4096) return;
+    for (uint64_t i = 0; i < c.n; i++) {
+        if (!IsVehicle(c.p[i]) || _stricmp(c.p[i].id, want) || strlen(c.p[i].id) >= sizeof id) continue;
+        own.n = Add(id, sizeof id, 0, c.p[i].id);
+        AddCut(show, sizeof show, 0, NameOfRow(c.p[i]), strlen(NameOfRow(c.p[i])), 40);
+        g_now = { &own, show, (uint16_t)c.p[i].type == 0x100 };
+        return;
+    }
+}
 static int Bring(BringFn to, uintptr_t site, int player, const Text* row, void* why, int call) {
     if (!(call & 0xFF) || !IsBike(row) || !Swaps()) return to(site, player, row, why, call);
     const int old = On("one each") ? LastOf(site, player) : -1;
+    Choose(site, player);
     g_inBring = true; g_for = player; g_old = old;
     const int number = to(site, player, row, why, call);
     g_inBring = false;
     if (number < 0) return number;
     if (old >= 0 && old != number) Game<SendBackFn>(kSendBack)(site, player, old, 0);
-    if (player >= 0 && player < 8) g_last[player] = { site, MachineAt(site, number), number, GetTickCount64() };
+    if (player >= 0 && player < 8) {
+        const ULONGLONG t = GetTickCount64();
+        const bool soon = g_last[player].site == site && g_last[player].when && t - g_last[player].when < Wait(player) + 60000;
+        g_last[player] = { site, MachineAt(site, number), number, t, soon ? g_last[player].quick + 1 : 0 };
+    }
     int me = 0;
     ml->Session(&me);
     char who[41];
     NameOf(site, player, who, sizeof who);
-    ml->Log(kMod, "Q: %s (player %d) got %s", who, player, g_show);
-    if (player != me && On("tell the host")) Note(who, " pressed Q and got: ", g_show);
+    ml->Log(kMod, "Q: %s (player %d) got %s", who, player, g_now.show);
+    if (player != me && On("tell the host")) Note(who, " pressed Q and got: ", g_now.show);
     return number;
 }
 // The host's own: the game would now seat them as on a bike. So it is told there is nothing more to do, and once it is
@@ -338,7 +382,7 @@ static int BringMe(uintptr_t site, int player, const Text* row, void* why, int c
     const bool swap = (call & 0xFF) && IsBike(row) && Swaps();
     const int r = Bring(g_bringMe, site, player, row, why, call);
     if (!swap || r < 0) return r;
-    if (Seats()) g_getIn = r;
+    if (Seats(g_seat)) g_getIn = r;
     return -2;
 }
 static int QAsk(uintptr_t site, const Text* row, void* why, int call) {
@@ -358,7 +402,7 @@ static void* Reply(void* out, uintptr_t site, int kind, int player, int machine,
     static const char kBike[] = "no clear ground near you for the dirt bike", kRoom[] = "no clear flat ground here, move and retry";
     static_assert(sizeof kRoom <= sizeof kBike, "it is written over the other");
     if (machine < 0 && why && why->n == sizeof kBike - 1 && !memcmp(why->p, kBike, sizeof kBike - 1)) { memcpy((char*)why->p, kRoom, sizeof kRoom); why->n = sizeof kRoom - 1; }
-    return g_reply(out, site, machine >= 0 && !Seats() ? 0 : kind, player, machine, &g_want, why);
+    return g_reply(out, site, machine >= 0 && !Seats(g_now.seat) ? 0 : kind, player, machine, g_now.id, why);
 }
 
 static bool Starts(uint32_t rva, const char* bytes, size_t n) { return !memcmp((const char*)ml->game + rva, bytes, n); }

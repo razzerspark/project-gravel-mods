@@ -69,8 +69,13 @@ static class Fleet {
     }
     public static string No(string serial) { return numbers.Get(serial) ?? ""; }
     public static void Rename(string serial, string to) { string why; if (!Regex.IsMatch(to, "^[A-Za-z0-9-]{1,7}$")) throw new Oops("Use up to 7 letters and digits, like EX07 or BOSS1."); if (!numbers.Rename(serial, to.ToUpperInvariant(), out why)) throw new Oops(why); Save(); }
-    static List<string> asked = new List<string>();
-    public static void SendBack(Core.LiveGame g, IEnumerable<string> serials) { asked = serials.ToList(); Core.PutTools("orders.txt", "run\t" + g.Run + "\r\n" + string.Concat(asked.Select(s => s + "\r\n").ToArray()) + "end\r\n"); }
+    // what Host Tools is asked to do. It looks at the file every two seconds and does all of it each time it changes, so what comes too soon waits here.
+    static readonly List<string> waiting = new List<string>(); static DateTime putAt = DateTime.MinValue; static string forRun = "";
+    static void Order(Core.LiveGame g, IEnumerable<string> lines) { if (forRun != g.Run) { waiting.Clear(); forRun = g.Run; } waiting.AddRange(lines); Push(g); }
+    public static void Push(Core.LiveGame g) { if (waiting.Count == 0 || g.State == "guest" || DateTime.UtcNow - putAt < TimeSpan.FromSeconds(4)) return; if (forRun != g.Run) { waiting.Clear(); return; } Core.PutTools("orders.txt", "run\t" + g.Run + "\r\n" + string.Concat(waiting.Select(s => s + "\r\n").ToArray()) + "end\r\n"); waiting.Clear(); putAt = DateTime.UtcNow; }
+    public static void SendBack(Core.LiveGame g, IEnumerable<string> serials) { Order(g, serials); }
+    public static void Help(Core.LiveGame g, string serial, bool station) { Order(g, new[] { (station ? "station" : "right") + "\t" + serial }); }
+    public static void Tell(Core.LiveGame g, int place, string text) { Order(g, new[] { "say\t" + place + "\t" + text }); }      // place -1: every guest
 
     // clearing away: off until the host wants it. What would go is shown for a minute first, and can be called off.
     public static List<string> Pending = new List<string>(); public static DateTime Due; static readonly HashSet<string> Spared = new HashSet<string>();
@@ -90,6 +95,18 @@ static class Fleet {
         if (DateTime.UtcNow < Due) return; var l = Pending.ToList(); Pending.Clear(); foreach (var s in l) Spared.Add(s); SendBack(g, l);      // asked once: what the game keeps stays
         foreach (var m in g.Machines.Where(m => l.Contains(m.Serial))) Journal.Add("cleanup", g.Players.Where(p => p.Place == m.Owner).Select(p => p.Name).FirstOrDefault() ?? "", m.Name, No(m.Serial), "ok", "not used for " + m.Idle / 60 + " min", "Cleanup");
     }
+}
+
+// ---- what the host says: lines that are ready to send, and a welcome for whoever joins
+static class Speech {
+    public class Kept { public List<string> Ready = new List<string>(); public string Welcome = ""; public bool Greets; }
+    public const int Most = 120; public static Kept Now = Fresh(); static string sent = "";
+    static string Store { get { return Files.In("messages.json"); } }
+    static Kept Fresh() { return new Kept { Ready = new List<string> { "Restart in 5 minutes", "Please send back vehicles you do not use", "Closing in 10 minutes, thanks for playing" }, Welcome = "Welcome! Have fun, and please leave other people's vehicles alone" }; }
+    public static void Load() { var k = Files.Get<Kept>(Store); if (k == null) return; Now = k; Now.Ready = (k.Ready ?? new List<string>()).Select(Clean).Where(s => s != "").Take(50).ToList(); Now.Welcome = Clean(k.Welcome); }
+    public static void Save() { Files.Put(Store, Files.Json().Serialize(Now)); }
+    public static string Clean(string s) { s = Regex.Replace(s ?? "", @"[\s\p{C}]+", " ").Trim(); return s.Length <= Most ? s : s.Substring(0, char.IsHighSurrogate(s[Most - 1]) ? Most - 1 : Most).Trim(); }
+    public static void Push(string run) { string t = (Now.Greets && Now.Welcome != "" ? "welcome\t" + Now.Welcome + "\r\n" : "") + "end\r\n"; if (sent == run + t) return; Core.PutTools("welcome.txt", t); sent = run + t; }
 }
 
 // ---- what happens in the games you host, and a report of each
@@ -148,7 +165,7 @@ static class Sets {
         var p = new SitePreset { Id = "", Name = name, Notes = "", ChangedUtc = DateTime.UtcNow };
         foreach (var m in Core.Book.Mods) { var v = Core.Installed(m.Id); if (v == "") continue; p.ModVersions[m.Id] = v; var d = Core.AllIni(m.Id).Where(x => !x.Key.Contains("key") && x.Key != "lockdown").ToDictionary(x => x.Key, x => x.Value); if (d.Count > 0) p.ModSettings[m.Id] = d; }      // no key binds, and no lockdown that happens to be on
         p.Parts["limits"] = Js(Core.Limits()); try { p.Parts["blocked vehicles"] = Js(Core.Whitelist().Where(v => !v.Allowed).Select(v => v.Id).ToList()); } catch { }
-        p.Parts["groups"] = Js(People.Groups.ToDictionary(g => g, g => new Dictionary<string, object> { { "may", People.Rights.Where(r => People.May(g, r[0])).Select(r => r[0]).ToList() }, { "most", People.Group(g).Rules.MaxVehicles ?? 0 } })); p.Parts["cleanup"] = Js(Cleaning.ToDictionary(c => c, c => Core.Set[c])); return p;
+        p.Parts["groups"] = Js(People.Groups.ToDictionary(g => g, g => new Dictionary<string, object> { { "may", People.Rights.Where(r => People.May(g, r[0])).Select(r => r[0]).ToList() }, { "most", People.Group(g).Rules.MaxVehicles ?? 0 }, { "q", People.OwnQ(g) }, { "not", People.Group(g).Rules.DenyVehicles } })); p.Parts["cleanup"] = Js(Cleaning.ToDictionary(c => c, c => Core.Set[c])); return p;
     }
     static object Part(SitePreset p, string key) { string j; try { return p.Parts.TryGetValue(key, out j) ? Files.Json().DeserializeObject(j) : null; } catch { return null; } }
     public static List<string> Apply(SitePreset p) {      // what it could not do
@@ -156,7 +173,7 @@ static class Sets {
         foreach (var m in p.ModSettings) { var mod = Core.Find(m.Key); if (mod == null) continue; if (Core.Installed(m.Key) == "") { no.Add(mod.Name + " is not installed"); continue; } var now = Core.AllIni(m.Key); foreach (var x in m.Value) if ((now.ContainsKey(x.Key) || now.Count == 0) && !x.Key.Contains("key") && x.Key != "lockdown" && x.Value.Length < 200 && x.Value.IndexOfAny(new[] { '\r', '\n' }) < 0) Core.PutIni(m.Key, x.Key, x.Value); }
         var limits = Part(p, "limits") as Dictionary<string, object>; if (limits != null) Core.SaveLimits(limits.Where(x => x.Value is int && (int)x.Value >= 0 && x.Key.IndexOfAny(new[] { '\t', '\r', '\n' }) < 0).ToDictionary(x => x.Key, x => (int)x.Value));
         var blocked = Part(p, "blocked vehicles") as object[]; if (blocked != null && Core.Installed("vehicle_whitelist") != "") try { var off = new HashSet<string>(blocked.OfType<string>(), StringComparer.OrdinalIgnoreCase); var l = Core.Whitelist(); foreach (var v in l) v.Allowed = !off.Contains(v.Id); if (l.Count > 0) Core.SaveWhitelist(l); } catch { no.Add("the vehicle list could not be changed"); }
-        var groups = Part(p, "groups") as Dictionary<string, object>; if (groups != null) foreach (var id in People.Groups) { object o; var d = groups.TryGetValue(id, out o) ? o as Dictionary<string, object> : null; if (d == null || !d.ContainsKey("may")) continue; var may = (d["may"] as object[] ?? new object[0]).OfType<string>().ToList(); foreach (var x in People.Rights) People.Group(id).Rules.Actions[x[0]] = may.Contains(x[0]) ? Effect.Allow : Effect.Deny; int n = d.ContainsKey("most") && d["most"] is int ? (int)d["most"] : 0; People.Group(id).Rules.MaxVehicles = n > 0 && n < 100 ? (int?)n : null; } if (groups != null) People.Save();
+        var groups = Part(p, "groups") as Dictionary<string, object>; if (groups != null) foreach (var id in People.Groups) { object o; var d = groups.TryGetValue(id, out o) ? o as Dictionary<string, object> : null; if (d == null || !d.ContainsKey("may")) continue; var may = (d["may"] as object[] ?? new object[0]).OfType<string>().ToList(); foreach (var x in People.Rights) People.Group(id).Rules.Actions[x[0]] = may.Contains(x[0]) ? Effect.Allow : Effect.Deny; int n = d.ContainsKey("most") && d["most"] is int ? (int)d["most"] : 0; People.Group(id).Rules.MaxVehicles = n > 0 && n < 100 ? (int?)n : null; var fine = new Regex(@"^[A-Za-z0-9_.-]{1,120}$"); if (d.ContainsKey("q")) { var s = d["q"] as string ?? ""; People.Group(id).Rules.QVehicle = fine.IsMatch(s) ? s : ""; } if (d.ContainsKey("not")) People.Group(id).Rules.DenyVehicles = (d["not"] as object[] ?? new object[0]).OfType<string>().Where(s => fine.IsMatch(s)).Take(2000).ToList(); } if (groups != null) People.Save();
         var clean = Part(p, "cleanup") as Dictionary<string, object>; if (clean != null) { foreach (var c in Cleaning) { object o; if (clean.TryGetValue(c, out o) && o is string && Regex.IsMatch((string)o, "^(true|false|[0-9]{1,4})$")) Core.Set[c] = (string)o; } Core.SaveSettings(); }
         Core.ReadBack(); Journal.Add("config_change", "", "", "", "ok", "preset " + p.Name, "Host"); return no;
     }

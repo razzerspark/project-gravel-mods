@@ -19,7 +19,7 @@ namespace ProjectGravel
     }
 
     public class PermissionGroup { public string Id, Name, Colour; public int Priority; public bool BuiltIn; public RuleSet Rules = new RuleSet(); }
-    public class PlayerRecord { public string Key, Name, GroupId, Note; public DateTime? Seen; public RuleSet Rules = new RuleSet(); }
+    public class PlayerRecord { public string Key, Name, GroupId, Note; public DateTime? Seen; public bool OwnList; public RuleSet Rules = new RuleSet(); }
     public class Restriction { public string Id, PlayerKey, Action, Reason, Run; public DateTime FromUtc; public DateTime? UntilUtc; public bool UntilDisconnect, UntilSessionEnds; }
     public class Decision { public bool Allowed; public string Reason, Source; }
     public class EffectiveRules { public int? MaxVehicles, CooldownSeconds; public string QVehicle, GroupId; }

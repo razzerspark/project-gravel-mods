@@ -1,7 +1,7 @@
 name = "Host Tools"
-version = "1.3"
+version = "1.5"
 author = "razzerspark"
-description = "Shows the players and vehicles of the game you host, limits how many are out, protects them, stops single players from spawning, and locks spawning down with one key. Only the host needs this."
+description = "Shows the players and vehicles of the game you host, limits how many are out, protects them, stops single players from spawning, locks spawning down with one key, stands up what has rolled over, and says something to everybody. Only the host needs this."
 loader = "4.0"
 game = ["8bc760ee0dcf"]
 needs = ["host_tools.dll"]
