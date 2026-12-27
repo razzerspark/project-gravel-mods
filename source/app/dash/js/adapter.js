@@ -13,7 +13,7 @@ function normalize(raw,now=Date.now()){
  const data={};
  for(const [key,value] of Object.entries(raw.values||{})){
   if(!Object.hasOwn(window.GravelVehicles.fields,key))continue;
-  if(typeof value==='number'&&Number.isFinite(value)||typeof value==='string'&&value.length<=80||typeof value==='boolean')data[key]=value;
+  if(typeof value==='number'&&Number.isFinite(value)||typeof value==='string'&&value.length<=120||typeof value==='boolean')data[key]=value;
  }
  const fields=window.GravelVehicles.fields;
  for(const [k,v] of Object.entries(data)){

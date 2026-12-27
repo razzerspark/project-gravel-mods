@@ -1,5 +1,5 @@
 name = "Live Dash"
-version = "1.1"
+version = "1.2"
 author = "razzerspark"
 description = "Tells the mod manager which vehicle you drive, its speed, RPM, gear and engine load, for a dashboard on your second screen. Reads only, on this PC only. Needed by whoever wants the dashboard."
 loader = "4.0"

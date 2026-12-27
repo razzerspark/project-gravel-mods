@@ -2,6 +2,7 @@
 // Vehicle, speed and trip come from the loader's documented calls only: Controlled, MachineName and PlayerPos, on any version of the game.
 // Engine, gear, pedal, track speed and parking brake are read where the game's own printout of a machine reads them ("speed, tread_speed,
 // rpm, engine_load, pedal, ... park_brake", its code at 0x116DB64), on the one build this was checked against; on any other they stay out.
+// How the ground lies under it comes from the two calls that Host Tools uses to see whether a vehicle has rolled over, on that build only.
 // It hooks nothing and changes nothing. The speed is the way the vehicle really went, by the game's own clock of
 // 60 ticks a second. Ten times a second it writes one small block to now.txt beside this mod: only while the mod manager wants it.
 // Works for whoever drives: the host, a guest, or alone.
@@ -26,12 +27,18 @@ static uint32_t g_count;
 static bool g_on;
 static const char kGame[] = "8bc760ee0dcf";               // the build the places below belong to
 static const uintptr_t kFree = 0x5E9, kSpeed = 0x6DC, kTread = 0x6E0, kPedal = 0x6E8, kRpm = 0xCD0, kRuns = 0xCD4, kGear = 0xCEC;      // on the machine
-static const uintptr_t kKind = 0x28, kCanPark = 0xB0, kLoad = 0x2C0, kGears = 0x128;      // questions the machine answers; how many gears its kind has
+static const uintptr_t kKind = 0x28, kCanPark = 0xB0, kLoad = 0x2C0, kGears = 0x128, kParts = 0x100;      // questions the machine answers; how many gears its kind has
 static uintptr_t g_end;                                   // where the game's program ends in memory; 0: not that build
 static uint64_t g_gears;
 static bool g_engine;
 struct Engine { bool ok, runs, geared, park, brake; float rpm, load, pedal, tread, speed; int gear; };
 static Engine g_now;
+struct Bodies { uint32_t* p; uint64_t n, room; };
+struct Pose { float x[4], y[4], z[4], w[4]; double at[4]; char more[0x60]; };      // the way its three sides point (left, up, ahead), and where it is
+static const uint32_t kPose = 0x4B4180, kGive = 0x1CFA970, kPhysics = 0x4A40;     // as in Host Tools
+static bool g_level;                                      // the lean is known
+static double g_climb, g_roll, g_grade;                            // degrees: nose up, right side down
+static ULONGLONG g_leaned;
 
 static size_t Add(char* o, size_t at, const char* t) { while (*t && at + 1 < kBlock) o[at++] = *t++; return at; }
 static size_t AddNo(char* o, size_t at, uint64_t v) { char d[24]; int k = 23; d[k] = 0; do d[--k] = (char)('0' + v % 10); while (v /= 10); return Add(o, at, d + k); }
@@ -42,7 +49,7 @@ static size_t AddThree(char* o, size_t at, double v) {    // three places, never
     return Add(o, at, p);
 }
 static double Way(const double* a, const double* b) { const double x = a[0] - b[0], y = a[1] - b[1], z = a[2] - b[2]; return sqrt(x * x + y * y + z * z); }
-static size_t AddLine(char* o, size_t at, const char* name, double v) { at = Add(o, at, name); at = Add(o, at, "\t"); at = AddThree(o, at, v); return Add(o, at, "\n"); }
+static size_t AddLine(char* o, size_t at, const char* name, double v) { at = Add(o, at, name); at = Add(o, at, "\t"); if (v <= -0.0005) { at = Add(o, at, "-"); v = -v; } at = AddThree(o, at, v < 0 ? 0 : v); return Add(o, at, "\n"); }
 static bool InGame(uintptr_t p) { return p >= (uintptr_t)ml->game && p < g_end; }
 static bool Readable(uintptr_t p, size_t n) {
     MEMORY_BASIC_INFORMATION i;
@@ -68,6 +75,25 @@ static void Feel(uintptr_t m) {                           // on the game's own t
     // a figure no machine can have means that this one keeps other things there: then none of them is believed
     e.ok = e.rpm >= 0 && e.rpm < 10000 && fabsf(e.pedal) <= 1.01f && fabsf(e.speed) < 200 && fabsf(e.tread) < 200;
     g_now = e;
+}
+static void Lean(uintptr_t site, uintptr_t m) {
+    if (g_ticked - g_leaned < 90) return;
+    g_leaned = g_ticked; g_level = false;
+    if (!g_engine || !InGame(Ask(m, kParts))) return;
+    Bodies b = {};
+    ((void (*)(uintptr_t, Bodies*))Ask(m, kParts))(m, &b);
+    if (!b.p) return;
+    if (b.n) {
+        alignas(32) Pose p = {};
+        ((void (*)(void*, uintptr_t, uint32_t))(ml->game + kPose))(&p, site + kPhysics, b.p[0]);
+        const double up = p.z[1], side = p.x[1];
+        if (fabs(up) <= 1.001 && fabs(side) <= 1.001 && fabs(p.y[1]) <= 1.001 && (up || side || p.y[1])) {
+            const double deg = 57.29577951308232;
+            const double flat = sqrt((double)p.z[0] * p.z[0] + (double)p.z[2] * p.z[2]);
+            g_climb = atan2(up, flat) * deg; g_grade = flat > 0 ? up / flat * 100 : 0; g_roll = atan2(side, sqrt(p.x[0] * p.x[0] + p.x[2] * p.x[2])) * deg; g_level = true;
+        }
+    }
+    ((void (*)(void*))(ml->game + kGive))(b.p);
 }
 static bool Wanted() {
     char v[16] = "";
@@ -124,6 +150,10 @@ static void Write() {
                 n = AddLine(b, n, "throttle", fabsf(e.pedal) * 100);
                 if (e.geared) { n = Add(b, n, "gear\t"); n = AddNo(b, n, e.speed < -0.1f ? 0 : (uint64_t)e.gear + 1); n = Add(b, n, "\n"); }      // 0: backwards
             }
+            if (g_level) {
+                n = AddLine(b, n, "incline", g_climb); n = AddLine(b, n, "roll", g_roll);
+                if (fabs(g_climb) < 60) n = AddLine(b, n, "grade", g_grade);
+            }
             if (e.park) { n = Add(b, n, e.brake ? "brake\t1\n" : "brake\t0\n"); }
         }
     }
@@ -143,9 +173,10 @@ static void Tick(uintptr_t site) {
         for (char* c = name; *c; c++) if ((unsigned char)*c < 32) *c = ' ';
         memcpy(g_name, name, sizeof g_name);
         if (seated) Meet(m); else { g_engine = false; g_now = {}; }
+        g_level = false; g_leaned = 0;
         g_wrote = 0;                                      // and said at once
     }
-    if (seated) Feel(m);
+    if (seated) { Feel(m); Lean(site, m); }
     double p[3];
     if (seated && ml->PlayerPos(site, p)) {
         if (g_have && Way(p, g_at[(g_next + kSpan) % (kSpan + 1)]) > 5) { g_have = g_next = 0; g_moved = false; }      // more than 5 m in one tick: it was put somewhere

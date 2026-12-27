@@ -20,7 +20,7 @@ static class Dash {
     // the game's own vehicles and the design made for each; all others get the general one
     static readonly Dictionary<string, string> Design = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { { "excavator", "excavator" }, { "large_loader", "wheel-loader" }, { "hauler", "articulated-dump-truck" }, { "dozer", "bulldozer" }, { "compactor", "road-roller" }, { "truck", "pickup-truck" } };
     // what the mod may say, and the page's own name for it (js/vehicles.js has its unit). A name that is not here is never passed on.
-    static readonly string[] Numbers = { "speed", "trip", "rpm", "trackSpeed", "engineLoad", "throttle", "gear", "brake" };
+    static readonly string[] Numbers = { "speed", "trip", "rpm", "trackSpeed", "engineLoad", "throttle", "gear", "brake", "incline", "roll", "grade" };
     static string Said(string key, double v) { return key == "gear" ? v < 1 ? "\"R\"" : "\"" + v.ToString("0", CultureInfo.InvariantCulture) + "\"" : key == "brake" ? v == 0 ? "\"Released\"" : "\"Set\"" : v.ToString("0.###", CultureInfo.InvariantCulture); }
     static readonly Dictionary<string, string> Kinds = new Dictionary<string, string> { { "html", "text/html; charset=utf-8" }, { "css", "text/css; charset=utf-8" }, { "js", "text/javascript; charset=utf-8" }, { "svg", "image/svg+xml" } };
     static readonly string[] Files = { "index.html", "preview.html", "css/dash.css", "js/vehicles.js", "js/adapter.js", "js/dash.js", "assets/icon.svg" };
@@ -87,8 +87,10 @@ static class Dash {
     public static void Know(string site, IEnumerable<Place> all) { site = site == "Unknown site" ? "" : site ?? ""; chart = new Chart { Site = site, Zones = site == "" ? new Place[0] : all.Where(p => p.On && p.Site == site).Select(p => new Place { Name = p.Name, X = p.X, Z = p.Z, R = p.R, Free = p.Free, Light = p.Light }).ToArray() }; }
     static string Cut(string t) { t = Regex.Replace(t, @"\p{C}", " ").Trim(); return t.Length > 60 ? t.Substring(0, 60) : t; }
     static Dictionary<string, string> WhereIs(Block b) {
-        var w = new Dictionary<string, string>(); if (b.X == null || b.Z == null) return w; var c = chart; double x = b.X.Value, z = b.Z.Value; if (c.Site != "") w["site"] = Cut(c.Site); w["position"] = x.ToString("0", CultureInfo.InvariantCulture) + ", " + z.ToString("0", CultureInfo.InvariantCulture);
-        if (b.Who == "guest" || c.Site == "") return w;       // a guest's own zones say nothing about the host's site
+        var w = new Dictionary<string, string>(); if (b.X == null || b.Z == null) { if (b.Values.ContainsKey("speed")) w["hint"] = "Old Live Dash mod still running. Update it on the Mods page, then restart Dirt Town"; return w; }      // 1.0 sends no spot, all later ones do
+        var c = chart; double x = b.X.Value, z = b.Z.Value; if (c.Site != "") w["site"] = Cut(c.Site); w["position"] = x.ToString("0", CultureInfo.InvariantCulture) + ", " + z.ToString("0", CultureInfo.InvariantCulture);
+        if (b.Who == "guest") { w["zone"] = ""; w["zoneRule"] = "Zones are on the host's dashboard"; return w; }       // a guest's own zones say nothing about the host's site
+        if (c.Site == "" || c.Zones.Length == 0) { w["zone"] = ""; w["zoneRule"] = c.Site == "" ? "Waiting for the site name" : "No zones set on this site"; return w; }
         Func<Place, double> off = p => Math.Sqrt((x - p.X) * (x - p.X) + (z - p.Z) * (z - p.Z)) - p.R; Func<Place, int> strict = p => p.Free ? 2 : p.Light ? 1 : 0;
         var here = c.Zones.Where(p => off(p) <= 0).OrderBy(strict).ThenBy(p => p.R).FirstOrDefault();      // where two meet, the closed one counts, as in the game
         if (here != null) { w["zone"] = Cut(here.Name); w["zoneRule"] = here.Free ? "Guests may spawn" : here.Light ? "Light vehicles only" : "No guest spawning"; return w; }
@@ -184,7 +186,7 @@ partial class Window {
         row("Vehicle", !serving ? "Switch Live Dash on to see it" : s.Driving ? s.Name : s.Reason == "The game is paused" ? "The game is paused" : answers ? "On foot" : "None", s.Driving ? Green : Grey); double v; string fast = s.Driving && s.Values.TryGetValue("speed", out v) ? v.ToString("0.0") + " km/h" : "", turns = s.Driving && s.Values.TryGetValue("rpm", out v) ? v.ToString("#,0") + " rpm" : ""; row("Reading", fast + turns == "" ? "None" : fast + (fast == "" || turns == "" ? "" : ", ") + turns, fast + turns == "" ? Grey : Green); string spot, zone; row("Place", !s.Driving || !s.Where.TryGetValue("position", out spot) ? "None" : s.Where.TryGetValue("zone", out zone) && zone != "" ? zone : (s.Where.ContainsKey("site") ? s.Where["site"] + ", " : "") + spot, s.Driving && s.Where.ContainsKey("position") ? Green : Grey);
 
         // what it can and cannot
-        Box(918, top, 635, tall, 16, Panel_, Edge); T("WHAT IT SHOWS", head, 23, White, 939, top + 34); Rule(939, top + 62, 1532, top + 62, Edge); y = top + 88; string[] can = { "The vehicle you drive, with its own layout", "RPM, engine load, gear, pedal, brake, speed and trip", "The site, your position and the zone you are in" }; foreach (var t in can) { Dot(945, y, Green); T(t, text, 17.5f, White, 963, y); y += 28; }
+        Box(918, top, 635, tall, 16, Panel_, Edge); T("WHAT IT SHOWS", head, 23, White, 939, top + 34); Rule(939, top + 62, 1532, top + 62, Edge); y = top + 88; string[] can = { "The vehicle you drive, with its own layout", "RPM, engine load, gear, pedal, brake, speed and trip", "Slope and lean, your position and the zone you are in" }; foreach (var t in can) { Dot(945, y, Green); T(t, text, 17.5f, White, 963, y); y += 28; }
         foreach (var t in new[] { "Not yet: bed, arm and blade positions, and payload", "The game has no fuel, temperature or oil pressure" }) { Dot(945, y, Orange); T(t, text, 17.5f, Grey, 963, y); y += 28; }
 
         // the mod it needs

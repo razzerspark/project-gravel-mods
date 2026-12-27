@@ -8,7 +8,7 @@
 
 <p align="center"><b>Only the host needs it.</b> Your friends install nothing to play with you.</p>
 
-<p align="center"><a href="#the-mods">The mods</a> · <a href="#get-started">Get started</a> · <a href="#see-it">See it</a> · <a href="#new-in-353">New in 3.5.3</a> · <a href="#report-a-bug">Report a bug</a> · <a href="#coming-next">Coming next</a> · <a href="#questions">Questions</a></p>
+<p align="center"><a href="#the-mods">The mods</a> · <a href="#get-started">Get started</a> · <a href="#see-it">See it</a> · <a href="#new-in-354">New in 3.5.4</a> · <a href="#report-a-bug">Report a bug</a> · <a href="#coming-next">Coming next</a> · <a href="#questions">Questions</a></p>
 
 ---
 
@@ -112,7 +112,7 @@ One click allows or blocks a vehicle. It counts within two seconds, even while y
 
 ### Live Dash, an early version
 
-Opens on your PC only and reads only. While you drive it shows the name of your vehicle, speed, RPM, gear, engine load, pedal, parking brake and trip, the site and your position, and the zone you are in with its rule.
+Opens on your PC only and reads only. While you drive it shows the name of your vehicle, speed, RPM, gear, engine load, pedal, parking brake, trip, grade, slope and lean, the site and your position, and the zone you are in with its rule. A message tells you when you get into a vehicle, come into a zone or leave it.
 
 It is not finished. Payload and the positions of the bed, arms and blade stay blank for now, and the game has no fuel, temperature or oil pressure to show. Guests see the site and their position, but not the host's zones.
 
@@ -185,6 +185,16 @@ It is not finished. Payload and the positions of the bed, arms and blade stay bl
 
 <a name="try-the-beta"></a>
 
+## New in 3.5.4
+
+Only **Live Dash** again:
+
+- **Messages on the page** when you get into a vehicle, come into a zone or leave it
+- **Grade, slope and lean** of your vehicle
+- **It says why no zone shows:** an old Live Dash mod still running, no zones on this site, or you are a guest
+
+**Update the app, then Live Dash on the Mods page, and restart Dirt Town.** Without the last two steps the dashboard keeps its old readings.
+
 ## New in 3.5.3
 
 A small update, only for **Live Dash**:
@@ -224,7 +234,7 @@ The game mods are the same as in 3.5.1.
 **Have the app already?** Close Dirt Town, click **CHECK FOR UPDATES** and restart the app.
 
 > [!NOTE]
-> This version is out for testing. The new readings were tried in a test setup, not yet in a full game with guests. If something gives you trouble, open **Settings**, then **Versions**, and go back to 3.5.2.
+> This version is out for testing. The new readings were tried in a test setup, not yet in a full game with guests. If something gives you trouble, open **Settings**, then **Versions**, and go back to an earlier version.
 
 ## Report a bug
 

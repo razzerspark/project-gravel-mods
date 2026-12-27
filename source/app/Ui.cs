@@ -85,6 +85,7 @@ partial class Window : Form {
     string mark = "", qMark = ""; List<Core.Vehicle> qList = new List<Core.Vehicle>();
     void Look(bool now) {
         try {
+            try { if (Dash.Wanted) Dash.Know(Core.SiteName(), Places.All); } catch { }      // first, so that nothing below can keep the zones off the dashboard
             now_ = Core.Now(); running = now_.Running; build = Core.Game == "" ? "" : Core.Build();
             string m = running + build + Core.Game;
             foreach (var x in Core.Book.Mods) { m += "|" + Core.Installed(x.Id); if (x.Switch != "") m += Core.GetIni(x.Id, x.Switch); }
@@ -97,7 +98,7 @@ partial class Window : Form {
             if (game != null || !running) Fleet.Push(game); Helping(); Journal.Look(game, running); Watch(); if (page == "notes") m += "|" + Quiet.On + Quiet.Minutes; if (page == "card") m += "|" + Core.Locked; if (page == "history" || page == "backups" || page == "discordset") m += "|" + Journal.Changes + Hook.Problem; if (page == "cleanup" || page == "zones" || page == "say" || page == "game" || page == "people" || page == "person") m += "|" + DateTime.Now.Second / 2;
             if (page == "live") { tries = allTime ? Core.AllTime() : Core.ThisGame(); m += "|" + allTime + tries.Count; }
             if (page == "home") { HomeRead(now); m += "|" + homeKey + homeNo + progress + (game == null ? 0 : DateTime.Now.Second / 2 + 1); }
-            if (Dash.Wanted && running) Dash.Know(Core.SiteName(), Places.All); DashAgain(); if (page == "dash" || page == "home") m += "|" + DashMark();
+            DashAgain(); if (page == "dash" || page == "home") m += "|" + DashMark();
             if (!busy && !quiet) { status = Resting(); progress = 100; }
             m += status; if (m != mark || now) { mark = m; Invalidate(); }
         } catch { }
