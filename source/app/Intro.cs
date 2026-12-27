@@ -1,4 +1,4 @@
-// Project Gravel – the opening shot. All positions use the window's 1585 by 992 sheet.
+// Project Gravel – the opening shot. All positions use the window's 1585 by 910 sheet, and the scene stands 41 higher on it.
 using System;
 using System.Diagnostics;
 using System.Drawing;
@@ -242,11 +242,12 @@ sealed class IntroArt : IDisposable {
     internal void Draw(Graphics surface,Image page,long ms) {
         g=surface;
         float t=ms*.001f, slide=Ease((t-1.325f)/.495f);
-        float scale=Math.Min(page.Width/1585f,page.Height/992f);
+        float scale=Math.Min(page.Width/1585f,page.Height/910f);
         g.Clear(black);
         if(slide>0) g.DrawImageUnscaled(page,0,0);
-        g.TranslateTransform((page.Width-1585*scale)/2,(page.Height-992*scale)/2);
+        g.TranslateTransform((page.Width-1585*scale)/2,(page.Height-910*scale)/2);
         g.ScaleTransform(scale,scale);
+        g.TranslateTransform(0,-41);
         g.SmoothingMode=SmoothingMode.AntiAlias;
         g.PixelOffsetMode=PixelOffsetMode.HighQuality;
         g.InterpolationMode=InterpolationMode.HighQualityBicubic;
@@ -274,9 +275,9 @@ sealed class IntroArt : IDisposable {
             float stamp=Clip((t-.85f)/.11f);
             float impact=Math.Max(0,t-.96f), ring=(float)Math.Exp(-17*impact);
             float dx=ring*6*(float)Math.Sin(impact*83),dy=ring*15*(float)Math.Cos(impact*65);
-            float width=870-522*slide;
-            float x=792.5f-593.5f*slide+dx;
-            float y=488-412.5f*Ease((t-1.325f)/.358f)-730*(1-stamp*stamp)+dy;
+            float width=870-654*slide;
+            float x=792.5f-666.5f*slide+dx;
+            float y=488-402f*Ease((t-1.325f)/.358f)-730*(1-stamp*stamp)+dy;
             g.DrawImage(logo,x-width/2,y-width/6,width,width/3);
         }
     }

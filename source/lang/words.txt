@@ -584,3 +584,106 @@ Icons — Lucide.|Symbole — Lucide.|Icônes — Lucide.
 Project Gravel is an independent, community-driven fan project and is not affiliated with or endorsed by Skyturns.|Project Gravel ist ein unabhängiges Fanprojekt der Community und weder mit Skyturns verbunden noch von Skyturns unterstützt.|Project Gravel est un projet de fans indépendant, porté par la communauté, sans affiliation avec Skyturns ni approbation de leur part.
 Built for the community, shaped by the community.|Für die Community gebaut, von der Community geprägt.|Conçu pour la communauté, façonné par la communauté.
 In Vehicles, open Live Dash, click INSTALL, start the game, then OPEN LIVE DASHBOARD and drag the browser across. It shows speed, RPM, gear, payload and arm angles of what you drive. The game has no fuel or temperature, so those stay blank. Guests can install it too.|Öffne unter Fahrzeuge die Seite Live Dash, klicke auf INSTALLIEREN, starte das Spiel, öffne dann das Live-Dashboard und ziehe den Browser hinüber. Es zeigt Tempo, Drehzahl, Gang, Nutzlast und Armwinkel deines Fahrzeugs. Das Spiel kennt weder Kraftstoff noch Temperatur, deshalb bleiben diese leer. Gäste können es auch installieren.|Dans Véhicules, ouvrez Live Dash, cliquez sur INSTALLER, lancez le jeu, puis ouvrez le tableau de bord et glissez le navigateur sur l’autre écran. Il montre la vitesse, le régime, le rapport, la charge utile et les angles du bras. Le jeu n’a ni carburant ni température : ces cases restent vides. Les invités peuvent aussi l’installer.
+# DAY|# TAG|# JOUR
+# WEEK|# WOCHE|# SEMAINE
+# guests will see it.|# Gäste werden es sehen.|# invités le verront.
+# has rolled over|# ist umgekippt|# s'est renversé
+# have rolled over|# sind umgekippt|# se sont renversés
+# being driven|# werden gefahren|# en conduite
+# out|# draußen|# sortis
+None out|Keine draußen|Aucun sorti
+# PLAYERS|# SPIELER|# JOUEURS
+# PLAYER|# SPIELER|# JOUEUR
+# vehicle|# Fahrzeug|# véhicule
+ALL ABOUT THEM|ALLES DAZU|TOUT VOIR
+ALL OF THESE|ALLE DAVON|TOUS CEUX-CI
+Anything|Alles|Tout
+Light only|Nur leichte|Légers seuls
+Blocked vehicles|Gesperrte Fahrzeuge|Véhicules bloqués
+Vehicles with a limit|Fahrzeuge mit Limit|Véhicules avec limite
+For the whole site|Für den ganzen Ort|Pour tout le site
+Modded vehicles|Mod-Fahrzeuge|Véhicules moddés
+Can spawn in a lockdown. Zones and limits do not count.|Darf auch im Lockdown spawnen. Zonen und Limits zählen nicht.|Peut faire apparaître même en verrouillage. Zones et limites ne comptent pas.
+No Q. No modded vehicles. # vehicle at a time.|Kein Q. Keine Mod-Fahrzeuge. # Fahrzeug zur Zeit.|Pas de Q. Pas de véhicules moddés. # véhicule à la fois.
+Dirt Town is running. Close it to change your mods.|Dirt Town läuft. Schließe es, um deine Mods zu ändern.|Dirt Town est lancé. Ferme-le pour changer tes mods.
+Driver|Fahrer|Conducteur
+Driving|Fährt|Conduit
+Owner|Besitzer|Propriétaire
+Out for|Draußen|Sorti depuis
+No.|Nr.|N°
+Player #|Spieler #|Joueur #
+Vehicles owned|Eigene Fahrzeuge|Véhicules possédés
+Edit groups|Gruppen|Groupes
+For how long?|Wie lange?|Combien de temps ?
+Forget this player|Spieler vergessen|Oublier ce joueur
+Goes: not used for # h # min|Geht: seit # Std. # Min. unbenutzt|Part : inutilisé depuis # h # min
+Goes: not used for # min|Geht: seit # Min. unbenutzt|Part : inutilisé depuis # min
+Stays: it may be carrying something.|Bleibt: hat vielleicht etwas geladen.|Reste : transporte peut-être quelque chose.
+Stays: owner is online.|Bleibt: Besitzer ist online.|Reste : propriétaire en ligne.
+Stays: somebody is in it.|Bleibt: jemand sitzt darin.|Reste : quelqu'un est dedans.
+Stays: vehicle is moving.|Bleibt: Fahrzeug fährt.|Reste : le véhicule roule.
+Stays: vehicle is protected.|Bleibt: Fahrzeug ist geschützt.|Reste : véhicule protégé.
+HELP IT|AUFHELFEN|AIDER
+SEND BACK|ZURÜCK|RENVOYER
+Send it back|Zurückschicken|Le renvoyer
+Send it back?|Zurückschicken?|Le renvoyer ?
+PROTECT|SCHÜTZEN|PROTÉGER
+Protected|Geschützt|Protégé
+PROTECTED #|GESCHÜTZT #|PROTÉGÉS #
+UNUSED #|UNBENUTZT #|INUTILISÉS #
+ROLLED #|UMGEKIPPT #|RENVERSÉS #
+OWNER LEFT #|BESITZER WEG #|PROPRIO PARTI #
+TRUSTED #|VERTRAUT #|DE CONFIANCE #
+No, someone is in it|Nein, jemand sitzt darin|Non, quelqu'un est dedans
+No, you protected it|Nein, du schützt es|Non, tu le protèges
+Idle # min|Steht # Min.|Arrêté # min
+On its side|Auf der Seite|Sur le côté
+On its roof|Auf dem Dach|Sur le toit
+On foot|Zu Fuß|À pied
+In your game for # min|Seit # Min. in deinem Spiel|Dans ta partie depuis # min
+In your game|In deinem Spiel|Dans ta partie
+In this game|In diesem Spiel|Dans cette partie
+Live. You have hosted for # h # min.|Live. Du hostest seit # Std. # Min.|En direct. Tu héberges depuis # h # min.
+Live. You have hosted for # min.|Live. Du hostest seit # Min.|En direct. Tu héberges depuis # min.
+Limit per player|Limit pro Spieler|Limite par joueur
+Its mods: Host Tools #.#|Seine Mods: Host Tools #.#|Ses mods : Host Tools #.#
+Mods running|Mods laufen|Mods actifs
+Not open in a browser yet|Noch in keinem Browser offen|Pas encore ouvert dans un navigateur
+Nothing yet. Only you see it, and it stays on this PC.|Noch nichts. Nur du siehst es, und es bleibt auf diesem PC.|Rien encore. Toi seul le vois, et cela reste sur ce PC.
+Open Steam profile|Steam-Profil öffnen|Ouvrir le profil Steam
+Ready to open|Bereit zum Öffnen|Prêt à ouvrir
+Restricted|Eingeschränkt|Restreint
+RULES|REGELN|RÈGLES
+Running|Läuft|Actif
+Send a message|Nachricht senden|Envoyer un message
+Send readings|Werte senden|Envoyer les mesures
+Starting|Startet|Démarrage
+Status|Status|État
+Steam account|Steam-Konto|Compte Steam
+Steam account #|Steam-Konto #|Compte Steam #
+STOP THEM SPAWNING|SPAWNEN STOPPEN|BLOQUER L'APPARITION
+They are told why and for how long. It counts within a few seconds and runs out by itself, also while this app is closed.|Sie erfahren, warum und wie lange. Es gilt nach wenigen Sekunden und endet von selbst, auch wenn diese App zu ist.|Ils savent pourquoi et pour combien de temps. Actif en quelques secondes, et cela prend fin tout seul, même si l'appli est fermée.
+They stay in your game and can drive what is already out, but cannot spawn anything, by Q or from the menu.|Sie bleiben im Spiel und können fahren, was schon draußen ist, aber nichts spawnen, weder mit Q noch im Menü.|Ils restent dans ta partie et conduisent ce qui est déjà sorti, mais ne font rien apparaître, ni avec Q ni par le menu.
+This list stays on your PC. Nothing of it is sent anywhere.|Diese Liste bleibt auf deinem PC. Nichts davon wird gesendet.|Cette liste reste sur ton PC. Rien n'est envoyé.
+Trusted|Vertraut|De confiance
+WHO IS HERE|WER IST DA|QUI EST LÀ
+Who joins, spawns or is blocked shows up here.|Wer beitritt, spawnt oder gesperrt wird, steht hier.|Qui arrive, fait apparaître ou est bloqué s'affiche ici.
+WRITE|SCHREIBEN|ÉCRIRE
+You|Du|Toi
+You and # guest|Du und # Gast|Toi et # invité
+You and # guests|Du und # Gäste|Toi et # invités
+Only you|Nur du|Toi seul
+You are here|Du bist hier|Tu es ici
+Your mods are the ones of this version|Deine Mods sind die dieser Version|Tes mods sont ceux de cette version
+Your note|Deine Notiz|Ta note
+Host|Host|Hôte
+No vehicles yet.|Noch keine Fahrzeuge.|Pas encore de véhicules.
+No zones yet.|Noch keine Zonen.|Pas encore de zones.
+Restart Dirt Town|Dirt Town neu starten|Relance Dirt Town
+Update ready|Update bereit|Mise à jour prête
+The site is full|Der Ort ist voll|Le site est plein
+Joined|Beigetreten|Arrivé
+SEE WHO IS IN YOUR GAME|SIEH, WER IN DEINEM SPIEL IST|VOIS QUI EST DANS TA PARTIE
+Nothing here yet. Host a game with this app open: this shows who is in it, and afterwards how it went.|Noch nichts. Hoste ein Spiel mit offener App: Hier steht dann, wer dabei ist, und danach, wie es lief.|Rien encore. Héberge une partie avec l'appli ouverte : tu verras qui est là, puis comment cela s'est passé.
+You are in somebody else's game. The rules count in a game you host.|Du bist im Spiel von jemand anderem. Die Regeln gelten, wenn du hostest.|Tu es dans la partie de quelqu'un d'autre. Les règles valent quand tu héberges.
+1 out|1 draußen|1 sorti
