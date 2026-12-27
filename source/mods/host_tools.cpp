@@ -112,6 +112,15 @@ static int DriverOf(uintptr_t site, int number) {         // the player whose ga
     const int* who = *(const int* const*)(site + 0x15C18);
     return who ? who[number] : -1;
 }
+// Who sits at the wheel, -1 for nobody. Not the same as DriverOf with somebody in it: a parked vehicle belongs to the host's game and one that
+// was just left to whoever left it, and a passenger counts as somebody in it as well. So it is the game's own mark for a taken seat that counts.
+static int AtWheel(uintptr_t site, int number) {
+    const int who = DriverOf(site, number);
+    if (who < 0 || who > 7) return -1;
+    if (who == *(const int*)(site + 0x15C14)) return *(const int*)(site + 0x15B60) == 2 && *(const int*)(site + 0x15B5C) == number ? who : -1;
+    const uint8_t* taken = *(const uint8_t* const*)(site + 0x15D68);
+    return taken && taken[number] ? who : -1;
+}
 static uint64_t SteamOf(uintptr_t site, int player) {     // from the Steam connection itself, as the game's own ban uses it; 0 for the host
     return player >= 0 && player < 8 ? *(const uint64_t*)(site + 0x15F10 + 8 * (size_t)player) : 0;
 }
@@ -572,7 +581,7 @@ static void Live(uintptr_t site, ULONGLONG now) {
         at = Str(at, r->id, 120);
         at = Str(at, Shown(r), 60);
         at = No(at, OwnerOf(site, i));
-        at = No(at, used ? DriverOf(site, i) : -1);
+        at = No(at, used ? AtWheel(site, i) : -1);
         at = Add(g_text, sizeof g_text, at, used ? "\tused" : moved ? "\tmoving" : "\tidle");
         at = No(at, (int64_t)((now - s.first) / 1000)); at = No(at, (int64_t)((now - s.used) / 1000));
         at = No(at, (int64_t)xyz[0]); at = No(at, (int64_t)xyz[2]);
@@ -658,7 +667,7 @@ static const Zone* Zoned(uintptr_t site, int player, uint64_t id) {      // stan
     if (!g_zones) return nullptr;
     const uint64_t n = *(const uint64_t*)(site + 0x15768);
     uintptr_t m = 0;
-    for (int i = 0; i < (int)n && i < kMost && !m; i++) if (MachineAt(site, i) && DriverOf(site, i) == player && Game<InUseFn>(kInUse)(site, (uint64_t)i)) m = MachineAt(site, i);
+    for (int i = 0; i < (int)n && i < kMost && !m; i++) if (MachineAt(site, i) && AtWheel(site, i) == player && Game<InUseFn>(kInUse)(site, (uint64_t)i)) m = MachineAt(site, i);
     if (!m) m = MachineAt(site, (int64_t)(*(const uint64_t*)(site + 0x15690) + (uint64_t)player));      // on foot
     if (!m) return nullptr;
     double p[3];
@@ -853,7 +862,7 @@ static void Rides(uintptr_t site, ULONGLONG now) {
     const uint64_t count = *(const uint64_t*)(site + 0x15768), walkers = *(const uint64_t*)(site + 0x15690);
     int at[8] = { -1, -1, -1, -1, -1, -1, -1, -1 };
     for (int i = 0; i < (int)count && i < kMost; i++) {
-        const int d = DriverOf(site, i);
+        const int d = AtWheel(site, i);
         if (d < 0 || d > 7 || at[d] >= 0 || (uint64_t)i == walkers + (uint64_t)d || !Game<InUseFn>(kInUse)(site, (uint64_t)i)) continue;
         const uintptr_t m = MachineAt(site, i);
         if (m && g_site == site && g_seen[i].machine == m && g_seen[i].serial) at[d] = i;
@@ -873,7 +882,7 @@ static void Rides(uintptr_t site, ULONGLONG now) {
         const uint32_t serial = g_seen[at[p]].serial;
         got.gone = 0;
         if (got.serial != serial) { got.serial = serial; got.since = now; }
-        if (g_wheel[p] == serial) continue;
+        if (g_wheel[p] == serial || now - got.since < 900) continue;      // sits there for a moment already: while a vehicle changes hands nobody is told
         const char* name = nullptr;
         for (int i = 0; i < g_calls && !name; i++) if (g_call[i].serial == serial) name = g_call[i].name;
         if (!name) {
@@ -895,7 +904,7 @@ static void Areas(uintptr_t site, ULONGLONG now) {
     const uint64_t count = *(const uint64_t*)(site + 0x15768), walkers = *(const uint64_t*)(site + 0x15690);
     uintptr_t at[8] = {};
     for (int i = 0; i < (int)count && i < kMost; i++) {
-        const int d = DriverOf(site, i);
+        const int d = AtWheel(site, i);
         if (d < 0 || d > 7 || at[d] || (uint64_t)i == walkers + (uint64_t)d) continue;      // their own figure is not what they drive
         const uintptr_t m = MachineAt(site, i);
         if (m && Game<InUseFn>(kInUse)(site, (uint64_t)i)) at[d] = m;

@@ -8,7 +8,7 @@
 
 <p align="center"><b>Only the host needs it.</b> Your friends install nothing to play with you.</p>
 
-<p align="center"><a href="#the-mods">The mods</a> · <a href="#get-started">Get started</a> · <a href="#see-it">See it</a> · <a href="#new-in-3510">New in 3.5.10</a> · <a href="#report-a-bug">Report a bug</a> · <a href="#coming-next">Coming next</a> · <a href="#questions">Questions</a></p>
+<p align="center"><a href="#the-mods">The mods</a> · <a href="#get-started">Get started</a> · <a href="#see-it">See it</a> · <a href="#new-in-3511">New in 3.5.11</a> · <a href="#report-a-bug">Report a bug</a> · <a href="#coming-next">Coming next</a> · <a href="#questions">Questions</a></p>
 
 ---
 
@@ -199,6 +199,12 @@ It is not finished. What a vehicle does not have stays blank, and the game has n
 </details>
 
 <a name="try-the-beta"></a>
+
+## New in 3.5.11
+
+- **Fixed:** the host was told about a vehicle or a zone when somebody else got in. Now only the player at the wheel sees it, and passengers trigger nothing
+
+**Close Dirt Town, update the app, then update your mods on the Mods page.** The fix is in Host Tools 1.11.
 
 ## New in 3.5.10
 
