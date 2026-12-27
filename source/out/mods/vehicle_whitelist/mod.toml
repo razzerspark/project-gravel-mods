@@ -1,0 +1,33 @@
+name = "Vehicle Whitelist"
+version = "1.2"
+author = "razzerspark"
+description = "Choose which vehicles can be spawned in games you host. Only the host needs this."
+loader = "4.0"
+game = ["8bc760ee0dcf"]
+needs = ["vehicle_whitelist.dll"]
+events = ["tick"]
+
+[[setting]]
+name = "whitelist on"
+default = true
+help = "true: only vehicles on the whitelist can be spawned. false: everything is allowed."
+
+[[setting]]
+name = "tell the host"
+default = true
+help = "true: a note on the host's screen says who. false: no notes."
+
+[[setting]]
+name = "host can spawn anything"
+default = false
+help = "true: the list counts for your guests only."
+
+[[setting]]
+name = "switch key"
+default = "F7"
+help = "Turns the whitelist on and off while you host."
+
+[[setting]]
+name = "reload key"
+default = "F9"
+help = "Reads the vehicle list again."
