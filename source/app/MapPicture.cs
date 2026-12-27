@@ -300,7 +300,7 @@ partial class Window {
             int k=i; var p=list[i]; float y=524+32*i;
             T((i+1).ToString(),bold,16,wrong && i==worst?Red:Yellow,1180,y);
             N(alignment==null ? GridPosition((int)p.X,(int)p.Z) : Math.Round(alignment.Off(p),1)+" m",text,15,White,1206,y,199);
-            Hollow("pin remove "+i,"REMOVE",1412,y-16,119,32,14,() => {
+            Hollow("pin remove "+i,"REMOVE",1412,y-13,119,26,13,() => {
                 pinDrag=-1; pendingPin=null; list.RemoveAt(k); photo.Ready=false; FitPins(); GridDirty();
             });
         }
