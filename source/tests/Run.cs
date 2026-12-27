@@ -64,6 +64,7 @@ static class RunTests
                 Own("Zone map", () => GravelGridTests.Run(game));
                 Own("Health",() => HealthTests.Run(game));
             }
+            Own("More checks",()=>MoreChecks.Run(repo,temp));
         }
         finally { try { Directory.Delete(temp, true); } catch { } }
         Console.WriteLine();
