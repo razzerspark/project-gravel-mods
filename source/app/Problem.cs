@@ -104,19 +104,25 @@ static class Problem {
 
 partial class Window {
     string problem = ""; string[] reportLines = new string[0]; string reportFile = "";
-    void OpenReport() { Safe(() => { problem = Problem.Make(); reportLines = problem.Replace("\r", "").Split('\n'); reportFile = ""; Go("report"); }); }
+    void OpenReport() { Safe(() => { bundle=null; problem = Problem.Make(); reportLines = problem.Replace("\r", "").Split('\n'); reportFile = ""; Go("report"); }); }
     string KeepReport() { if (reportFile == "" || !File.Exists(reportFile)) reportFile = Problem.Save(problem); return reportFile; }
     void ShowReport() { string f = KeepReport(); Process.Start(new ProcessStartInfo("explorer.exe", "/select,\"" + f + "\"") { UseShellExecute = true }); }
     void ReportPage() {
-        if (problem == "") { problem = Problem.Make(); reportLines = problem.Replace("\r", "").Split('\n'); }
-        Title("PROBLEM REPORT", 1370); Hollow("report back", "BACK", 1390, 175, 163, 46, 16, () => Go("help"));
-        T("This is everything in the report. Read it first: if something should stay private, do not send it. Nothing is sent by itself.", text, 18, White, 267, 251);
+
+        Title("PROBLEM REPORT", 1370); Hollow("report back", "BACK", 1390, 175, 163, 46, 16, () => { if (bundle!=null) EndSupport(); else Go("help"); });
+        T(bundle!=null ? "These are all the lines in the ZIP. Only error types are included. Nothing is sent automatically." : "This is everything in the report. Read it first: if something should stay private, do not send it. Nothing is sent by itself.", text, 18, White, 267, 251);
         const float top = 290, view = 500, step = 21; Box(267, top - 14, 1286, view + 28, 16, Panel_, Edge); var old = g.Clip; g.SetClip(new RectangleF(270, top, 1256, view));
         for (int i = 0; i < reportLines.Length; i++) { float y = top + 11 + i * step - Off("report"); if (y < top - step || y > top + view + step) continue; string s = reportLines[i]; bool h = s.StartsWith("=="); if (s != "") { var f = For(s, h ? bold : text); using (var b = new SolidBrush(h ? Yellow : White)) g.DrawString(Cut(s, f, 15.5f, 1225), f.At(15.5f), b, 288, f.Top(15.5f, y), Tight); } }
         g.Clip = old; Bar("report", 1534, top, view, reportLines.Length * step, view);
         T("Send it with a few words on what you did and what happened. Drag the file into your message.", text, 17, Grey, 267, 836);
+        if (bundle!=null) {
+            Solid("support save","SAVE ZIP",267,864,320,50,17,() => Safe(bundle.Save));
+            Hollow("support cancel","CANCEL",602,864,224,50,16,EndSupport);
+            return;
+        }
+        Hollow("report zip","SAVE AS ONE FILE",1259,864,294,50,15,() => Safe(BeginSupport));
         Solid("report github", "SEND ON GITHUB", 267, 864, 250, 50, 17, () => Safe(() => { ShowReport(); Core.Open(Core.NewReport()); }));
         Solid("report discord", "SEND ON DISCORD", 530, 864, 250, 50, 17, () => Safe(() => { ShowReport(); Core.Open(Core.Discord); }));
-        Hollow("report file", "SHOW THE FILE", 793, 864, 220, 50, 16, () => Safe(ShowReport)); Hollow("report copy", "COPY THE TEXT", 1026, 864, 220, 50, 16, () => Safe(() => { Clipboard.SetText(problem); Say("Copied. Paste it into your message."); })); if (quiet) N(status, text, 16.5f, Yellow, 1262, 889, 290);
+        Hollow("report file", "SHOW THE FILE", 793, 864, 220, 50, 16, () => Safe(ShowReport)); Hollow("report copy", "COPY THE TEXT", 1026, 864, 220, 50, 16, () => Safe(() => { Clipboard.SetText(problem); Say("Copied. Paste it into your message."); })); if (quiet) N(status, text, 16.5f, Yellow, 1262, 836, 290);
     }
 }

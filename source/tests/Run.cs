@@ -48,6 +48,7 @@ static class RunTests
             Part("Reports", () => ProjectGravel.ReportsTests.Run(temp));
             Part("Discord messages", () => ProjectGravel.DiscordTests.Run(temp));
             Own("Patch notes",PatchTests.Run);
+            Own("Support",SupportTests.Run);
             Own("What players download", () => DownloadTests.Run(repo));
             using (var game = new PretendGame(repo, temp))
             {
