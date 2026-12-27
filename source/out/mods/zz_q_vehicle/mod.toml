@@ -1,0 +1,68 @@
+name = "Q Vehicle"
+version = "3.5"
+author = "razzerspark"
+description = "No dirt bikes in games you host: Q brings everybody the vehicle you chose. Only the host needs this."
+loader = "4.0"
+game = ["8bc760ee0dcf"]
+needs = ["zz_q_vehicle.dll"]
+events = ["tick"]
+
+[[setting]]
+name = "q vehicle on"
+default = true
+help = "true: no dirt bikes, and Q brings your vehicle to everybody. false: the game as it was."
+
+[[setting]]
+name = "q vehicle"
+default = "truck"
+help = "What Q brings: a name from vehicle names.txt in this mod's folder."
+
+[[setting]]
+name = "one each"
+default = true
+help = "true: a new Q vehicle sends that player's last one back, unless somebody is in it. false: no limit."
+
+[[setting]]
+name = "automatic entry"
+default = true
+help = "true: Q puts the player in the driver's seat. false: the vehicle is only put beside them."
+
+[[setting]]
+name = "q cooldown seconds"
+default = "5"
+help = "How long a player waits before Q brings another one. 0 to 600."
+
+[[setting]]
+name = "longer waits"
+default = true
+help = "true: a guest who asks for more than three in a row waits longer each time, up to two minutes. false: always the same wait."
+
+[[setting]]
+name = "q distance"
+default = "3"
+help = "Metres from the player, at the nearest. A bigger vehicle is put as far away as its size needs. 1 to 30."
+
+[[setting]]
+name = "q search radius"
+default = "12"
+help = "How many metres further out to look for clear, flat, dry ground. 2 to 60."
+
+[[setting]]
+name = "match player direction"
+default = true
+help = "true: it always faces the way the player does. false: it may also stand crosswise, where there is only room for that."
+
+[[setting]]
+name = "tell the host"
+default = true
+help = "true: a note on the host's screen says who. false: no notes."
+
+[[setting]]
+name = "host can spawn anything"
+default = false
+help = "true: the host may still order a dirt bike from the menu."
+
+[[setting]]
+name = "switch key"
+default = "F6"
+help = "Turns the mod on and off while you host."

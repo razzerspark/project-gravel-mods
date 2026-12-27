@@ -49,7 +49,7 @@ partial class Window {
     // ---- everything by keyboard: Tab and Shift+Tab go from one thing to the next, Enter or Space presses it
     string focus = ""; int first; RectangleF focusAt;      // first: where the page begins, after the menu
     List<Spot> Reach() {
-        var order = spots.Where(s => !s.Drag && s.Bar == null && s.Do != null && s.Id != "min" && s.Id != "max").ToList();
+        var order = spots.Where(s => !s.Drag && s.Bar == null && s.Do != null && s.Id != "min").ToList();
         // Keep the selected section and its tools together in both Tab directions.
         if (ask == null && page != "help") {
             string current = "nav " + ActiveSection().Id;

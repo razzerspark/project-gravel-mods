@@ -102,8 +102,8 @@ partial class Window {
         try {
             var s = Core.Set["window"].Split(','); if (s.Length != 4) return; int x = int.Parse(s[0]), y = int.Parse(s[1]), w = int.Parse(s[2]); int h = (int)(w * H / W); var at = new Rectangle(x, y, w, h); var area = Screen.FromRectangle(at).WorkingArea;
             if (w < MinimumSize.Width || w > area.Width || h > area.Height) return; var seen = Rectangle.Intersect(area, at); if (seen.Width < w / 2 || seen.Height < h / 2 || y < area.Top) return;
-            StartPosition = FormStartPosition.Manual; Bounds = at; if (s[3] == "1") Shown += (a, b) => Max();
+            StartPosition = FormStartPosition.Manual; Bounds = at;      // the fourth number said "maximised" up to 3.5.11 and no longer counts
         } catch { }
     }
-    void KeepPlace() { try { if (WindowState == FormWindowState.Minimized) return; var r = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds; string s = r.X + "," + r.Y + "," + r.Width + "," + (WindowState == FormWindowState.Maximized ? 1 : 0); if (Core.Set["window"] == s) return; Core.Set["window"] = s; Core.SaveSettings(); } catch { } }
+    void KeepPlace() { try { if (WindowState == FormWindowState.Minimized) return; var r = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds; string s = r.X + "," + r.Y + "," + r.Width + ",0"; if (Core.Set["window"] == s) return; Core.Set["window"] = s; Core.SaveSettings(); } catch { } }
 }

@@ -8,7 +8,7 @@
 
 <p align="center"><b>Only the host needs it.</b> Your friends install nothing to play with you.</p>
 
-<p align="center"><a href="#the-mods">The mods</a> · <a href="#get-started">Get started</a> · <a href="#see-it">See it</a> · <a href="#new-in-3511">New in 3.5.11</a> · <a href="#report-a-bug">Report a bug</a> · <a href="#coming-next">Coming next</a> · <a href="#questions">Questions</a></p>
+<p align="center"><a href="#the-mods">The mods</a> · <a href="#get-started">Get started</a> · <a href="#see-it">See it</a> · <a href="#new-in-3512">New in 3.5.12</a> · <a href="#report-a-bug">Report a bug</a> · <a href="#coming-next">Coming next</a> · <a href="#questions">Questions</a></p>
 
 ---
 
@@ -199,6 +199,12 @@ It is not finished. What a vehicle does not have stays blank, and the game has n
 </details>
 
 <a name="try-the-beta"></a>
+
+## New in 3.5.12
+
+- **Fixed:** maximising the app on a second screen could make it disappear. The app now only has minimise and close. You can still pull its edges to change the size
+
+**Window gone?** Right-click Project Gravel on the taskbar and choose **Restore**, then update.
 
 ## New in 3.5.11
 

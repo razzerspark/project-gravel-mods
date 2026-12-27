@@ -1,10 +1,10 @@
 {
-  "number": 31,
+  "number": 32,
   "app": {
-    "version": "3.5.11",
-    "news": "Fixed: the host was told about a vehicle or zone when somebody else got in. Now only the driver sees it. New since 3.5.5: Site Paint, a mod to paint arrows, signs, your own words and your own pictures on the ground. The game tells drivers which zone or vehicle they enter, and every vehicle has a number, like AH01. Live Dash shows payload, tip, boom, blade and bucket angles. The app speaks German and French. New on the Help page: a problem report and the credits.",
-    "file": "files/app-3.5.11.exe",
-    "sha256": "a639f9af470ac025de171e3364775f9e1b33c847504491bec73793090e6b9c79"
+    "version": "3.5.12",
+    "news": "Fixed: maximising the app on a second screen could make it disappear. The app no longer has a maximise button, only minimise and close. You can still pull its edges to change the size. If your window was lost, it comes back by itself with this version.",
+    "file": "files/app-3.5.12.exe",
+    "sha256": "8b9b17260656df0fcea080d59659276620b3ef025cc01460991512ce80e73470"
   },
   "loader": {
     "version": "4.0.12",
@@ -116,6 +116,50 @@
     }
   ],
   "older": [
+    {
+      "version": "3.5.11",
+      "day": "",
+      "news": "Fixed: the host was told about a vehicle or zone when somebody else got in. Now only the driver sees it. New since 3.5.5: Site Paint, a mod to paint arrows, signs, your own words and your own pictures on the ground. The game tells drivers which zone or vehicle they enter, and every vehicle has a number, like AH01. Live Dash shows payload, tip, boom, blade and bucket angles. The app speaks German and French. New on the Help page: a problem report and the credits.",
+      "file": "files/app-3.5.11.exe",
+      "sha256": "a639f9af470ac025de171e3364775f9e1b33c847504491bec73793090e6b9c79",
+      "mods": {
+        "zz_q_vehicle": {
+          "version": "3.5",
+          "file": "files/zz_q_vehicle-3.5.zip",
+          "sha256": "cd58b0ef65a4f270008e0fbff48e4481f37c0e93f2dbe631e0e2f26c9938b887"
+        },
+        "vehicle_whitelist": {
+          "version": "1.2",
+          "file": "files/vehicle_whitelist-1.2.zip",
+          "sha256": "360d95a8eeff4792e77ca5c02a3d8cf278e3bfbda72252508c64c23e3b09115a"
+        },
+        "host_tools": {
+          "version": "1.11",
+          "file": "files/host_tools-1.11.zip",
+          "sha256": "d3fcd77c98cc28691cf4231647d5ca2e98208b7d8da150fcb4a1144ecbc9b4a3"
+        },
+        "force_despawn": {
+          "version": "1.0",
+          "file": "files/force_despawn-1.0.zip",
+          "sha256": "0339e95a8f26d1d66b8737cbaf5dc408ae4100d096643cef9af4e47a08191fe8"
+        },
+        "live_dash": {
+          "version": "1.3",
+          "file": "files/live_dash-1.3.zip",
+          "sha256": "44502c99424eb7aa4700daaaef10ed549a7f54a504afa106ca0686ff28c8ba4a"
+        },
+        "blocked_attempts_log": {
+          "version": "1.2",
+          "file": "files/blocked_attempts_log-1.2.zip",
+          "sha256": "c9ab6ae2adc417b79b8e0d4f74a6f18dc01fa45ba9edefa6a6a365eaecc8bd54"
+        },
+        "site_paint": {
+          "version": "0.1",
+          "file": "files/site_paint-0.1.zip",
+          "sha256": "78deac049eb9926397dc2f452195afb1695f1842dd5adb2a6e288911ff526d5b"
+        }
+      }
+    },
     {
       "version": "3.5.10",
       "day": "",
