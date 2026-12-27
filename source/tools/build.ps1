@@ -1,9 +1,12 @@
 # Builds Project Gravel on a normal Windows PC. Start it with build.bat, one folder up.
 #   build.bat         the app. Needs nothing installed: every Windows PC has the compiler for it
 #   build.bat mods    the app and the game mods. The mods need g++ (see docs/BUILD.md)
+#   build.bat release        gets a release ready on this PC, for everybody. "release beta": test versions only. It publishes nothing
+#   build.bat live           are the files on GitHub the ones that lie here?
+#   build.bat game    after an update of Dirt Town: where the places that the mods use have gone (see docs/GAME-UPDATE.md)
 #   build.bat test    the app, then every check: updates, settings, backups and more. Your game and settings are not touched
 # Everything lands in source/out. Nothing outside that folder is changed.
-param([string]$What = "")
+param([string]$What = "", [string]$Where = "")
 $ErrorActionPreference = "Stop"
 $source = Split-Path -Parent $PSScriptRoot
 $repo = Split-Path -Parent $source
@@ -59,10 +62,16 @@ function Find-CSharp {
     Stop-Build "the C# compiler of Windows was not found. .NET Framework 4 is missing on this PC."
 }
 
-function Build-App([switch]$Checks) {
-    if ($Checks) { Write-Host "Building the checks..." } else { Write-Host "Building the app..." }
+function Build-App([switch]$Checks, [string]$Side = "") {      # Side: the app of a release, "public" or "beta"
+    if ($Checks) { Write-Host "Building the checks..." } elseif ($Side -ne "") { Write-Host "Building the app ($Side)..." } else { Write-Host "Building the app..." }
     Write-Languages
-    $list = [IO.File]::ReadAllText((Join-Path $repo "mods.json")) | ConvertFrom-Json
+    $listFile = Join-Path $repo "mods.json"
+    $places = @($repo)
+    if ($Side -ne "") {
+        $listFile = Join-Path $work "$Side.json"
+        $places = @((Join-Path $work $Side), $(if ($Side -eq "beta") { Join-Path $repo "beta" } else { $repo }))
+    }
+    $list = [IO.File]::ReadAllText($listFile) | ConvertFrom-Json
 
     $lines = New-Object System.Collections.Generic.List[string]
     $target = Join-Path $out "Project Gravel DEV.exe"
@@ -73,16 +82,22 @@ function Build-App([switch]$Checks) {
         $lines.Add("-define:TEST")
         $lines.Add("-main:RunTests")
     }
+    if ($Side -ne "") {
+        $target = Join-Path $work "$Side.exe"
+        if ($Side -eq "beta") { $lines.Add("-define:BETA") }
+    }
     foreach ($option in "-nologo", $kind, "-optimize+", "-platform:anycpu", "-codepage:65001", "-warn:0") { $lines.Add($option) }
     $lines.Add("-out:`"$target`"")
     $lines.Add("-win32icon:`"$(Join-Path $app 'app.ico')`"")
     foreach ($name in "System", "System.Core", "System.Drawing", "System.Windows.Forms", "System.Web.Extensions", "System.IO.Compression", "System.Security") { $lines.Add("-r:$name.dll") }
 
     # What is packed into the exe: the list of mods, the released mods and the loader, pictures, fonts, texts, the Live Dash page
-    $lines.Add("-res:`"$(Join-Path $repo 'mods.json')`",mods.json")
+    $packed = Join-Path $work "mods.json"
+    Copy-Item $listFile $packed -Force
+    $lines.Add("-res:`"$packed`",mods.json")
     foreach ($item in @($list.mods) + @($list.loader)) {
-        $file = Join-Path $repo $item.file
-        if (-not (Test-Path $file)) { Stop-Build "$($item.file) is missing. Get a fresh copy of the project." }
+        $file = $places | ForEach-Object { Join-Path $_ $item.file } | Where-Object { Test-Path $_ } | Select-Object -First 1
+        if (-not $file) { Stop-Build "$($item.file) is missing. Get a fresh copy of the project." }
         if ((Get-Sha256 $file) -ne $item.sha256) { Stop-Build "$($item.file) is not the released file. Get a fresh copy of the project." }
         $lines.Add("-res:`"$file`",$(Split-Path -Leaf $file)")
     }
@@ -102,6 +117,7 @@ function Build-App([switch]$Checks) {
     $compiler = Find-CSharp
     & $compiler "@$answers"
     if ($LASTEXITCODE -ne 0) { Stop-Build "the app has mistakes. They are listed above: file, line and what is wrong." }
+    if ($Side -ne "") { Write-Host "  done" -ForegroundColor Green; return }
     if (-not $Checks) { Write-Host "  done: out/Project Gravel DEV.exe" -ForegroundColor Green; return }
     Write-Host ""
     if ($env:WINDIR) { & $target $repo } else { & mono $target $repo }
@@ -141,9 +157,48 @@ function Build-Mods {
     }
 }
 
-if ($What -ne "" -and $What -ne "mods" -and $What -ne "test") { Stop-Build "'$What' is not known. Use build.bat, build.bat mods or build.bat test." }
+function Start-Tool([string]$Name, [string[]]$Given) {      # one of the small programs beside this file; its answer is in $LASTEXITCODE
+    $tool = Join-Path $work "$Name.exe"
+    if (-not (Test-Path $tool)) {
+        $compiler = Find-CSharp
+        & $compiler -nologo -codepage:65001 -optimize+ "-out:$tool" "-r:System.Web.Extensions.dll,System.IO.Compression.dll" (Join-Path $PSScriptRoot "$Name.cs") | Out-Host
+        if ($LASTEXITCODE -ne 0) { Stop-Build "$Name.cs has mistakes. They are listed above." }
+    }
+    if ($env:WINDIR) { & $tool $Given | Out-Host } else { & mono $tool $Given | Out-Host }
+}
+
+function New-Release {
+    if ($Where -ne "" -and $Where -ne "beta") { Stop-Build "'release $Where' is not known. Use build.bat release, or build.bat release beta." }
+    Build-Mods
+    Write-Host "Making the new lists..."
+    Start-Tool "Release" @("prepare", $repo, $work, $Where)
+    if ($LASTEXITCODE -ne 0) { Stop-Build "nothing was changed." }
+    if ($Where -ne "beta") { Build-App -Side "public" }
+    Build-App -Side "beta"
+    Start-Tool "Release" @("finish", $repo, $work, $Where)
+    if ($LASTEXITCODE -ne 0) { Stop-Build "the release is only half done. Throw the changes away with Git and start again." }
+    Build-App -Checks
+}
+
+if ("", "mods", "test", "game", "release", "live" -notcontains $What) { Stop-Build "'$What' is not known. Use build.bat alone, or with mods, test, game, release or live." }
 if (Test-Path $work) { Remove-Item $work -Recurse -Force }
 [void](New-Item -ItemType Directory -Force $work)
+if ($What -eq "game" -or $What -eq "live") {
+    $given = @($source)
+    if ($What -eq "live") { $given = @("live", $repo) }
+    if ($Where -ne "") { $given += $Where }
+    if ($What -eq "game") { Start-Tool "Game" $given } else { Start-Tool "Release" $given }
+    $answer = $LASTEXITCODE
+    try { Remove-Item $work -Recurse -Force } catch { }
+    exit $answer
+}
+if ($What -eq "release") {
+    New-Release
+    try { Remove-Item $work -Recurse -Force } catch { }
+    Write-Host ""
+    Write-Host "The release is ready on this PC. NOTHING is published. docs/RELEASE.md says what comes now." -ForegroundColor Yellow
+    exit 0
+}
 Build-App
 if ($What -eq "mods") { Build-Mods }
 if ($What -eq "test") { Build-App -Checks }

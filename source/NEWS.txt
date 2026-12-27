@@ -1,0 +1,1 @@
+Your settings are safer: a crash or a power cut while they are saved can no longer lose them. A damaged update list is now said in plain words.

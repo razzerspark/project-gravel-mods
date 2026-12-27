@@ -1,15 +1,11 @@
 // Force Despawn: in a game you host you send any empty vehicle back to the yard without asking whose it is. By razzerspark.
 // In the game's own list "send back" asks the owner first. For the host it now goes through at once, by the same way that an
 // owner's yes takes. A key does it for the vehicle beside you: once to see which, again to do it. Guests still have to ask.
+#include "game.h"
 #include "modloader.h"
 #include <string.h>
 
 static const char kMod[] = "force_despawn";
-static const char kBuild[] = "8bc760ee0dcf";
-static const uint32_t kSendBack = 0x10BE590;              // the host sends one back for a player: (site, player, number, agreed)
-static const uint32_t kMayGo = 0x109D710;                 // may it go: (site, player, number) -> why not, or null
-static const uint32_t kRowOf = 0xD521B0;                  // the catalog id of a machine on the site: (site, number)
-static const uint32_t kCatalog = 0x5837E0;                // the station's catalog: its own rows, then the mods'
 struct Text { const char* p; uint64_t n; };
 struct Row { const char *id, *name, *low; uint64_t type; };
 struct Span { const Row* p; uint64_t n; };
@@ -39,19 +35,19 @@ static size_t AddCut(char* out, size_t n, size_t at, const char* t, size_t len, 
 }
 
 static uintptr_t MachineAt(uintptr_t site, int number) {
-    const uintptr_t* list = *(const uintptr_t* const*)(site + 0x15760);
-    return list && number >= 0 && (uint64_t)number < *(const uint64_t*)(site + 0x15768) ? list[number] : 0;
+    const uintptr_t* list = *(const uintptr_t* const*)(site + kMachines);
+    return list && number >= 0 && (uint64_t)number < *(const uint64_t*)(site + kMachineCount) ? list[number] : 0;
 }
 static int OwnerOf(uintptr_t site, int number) {          // -1: nobody's
-    const unsigned char* owner = *(const unsigned char* const*)(site + 0x15EC8);
+    const unsigned char* owner = *(const unsigned char* const*)(site + kOwners);
     return owner && number >= 0 ? (int)owner[number] - 1 : -1;
 }
 static void NameOf(uintptr_t site, int player, char* out, size_t n) {
     if (player < 0) { Add(out, n, 0, "nobody"); return; }
     const char no[2] = { (char)(player <= 9 ? '0' + player : '?'), 0 };
     Add(out, n, Add(out, n, 0, "Player "), no);
-    const Person* p = *(const Person* const*)(site + 0x16328);
-    const uint64_t count = *(const uint64_t*)(site + 0x16330);
+    const Person* p = *(const Person* const*)(site + kRoster);
+    const uint64_t count = *(const uint64_t*)(site + kRosterCount);
     if (!p || count > 64) return;
     for (uint64_t i = 0; i < count; i++)
         if (p[i].player == player && p[i].name.p && p[i].name.n && p[i].name.n <= 256) { AddCut(out, n, 0, p[i].name.p, (size_t)p[i].name.n, 32); return; }
@@ -102,9 +98,9 @@ static void Press(uintptr_t site) {
     }
     g_pick.until = 0;
     double at[3] = {};
-    const uint64_t n = *(const uint64_t*)(site + 0x15768);
+    const uint64_t n = *(const uint64_t*)(site + kMachineCount);
     if (!ml->PlayerPos(site, at) || n > 4096) return;
-    const int seat = *(const int*)(site + 0x15B60) == 2 ? *(const int*)(site + 0x15B5C) : -1;
+    const int seat = *(const int*)(site + kMyState) == 2 ? *(const int*)(site + kMySeat) : -1;
     double best = 12.0 * 12.0;
     int which = -1;
     for (int i = 0; i < (int)n; i++) {
@@ -141,12 +137,12 @@ BOOL WINAPI DllMain(HINSTANCE h, DWORD why, LPVOID) {
     if (why != DLL_PROCESS_ATTACH) return TRUE;
     DisableThreadLibraryCalls(h);
     if (!(ml = MLBind())) return TRUE;
-    if (ml->version < 5 || !ml->game_id || strcmp(ml->game_id, kBuild)) { ml->Log(kMod, "OFF: made for game build %s only", kBuild); return TRUE; }
+    if (ml->version < 5 || !ml->game_id || strcmp(ml->game_id, kGameBuild)) { ml->Log(kMod, "OFF: made for game build %s only", kGameBuild); return TRUE; }
     const bool ok = Starts(kSendBack, "\x41\x57\x41\x56\x41\x55\x41\x54\x55\x57\x56\x53\x48\x83\xEC\x58", 16) &&
         Starts(kMayGo, "\x53\x48\x83\xEC\x30\x89\xD3\x45\x89\xC1\x4C\x3B\x89\x68\x57\x01", 16) &&
         Starts(kRowOf, "\x57\x56\x53\x48\x83\xEC\x20\x4C\x8B\x81\x68\x57\x01", 13) &&
         Starts(kCatalog, "\x41\x57\x41\x56\x41\x55\x41\x54\x55\x57\x56\x53\x48\x81\xEC\x68", 16) &&
-        ml->HookCall(kMod, 0x10BF8CA, kSendBack, (void*)&FromList, (void**)&g_send) && ml->Subscribe(kMod, ML_TICK, (void*)&Tick);
+        ml->HookCall(kMod, kAtListSendBack, kSendBack, (void*)&FromList, (void**)&g_send) && ml->Subscribe(kMod, ML_TICK, (void*)&Tick);
     ml->Log(kMod, ok ? "ON: the host sends any empty vehicle back without asking" : "OFF: this game is not as expected");
     return TRUE;
 }

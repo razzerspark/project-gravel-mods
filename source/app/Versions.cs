@@ -9,6 +9,8 @@ using System.Linq;
 using System.Windows.Forms;
 
 partial class Window {
+    // the start of a long text, up to a whole word: there is room for four lines
+    static string Short(string s, int most) { if (s.Length <= most) return s; int i = s.LastIndexOf(' ', most); return s.Substring(0, i < 1 ? most : i).TrimEnd(',', '.', ';', ':') + "..."; }
     // ---- Versions: this one, a newer one when there is one, and those from before
     void VersionsPage() {
         Title("VERSIONS", 1370); Hollow("versions back", "BACK", 1390, 175, 163, 46, 16, Back); T(busy ? status : quiet ? status : "Something wrong with the newest one? Go back to one that worked for you. Your saves are never touched.", text, 18, busy || quiet ? Yellow : White, 267, 251);
@@ -18,7 +20,7 @@ partial class Window {
         var l = Core.Book.Older.Where(r => Core.Compare(r.Version, Core.Version) < 0).OrderByDescending(r => r, Comparer<Release>.Create((a, b) => Core.Compare(a.Version, b.Version))).ToList(); Box(267, 501, 1286, 379, 16, Panel_, Edge); if (l.Count == 0) T("There is no earlier version to go back to yet.", text, 17, Grey, 288, 534);
         const float top = 508, view = 365, row = 130; var clip = g.Clip; var inside = new RectangleF(270, top, 1262, view); int before = spots.Count; g.SetClip(inside);
         for (int i = 0; i < l.Count; i++) {
-            float y = top + i * row - Off("versions"); if (y + row < top || y > top + view) continue; var r = l[i]; T(r.Version, head, 26, White, 288, y + 34); T(r.Day, text, 15.5f, Grey, 288, y + 66); Words(r.News, text, 15.5f, White, 520, y + 14, 700); var mods = Differ(r); N(mods.Count == 0 ? "Your mods are the ones of this version" : "Its mods: " + string.Join(", ", mods.Select(m => m.Name + " " + m.Version).ToArray()), text, 15.5f, mods.Count == 0 ? Grey : Yellow, 288, y + 110, 900); Rule(288, y + row, 1531, y + row, Edge);
+            float y = top + i * row - Off("versions"); if (y + row < top || y > top + view) continue; var r = l[i]; T(r.Version, head, 26, White, 288, y + 34); T(r.Day, text, 15.5f, Grey, 288, y + 66); Words(Short(r.News, 330), text, 15.5f, White, 520, y + 14, 700); var mods = Differ(r); N(mods.Count == 0 ? "Your mods are the ones of this version" : "Its mods: " + string.Join(", ", mods.Select(m => m.Name + " " + m.Version).ToArray()), text, 15.5f, mods.Count == 0 ? Grey : Yellow, 288, y + 110, 900); Rule(288, y + row, 1531, y + row, Edge);
             Solid("go back " + r.Version, "GO BACK TO " + r.Version, 1268, y + 18, 262, 42, 16, () => GoBackTo(r, true), !busy); Hollow("only mods " + r.Version, "ONLY ITS MODS", 1268, y + 70, 262, 38, 15, () => GoBackTo(r, false), !busy && mods.Count > 0);
         }
         Keep(before, inside); g.Clip = clip; Bar("versions", 1534, top, view, l.Count * row, view);

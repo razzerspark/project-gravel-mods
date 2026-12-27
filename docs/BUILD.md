@@ -32,6 +32,11 @@ Type `build.bat test` in the `source` folder. It takes about a minute and looks 
 
 GitHub runs the same checks on every pull request. **A red cross means it cannot be released yet.** Click it to read which check failed.
 
+## And more
+
+- `build.bat release`: [making a release](RELEASE.md)
+- `build.bat game`: [when Dirt Town was updated](GAME-UPDATE.md)
+
 ## When it stops
 
 The red line says why. The usual ones:

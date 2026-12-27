@@ -6,6 +6,7 @@
 // It hooks nothing and changes nothing. The speed is the way the vehicle really went, by the game's own clock of
 // 60 ticks a second. Ten times a second it writes one small block to now.txt beside this mod: only while the mod manager wants it.
 // Works for whoever drives: the host, a guest, or alone.
+#include "game.h"
 #include "modloader.h"
 #include <string.h>
 #include <math.h>
@@ -25,8 +26,7 @@ static bool g_seated, g_moved;
 static ULONGLONG g_wrote, g_looked, g_ticked;
 static uint32_t g_count;
 static bool g_on;
-static const char kGame[] = "8bc760ee0dcf";               // the build the places below belong to
-static const uintptr_t kFree = 0x5E9, kSpeed = 0x6DC, kTread = 0x6E0, kPedal = 0x6E8, kRpm = 0xCD0, kRuns = 0xCD4, kGear = 0xCEC;      // on the machine
+static const uintptr_t kUnbraked = 0x5E9, kSpeed = 0x6DC, kTread = 0x6E0, kPedal = 0x6E8, kRpm = 0xCD0, kRuns = 0xCD4, kGear = 0xCEC;      // on the machine
 static const uintptr_t kKind = 0x28, kCanPark = 0xB0, kLoad = 0x2C0, kGears = 0x128, kParts = 0x100;      // questions the machine answers; how many gears its kind has
 static uintptr_t g_end;                                   // where the game's program ends in memory; 0: not that build
 static uint64_t g_gears;
@@ -35,7 +35,6 @@ struct Engine { bool ok, runs, geared, park, brake; float rpm, load, pedal, trea
 static Engine g_now;
 struct Bodies { uint32_t* p; uint64_t n, room; };
 struct Pose { float x[4], y[4], z[4], w[4]; double at[4]; char more[0x60]; };      // the way its three sides point (left, up, ahead), and where it is
-static const uint32_t kPose = 0x4B4180, kGive = 0x1CFA970, kPhysics = 0x4A40;     // as in Host Tools
 static bool g_level;                                      // the lean is known
 static double g_climb, g_roll, g_grade;                            // degrees: nose up, right side down
 static ULONGLONG g_leaned;
@@ -70,7 +69,7 @@ static void Feel(uintptr_t m) {                           // on the game's own t
     e.runs = *(const uint8_t*)(m + kRuns) == 2; e.rpm = *(const float*)(m + kRpm); e.pedal = *(const float*)(m + kPedal);
     e.speed = *(const float*)(m + kSpeed); e.tread = *(const float*)(m + kTread); e.gear = *(const int32_t*)(m + kGear);
     e.load = ((float (*)(uintptr_t))Ask(m, kLoad))(m);
-    e.park = ((bool (*)(uintptr_t))Ask(m, kCanPark))(m); e.brake = !*(const uint8_t*)(m + kFree);
+    e.park = ((bool (*)(uintptr_t))Ask(m, kCanPark))(m); e.brake = !*(const uint8_t*)(m + kUnbraked);
     e.geared = g_gears > 1 && g_gears <= 20 && e.gear >= 0 && (uint64_t)e.gear < g_gears;
     // a figure no machine can have means that this one keeps other things there: then none of them is believed
     e.ok = e.rpm >= 0 && e.rpm < 10000 && fabsf(e.pedal) <= 1.01f && fabsf(e.speed) < 200 && fabsf(e.tread) < 200;
@@ -140,7 +139,7 @@ static void Lean(uintptr_t site, uintptr_t m) {
             g_climb = atan2(up, flat) * deg; g_grade = flat > 0 ? up / flat * 100 : 0; g_roll = atan2(side, sqrt(p.x[0] * p.x[0] + p.x[2] * p.x[2])) * deg; g_level = true;
         }
     }
-    ((void (*)(void*))(ml->game + kGive))(b.p);
+    ((void (*)(void*))(ml->game + kFree))(b.p);
 }
 // ---- what this kind of machine can say of itself: load, joints, blade, grade hold. All of it stands in the game's own printout of a
 // machine too ("hauler tip gate payload_kg", "joints slew boom stick bucket", "joints lift pitch angle tilt", "bed load_kg",
@@ -148,12 +147,11 @@ static void Lean(uintptr_t site, uintptr_t m) {
 enum Kind { kPlain, kDigger, kDozer, kLoader, kHauler, kHook, kRoller, kFormat };      // kFormat: made in the game's mod format
 static Kind g_kind;
 typedef uintptr_t (*FindFn)(uintptr_t site, uintptr_t machine);                          // the machine itself, if it is one of that kind
-static const uint32_t kFormatTable = 0x1F3F870;
-static const uintptr_t kHold = 0x270, kTip = 0x1E0, kLoads = 0x167A0;
+static const uintptr_t kHold = 0x270, kTip = 0x1E0;
 static char g_more[1024];
 static size_t g_mores;
 static void Sort(uintptr_t site, uintptr_t m) {
-    static const struct { uint32_t find; Kind kind; } kinds[] = { { 0xD0E8E0, kDigger }, { 0xD11920, kDozer }, { 0xD0CF70, kLoader }, { 0xD0E4A0, kHauler }, { 0xD13FF0, kHook }, { 0xD114E0, kRoller } };
+    static const struct { uint32_t find; Kind kind; } kinds[] = { { kIsDigger, kDigger }, { kIsDozer, kDozer }, { kIsLoader, kLoader }, { kIsHauler, kHauler }, { kIsHook, kHook }, { kIsRoller, kRoller } };
     g_kind = kPlain;
     if (!g_engine || !Readable(m, 0x1C20)) return;
     if (*(const uintptr_t*)m == (uintptr_t)ml->game + kFormatTable) { if (Readable(m, 0x1F68)) g_kind = kFormat; return; }
@@ -319,7 +317,7 @@ extern "C" BOOL WINAPI DllMain(HINSTANCE h, DWORD why, LPVOID) {
     while (n && g_path[n - 1] != L'\\') n--;
     if (!n || n >= MAX_PATH) { ml->Log(kMod, "OFF: its own folder was not found"); return TRUE; }
     memcpy(g_path + n, L"now.txt", sizeof L"now.txt");
-    if (ml->game && ml->game_id && !strcmp(ml->game_id, kGame)) g_end = (uintptr_t)ml->game + *(const uint32_t*)(ml->game + *(const int32_t*)(ml->game + 0x3C) + 0x50);
+    if (ml->game && ml->game_id && !strcmp(ml->game_id, kGameBuild)) g_end = (uintptr_t)ml->game + *(const uint32_t*)(ml->game + *(const int32_t*)(ml->game + 0x3C) + 0x50);
     const bool ok = ml->Subscribe(kMod, ML_TICK, (void*)&Tick);
     if (ok) ml->Subscribe(kMod, ML_FRAME, (void*)&Frame);
     ml->Log(kMod, ok ? g_end ? "ON: ready for the dashboard, reading only" : "ON: speed and trip only, the engine readings need another version of the game" : "OFF: this game is not as expected");

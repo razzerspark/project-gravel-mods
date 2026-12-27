@@ -2,14 +2,12 @@
 // The list is mods\whitelist\whitelist.txt, a folder next to the mod's own. It is read again whenever it is saved.
 // It hooks the game's order check, (site, player, row) -> why not, or null, at the calls made for a delivery beside a
 // player, a guest's request included. A refused vehicle is never made, and guests need nothing installed.
+#include "game.h"
 #include "modloader.h"
 #include <string.h>
 
 static const char kMod[] = "vehicle_whitelist";
-static const char kBuild[] = "8bc760ee0dcf";
 static const char kWhy[] = "this vehicle is not on the host's whitelist";
-static const uint32_t kCheck = 0xD52AD0;                  // the game's order check
-static const uint32_t kCatalog = 0x5837E0;                // the station's catalog: its own rows, then the mods'
 static const unsigned char kCatalogIs[] = { 0x41,0x57,0x41,0x56,0x41,0x55,0x41,0x54,0x55,0x57,0x56,0x53,0x48,0x81,0xEC,0x68 };
 static const uint32_t kStock = 34;                        // how many rows are the game's own
 struct Text { const char* p; uint64_t n; };               // how the game passes a name
@@ -231,8 +229,8 @@ static_assert(sizeof(Person) == 0x28 && sizeof(Row) == 0x20, "the game's layouts
 static void NameOf(uintptr_t site, int player, char* out, size_t n) {
     const char no[2] = { (char)(player >= 0 && player <= 9 ? '0' + player : '?'), 0 };
     Add(out, n, Add(out, n, 0, "Player "), no);
-    const Person* p = *(const Person* const*)(site + 0x16328);
-    const uint64_t count = *(const uint64_t*)(site + 0x16330);
+    const Person* p = *(const Person* const*)(site + kRoster);
+    const uint64_t count = *(const uint64_t*)(site + kRosterCount);
     if (!p || count > 64) return;
     for (uint64_t i = 0; i < count; i++)
         if (p[i].player == player && p[i].name.p && p[i].name.n && p[i].name.n <= 256) { AddCut(out, n, 0, p[i].name.p, (size_t)p[i].name.n, 32); return; }
@@ -289,12 +287,12 @@ BOOL WINAPI DllMain(HINSTANCE h, DWORD why, LPVOID) {
     if (why != DLL_PROCESS_ATTACH) return TRUE;
     DisableThreadLibraryCalls(h);
     if (!(ml = MLBind())) return TRUE;
-    if (ml->version < 5 || !ml->game_id || strcmp(ml->game_id, kBuild)) { ml->Log(kMod, "OFF: made for game build %s only", kBuild); return TRUE; }
+    if (ml->version < 5 || !ml->game_id || strcmp(ml->game_id, kGameBuild)) { ml->Log(kMod, "OFF: made for game build %s only", kGameBuild); return TRUE; }
     if (!Paths(h) || memcmp((const char*)ml->game + kCatalog, kCatalogIs, sizeof kCatalogIs)) { ml->Log(kMod, "OFF: the vehicle catalog is not where it should be"); return TRUE; }
     if (!ml->Subscribe(kMod, ML_TICK, (void*)&Tick)) { ml->Log(kMod, "OFF: the loader has no tick for this game"); return TRUE; }
-    const int a = ml->HookCall(kMod, 0x10BAEEE, kCheck, (void*)&Order, (void**)&g_order);
-    const int b = ml->HookCall(kMod, 0xD52D3F, kCheck, (void*)&Beside, (void**)&g_beside);
-    const int c = ml->HookCall(kMod, 0xD52C08, kCheck, (void*)&Menu, (void**)&g_menu);
+    const int a = ml->HookCall(kMod, kAtOrder, kCheck, (void*)&Order, (void**)&g_order);
+    const int b = ml->HookCall(kMod, kAtOrderBeside, kCheck, (void*)&Beside, (void**)&g_beside);
+    const int c = ml->HookCall(kMod, kAtMenu, kCheck, (void*)&Menu, (void**)&g_menu);
     ml->Log(kMod, a ? "ON: only vehicles on the whitelist can be spawned while you host (menu %s)" : "OFF: the order check could not be hooked%s",
             a ? (b && c ? "too" : "not marked") : "");
     return TRUE;

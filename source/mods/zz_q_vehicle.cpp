@@ -2,31 +2,13 @@
 // By razzerspark. Q (the game's "call the dirt bike") asks the host for a bike to be put beside the player. The host's
 // game gets that request here first and lets its bike delivery build, place and hand over the chosen vehicle: on clear ground
 // beside the player, who is then put in its seat. Guests need nothing.
+#include "game.h"
 #include "modloader.h"
 #include <string.h>
 
 static const char kMod[] = "zz_q_vehicle";              // zz: loaded last, so that the other mods judge the vehicle, not the bike
-static const char kBuild[] = "8bc760ee0dcf";
 static const char kWhy[] = "dirt bikes are turned off by the host";
 static const char kBusy[] = "your last one is still in use";
-static const uint32_t kCheck = 0xD52AD0;                  // the order check: (site, player, row) -> why not, or null
-static const uint32_t kMenuCheck = 0xD52B80;              // the same as the menu and Q ask it: (site, row)
-static const uint32_t kAsk = 0xD52C60;                    // this player's order beside them: (site, row, why, call)
-static const uint32_t kBring = 0x10BAC40;                 // the host's delivery: (site, player, row, why, call) -> its number, -1
-static const uint32_t kReply = 0x109E700;                 // the host's answer to everyone
-static const uint32_t kSendBack = 0x10BE590;              // the host sends one back for a player: (site, player, number, 0)
-static const uint32_t kMayGo = 0x109D710;                 // may it go: (site, player, number) -> why not, or null
-static const uint32_t kRowOf = 0xD521B0;                 // the catalog id of a machine on the site: (site, number)
-static const uint32_t kMake = 0x10B36F0;                  // builds one: (site, row) -> its number
-static const uint32_t kSpot = 0xD5CBC0;                   // a bike's place beside a player: (out, site, walker, number)
-static const uint32_t kPut = 0xFA6860;                    // puts a bike there: (site, number, x, z, yaw, null)
-static const uint32_t kPutDown = 0xD5E420;                // puts any vehicle down, as at the station: (site, number, player, { x, z, yaw }, 1)
-static const uint32_t kSize = 0xD4E440;                   // the ground a vehicle takes up: (site, number, 0, out Size)
-static const uint32_t kSearch = 0xD4FBF0;                 // room for that near a point: flat, dry, nothing in the way
-static const uint32_t kWhere = 0x1BE01D0;                 // where a walker stands: (out four doubles, walker)
-static const uint32_t kFree = 0x1CFA970;
-static const uint32_t kGetIn = 0xDB1C90;                  // this player gets in, as with the key at the door: (site, number)
-static const uint32_t kCatalog = 0x5837E0;                // the station's catalog: its own rows, then the mods'
 struct Text { const char* p; uint64_t n; };               // how the game passes a name
 struct Row { const char *id, *name, *low; uint64_t type; };
 struct Span { const Row* p; uint64_t n; };
@@ -173,13 +155,13 @@ static bool Blocked(const Text* row, int player) {
 struct Last { uintptr_t site, machine; int number; ULONGLONG when; int quick; };      // quick: how many in a row, each soon after the one before
 static Last g_last[8];
 static uintptr_t MachineAt(uintptr_t site, int number) {
-    const uintptr_t* list = *(const uintptr_t* const*)(site + 0x15760);
-    return list && number >= 0 && (uint64_t)number < *(const uint64_t*)(site + 0x15768) ? list[number] : 0;
+    const uintptr_t* list = *(const uintptr_t* const*)(site + kMachines);
+    return list && number >= 0 && (uint64_t)number < *(const uint64_t*)(site + kMachineCount) ? list[number] : 0;
 }
 static int LastOf(uintptr_t site, int player) {           // its number, while it is on the site and still theirs
     if (player < 0 || player > 7) return -1;
     const Last& l = g_last[player];
-    const unsigned char* owner = *(const unsigned char* const*)(site + 0x15EC8);
+    const unsigned char* owner = *(const unsigned char* const*)(site + kOwners);
     if (l.site != site || !l.machine || MachineAt(site, l.number) != l.machine || !owner || owner[l.number] != player + 1) return -1;
     return l.number;
 }
@@ -190,8 +172,8 @@ static_assert(sizeof(Person) == 0x28 && sizeof(Row) == 0x20, "the game's layouts
 static void NameOf(uintptr_t site, int player, char* out, size_t n) {
     const char no[2] = { (char)(player >= 0 && player <= 9 ? '0' + player : '?'), 0 };
     Add(out, n, Add(out, n, 0, "Player "), no);
-    const Person* p = *(const Person* const*)(site + 0x16328);
-    const uint64_t count = *(const uint64_t*)(site + 0x16330);
+    const Person* p = *(const Person* const*)(site + kRoster);
+    const uint64_t count = *(const uint64_t*)(site + kRosterCount);
     if (!p || count > 64) return;
     for (uint64_t i = 0; i < count; i++)
         if (p[i].player == player && p[i].name.p && p[i].name.n && p[i].name.n <= 256) { AddCut(out, n, 0, p[i].name.p, (size_t)p[i].name.n, 32); return; }
@@ -212,8 +194,8 @@ static void Note(const char* a, const char* b, const char* c) {
 // free ones go back the game's own way. One with somebody in it stays until they get off.
 static void Clear(uintptr_t site) {
     if (Guest() || !On("q vehicle on")) return;
-    const unsigned char* owner = *(const unsigned char* const*)(site + 0x15EC8);
-    const uint64_t n = *(const uint64_t*)(site + 0x15768);
+    const unsigned char* owner = *(const unsigned char* const*)(site + kOwners);
+    const uint64_t n = *(const uint64_t*)(site + kMachineCount);
     if (!owner || n > 4096) return;
     int me = 0;
     ml->Session(&me);
@@ -410,10 +392,10 @@ BOOL WINAPI DllMain(HINSTANCE h, DWORD why, LPVOID) {
     if (why != DLL_PROCESS_ATTACH) return TRUE;
     DisableThreadLibraryCalls(h);
     if (!(ml = MLBind())) return TRUE;
-    if (ml->version < 5 || !ml->game_id || strcmp(ml->game_id, kBuild)) { ml->Log(kMod, "OFF: made for game build %s only", kBuild); return TRUE; }
-    const int a = ml->HookCall(kMod, 0x10BAEEE, kCheck, (void*)&Order, (void**)&g_order);
-    const int b = ml->HookCall(kMod, 0xD52D3F, kCheck, (void*)&Beside, (void**)&g_beside);
-    const int c = ml->HookCall(kMod, 0xD52C08, kCheck, (void*)&Menu, (void**)&g_menu);
+    if (ml->version < 5 || !ml->game_id || strcmp(ml->game_id, kGameBuild)) { ml->Log(kMod, "OFF: made for game build %s only", kGameBuild); return TRUE; }
+    const int a = ml->HookCall(kMod, kAtOrder, kCheck, (void*)&Order, (void**)&g_order);
+    const int b = ml->HookCall(kMod, kAtOrderBeside, kCheck, (void*)&Beside, (void**)&g_beside);
+    const int c = ml->HookCall(kMod, kAtMenu, kCheck, (void*)&Menu, (void**)&g_menu);
     if (!a || !b || !c) { ml->Log(kMod, "OFF: the order check could not be hooked"); return TRUE; }
     DWORD n = GetModuleFileNameW(h, g_names, MAX_PATH);
     while (n && g_names[n - 1] != L'\\' && g_names[n - 1] != L'/') n--;
@@ -423,17 +405,17 @@ BOOL WINAPI DllMain(HINSTANCE h, DWORD why, LPVOID) {
     const bool q = n && Starts(kSendBack, "\x41\x57\x41\x56\x41\x55\x41\x54\x55\x57\x56\x53\x48\x83\xEC\x58", 16) &&
         Starts(kMayGo, "\x53\x48\x83\xEC\x30\x89\xD3\x45\x89\xC1\x4C\x3B\x89\x68\x57\x01", 16) &&
         Starts(kCatalog, "\x41\x57\x41\x56\x41\x55\x41\x54\x55\x57\x56\x53\x48\x81\xEC\x68", 16) &&
-        ml->HookCall(kMod, 0xD60E8A, kMenuCheck, (void*)&QMenu, (void**)&g_qMenu) && ml->HookCall(kMod, 0xDB19A2, kAsk, (void*)&QAsk, (void**)&g_qAsk) &&
-        ml->HookCall(kMod, 0xD52DC5, kBring, (void*)&BringMe, (void**)&g_bringMe) && ml->HookCall(kMod, 0xC266FA, kBring, (void*)&BringGuest, (void**)&g_bringGuest) &&
-        ml->HookCall(kMod, 0xC26772, kBring, (void*)&CallGuest, (void**)&g_callGuest) && ml->HookCall(kMod, 0x10BADBA, kReply, (void*)&Reply, (void**)&g_reply) &&
+        ml->HookCall(kMod, kAtQMenu, kMenuCheck, (void*)&QMenu, (void**)&g_qMenu) && ml->HookCall(kMod, kAtQAsk, kAsk, (void*)&QAsk, (void**)&g_qAsk) &&
+        ml->HookCall(kMod, kAtBringMe, kBring, (void*)&BringMe, (void**)&g_bringMe) && ml->HookCall(kMod, kAtBringGuest, kBring, (void*)&BringGuest, (void**)&g_bringGuest) &&
+        ml->HookCall(kMod, kAtCallGuest, kBring, (void*)&CallGuest, (void**)&g_callGuest) && ml->HookCall(kMod, kAtReply, kReply, (void*)&Reply, (void**)&g_reply) &&
         Starts(kPutDown, "\x55\x57\x56\x53\x48\x81\xEC\xE8\x00\x00\x00\x48\x8D\x9C", 14) &&
         Starts(kSize, "\x41\x57\x41\x56\x41\x55\x41\x54\x55\x57\x56\x53\x48\x81", 14) &&
         Starts(kSearch, "\x41\x54\x55\x57\x56\x53\x48\x81\xEC\xB0\x00\x00\x00\xC5", 14) &&
         Starts(kWhere, "\x56\x53\x48\x83\xEC\x58\xC5\xF8\x11\x74\x24\x40\x48\x8B", 14) &&
         Starts(kFree, "\xE9\xAB\x58\xCD\xFF\x90\x90\x90\x90\x90\x90\x90\x90\x90", 14) &&
         Starts(kGetIn, "\x41\x56\x57\x56\x53\x48\x83\xEC\x38\x48\x8B\x81\x18\x5C", 14) &&
-        ml->HookCall(kMod, 0x10BAF96, kMake, (void*)&Make, (void**)&g_make) && ml->HookCall(kMod, 0x10BAFC5, kSpot, (void*)&Place, (void**)&g_spot) &&
-        ml->HookCall(kMod, 0x10BB015, kPut, (void*)&Put, (void**)&g_put) &&
+        ml->HookCall(kMod, kAtMake, kMake, (void*)&Make, (void**)&g_make) && ml->HookCall(kMod, kAtSpot, kSpot, (void*)&Place, (void**)&g_spot) &&
+        ml->HookCall(kMod, kAtPut, kPut, (void*)&Put, (void**)&g_put) &&
         (g_ready = Starts(kRowOf, "\x57\x56\x53\x48\x83\xEC\x20\x4C\x8B\x81\x68\x57\x01", 13), ml->Subscribe(kMod, ML_TICK, (void*)&Tick));
     ml->Log(kMod, q ? "ON: no dirt bikes while you host, and Q brings the vehicle you chose" : "OFF: this game is not as expected");
     return TRUE;

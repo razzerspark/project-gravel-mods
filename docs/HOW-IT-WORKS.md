@@ -23,6 +23,8 @@
 | `source/app/dash` | The Live Dash page |
 | `source/mods` | The game mods: C++, one `.cpp` for each |
 | `source/lang/words.txt` | Every text, as `English\|German\|French` |
+| `source/mods/game.h` | Every place in the game that the mods use |
+| `source/tools` | Building, [releasing](RELEASE.md) and [game updates](GAME-UPDATE.md) |
 | `source/tests` | The checks: updates, settings, backups and more |
 | `source/build.bat` | [Builds it all](BUILD.md) |
 | `files`, `beta`, `mods.json` | What players download. Hands off, please |
@@ -61,7 +63,9 @@
 
 ## Addresses
 
-Numbers like `0x109C1E0` in the mods are places inside **one exact version** of `dirttown.exe`. After a game update they can be wrong. Each mod looks first whether the game is the one it knows, and stays off if not. Never guess one: a wrong address can crash the game.
+Numbers like `0x109C1E0` are places inside **one exact version** of `dirttown.exe`. They are all in `source/mods/game.h`, except those inside a vehicle, which are in `live_dash.cpp`. After a game update they can be wrong. Each mod that uses them looks first whether the game is the one it knows, and stays off if not. Never guess one: a wrong address can crash the game.
+
+[When Dirt Town is updated](GAME-UPDATE.md) says how the new ones are found.
 
 ## An example: a zone
 

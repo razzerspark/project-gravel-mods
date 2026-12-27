@@ -7,29 +7,15 @@
 // It can also ask for one to be set upright on the nearest clear ground, or beside the station, both with the game's own calls; and it
 // can say something to the guests: the game shows a guest what the host answers, and this is such an answer. Guests need nothing for it.
 // What each guest may do goes by their Steam account, which the game takes from the Steam connection itself: see players.txt below.
+#include "game.h"
 #include "modloader.h"
 #include <string.h>
 #include <math.h>
 
 static const char kMod[] = "host_tools";
-static const char kBuild[] = "8bc760ee0dcf";
 static const char kLocked[] = "the host has locked spawning for now";
 static const char kKept[] = "the host has protected this one";
 static const char kStay[] = "the host has locked this for now";
-static const uint32_t kCheck = 0xD52AD0;                  // the order check: (site, player, row) -> why not, or null
-static const uint32_t kMayGo = 0x109D710;                 // may it go: (site, player, number) -> why not, or null
-static const uint32_t kInUse = 0x109C1E0;                 // is somebody in it: (site, number)
-static const uint32_t kSendBack = 0x10BE590;              // send it back: (site, who, number, agreed) -> did it go
-static const uint32_t kRowOf = 0xD521B0;                  // the catalog id of a machine on the site: (site, number)
-static const uint32_t kCatalog = 0x5837E0;                // the station's catalog: its own rows, then the mods'
-static const uint32_t kMayMove = 0xF58A50;                // may it be put somewhere else: (site, number) -> why not, or null
-static const uint32_t kSize = 0xD4E440;                   // the ground a vehicle takes up when it stands: (site, number, 0, out Size)
-static const uint32_t kSearch = 0xD4FBF0;                 // room for that near a point: flat, dry, nothing in the way
-static const uint32_t kPut = 0xFA6860;                    // stands it there: (site, number, x, z, yaw, null)
-static const uint32_t kStation = 0xFA6910;                // beside the forward station that is nearest to a walker: (site, number, walker) -> why not
-static const uint32_t kPose = 0x4B4180;                   // how a body lies: (out, physics, body)
-static const uint32_t kFree = 0x1CFA970;
-static const uint32_t kAnswer = 0x10A31D0;                // the host's answer to a player: (site, kind, player, number, row, why)
 static const uint64_t kStock = 34;                        // how many rows are the game's own
 struct GameText { const char* p; uint64_t n; };
 struct Row { const char *id, *name, *low; uint64_t type; };
@@ -101,15 +87,15 @@ static size_t AddInt(char* out, size_t n, size_t at, int64_t v) { if (v < 0) { a
 
 // ---- the game's lists
 static uintptr_t MachineAt(uintptr_t site, int64_t number) {
-    const uintptr_t* list = *(const uintptr_t* const*)(site + 0x15760);
-    return list && number >= 0 && (uint64_t)number < *(const uint64_t*)(site + 0x15768) ? list[number] : 0;
+    const uintptr_t* list = *(const uintptr_t* const*)(site + kMachines);
+    return list && number >= 0 && (uint64_t)number < *(const uint64_t*)(site + kMachineCount) ? list[number] : 0;
 }
 static int OwnerOf(uintptr_t site, int number) {          // -1: nobody's
-    const unsigned char* owner = *(const unsigned char* const*)(site + 0x15EC8);
+    const unsigned char* owner = *(const unsigned char* const*)(site + kOwners);
     return owner ? (int)owner[number] - 1 : -1;
 }
 static int DriverOf(uintptr_t site, int number) {         // the player whose game moves it: its driver's, while somebody is in it
-    const int* who = *(const int* const*)(site + 0x15C18);
+    const int* who = *(const int* const*)(site + kMovedBy);
     return who ? who[number] : -1;
 }
 // Who sits at the wheel, -1 for nobody. Not the same as DriverOf with somebody in it: a parked vehicle belongs to the host's game and one that
@@ -117,12 +103,12 @@ static int DriverOf(uintptr_t site, int number) {         // the player whose ga
 static int AtWheel(uintptr_t site, int number) {
     const int who = DriverOf(site, number);
     if (who < 0 || who > 7) return -1;
-    if (who == *(const int*)(site + 0x15C14)) return *(const int*)(site + 0x15B60) == 2 && *(const int*)(site + 0x15B5C) == number ? who : -1;
-    const uint8_t* taken = *(const uint8_t* const*)(site + 0x15D68);
+    if (who == *(const int*)(site + kMyNumber)) return *(const int*)(site + kMyState) == 2 && *(const int*)(site + kMySeat) == number ? who : -1;
+    const uint8_t* taken = *(const uint8_t* const*)(site + kSeated);
     return taken && taken[number] ? who : -1;
 }
 static uint64_t SteamOf(uintptr_t site, int player) {     // from the Steam connection itself, as the game's own ban uses it; 0 for the host
-    return player >= 0 && player < 8 ? *(const uint64_t*)(site + 0x15F10 + 8 * (size_t)player) : 0;
+    return player >= 0 && player < 8 ? *(const uint64_t*)(site + kSteamIds + 8 * (size_t)player) : 0;
 }
 static void Where(uintptr_t machine, double* out) {
     alignas(32) double p[8] = {};
@@ -137,7 +123,7 @@ static int Upright(uintptr_t site, uintptr_t machine) {   // 100 stands, 0 lies 
     int up = 100;
     if (b.p && b.n) {
         alignas(32) Pose p = {};
-        Game<PoseFn>(kPose)(&p, site + 0x4A40, b.p[0]);
+        Game<PoseFn>(kPose)(&p, site + kPhysics, b.p[0]);
         up = (int)(p.y[1] * 100);
     }
     if (b.p) Game<FreeFn>(kFree)(b.p);
@@ -146,8 +132,8 @@ static int Upright(uintptr_t site, uintptr_t machine) {   // 100 stands, 0 lies 
 static void NameOf(uintptr_t site, int player, char* out, size_t n) {
     const char no[2] = { (char)(player >= 0 && player <= 9 ? '0' + player : '?'), 0 };
     Add(out, n, Add(out, n, 0, "Player "), no);
-    const Person* p = *(const Person* const*)(site + 0x16328);
-    const uint64_t count = *(const uint64_t*)(site + 0x16330);
+    const Person* p = *(const Person* const*)(site + kRoster);
+    const uint64_t count = *(const uint64_t*)(site + kRosterCount);
     if (!p || count > 64) return;
     for (uint64_t i = 0; i < count; i++)
         if (p[i].player == player && p[i].name.p && p[i].name.n && p[i].name.n <= 256) { AddCut(out, n, 0, p[i].name.p, (size_t)p[i].name.n, 32); return; }
@@ -502,7 +488,7 @@ static void Live(uintptr_t site, ULONGLONG now) {
         return;
     }
     g_blank = false;
-    const uint64_t n = *(const uint64_t*)(site + 0x15768);
+    const uint64_t n = *(const uint64_t*)(site + kMachineCount);
     if (n > (uint64_t)kMost) return;
     if (site != g_site) { g_site = site; g_since = now; memset(g_seen, 0, sizeof g_seen); memset(g_joined, 0, sizeof g_joined); memset(g_who, 0, sizeof g_who); }
     size_t at = Head(online ? "hosting" : "alone", On("lockdown"));
@@ -512,8 +498,8 @@ static void Live(uintptr_t site, ULONGLONG now) {
     int people = 0, fleet = 0;
 
     // players: the roster, their Steam connection, where their walker stands
-    const Person* p = *(const Person* const*)(site + 0x16328);
-    const uint64_t count = *(const uint64_t*)(site + 0x16330), walkers = *(const uint64_t*)(site + 0x15690);
+    const Person* p = *(const Person* const*)(site + kRoster);
+    const uint64_t count = *(const uint64_t*)(site + kRosterCount), walkers = *(const uint64_t*)(site + kWalkers);
     bool here[8] = {};
     for (uint64_t i = 0; online && p && count <= 64 && i < count; i++) {
         const int who = p[i].player;
@@ -624,7 +610,7 @@ static bool Bringing(int player) {                        // is this order the Q
 }
 static const char* Full(uintptr_t site, int player, const Span& c, const Row* want, bool own, int each) {   // the first limit that is reached, else null
     static char t[96];
-    const uint64_t n = *(const uint64_t*)(site + 0x15768);
+    const uint64_t n = *(const uint64_t*)(site + kMachineCount);
     if (!want || n > (uint64_t)kMost) return nullptr;
     int most = -1;
     const uint64_t id = Hash(want->id, strlen(want->id));
@@ -665,10 +651,10 @@ static void Keep(const char* who, const char* what) {
 extern "C" __declspec(dllexport) __attribute__((externally_visible)) const char* PG_QOf(uintptr_t site, int player) { return Guest() || player == Me() ? "" : RightsOf(site, player).q; }
 static const Zone* Zoned(uintptr_t site, int player, uint64_t id) {      // stands where the host does not allow this vehicle
     if (!g_zones) return nullptr;
-    const uint64_t n = *(const uint64_t*)(site + 0x15768);
+    const uint64_t n = *(const uint64_t*)(site + kMachineCount);
     uintptr_t m = 0;
     for (int i = 0; i < (int)n && i < kMost && !m; i++) if (MachineAt(site, i) && AtWheel(site, i) == player && Game<InUseFn>(kInUse)(site, (uint64_t)i)) m = MachineAt(site, i);
-    if (!m) m = MachineAt(site, (int64_t)(*(const uint64_t*)(site + 0x15690) + (uint64_t)player));      // on foot
+    if (!m) m = MachineAt(site, (int64_t)(*(const uint64_t*)(site + kWalkers) + (uint64_t)player));      // on foot
     if (!m) return nullptr;
     double p[3];
     Where(m, p);
@@ -688,7 +674,7 @@ static const char* Right(uintptr_t site, int number, uintptr_t machine) {
     Size s = {};
     if (!Game<SizeFn>(kSize)(site, (uint64_t)number, 0, &s) || !s.bodies.p) { if (s.bodies.p) Game<FreeFn>(kFree)(s.bodies.p); return "the game cannot measure it"; }
     alignas(32) Pose p = {};
-    Game<PoseFn>(kPose)(&p, site + 0x4A40, s.bodies.p[0]);
+    Game<PoseFn>(kPose)(&p, site + kPhysics, s.bodies.p[0]);
     double at[3];
     Where(machine, at);
     float x = 0, z = 0, yaw = 0;
@@ -708,7 +694,7 @@ static void Send(uintptr_t site) {
     const uint32_t want = g_orderOf[0].serial;
     const int how = g_orderOf[0].what;
     memmove(g_orderOf, g_orderOf + 1, (size_t)--g_orders * sizeof g_orderOf[0]);
-    const uint64_t n = *(const uint64_t*)(site + 0x15768);
+    const uint64_t n = *(const uint64_t*)(site + kMachineCount);
     for (int i = 0; i < (int)n && i < kMost; i++) {
         const uintptr_t m = MachineAt(site, i);
         if (!m || g_site != site || g_seen[i].machine != m || g_seen[i].serial != want) continue;
@@ -724,7 +710,7 @@ static void Send(uintptr_t site) {
             const char* why = Game<InUseFn>(kInUse)(site, (uint64_t)i) ? "someone is in it" : Game<MayMoveFn>(kMayMove)(site, (uint64_t)i);
             if (!why && how == kRight) why = Right(site, i, m);
             else if (!why) {
-                const uintptr_t w = MachineAt(site, (int64_t)(*(const uint64_t*)(site + 0x15690) + (uint64_t)Me()));
+                const uintptr_t w = MachineAt(site, (int64_t)(*(const uint64_t*)(site + kWalkers) + (uint64_t)Me()));
                 why = w ? Game<StationFn>(kStation)(site, (uint64_t)i, w) : "not now";
             }
             char t[176];
@@ -859,7 +845,7 @@ static void Notes(ULONGLONG now) {
 }
 // Twice a second: who sits at which wheel. A vehicle that was only just spawned has no number yet, so that is waited for a little.
 static void Rides(uintptr_t site, ULONGLONG now) {
-    const uint64_t count = *(const uint64_t*)(site + 0x15768), walkers = *(const uint64_t*)(site + 0x15690);
+    const uint64_t count = *(const uint64_t*)(site + kMachineCount), walkers = *(const uint64_t*)(site + kWalkers);
     int at[8] = { -1, -1, -1, -1, -1, -1, -1, -1 };
     for (int i = 0; i < (int)count && i < kMost; i++) {
         const int d = AtWheel(site, i);
@@ -901,7 +887,7 @@ static void Rides(uintptr_t site, ULONGLONG now) {
 }
 // Twice a second: where everybody is, at the wheel or on foot, and which areas that makes.
 static void Areas(uintptr_t site, ULONGLONG now) {
-    const uint64_t count = *(const uint64_t*)(site + 0x15768), walkers = *(const uint64_t*)(site + 0x15690);
+    const uint64_t count = *(const uint64_t*)(site + kMachineCount), walkers = *(const uint64_t*)(site + kWalkers);
     uintptr_t at[8] = {};
     for (int i = 0; i < (int)count && i < kMost; i++) {
         const int d = AtWheel(site, i);
@@ -985,7 +971,7 @@ extern "C" __attribute__((externally_visible)) BOOL WINAPI DllMain(HINSTANCE h, 
     if (why != DLL_PROCESS_ATTACH) return TRUE;
     DisableThreadLibraryCalls(h);
     if (!(ml = MLBind())) return TRUE;
-    if (ml->version < 5 || !ml->game_id || strcmp(ml->game_id, kBuild)) { ml->Log(kMod, "OFF: made for game build %s only", kBuild); return TRUE; }
+    if (ml->version < 5 || !ml->game_id || strcmp(ml->game_id, kGameBuild)) { ml->Log(kMod, "OFF: made for game build %s only", kGameBuild); return TRUE; }
     DWORD n = GetModuleFileNameW(h, g_live, MAX_PATH);
     while (n && g_live[n - 1] != L'\\' && g_live[n - 1] != L'/') n--;
     g_live[n] = 0;
@@ -998,7 +984,7 @@ extern "C" __attribute__((externally_visible)) BOOL WINAPI DllMain(HINSTANCE h, 
         Starts(kInUse, "\x48\x8B\x81\x18\x5C\x01\x00\x44\x8B\x91\x14\x5C\x01\x00\x44\x39", 16) &&
         Starts(kRowOf, "\x57\x56\x53\x48\x83\xEC\x20\x4C\x8B\x81\x68\x57\x01", 13) &&
         Starts(kCatalog, "\x41\x57\x41\x56\x41\x55\x41\x54\x55\x57\x56\x53\x48\x81\xEC\x68", 16) && Starts(kMayMove, "\x53\x48\x83\xEC\x20\x49\x89\xC8\x80\xB9\xBA\x63\x01\x00\x00\x75", 16) && Starts(kSize, "\x41\x57\x41\x56\x41\x55\x41\x54\x55\x57\x56\x53\x48\x81\xEC\x58", 16) && Starts(kSearch, "\x41\x54\x55\x57\x56\x53\x48\x81\xEC\xB0\x00\x00\x00\xC5\xF8\x11", 16) && Starts(kPut, "\x57\x56\x53\x48\x81\xEC\x90\x00\x00\x00\xC5\xF8\x11\xB4\x24\x80", 16) && Starts(kStation, "\x41\x56\x55\x57\x56\x53\x48\x81\xEC\x10\x01\x00\x00\xC5\xF8\x11", 16) && Starts(kPose, "\x53\x48\x83\xEC\x20\x48\x8B\x42\x28\x48\x8B\x50\x38\x44\x89\x44", 16) && Starts(kFree, "\xE9\xAB\x58\xCD\xFF\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90", 16) && Starts(kAnswer, "\x41\x57\x41\x56\x41\x55\x41\x54\x55\x57\x56\x53\x48\x81\xEC\x48", 16) &&
-        ml->HookCall(kMod, 0x10BAEEE, kCheck, (void*)&Order, (void**)&g_order) && ml->HookCall(kMod, 0x10BE705, kMayGo, (void*)&MayGo, (void**)&g_mayGo) &&
+        ml->HookCall(kMod, kAtOrder, kCheck, (void*)&Order, (void**)&g_order) && ml->HookCall(kMod, kAtMayGo, kMayGo, (void*)&MayGo, (void**)&g_mayGo) &&
         ml->Subscribe(kMod, ML_TICK, (void*)&Tick);
     if (ok) ml->Subscribe(kMod, ML_FRAME, (void*)&card::Frame);      // without it the loader's card is used
     ml->Log(kMod, ok ? "ON: watching the game you host, limits and lockdown ready" : "OFF: this game is not as expected");

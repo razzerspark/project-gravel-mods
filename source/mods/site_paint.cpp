@@ -1,5 +1,6 @@
 // Site Paint · razzerspark. Windows x64, Community Loader API 5.
 #define NOMINMAX
+#include "game.h"
 #include <cstddef>
 #include "modloader.h"
 #include "paint.hpp"
@@ -20,7 +21,7 @@ static void logLine(string s){if(reason!=s){ml->Log(mod,"%s",s.c_str());reason=s
 static bool valid(){
  if(!ml||ml->version<5||!ml->game||!ml->game_id||strcmp(ml->game_id,build))return false;
  auto base=(const unsigned char*)ml->game;
- return matches(ml->game_id,base+0xD7B6B0,base+0xD2B330);
+ return matches(ml->game_id,base+kLayPaint,base+kClearPaint);
 }
 static bool enabled(const char* key){
  char s[16]={};ml->Setting(mod,key,s,sizeof s);return !_stricmp(s,"true")||!strcmp(s,"1");
@@ -33,11 +34,11 @@ static void saveFile(fs::path path,string data){ // a new file first, then swapp
 static void lay(const Step& step){
  void* empty=nullptr;struct Context{uintptr_t site;void** pointer;} context{site,&empty};
  using Lay=void(GAMECALL*)(void*,const Step*);
- ((Lay)((uintptr_t)ml->game+0xD7B6B0))(&context,&step);
+ ((Lay)((uintptr_t)ml->game+kLayPaint))(&context,&step);
 }
 static bool clearAll(){
  using Clear=bool(GAMECALL*)(uintptr_t);
- return ((Clear)((uintptr_t)ml->game+0xD2B330))(site);
+ return ((Clear)((uintptr_t)ml->game+kClearPaint))(site);
 }
 // Which stretch of play this is. The game counts its own steps at site+0x174BC. Another site, a count that goes back or leaps
 // ahead, or a different player in charge: that is a new stretch, with a new number and an empty list, so nothing that was chosen or
@@ -51,7 +52,7 @@ static void forget(const fs::path& dir){ // lists of earlier stretches: they bel
  for(auto& p:old)fs::remove(p,e);
 }
 static bool newRun(uintptr_t current){
- const int step=*(const int*)(current+0x174BC),gone=step-runStep;
+ const int step=*(const int*)(current+kSteps),gone=step-runStep;
  const bool fresh=!runNo||current!=runSite||gone<0||gone>600;
  runSite=current;runStep=step;
  if(fresh){
@@ -61,9 +62,9 @@ static bool newRun(uintptr_t current){
  return fresh;
 }
 static bool pose(Frame& f){
- auto list=*(const uintptr_t* const*)(site+0x15760);
- auto i=*(const uint64_t*)(site+0x15690);
- f.foot=false;if(!list||i>=*(const uint64_t*)(site+0x15768)||!list[i])return false;
+ auto list=*(const uintptr_t* const*)(site+kMachines);
+ auto i=*(const uint64_t*)(site+kWalkers);
+ f.foot=false;if(!list||i>=*(const uint64_t*)(site+kMachineCount)||!list[i])return false;
  uintptr_t figure=list[i];
  if(ml->Controlled(site)!=figure)return true;
  f.foot=true;
@@ -73,7 +74,7 @@ static bool pose(Frame& f){
  using Where=void*(GAMECALL*)(double*,uintptr_t);
  ((Where)table[0xF0/8])(p,figure);
  f.p={p[0],p[2],*(const float*)(figure+0x1190)};
- return isfinite(p[1])&&isfinite(*(const float*)(site+0x3A24))&&*(const float*)(site+0x3A24)>0;
+ return isfinite(p[1])&&isfinite(*(const float*)(site+kGroundCell))&&*(const float*)(site+kGroundCell)>0;
 }
 static void Tick(uintptr_t current)try{
  static bool guest=false,failed=false;

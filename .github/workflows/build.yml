@@ -9,7 +9,7 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - name: Build the app and the mods, the way a contributor does
@@ -49,3 +49,14 @@ jobs:
             }
             Stop-Process -Id $app.Id; Start-Sleep -Seconds 1
           }
+      - name: A release can be made (a rehearsal, nothing is published)
+        shell: pwsh
+        run: |
+          $core = "source/app/Core.cs"; $text = [IO.File]::ReadAllText($core)
+          [IO.File]::WriteAllText($core, ($text -replace 'Version = "[\d.]+"', 'Version = "99.0"'))
+          $readme = [IO.File]::ReadAllText("README.md"); [IO.File]::WriteAllText("README.md", $readme + "`n## New in 99.0`n`n- rehearsal`n")
+          [IO.File]::WriteAllText("source/NEWS.txt", "A rehearsal.")
+          cmd /c "source\build.bat release"; if ($LASTEXITCODE -ne 0) { exit 1 }
+          if ((Get-Content mods.json -Raw | ConvertFrom-Json).app.version -ne "99.0" -or -not (Test-Path "files/app-99.0.exe")) { throw "no release came out" }
+          cmd /c "source\build.bat game C:\nowhere"; if ($LASTEXITCODE -ne 2) { throw "the finder of places does not start" }
+          exit 0

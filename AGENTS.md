@@ -21,6 +21,7 @@ If one answer is no: make it simpler, make it optional, or leave it out. Say so 
 - Invent game functions, addresses, vehicle names, readings or test results. If you do not know, say so.
 - Say that something is tested when it was only built or read. "The AI says it works" is not a test.
 - Put in real names, places, IP addresses, Steam IDs, keys, passwords or webhook links.
+- Write an address of the game anywhere but in `source/mods/game.h`.
 - Copy code from other people's mods, or remove anybody's credit.
 - Redesign a page or the menu before razzerspark has agreed to it.
 - Take away or merge a feature without asking.
