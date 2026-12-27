@@ -50,6 +50,7 @@ static class RunTests
             Own("Patch notes",PatchTests.Run);
             Own("Support",SupportTests.Run);
             Own("Reasons",ReasonTests.Run);
+            Own("Find",FinderTests.Run);
             Own("What players download", () => DownloadTests.Run(repo));
             using (var game = new PretendGame(repo, temp))
             {
