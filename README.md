@@ -8,7 +8,7 @@
 
 <p align="center"><b>A free Windows app that runs your Dirt Town game for you:</b><br>who is on site, what they drive, what they may spawn, and where to go.<br><b>Only the host needs it.</b> Your friends install nothing to play with you.</p>
 
-<p align="center"><a href="#what-you-can-do">What you can do</a> · <a href="#get-started">Get started</a> · <a href="#the-mods">The mods</a> · <a href="#see-it">See it</a> · <a href="#new-in-3512">New in 3.5.12</a> · <a href="#questions">Questions</a> · <a href="#report-a-bug">Report a bug</a> · <a href="#help-build-it">Help build it</a></p>
+<p align="center"><a href="#what-you-can-do">What you can do</a> · <a href="#get-started">Get started</a> · <a href="#the-mods">The mods</a> · <a href="#see-it">See it</a> · <a href="#new-in-3513">New in 3.5.13</a> · <a href="#questions">Questions</a> · <a href="#report-a-bug">Report a bug</a> · <a href="#help-build-it">Help build it</a></p>
 
 ---
 
@@ -204,6 +204,14 @@ It only reads, and only on your own PC. What a vehicle does not have stays blank
 
 <a name="try-the-beta"></a>
 
+## New in 3.5.13
+
+- **Your settings are safer.** A crash or a power cut while they are saved can no longer lose them
+- **A damaged update list** is now said in plain words, and nothing is installed from it
+- The **Versions** page is easier to read, and Help says what Live Dash shows today
+
+The mods are the same, so only the app updates.
+
 ## New in 3.5.12
 
 - **Fixed:** maximising the app on a second screen could make it disappear. The app now only has minimise and close. You can still pull its edges to change the size
@@ -310,9 +318,9 @@ Plans can change. Tell us what you want on [Discord](https://discord.gg/dirttown
 
 You do not have to write code: testing, ideas, translations and pictures count as much. **Whoever helps is thanked by name.**
 
-- [How to send a change](https://github.com/razzerspark/project-gravel-mods/blob/dev/CONTRIBUTING.md)
-- [How it fits together](https://github.com/razzerspark/project-gravel-mods/blob/dev/docs/HOW-IT-WORKS.md)
-- [Build it yourself](https://github.com/razzerspark/project-gravel-mods/blob/dev/docs/BUILD.md), with a double-click
+- [How to send a change](CONTRIBUTING.md)
+- [How it fits together](docs/HOW-IT-WORKS.md)
+- [Build it yourself](docs/BUILD.md), with a double-click
 
 ## Questions
 
@@ -328,7 +336,7 @@ You do not have to write code: testing, ideas, translations and pictures count a
 
 ## Thank you
 
-**Cory Warden**, **unknown743**, **Stephanie "Bandersaur"**, **O.L**, **TYtheTITAN** and everybody who tried something, broke it and told us. [Who did what](https://github.com/razzerspark/project-gravel-mods/blob/dev/CONTRIBUTORS.md)
+**Cory Warden**, **unknown743**, **Stephanie "Bandersaur"**, **O.L**, **TYtheTITAN** and everybody who tried something, broke it and told us. [Who did what](CONTRIBUTORS.md)
 
 **[Dirt Town More Players](https://github.com/blakeorlwnad/DirtTownMorePlayers)** by PSYCHO lets the host allow up to 8 players. It is his own separate mod, so get it from his page and ask him about it.
 
