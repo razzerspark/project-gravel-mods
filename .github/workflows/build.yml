@@ -33,7 +33,8 @@ jobs:
           # the sum itself, for a second screen on the right, one on the left and above, and one with its taskbar on top
           $filled = [Reflection.Assembly]::LoadFile($exe).GetTypes() | ForEach-Object { $_.GetMethod("Filled", [Reflection.BindingFlags]"NonPublic,Static") } | Where-Object { $_ }
           foreach ($t in @(1920,0,1920,1080, 1920,0,1920,1040, 0,0), @(-2560,-300,2560,1440, -2560,-300,2560,1400, 0,0), @(1920,0,2560,720, 1920,40,2560,680, 0,40)) {
-            $r = $filled.Invoke($null, @((New-Object Drawing.Rectangle $t[0],$t[1],$t[2],$t[3]), (New-Object Drawing.Rectangle $t[4],$t[5],$t[6],$t[7])))
+            [Drawing.Rectangle]$whole = [Drawing.Rectangle]::new($t[0], $t[1], $t[2], $t[3]); [Drawing.Rectangle]$free = [Drawing.Rectangle]::new($t[4], $t[5], $t[6], $t[7])
+            $r = $filled.Invoke($null, [object[]]($whole, $free))
             Write-Host "place on its own screen: $r"
             if ($r.X -ne $t[8] -or $r.Y -ne $t[9] -or $r.Width -ne $t[6] -or $r.Height -ne $t[7]) { throw "wrong place" }
           }
