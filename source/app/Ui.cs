@@ -172,7 +172,7 @@ partial class Window : Form {
     void Bar(string id, float x, float y, float h, float total, float view) {      // a scroll bar, and how far one can go
         if ((id=="workshop" && !shopRead) || (id=="backups" && copiesLoading)) return;
         longest[id] = Math.Max(0, total - view); if (Off(id)>longest[id]) { scroll[id]=longest[id]; Invalidate(); } if (total <= view) return;
-        float k = Math.Max(60, h * view / total); bool on = pulling == id || Hot("bar " + id); Box(x, y, 15, h, 0, Panel_, Edge, 1); Box(x, y + (h - k) * scroll[id] / longest[id], 15, k, 0, on ? Bright : Yellow, null);
+        float k = Math.Max(60, h * view / total); bool on = pulling == id || Hot("bar " + id); Box(x, y, 15, h, 0, Panel_, Edge, 1); Box(x, y + (h - k) * Off(id) / longest[id], 15, k, 0, on ? Bright : Yellow, null);
         spots.Add(new Spot { Id = "bar " + id, At = new RectangleF(x - 4, y, 23, h), Bar = id, Knob = k });
     }
     string pulling = ""; float pullTop, pullRoom, pullAt;       // the bar in hand: its top, how far its knob can go, where the hand holds it
