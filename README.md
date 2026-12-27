@@ -8,7 +8,7 @@
 
 <p align="center"><b>Only the host needs it.</b> Your friends install nothing to play with you.</p>
 
-<p align="center"><a href="#the-mods">The mods</a> · <a href="#get-started">Get started</a> · <a href="#see-it">See it</a> · <a href="#new-in-354">New in 3.5.4</a> · <a href="#report-a-bug">Report a bug</a> · <a href="#coming-next">Coming next</a> · <a href="#questions">Questions</a></p>
+<p align="center"><a href="#the-mods">The mods</a> · <a href="#get-started">Get started</a> · <a href="#see-it">See it</a> · <a href="#new-in-355">New in 3.5.5</a> · <a href="#report-a-bug">Report a bug</a> · <a href="#coming-next">Coming next</a> · <a href="#questions">Questions</a></p>
 
 ---
 
@@ -184,6 +184,20 @@ It is not finished. Payload and the positions of the bed, arms and blade stay bl
 </details>
 
 <a name="try-the-beta"></a>
+
+## New in 3.5.5
+
+- **Try new things first:** open Settings, then Versions, and switch on "Get test versions". Your app then gets them by itself, and you can switch back at any time.
+- **Updating while Dirt Town runs** no longer skips the mods in silence. The app tells you, and asks again when the game is closed.
+
+**In the test version now (3.5.7), please tell us what you see:**
+
+- **Site Paint**, a new mod: paint arrows, signs, your own words and your own pictures on the ground
+- The game says which **zone or vehicle** you enter
+- **Live Dash** shows payload, tip, boom, blade and bucket angles
+- **German and French**, a **problem report** on the Help page, and a warning when two mods use one key
+
+Test versions have not been tried much. Your saves are backed up before mods are updated, unless you switched that off.
 
 ## New in 3.5.4
 

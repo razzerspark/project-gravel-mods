@@ -118,11 +118,11 @@ partial class Window {
             looking = true; lookAt = DateTime.UtcNow.Add(Every); System.Threading.ThreadPool.QueueUserWorkItem(o => { bool got = false; try { Core.FetchBook(); got = true; } catch { } try { BeginInvoke((Action)(() => { looking = false; if (!got) lookAt = DateTime.UtcNow.AddMinutes(5); Look(true); })); } catch { } });
         }
         var l = Core.Game == "" ? new List<Mod>() : Core.Old().Where(Core.Fits).ToList(); string now = Core.AppOld ? "UPDATE TO " + Core.Book.AppVersion : l.Count == 1 ? "1 MOD UPDATE READY" : l.Count > 1 ? l.Count + " MOD UPDATES READY" : ""; if (now != ready) { ready = now; Invalidate(); }
-        if (ready == "" || looking || busy || Core.Set["told"] == Core.Book.Number.ToString()) return;
+        if (ready == "" || looking || busy || Core.Set["told"] == Core.Book.Number.ToString() || Core.AppOld && Core.Set["told"] == Core.Book.Number + " app") return;      // "app": asked while the app itself was old. Mods that could not come along are asked for once more
         if (noted != Core.Book.Number) { noted = Core.Book.Number; Note.Show("update", Core.AppOld ? "Version " + Core.Book.AppVersion + " is ready" : "Updates for your mods are ready", running ? "Install it when you have finished playing." : "Open Project Gravel to install it."); }
         if (running || ask != null || catching != "" || WindowState == FormWindowState.Minimized) return;      // asked once for each new version, and never in the middle of a game
-        Core.Set["told"] = Core.Book.Number.ToString(); Core.SaveSettings(); string mods = l.Count == 0 ? "" : " Mods: " + string.Join(", ", l.Select(m => m.Name + " " + m.Version).ToArray()) + ".";
-        Ask(Core.AppOld ? "Version " + Core.Book.AppVersion + " is ready" : "Updates are ready", (Core.AppOld && Core.Book.News != "" ? "New: " + Core.Book.News : "There is a new version for you.") + mods + " Your settings stay.", "UPDATE NOW", CheckAll, "LATER");
+        Core.Set["told"] = Core.Book.Number + (Core.AppOld ? " app" : ""); Core.SaveSettings(); string mods = l.Count == 0 ? "" : " Mods: " + string.Join(", ", l.Select(m => m.Name + " " + m.Version).ToArray()) + ".";
+        Ask(Core.AppOld ? "Version " + Core.Book.AppVersion + " is ready" : "Updates are ready", (Core.AppOld && Core.Book.News != "" ? "New: " + Core.Book.News : Core.AppOld ? "There is a new version for you." : "Your mods have to match this app.") + mods + " Your settings stay.", "UPDATE NOW", CheckAll, "LATER");
     }
 #if TEST
     static readonly TimeSpan Every = TimeSpan.FromSeconds(double.Parse(Environment.GetEnvironmentVariable("PG_LOOK") ?? "1800"));

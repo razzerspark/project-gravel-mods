@@ -60,18 +60,21 @@ class Book {                                              // mods.json: what the
 }
 
 static class Core {
-    public const string Version = "3.5.4";
+    public const string Version = "3.5.5";
     public const string GitHub = "https://github.com/razzerspark", Discord = "https://discord.gg/dirttownhub";
     // a new report on GitHub, with the versions filled in; nothing is sent until the person sends it there
     public static string NewReport() { string mods = ""; try { mods = string.Join(", ", Book.Mods.Where(m => Installed(m.Id) != "").Select(m => m.Name + " " + Installed(m.Id)).ToArray()); } catch { } return GitHub + "/project-gravel-mods/issues/new?body=" + Uri.EscapeDataString("What did you do?\n\n\nWhat happened, and what did you expect?\n\n\nApp: " + Version + (Beta ? " BETA" : "") + "\nMods: " + (mods == "" ? "none" : mods) + "\nDirt Town: " + (Build() == "" ? "not known" : Build()) + "\n\n(Everybody can read this. Please leave out names of players and your log file.)"); }
     public const string PsychoPage = "https://github.com/blakeorlwnad/DirtTownMorePlayers", PsychoDownload = PsychoPage + "/releases/latest";
-#if BETA        // the beta has its own list of mods and its own updates; a normal version is put in that list when a beta is over
-    public const bool Beta = true; const string BookFile = "mods-beta.json";
-    static string Base = "https://raw.githubusercontent.com/razzerspark/project-gravel-mods/main/beta/";
+    // test versions have a list of mods and updates of their own, in beta/. Anybody can switch over on the Versions page; the setting is
+    // empty until then, and an app that was downloaded as the beta counts as switched on. Every public version goes in that list too.
+#if BETA
+    const bool BetaBuild = true;
 #else
-    public const bool Beta = false; const string BookFile = "mods.json";
-    static string Base = "https://raw.githubusercontent.com/razzerspark/project-gravel-mods/main/";
+    const bool BetaBuild = false;
 #endif
+    public static bool Beta { get { string s; return Set.TryGetValue("beta", out s) && s != "" ? On(s) : BetaBuild; } }
+    static string BookFile { get { return Beta ? "mods-beta.json" : "mods.json"; } }
+    static string Root = "https://raw.githubusercontent.com/razzerspark/project-gravel-mods/main/"; static string Base { get { return Root + (Beta ? "beta/" : ""); } }
     public static string Home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Project Gravel");
     static string SavesRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Dirt Town");
 #pragma warning disable 649
@@ -84,7 +87,7 @@ static class Core {
         new[] { "backup", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Dirt Town Backups") }, new[] { "game", "" }, new[] { "psycho", "" },
         new[] { "key q", "F6" }, new[] { "key whitelist", "F7" }, new[] { "key show", "F8" }, new[] { "key reload", "F9" }, new[] { "key despawn", "Delete" }, new[] { "key lockdown", "F11" },
         new[] { "check on startup", "true" }, new[] { "back up saves", "true" }, new[] { "tell the host", "true" }, new[] { "host can spawn anything", "false" },
-        new[] { "notify", "false" }, new[] { "simple", "false" }, new[] { "window", "" }, new[] { "dash on", "false" }, new[] { "dash port", "8527" }, new[] { "cleanup on", "false" }, new[] { "cleanup minutes", "60" }, new[] { "cleanup keep", "3" }, new[] { "cleanup left", "true" }, new[] { "cleanup careful", "true" }, new[] { "cleanup warn", "true" },
+        new[] { "notify", "false" }, new[] { "simple", "false" }, new[] { "beta", "" }, new[] { "window", "" }, new[] { "dash on", "false" }, new[] { "dash port", "8527" }, new[] { "cleanup on", "false" }, new[] { "cleanup minutes", "60" }, new[] { "cleanup keep", "3" }, new[] { "cleanup left", "true" }, new[] { "cleanup careful", "true" }, new[] { "cleanup warn", "true" },
         new[] { "quiet", "false" }, new[] { "tell joins", "false" }, new[] { "tell leaves", "false" }, new[] { "note gap", "8" }, new[] { "note join", "true" }, new[] { "note leave", "true" }, new[] { "note blocked", "true" }, new[] { "note spawn", "false" }, new[] { "note return", "false" }, new[] { "note cleanup", "true" }, new[] { "note lockdown", "true" }, new[] { "note session", "true" }, new[] { "note preset", "true" }, new[] { "site done", "" }, new[] { "contrast", "false" }, new[] { "start animation", "true" }, new[] { "note update", "true" }, new[] { "note problem", "true" }, new[] { "told", "0" } };
     // which settings of which mods a line of the Settings page stands for: setting, mod, the mod's own name for it
     static readonly string[][] Links = {
@@ -98,7 +101,7 @@ static class Core {
     // ---- start
     public static void Start() {
 #if TEST
-        Base = Environment.GetEnvironmentVariable("PG_BASE") ?? Base; Home = Environment.GetEnvironmentVariable("PG_HOME") ?? Home;
+        Root = Environment.GetEnvironmentVariable("PG_BASE") ?? Root; Home = Environment.GetEnvironmentVariable("PG_HOME") ?? Home;
         SavesRoot = Environment.GetEnvironmentVariable("PG_SAVES") ?? SavesRoot; SteamTest = Environment.GetEnvironmentVariable("PG_STEAM");
         if (Environment.GetEnvironmentVariable("PG_BACKUP") != null) Defaults[0][1] = Environment.GetEnvironmentVariable("PG_BACKUP");
 #endif
@@ -395,6 +398,14 @@ static class Core {
         Book = b;
         try { Directory.CreateDirectory(Home); File.WriteAllText(Path.Combine(Home, BookFile), t, Utf8); } catch { }
     }
+    // over to the test versions, or back. All or nothing: without the other list nothing changes
+    public static void SwitchBeta(bool on) {
+        string was = Set["beta"]; if (on == Beta) return; Set["beta"] = on ? "true" : "false";
+        try { var t = Encoding.UTF8.GetString(Download("mods.json", null)).TrimStart('\uFEFF'); var b = Book.Read(t); Directory.CreateDirectory(Home); File.WriteAllText(Path.Combine(Home, BookFile), t, Utf8); Set["told"] = ""; SaveSettings(); Book = b; }
+        catch { Set["beta"] = was; throw; }
+    }
+    // the version that the list has as its newest, to go back to from a test version
+    public static Release Newest { get { return new Release { Version = Book.AppVersion, News = Book.News, File = Book.AppFile, Sha = Book.AppSha, Mods = Book.Mods.ToDictionary(m => m.Id) }; } }
     public static bool AppOld { get { return Compare(Version, Book.AppVersion) < 0; } }
     public static List<Mod> Old() { return Book.Mods.Where(Outdated).ToList(); }
     public static byte[] GetApp(string file, string sha, Action<string, int> say) { var b = Get(file, sha, p => say("Getting that version of this app", p)); if (b.Length < 1000 || b[0] != 'M' || b[1] != 'Z') throw new Oops("That version of this app is damaged, so it was not used."); return b; }
