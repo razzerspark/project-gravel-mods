@@ -52,6 +52,7 @@ static class RunTests
             {
                 Own("Settings", () => SettingsTests.Run(game));
                 Own("Updates", () => UpdateTests.Run(game));
+                Own("Health",() => HealthTests.Run(game));
             }
         }
         finally { try { Directory.Delete(temp, true); } catch { } }

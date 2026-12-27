@@ -687,3 +687,64 @@ SEE WHO IS IN YOUR GAME|SIEH, WER IN DEINEM SPIEL IST|VOIS QUI EST DANS TA PARTI
 Nothing here yet. Host a game with this app open: this shows who is in it, and afterwards how it went.|Noch nichts. Hoste ein Spiel mit offener App: Hier steht dann, wer dabei ist, und danach, wie es lief.|Rien encore. Héberge une partie avec l'appli ouverte : tu verras qui est là, puis comment cela s'est passé.
 You are in somebody else's game. The rules count in a game you host.|Du bist im Spiel von jemand anderem. Die Regeln gelten, wenn du hostest.|Tu es dans la partie de quelqu'un d'autre. Les règles valent quand tu héberges.
 1 out|1 draußen|1 sorti
+A mod file is missing or empty.|Mod-Datei fehlt oder ist leer.|Un fichier du mod manque ou est vide.
+All installed mods passed.|Alle installierten Mods geprüft.|Tous les mods installés sont en ordre.
+Another loader was detected.|Anderer Loader erkannt.|Autre chargeur détecté.
+At least 512 MB free.|Mindestens 512 MB frei.|Au moins 512 Mo libres.
+BROKEN|DEFEKT|EN PANNE
+Backup verification failed.|Backup-Prüfung fehlgeschlagen.|Échec de la vérification.
+CHECK AGAIN|ERNEUT PRÜFEN|REVÉRIFIER
+Check individual mods.|Prüfe die einzelnen Mods.|Vérifie chaque mod.
+Checking your installation...|Installation wird geprüft...|Vérification de ton installation...
+DETAILS|DETAILS|DÉTAILS
+Dirt Town found.|Dirt Town gefunden.|Dirt Town détecté.
+Dirt Town was not found.|Dirt Town nicht gefunden.|Dirt Town introuvable.
+Disk space|Speicherplatz|Espace disque
+FINE|OK|BON
+Files, version, game and last load match.|Dateien, Version, Spiel und letzter Start passen.|Fichiers, version, jeu et dernier démarrage corrects.
+Folder access|Ordnerzugriff|Accès au dossier
+Game folder|Spielordner|Dossier du jeu
+Game version|Spielversion|Version du jeu
+HEALTH CHECK|SYSTEMCHECK|DIAGNOSTIC
+Hotkeys|Tastenkürzel|Raccourcis
+I could not check that.|Prüfung nicht möglich.|Vérification impossible.
+INSTALLED MODS|INSTALLIERTE MODS|MODS INSTALLÉS
+Installed mods|Installierte Mods|Mods installés
+Known game version.|Spielversion bekannt.|Version du jeu reconnue.
+LOOK AT THIS|PRÜFEN|À VÉRIFIER
+Last backup|Letztes Backup|Dernière sauvegarde
+Last backup over a week ago.|Letztes Backup älter als eine Woche.|Dernière sauvegarde il y a plus de sept jours.
+Last load not confirmed.|Letzter Start nicht bestätigt.|Dernier chargement non confirmé.
+Latest backup verified.|Neuestes Backup geprüft.|Dernière sauvegarde vérifiée.
+Less than 512 MB free.|Weniger als 512 MB frei.|Moins de 512 Mo libres.
+Loader missing or different.|Loader fehlt oder weicht ab.|Chargeur absent ou différent.
+Loader version matches.|Loader-Version passt.|Version du chargeur correcte.
+Missing mod details.|Mod-Angaben fehlen.|Détails du mod manquants.
+No backup found.|Kein Backup gefunden.|Aucune sauvegarde trouvée.
+No conflict detected.|Kein Konflikt erkannt.|Aucun conflit détecté.
+No loader record yet.|Noch kein Loader-Protokoll.|Aucun journal du chargeur.
+No managed mods found.|Keine verwalteten Mods gefunden.|Aucun mod géré trouvé.
+No recognised settings found.|Keine bekannten Einstellungen.|Aucun réglage reconnu.
+No shared keys detected.|Keine doppelten Tasten erkannt.|Aucun raccourci en double.
+Other loaders|Andere Loader|Autres chargeurs
+Settings are readable.|Einstellungen lesbar.|Réglages lisibles.
+The loader refused this mod.|Der Loader hat diesen Mod abgelehnt.|Le chargeur a refusé ce mod.
+This mod does not fit your game.|Mod passt nicht zum Spiel.|Ce mod est incompatible avec ton jeu.
+Two actions share a key.|Eine Taste hat zwei Aktionen.|Deux actions partagent une touche.
+Unknown game version.|Unbekannte Spielversion.|Version du jeu inconnue.
+Update list|Updateliste|Liste des mises à jour
+Update list reachable.|Updateliste erreichbar.|Liste accessible.
+Version differs from the update list.|Version weicht von der Updateliste ab.|Version différente de la liste.
+Write check failed.|Schreibtest fehlgeschlagen.|Échec du test d’écriture.
+Write check passed.|Schreibtest bestanden.|Test d’écriture réussi.
+# of # enabled|# von # aktiviert|# sur # activés
+NOT CHECKED|NICHT GEPRÜFT|NON VÉRIFIÉ
+Required data could not be read.|Benötigte Daten nicht lesbar.|Données nécessaires illisibles.
+Game folder unavailable.|Spielordner nicht verfügbar.|Dossier du jeu indisponible.
+No loader to compare.|Kein Loader zum Vergleichen.|Aucun chargeur à comparer.
+Check file already exists.|Prüfdatei bereits vorhanden.|Fichier de contrôle déjà présent.
+No Workshop entries to check.|Keine Workshop-Einträge zum Prüfen.|Aucune entrée du Workshop à vérifier.
+Network check disabled.|Netzwerkprüfung aus.|Contrôle réseau désactivé.
+Update list unreadable.|Update-Liste unlesbar.|Liste de mises à jour illisible.
+Offline or GitHub unreachable.|Offline oder GitHub nicht erreichbar.|Hors ligne ou GitHub inaccessible.
+Update list unavailable or unreadable.|Update-Liste fehlt oder ist unlesbar.|Liste indisponible ou illisible.
