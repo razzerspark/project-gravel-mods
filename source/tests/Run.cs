@@ -57,6 +57,7 @@ static class RunTests
                 Own("Map fit", MapFitTests.Run);
                 Own("Practice landmarks", GravelPictureTests.Run);
                 Own("Zone map", () => GravelGridTests.Run(game));
+                Own("Health",() => HealthTests.Run(game));
             }
         }
         finally { try { Directory.Delete(temp, true); } catch { } }
