@@ -28,6 +28,11 @@ static class Lang {
         foreach (var p in d.ToList()) { string up = p.Key.ToUpperInvariant(); if (!d.ContainsKey(up)) d[up] = p.Value.ToUpper(CultureInfo.InvariantCulture); }      // headings are the same words in capitals
         return d;
     }
+    public static string Fill(string key,params object[] values) {
+        // Values are inserted only after lookup. Never parse a player name as a template.
+        try { return string.Format(CultureInfo.CurrentCulture,Of(key),values); }
+        catch (FormatException) { return string.Format(CultureInfo.InvariantCulture,key,values); }
+    }
     public static string Of(string s) {
         if (words == null || string.IsNullOrEmpty(s)) return s; string t; if (words.TryGetValue(s, out t)) return t;
         var n = Number.Matches(s).Cast<Match>().Select(m => m.Value).ToList();
