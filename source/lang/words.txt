@@ -687,6 +687,31 @@ SEE WHO IS IN YOUR GAME|SIEH, WER IN DEINEM SPIEL IST|VOIS QUI EST DANS TA PARTI
 Nothing here yet. Host a game with this app open: this shows who is in it, and afterwards how it went.|Noch nichts. Hoste ein Spiel mit offener App: Hier steht dann, wer dabei ist, und danach, wie es lief.|Rien encore. Héberge une partie avec l'appli ouverte : tu verras qui est là, puis comment cela s'est passé.
 You are in somebody else's game. The rules count in a game you host.|Du bist im Spiel von jemand anderem. Die Regeln gelten, wenn du hostest.|Tu es dans la partie de quelqu'un d'autre. Les règles valent quand tu héberges.
 1 out|1 draußen|1 sorti
-SAVE AS ONE FILE|ALS DATEI SPEICHERN|ENREGISTRER EN ZIP
-SAVE ZIP|ZIP SPEICHERN|ENREGISTRER LE ZIP
-These are all the lines in the ZIP. Only error types are included. Nothing is sent automatically.|Hier siehst du den ZIP-Inhalt. Nur Fehlertypen sind enthalten. Kein automatischer Versand.|Voici le contenu du ZIP. Seuls les types d’erreur sont inclus. Aucun envoi automatique.
+Select your Dirt Town folder in Settings.|Wähle deinen Dirt Town-Ordner in den Einstellungen.|Choisis ton dossier Dirt Town dans les réglages.
+Host with Host Tools 1.5 or later and wait for a guest.|Hoste mit Host Tools ab 1.5 und warte auf einen Gast.|Héberge avec Host Tools 1.5 ou plus et attends un invité.
+Load a named site with Host Tools 1.3 or later.|Lade einen benannten Ort mit Host Tools ab 1.3.|Charge un lieu nommé avec Host Tools 1.3 ou plus.
+Those Workshop mods are already in that state.|Diese Workshop-Mods sind schon so eingestellt.|Ces mods Workshop sont déjà dans cet état.
+There are no events in this view to save.|Hier gibt es keine Ereignisse zum Speichern.|Aucun événement à enregistrer dans cette vue.
+No eligible vehicles or Host Tools needs updating.|Kein passendes Fahrzeug oder Host Tools braucht ein Update.|Aucun véhicule admissible ou Host Tools à mettre à jour.
+All 50 message slots are full.|Alle 50 Nachrichtenplätze sind belegt.|Les 50 emplacements sont occupés.
+Add a Discord webhook first.|Füge zuerst einen Discord-Webhook hinzu.|Ajoute d’abord un webhook Discord.
+Turn on Windows notes first.|Schalte zuerst Windows-Hinweise ein.|Active les notifications Windows.
+There is no page or date beyond this one.|Hier endet die Liste oder der Zeitraum.|Fin de la liste ou de la période.
+Start Dirt Town with Site Paint running.|Starte Dirt Town mit Site Paint.|Lance Dirt Town avec Site Paint.
+Site Paint needs a live session and a recent stamp.|Site Paint braucht ein laufendes Spiel und einen letzten Stempel.|Site Paint nécessite une partie en cours et un marquage récent.
+The 8 player app is already open.|Die App für 8 Spieler ist bereits offen.|L’appli pour 8 joueurs est déjà ouverte.
+The default Q vehicle is already in use.|Das Standardfahrzeug für Q ist schon aktiv.|Le véhicule Q par défaut est déjà utilisé.
+This player or group already uses the shared list.|Hier gilt bereits die gemeinsame Liste.|La liste commune est déjà utilisée.
+Check Host Tools 1.4 or later and install Q Vehicle.|Prüfe Host Tools ab 1.4 und installiere Q Vehicle.|Vérifie Host Tools 1.4 ou plus et installe Q Vehicle.
+Install Host Tools 1.4 or later.|Installiere Host Tools ab 1.4.|Installe Host Tools 1.4 ou plus.
+Select an eligible empty vehicle with Host Tools 1.3 or later.|Wähle mit Host Tools ab 1.3 ein geeignetes leeres Fahrzeug.|Choisis un véhicule vide admissible avec Host Tools 1.3 ou plus.
+Host a game before choosing a session ban.|Hoste zuerst ein Spiel für eine Sitzungssperre.|Héberge une partie pour bloquer pendant la session.
+You already have 12 custom groups.|Du hast schon 12 eigene Gruppen.|Tu as déjà 12 groupes personnalisés.
+The installed mods already match this release.|Die installierten Mods passen schon zu dieser Version.|Les mods installés correspondent déjà à cette version.
+Install Host Tools 1.3 or later.|Installiere Host Tools ab 1.3.|Installe Host Tools 1.3 ou plus.
+Install Host Tools 1.5 or later.|Installiere Host Tools ab 1.5.|Installe Host Tools 1.5 ou plus.
+Install Host Tools 1.6 or later.|Installiere Host Tools ab 1.6.|Installe Host Tools 1.6 ou plus.
+Save another preset to have a choice.|Speichere ein weiteres Preset zur Auswahl.|Enregistre un autre préréglage pour avoir le choix.
+This is the limit for this setting.|Das ist die Grenze dieser Einstellung.|C’est la limite de ce réglage.
+Wait for the current task to finish.|Warte, bis der Vorgang abgeschlossen ist.|Attends la fin de la tâche.
+WHY?|WARUM?|POURQUOI ?

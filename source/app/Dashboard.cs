@@ -8,7 +8,7 @@ using System.Linq;
 using ProjectGravel;
 
 partial class Window {
-    void Small(string id, string t, float x, float middle, float w, Action a, bool on = true, Color? line = null) { Box(x, middle - 14, w, 28, 7, Hot(id) && on ? Faint : Dark, !on ? Edge : Hot(id) ? Yellow : line ?? Grey, 1.3f); T(t, head, 12.5f, on ? White : Grey, x + w / 2, middle, 1, w - 10); if (on) Spot_(id, x, middle - 14, w, 28, a); }
+    void Small(string id, string t, float x, float middle, float w, Action a, bool on = true, Color? line = null) { Box(x, middle - 14, w, 28, 7, Hot(id) && on ? Faint : Dark, !on ? Edge : Hot(id) ? Yellow : line ?? Grey, 1.3f); T(t, head, 12.5f, on ? White : Grey, x + w / 2, middle, 1, w - 10); if (on) Spot_(id, x, middle - 14, w, 28, a); else Explain(id,x,middle-14,w,28); }
     void Part(string t, float x, float y, float w, float h) { Box(x, y, w, h, 12, Panel_, Edge, 1.3f); T(t, head, 17, White, x + 16, y + 22); Rule(x + 16, y + 42, x + w - 16, y + 42, Edge, 1.2f); }
     void Fact(string id, int i, float y, string icon, string value, string label, string under, Color tone, Action a) {
         const float w = 314, h = 62; float x = 256 + i * (w + 10); Box(x, y, w, h, 12, Hot(id) ? Faint : Panel_, Hot(id) ? Yellow : Edge, 1.3f); Icon_(icon, x + 34, y + 31, icon == "truck" ? 40 : 26, tone);
