@@ -23,6 +23,7 @@
 | `source/app/dash` | The Live Dash page |
 | `source/mods` | The game mods: C++, one `.cpp` for each |
 | `source/lang/words.txt` | Every text, as `English\|German\|French` |
+| `source/tests` | The checks: updates, settings, backups and more |
 | `source/build.bat` | [Builds it all](BUILD.md) |
 | `files`, `beta`, `mods.json` | What players download. Hands off, please |
 

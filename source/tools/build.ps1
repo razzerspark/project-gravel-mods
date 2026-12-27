@@ -1,6 +1,7 @@
 # Builds Project Gravel on a normal Windows PC. Start it with build.bat, one folder up.
 #   build.bat         the app. Needs nothing installed: every Windows PC has the compiler for it
 #   build.bat mods    the app and the game mods. The mods need g++ (see docs/BUILD.md)
+#   build.bat test    the app, then every check: updates, settings, backups and more. Your game and settings are not touched
 # Everything lands in source/out. Nothing outside that folder is changed.
 param([string]$What = "")
 $ErrorActionPreference = "Stop"
@@ -58,14 +59,22 @@ function Find-CSharp {
     Stop-Build "the C# compiler of Windows was not found. .NET Framework 4 is missing on this PC."
 }
 
-function Build-App {
-    Write-Host "Building the app..."
+function Build-App([switch]$Checks) {
+    if ($Checks) { Write-Host "Building the checks..." } else { Write-Host "Building the app..." }
     Write-Languages
     $list = [IO.File]::ReadAllText((Join-Path $repo "mods.json")) | ConvertFrom-Json
 
     $lines = New-Object System.Collections.Generic.List[string]
     $target = Join-Path $out "Project Gravel DEV.exe"
-    foreach ($option in "-nologo", "-target:winexe", "-optimize+", "-platform:anycpu", "-codepage:65001", "-warn:0") { $lines.Add($option) }
+    $kind = "-target:winexe"
+    if ($Checks) {
+        $target = Join-Path $work "checks.exe"
+        $kind = "-target:exe"
+        $lines.Add("-define:TEST")
+        $lines.Add("-main:RunTests")
+        foreach ($file in Get-ChildItem (Join-Path $source "tests") -Filter *.cs -File | Sort-Object Name) { $lines.Add("`"$($file.FullName)`"") }
+    }
+    foreach ($option in "-nologo", $kind, "-optimize+", "-platform:anycpu", "-codepage:65001", "-warn:0") { $lines.Add($option) }
     $lines.Add("-out:`"$target`"")
     $lines.Add("-win32icon:`"$(Join-Path $app 'app.ico')`"")
     foreach ($name in "System", "System.Core", "System.Drawing", "System.Windows.Forms", "System.Web.Extensions", "System.IO.Compression", "System.Security") { $lines.Add("-r:$name.dll") }
@@ -93,7 +102,10 @@ function Build-App {
     $compiler = Find-CSharp
     & $compiler "@$answers"
     if ($LASTEXITCODE -ne 0) { Stop-Build "the app has mistakes. They are listed above: file, line and what is wrong." }
-    Write-Host "  done: out/Project Gravel DEV.exe" -ForegroundColor Green
+    if (-not $Checks) { Write-Host "  done: out/Project Gravel DEV.exe" -ForegroundColor Green; return }
+    Write-Host ""
+    if ($env:WINDIR) { & $target $repo } else { & mono $target $repo }
+    if ($LASTEXITCODE -ne 0) { Stop-Build "some checks failed. They are listed above. Please do not send this change yet." }
 }
 
 function Build-Mods {
@@ -129,11 +141,12 @@ function Build-Mods {
     }
 }
 
-if ($What -ne "" -and $What -ne "mods") { Stop-Build "'$What' is not known. Use build.bat, or build.bat mods." }
+if ($What -ne "" -and $What -ne "mods" -and $What -ne "test") { Stop-Build "'$What' is not known. Use build.bat, build.bat mods or build.bat test." }
 if (Test-Path $work) { Remove-Item $work -Recurse -Force }
 [void](New-Item -ItemType Directory -Force $work)
 Build-App
 if ($What -eq "mods") { Build-Mods }
-Remove-Item $work -Recurse -Force
+if ($What -eq "test") { Build-App -Checks }
+try { Remove-Item $work -Recurse -Force } catch { }
 Write-Host ""
-Write-Host "Built. Nobody has tested it yet: that part is yours." -ForegroundColor Yellow
+Write-Host "Built. Nobody has tried it in the game yet: that part is yours." -ForegroundColor Yellow

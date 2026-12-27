@@ -26,6 +26,12 @@ The finished mods are in `source/out/mods`, a folder for each.
 
 **To try one:** close Dirt Town. In the game's `mods` folder, keep a copy of that mod's folder somewhere else, then put yours in its place. To go back, install the mod again in the app.
 
+## The checks
+
+Type `build.bat test` in the `source` folder. It takes about a minute and looks at what would hurt players most: updates, settings, backups, bans, and whether every download is the right file. It uses a pretend game, so yours is not touched.
+
+GitHub runs the same checks on every pull request. **A red cross means it cannot be released yet.** Click it to read which check failed.
+
 ## When it stops
 
 The red line says why. The usual ones:
@@ -35,6 +41,7 @@ The red line says why. The usual ones:
 | the app has mistakes | The lines above it name the file and the line. The last thing you changed is the first suspect |
 | lang/words.txt line ... | Every text needs English, German and French, with a `\|` between them |
 | needs g++, which was not found | Do the steps above and open a new window |
+| some checks failed | Each line that starts with FAILED says what went wrong |
 | is not the released file | Something in `files` was changed. Get a fresh copy |
 
 Still stuck? Ask on [Discord](https://discord.gg/dirttownhub) and paste what the window says.

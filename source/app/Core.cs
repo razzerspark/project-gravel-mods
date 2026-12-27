@@ -33,7 +33,10 @@ class Book {                                              // mods.json: what the
     static string Check(string v, string pattern, string what) { if (!Regex.IsMatch(v, "^(?:" + pattern + ")$")) throw new Oops("The update list is damaged (" + what + ")."); return v; }
     const string FilePattern = @"[A-Za-z0-9_][A-Za-z0-9_.\- ]*(/[A-Za-z0-9_][A-Za-z0-9_.\- ]*)*", ShaPattern = "[0-9a-f]{64}", VersionPattern = @"\d{1,5}(\.\d{1,5}){1,3}";
     static string Line(string s, int most) { s = Regex.Replace(s, @"[\s\p{C}]+", " ").Trim(); return s.Length > most ? s.Substring(0, most).Trim() + "..." : s; }
-    public static Book Read(string text) {
+    public static Book Read(string text) {                // whatever is wrong with a list, it is said in words, and the one before stays
+        try { return ReadList(text); } catch (Oops) { throw; } catch (Exception) { throw new Oops("The update list could not be read."); }
+    }
+    static Book ReadList(string text) {
         Dictionary<string, object> d;
         try { d = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(text); } catch { d = null; }
         if (d == null || !d.ContainsKey("app") || !d.ContainsKey("mods")) throw new Oops("The update list could not be read.");
@@ -110,8 +113,10 @@ static partial class Core {
         // Treat an unrecognised on/off choice as missing. Keep defaults or
         // the last valid line. Do not change parsing of any mod's own INI.
         var switches = new HashSet<string>(Defaults.Where(d => d[1]=="true" || d[1]=="false").Select(d => d[0]));
-        try {
-            foreach (var l in File.ReadAllLines(SettingsFile)) {
+        // The copy beside it counts when the file itself is gone or has nothing in it, as after a power cut.
+        foreach (var file in new[] { SettingsFile, SettingsFile + ".bak" }) try {
+            bool any = false;
+            foreach (var l in File.ReadAllLines(file)) {
                 int i=l.IndexOf('=');
                 if (i<=0) continue;
                 string key=l.Substring(0,i).Trim(), value=l.Substring(i+1).Trim();
@@ -123,8 +128,9 @@ static partial class Core {
                         default: continue;
                     }
                 }
-                Set[key]=value;
+                Set[key]=value; any=true;
             }
+            if (any) break;
         } catch { }
         Book = Book.Read(Encoding.UTF8.GetString(Resource("mods.json")));
         try { var kept = Book.Read(File.ReadAllText(Path.Combine(Home, BookFile))); if (kept.Number > Book.Number) Book = kept; } catch { }
@@ -150,7 +156,9 @@ static partial class Core {
     static string SettingsFile { get { return Path.Combine(Home, "settings.ini"); } }
     public static void SaveSettings() {
         Directory.CreateDirectory(Home);
-        File.WriteAllLines(SettingsFile, Set.Select(p => p.Key + " = " + p.Value).ToArray(), Utf8);
+        string part = SettingsFile + ".new";              // whole or not at all, and the one before is kept beside it
+        File.WriteAllLines(part, Set.Select(p => p.Key + " = " + p.Value).ToArray(), Utf8);
+        if (File.Exists(SettingsFile)) File.Replace(part, SettingsFile, SettingsFile + ".bak"); else File.Move(part, SettingsFile);
     }
     // the mods' own files count: a key may have been changed there
     public static bool NotePart(string k) { return k == "notify" || k == "quiet" || k.StartsWith("note ") || k.StartsWith("tell "); }      // what the Notifications page looks after

@@ -1,5 +1,5 @@
 # Builds everything on a real Windows PC, for every change to dev and every pull request. It publishes nothing.
-name: Does it build?
+name: Does it build and work?
 on:
   push:
     branches: [dev]
@@ -15,6 +15,9 @@ jobs:
       - name: Build the app and the mods, the way a contributor does
         shell: cmd
         run: call source\build.bat mods
+      - name: Updates, settings, backups and everything that players download
+        shell: cmd
+        run: call source\build.bat test
       - name: Start the app and see that it stays open
         shell: pwsh
         run: |

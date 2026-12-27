@@ -1,0 +1,62 @@
+// Runs every check and says what failed. Start it with "build.bat test". It works in a folder of its own and never touches your game or settings.
+using System;
+using System.Collections.Generic;
+using System.IO;
+
+static class RunTests
+{
+    static int bad, good;
+
+    public static void Ok(string what, bool passed)
+    {
+        if (passed) { good++; return; }
+        bad++;
+        Console.WriteLine("  FAILED: " + what);
+    }
+
+    static void Part(string name, Func<List<string>> run)
+    {
+        List<string> failed;
+        try { failed = run(); }
+        catch (Exception e) { failed = new List<string> { "stopped: " + e }; }
+        bad += failed.Count;
+        if (failed.Count == 0) good++;
+        Console.WriteLine((failed.Count == 0 ? "ok      " : "FAILED  ") + name);
+        foreach (var f in failed) Console.WriteLine("  FAILED: " + f);
+    }
+
+    static void Own(string name, Action run)
+    {
+        int before = bad;
+        try { run(); }
+        catch (Exception e) { bad++; Console.WriteLine("  FAILED: stopped: " + e); }
+        Console.WriteLine((bad == before ? "ok      " : "FAILED  ") + name);
+    }
+
+    static int Main(string[] args)
+    {
+        string repo = args[0];
+        string temp = Path.Combine(Path.GetTempPath(), "project-gravel-tests-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(temp);
+        try
+        {
+            Part("Backups", () => ProjectGravel.BackupsTests.Run(temp));
+            Part("Presets", () => ProjectGravel.PresetsTests.Run(temp));
+            Part("Groups and bans", () => ProjectGravel.PermissionsTests.Run(temp));
+            Part("Limits, cleanup and vehicle numbers", () => ProjectGravel.VehicleRulesTests.Run(temp));
+            Part("Activity", () => ProjectGravel.ActivityTests.Run(temp));
+            Part("Reports", () => ProjectGravel.ReportsTests.Run(temp));
+            Part("Discord messages", () => ProjectGravel.DiscordTests.Run(temp));
+            Own("What players download", () => DownloadTests.Run(repo));
+            using (var game = new PretendGame(repo, temp))
+            {
+                Own("Settings", () => SettingsTests.Run(game));
+                Own("Updates", () => UpdateTests.Run(game));
+            }
+        }
+        finally { try { Directory.Delete(temp, true); } catch { } }
+        Console.WriteLine();
+        Console.WriteLine(bad == 0 ? "All good: " + good + " checks." : bad + " FAILED, " + good + " good.");
+        return bad == 0 ? 0 : 1;
+    }
+}
