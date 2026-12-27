@@ -69,7 +69,9 @@ partial class Window {
             Solid("pending cleanup", "CLEANUP " + Math.Max(0, (int)Math.Ceiling((Fleet.Due-DateTime.UtcNow).TotalSeconds)) + " S",
                 680, 66, 205, 50, 16, () => Go("cleanup"));
     }
-    void SideMenu() {
+    void SideMenu() { SideMenu(true); SideMenu(false); }
+    void SideMenu(bool upper) {                           // the sections, or the way back and out below them
+        if (!upper) { SideFoot(); return; }
         Section active = ActiveSection();
         string tool = SelectedTool();
         int i=0;
@@ -101,6 +103,9 @@ partial class Window {
                 y+=step;
             }
         }
+    }
+    void SideFoot() {
+        string tool = SelectedTool();
         if (trail.Count>0) Hollow("nav back","BACK",16,746,207,38,15,Back);
         Rule(24,796,215,796,Edge);
         bool help=tool=="help";
