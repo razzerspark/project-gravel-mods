@@ -194,7 +194,7 @@ partial class Window : Form {
         if (!Core.On(Core.Set["contrast"])) g.DrawImage(Pic("header"), 790, -24, 402, 175); if (intro == null) g.DrawImage(Pic("logo"), 25, 17.5f, 348, 116);
         spots.Add(new Spot { Id = "drag", At = new RectangleF(0, 0, W, 152), Drag = true });
         // window buttons
-        for (int i = 0; i < 3; i++) { string id = new[] { "min", "max", "close" }[i]; float x = 1434 + i * 50, cx = x + 25; Box(x, 0, 50, 41, 0, Hot(id) ? id == "close" ? Red : Faint : Dark, Edge, 1.3f); var c = Hot(id) ? White : Grey; if (i == 0) Rule(cx - 6, 21, cx + 6, 21, c, 1.8f); else if (i == 1) using (var p = new Pen(c, 1.8f)) g.DrawRectangle(p, cx - 5.5f, 15, 11, 11); else { Rule(cx - 5, 16, cx + 5, 26, c, 1.8f); Rule(cx + 5, 16, cx - 5, 26, c, 1.8f); } Spot_(id, x, 0, 50, 41, i == 0 ? (Action)(() => WindowState = FormWindowState.Minimized) : i == 1 ? (Action)Max : Close); }
+        for (int i = 0; i < 2; i++) { string id = new[] { "min", "close" }[i]; float x = 1484 + i * 50, cx = x + 25; Box(x, 0, 50, 41, 0, Hot(id) ? id == "close" ? Red : Faint : Dark, Edge, 1.3f); var c = Hot(id) ? White : Grey; if (i == 0) Rule(cx - 6, 21, cx + 6, 21, c, 1.8f); else { Rule(cx - 5, 16, cx + 5, 26, c, 1.8f); Rule(cx + 5, 16, cx - 5, 26, c, 1.8f); } Spot_(id, x, 0, 50, 41, i == 0 ? (Action)(() => WindowState = FormWindowState.Minimized) : Close); }
         // is the game there
         Dot(414, 76, Core.Game == "" ? Red : running ? Yellow : Green); T(Core.Game == "" ? "Dirt Town not found" : running ? "Dirt Town is running" : "Dirt Town found", bold, 18, White, 431, 76);
         if (eightKnown) { Dot(414, 106, eight ? Green : Red); T(eight ? "8 player mod is open" : "8 player mod is closed", text, 17, White, 431, 106); }      // only for those who have it
@@ -710,7 +710,7 @@ partial class Window : Form {
         if (e.Clicks > 1 && (down.StartsWith("say del ") || down.StartsWith("del z"))) { down = ""; return; }
         if (focus != "") { focus = ""; Invalidate(); } if (s == null || s.Id != "search" && s.Id != "clear") if (box.Visible && box.Focused) { ActiveControl = null; Focus(); }
         if (s != null && s.Bar != null) { float y = Sheet(e.Location).Y, knob = s.At.Y + (s.At.Height - s.Knob) * Off(s.Bar) / Math.Max(1, longest[s.Bar]); pulling = s.Bar; pullTop = s.At.Y; pullRoom = s.At.Height - s.Knob; pullAt = y >= knob && y <= knob + s.Knob ? y - knob : s.Knob / 2; Pull(y); return; }
-        if (s != null && s.Drag) { if (e.Clicks == 2) Max(); else try { ReleaseCapture(); SendMessage(Handle, 0xA1, (IntPtr)2, IntPtr.Zero); } catch { } }
+        if (s != null && s.Drag) { try { ReleaseCapture(); SendMessage(Handle, 0xA1, (IntPtr)2, IntPtr.Zero); } catch { } }
     }
     protected override void OnMouseUp(MouseEventArgs e) {
         if (e.Button != MouseButtons.Left) return; if (holding) { Drop_(); return; } if (pulling != "") { pulling = ""; Invalidate(); OnMouseMove(e); return; } var s = At(e.Location); if (s == null || s.Drag || s.Id != down || s.Do == null) return;
@@ -719,23 +719,6 @@ partial class Window : Form {
     protected override void OnMouseWheel(MouseEventArgs e) {
         var q = Sheet(e.Location); string id = page == "live" ? q.X < 683 ? "who" : "latest" : page == "person" ? "persongroups" : page == "groups" ? "grouplist" : page; float most; if (ask != null || !longest.TryGetValue(id, out most)) return;
         scroll[id] = Math.Max(0, Math.Min(most, Off(id) - e.Delta / 120f * 80)); Invalidate();
-    }
-    // Windows counts the place of a maximised window from the corner of the screen it is on, not from that of the first screen. With the wrong one
-    // it was put a whole screen further, where nobody could see it.
-    internal static Rectangle Filled(Rectangle screen, Rectangle work) { return new Rectangle(work.X - screen.X, work.Y - screen.Y, work.Width, work.Height); }
-    void Max() {
-        var on = Screen.FromHandle(Handle); MaximizedBounds = Filled(on.Bounds, on.WorkingArea);
-        WindowState = WindowState == FormWindowState.Maximized ? FormWindowState.Normal : FormWindowState.Maximized;
-    }
-    // Windows also changes the size by itself where the screens are not equally large, and moves the window with its own keys: look at where it
-    // really ended up, and put it onto the screen it is on
-    void Fit() {
-        try {
-            if (IsDisposed || WindowState != FormWindowState.Maximized) return;
-            Box4 r; if (!GetWindowRect(Handle, out r)) return;
-            var a = Screen.FromHandle(Handle).WorkingArea; if (r.L == a.Left && r.T == a.Top && r.R == a.Right && r.B == a.Bottom) return;
-            SetWindowPos(Handle, IntPtr.Zero, a.X, a.Y, a.Width, a.Height, 0x14);      // neither its order nor the focus changes
-        } catch { }
     }
     protected override void OnFormClosing(FormClosingEventArgs e) { if (busy && e.CloseReason == CloseReason.UserClosing && status.StartsWith("Installing")) { e.Cancel = true; return; } KeepPlace(); People.Flush(); Journal.Close(); Hook.Close(); Dash.Stop(); if (Dash.Wanted) Dash.Tell(false); if (tray != null) tray.Dispose(); base.OnFormClosing(e); }
     protected override void WndProc(ref Message m) {
@@ -747,13 +730,12 @@ partial class Window : Form {
             var r = (Box4)Marshal.PtrToStructure(m.LParam, typeof(Box4)); int e = m.WParam.ToInt32(), w = r.R - r.L, h = r.B - r.T;
             if (e == 3 || e == 6) r.R = r.L + (int)(h * W / H); else if (e == 4 || e == 5) r.T = r.B - (int)(w * H / W); else r.B = r.T + (int)(w * H / W); Marshal.StructureToPtr(r, m.LParam, false); m.Result = (IntPtr)1; return;
         }
+        if (m.Msg == 0x112 && (m.WParam.ToInt64() & 0xFFF0) == 0xF030) return;      // this window is never maximised: it keeps its shape, and on a second screen it went out of sight
         base.WndProc(ref m);
-        if ((m.Msg == 0x5 && m.WParam.ToInt64() == 2 || m.Msg == 0x7E) && IsHandleCreated) BeginInvoke((Action)Fit);      // just maximised, or the screens changed
+        if (m.Msg == 0x5 && m.WParam.ToInt64() == 2 && IsHandleCreated) BeginInvoke((Action)(() => { if (!IsDisposed && WindowState == FormWindowState.Maximized) WindowState = FormWindowState.Normal; }));      // however it got there
     }
     struct Box4 { public int L, T, R, B; }
     [DllImport("user32.dll")] static extern bool ReleaseCapture();
-    [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out Box4 r);
-    [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int h2, uint flags);
     [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int m, IntPtr w, IntPtr l);
 }
 
