@@ -1,6 +1,6 @@
 // Project Gravel Mod Manager, the part that does the work: finds the game, installs, updates and removes mods.
 // Made by razzerspark.
-using System;
+using System; using System.Threading;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -21,15 +21,18 @@ class Mod {
     public string Id, Name, Line, Version, File, Sha, Icon, IconPng, Switch, Pick, Button;
     public string[] Games = new string[0], Replaces = new string[0];    // Replaces: older mods that this one took over
     public Dictionary<string, string[]> Brings = new Dictionary<string, string[]>();
+    public Mod As(string version, string file, string sha) { var m = (Mod)MemberwiseClone(); m.Version = version; m.File = file; m.Sha = sha; m.Brings = new Dictionary<string, string[]>(); return m; }      // the same mod in another version
 }
+class Release { public string Version = "", Day = "", News = "", File = "", Sha = ""; public Dictionary<string, Mod> Mods = new Dictionary<string, Mod>(); }      // a version to go back to, with the mods of its day
 class Book {                                              // mods.json: what there is and which versions
     public int Number; public string News = "", AppVersion, AppFile, AppSha, LoaderVersion, LoaderFile, LoaderSha;
-    public List<Mod> Mods = new List<Mod>(); public Dictionary<string, string> Builds = new Dictionary<string, string>(); public string Text;
+    public List<Mod> Mods = new List<Mod>(); public List<Release> Older = new List<Release>(); public Dictionary<string, string> Builds = new Dictionary<string, string>(); public string Text;
 
     static string S(IDictionary<string, object> d, string k) { object v; return d.TryGetValue(k, out v) && v != null ? v.ToString() : ""; }
     static string[] L(object o) { var l = o as IEnumerable; return l == null || o is string ? new string[0] : l.Cast<object>().Select(x => x.ToString()).ToArray(); }
     static string Check(string v, string pattern, string what) { if (!Regex.IsMatch(v, "^(?:" + pattern + ")$")) throw new Oops("The update list is damaged (" + what + ")."); return v; }
     const string FilePattern = @"[A-Za-z0-9_][A-Za-z0-9_.\- ]*(/[A-Za-z0-9_][A-Za-z0-9_.\- ]*)*", ShaPattern = "[0-9a-f]{64}", VersionPattern = @"\d{1,5}(\.\d{1,5}){1,3}";
+    static string Line(string s, int most) { s = Regex.Replace(s, @"[\s\p{C}]+", " ").Trim(); return s.Length > most ? s.Substring(0, most).Trim() + "..." : s; }
     public static Book Read(string text) {
         Dictionary<string, object> d;
         try { d = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(text); } catch { d = null; }
@@ -37,7 +40,7 @@ class Book {                                              // mods.json: what the
         var b = new Book { Text = text };
         int.TryParse(S(d, "number"), out b.Number);
         var a = d["app"] as IDictionary<string, object>; var l = d["loader"] as IDictionary<string, object>;
-        b.News = System.Text.RegularExpressions.Regex.Replace(S(a, "news"), @"[\s\p{C}]+", " ").Trim(); if (b.News.Length > 400) b.News = b.News.Substring(0, 400).Trim() + "..."; b.AppVersion = Check(S(a, "version"), VersionPattern, "app version"); b.AppFile = Check(S(a, "file"), FilePattern, "app file"); b.AppSha = Check(S(a, "sha256"), ShaPattern, "app check");
+        b.News = Line(S(a, "news"), 400); b.AppVersion = Check(S(a, "version"), VersionPattern, "app version"); b.AppFile = Check(S(a, "file"), FilePattern, "app file"); b.AppSha = Check(S(a, "sha256"), ShaPattern, "app check");
         b.LoaderVersion = Check(S(l, "version"), VersionPattern, "loader version"); b.LoaderFile = Check(S(l, "file"), FilePattern, "loader file"); b.LoaderSha = Check(S(l, "sha256"), ShaPattern, "loader check");
         object g; if (d.TryGetValue("builds", out g)) foreach (var p in (IDictionary<string, object>)g) b.Builds[p.Key] = p.Value.ToString();
         foreach (IDictionary<string, object> m in (IEnumerable)d["mods"]) {
@@ -48,12 +51,16 @@ class Book {                                              // mods.json: what the
             if (m.TryGetValue("brings", out o) && o is IDictionary<string, object>) foreach (var p in (IDictionary<string, object>)o) x.Brings[p.Key] = L(p.Value);
             b.Mods.Add(x);
         }
+        if (d.TryGetValue("older", out g) && g is IEnumerable && !(g is string)) foreach (var p in ((IEnumerable)g).OfType<IDictionary<string, object>>().Take(30)) try {      // one that cannot be read is left out, and spoils nothing
+            var r = new Release { Version = Check(S(p, "version"), VersionPattern, "older version"), Day = Line(S(p, "day"), 40), News = Line(S(p, "news"), 400), File = Check(S(p, "file"), FilePattern, "older file"), Sha = Check(S(p, "sha256"), ShaPattern, "older check") }; object q;
+            if (p.TryGetValue("mods", out q) && q is IDictionary<string, object>) foreach (var m in (IDictionary<string, object>)q) { var x = b.Mods.FirstOrDefault(y => y.Id == m.Key); var v = m.Value as IDictionary<string, object>; if (x != null && v != null) r.Mods[x.Id] = x.As(Check(S(v, "version"), VersionPattern, x.Id), Check(S(v, "file"), FilePattern, x.Id), Check(S(v, "sha256"), ShaPattern, x.Id)); } b.Older.Add(r);
+        } catch (Oops) { }
         return b;
     }
 }
 
 static class Core {
-    public const string Version = "3.5.1";
+    public const string Version = "3.5.2";
     public const string GitHub = "https://github.com/razzerspark", Discord = "https://discord.gg/dirttownhub";
     // a new report on GitHub, with the versions filled in; nothing is sent until the person sends it there
     public static string NewReport() { string mods = ""; try { mods = string.Join(", ", Book.Mods.Where(m => Installed(m.Id) != "").Select(m => m.Name + " " + Installed(m.Id)).ToArray()); } catch { } return GitHub + "/project-gravel-mods/issues/new?body=" + Uri.EscapeDataString("What did you do?\n\n\nWhat happened, and what did you expect?\n\n\nApp: " + Version + (Beta ? " BETA" : "") + "\nMods: " + (mods == "" ? "none" : mods) + "\nDirt Town: " + (Build() == "" ? "not known" : Build()) + "\n\n(Everybody can read this. Please leave out names of players and your log file.)"); }
@@ -78,7 +85,7 @@ static class Core {
         new[] { "key q", "F6" }, new[] { "key whitelist", "F7" }, new[] { "key show", "F8" }, new[] { "key reload", "F9" }, new[] { "key despawn", "Delete" }, new[] { "key lockdown", "F11" },
         new[] { "check on startup", "true" }, new[] { "back up saves", "true" }, new[] { "tell the host", "true" }, new[] { "host can spawn anything", "false" },
         new[] { "notify", "false" }, new[] { "simple", "false" }, new[] { "window", "" }, new[] { "dash on", "false" }, new[] { "dash port", "8527" }, new[] { "cleanup on", "false" }, new[] { "cleanup minutes", "60" }, new[] { "cleanup keep", "3" }, new[] { "cleanup left", "true" }, new[] { "cleanup careful", "true" }, new[] { "cleanup warn", "true" },
-        new[] { "quiet", "false" }, new[] { "tell joins", "false" }, new[] { "tell leaves", "false" }, new[] { "note gap", "8" }, new[] { "note join", "true" }, new[] { "note leave", "true" }, new[] { "note blocked", "true" }, new[] { "note spawn", "false" }, new[] { "note return", "false" }, new[] { "note cleanup", "true" }, new[] { "note lockdown", "true" }, new[] { "note session", "true" }, new[] { "note preset", "true" }, new[] { "site done", "" }, new[] { "note update", "true" }, new[] { "note problem", "true" }, new[] { "told", "0" } };
+        new[] { "quiet", "false" }, new[] { "tell joins", "false" }, new[] { "tell leaves", "false" }, new[] { "note gap", "8" }, new[] { "note join", "true" }, new[] { "note leave", "true" }, new[] { "note blocked", "true" }, new[] { "note spawn", "false" }, new[] { "note return", "false" }, new[] { "note cleanup", "true" }, new[] { "note lockdown", "true" }, new[] { "note session", "true" }, new[] { "note preset", "true" }, new[] { "site done", "" }, new[] { "contrast", "false" }, new[] { "start animation", "true" }, new[] { "note update", "true" }, new[] { "note problem", "true" }, new[] { "told", "0" } };
     // which settings of which mods a line of the Settings page stands for: setting, mod, the mod's own name for it
     static readonly string[][] Links = {
         new[] { "key q", "zz_q_vehicle", "switch key" }, new[] { "key whitelist", "vehicle_whitelist", "switch key" },
@@ -97,12 +104,45 @@ static class Core {
 #endif
         ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
         foreach (var d in Defaults) Set[d[0]] = d[1];
-        try { foreach (var l in File.ReadAllLines(SettingsFile)) { int i = l.IndexOf('='); if (i > 0 && Set.ContainsKey(l.Substring(0, i).Trim())) Set[l.Substring(0, i).Trim()] = l.Substring(i + 1).Trim(); } } catch { }
+        // Treat an unrecognised on/off choice as missing. Keep defaults or
+        // the last valid line. Do not change parsing of any mod's own INI.
+        var switches = new HashSet<string>(Defaults.Where(d => d[1]=="true" || d[1]=="false").Select(d => d[0]));
+        try {
+            foreach (var l in File.ReadAllLines(SettingsFile)) {
+                int i=l.IndexOf('=');
+                if (i<=0) continue;
+                string key=l.Substring(0,i).Trim(), value=l.Substring(i+1).Trim();
+                if (!Set.ContainsKey(key)) continue;
+                if (switches.Contains(key)) {
+                    switch (value.ToLowerInvariant()) {
+                        case "1": case "yes": case "true": case "on":
+                        case "0": case "no": case "false": case "off": break;
+                        default: continue;
+                    }
+                }
+                Set[key]=value;
+            }
+        } catch { }
         Book = Book.Read(Encoding.UTF8.GetString(Resource("mods.json")));
         try { var kept = Book.Read(File.ReadAllText(Path.Combine(Home, BookFile))); if (kept.Number > Book.Number) Book = kept; } catch { }
-        try { File.Delete(Assembly.GetExecutingAssembly().Location + ".old"); } catch { }
         Game = IsGame(Set["game"]) ? Set["game"] : FindGame();
         ReadBack(); People.Load(); try { People.Push(); } catch { } Places.Load(); Speech.Load(); Journal.Load(); Hook.Load(); if (Hook.Settings.Enabled) Hook.Save();
+        var me = Assembly.GetExecutingAssembly().Location; new Thread(() => Tidy(me, 15)) { IsBackground = true }.Start();
+    }
+    // What this app itself left behind and nobody needs any more: the app from before an update, halves of files that were being written,
+    // and all but the newest five copies of its settings from going back a version. Nothing of the user, the game or another mod.
+    public static void Tidy(string me, int tries) {
+        for (int i = 0; File.Exists(me + ".old"); ) { try { File.Delete(me + ".old"); break; } catch { } if (++i >= tries) break; Thread.Sleep(1000); }      // Windows can hold it until the old one has really closed
+        Action<string, TimeSpan> stale = (f, age) => { try { if (File.Exists(f) && DateTime.UtcNow - File.GetLastWriteTimeUtc(f) > age) File.Delete(f); } catch { } };
+        var day = TimeSpan.FromDays(1); stale(me + ".new", TimeSpan.FromHours(1));
+        try { foreach (var f in Directory.GetFiles(Home, "*.new")) stale(f, day); } catch { }
+        try {
+            var kept = Path.Combine(Home, "kept");
+            if (Directory.Exists(kept)) foreach (var d in Directory.GetDirectories(kept).Where(d => Regex.IsMatch(Path.GetFileName(d), @" \d{4}-\d\d-\d\d \d\d-\d\d-\d\d$")).OrderByDescending(d => d.Substring(d.Length - 19), StringComparer.Ordinal).Skip(5)) try { Directory.Delete(d, true); } catch { }
+        } catch { }
+        if (Game == "" || Running) return;
+        stale(Path.Combine(Game, "project_gravel_test.tmp"), day); stale(Path.Combine(Game, "version.dll.new"), day);
+        foreach (var m in new[] { "whitelist", "host_tools" }) try { foreach (var f in Directory.GetFiles(ModDir(m), "*.new")) stale(f, day); } catch { }
     }
     static string SettingsFile { get { return Path.Combine(Home, "settings.ini"); } }
     public static void SaveSettings() {
@@ -261,7 +301,7 @@ static class Core {
     static string site = "", siteMark = ""; static DateTime siteAt;
     public static string SiteName(bool now = false) {
         if (!now && DateTime.UtcNow - siteAt < TimeSpan.FromSeconds(20)) return site == "" ? "Unknown site" : site; siteAt = DateTime.UtcNow;
-        try { var f = new FileInfo(Path.Combine(SavesRoot, "dirttown.log")); string k = f.Length + "|" + f.LastWriteTimeUtc.Ticks; if (k == siteMark) return site; siteMark = k; var m = Regex.Matches(Shared(f.FullName), @"(?m)^site '([^\r\n]*)' loaded in").Cast<Match>().LastOrDefault(x => x.Groups[1].Value != "start"); site = m == null ? "" : Clean(m.Groups[1].Value); } catch { } return site == "" ? "Unknown site" : site;
+        try { var f = new FileInfo(Path.Combine(SavesRoot, "dirttown.log")); string k = f.Length + "|" + f.LastWriteTimeUtc.Ticks; if (k == siteMark) return site == "" ? "Unknown site" : site; siteMark = k; var m = Regex.Matches(Shared(f.FullName), @"(?m)^site '([^\r\n]*)' loaded in").Cast<Match>().LastOrDefault(x => x.Groups[1].Value != "start"); site = m == null ? "" : Clean(m.Groups[1].Value); } catch (FileNotFoundException) { siteMark = site = ""; } catch (DirectoryNotFoundException) { siteMark = site = ""; } catch { siteMark = ""; /* busy for a moment: keep the name, or the zones would drop out of the game, and read again */ } return site == "" ? "Unknown site" : site;
     }
     public static DateTime LogTime() { try { return File.GetLastWriteTimeUtc(LoaderLog); } catch { return DateTime.MinValue; } }
     public static void PutTools(string file, string text) { var d = ModDir("host_tools"); if (Directory.Exists(d)) SwapIn(Path.Combine(d, file), text); }
@@ -357,9 +397,11 @@ static class Core {
     }
     public static bool AppOld { get { return Compare(Version, Book.AppVersion) < 0; } }
     public static List<Mod> Old() { return Book.Mods.Where(Outdated).ToList(); }
-    public static void UpdateApp(Action<string, int> say) {    // the running exe steps aside for the new one
-        var b = Get(Book.AppFile, Book.AppSha, p => say("Getting the new version of this app", p));
-        if (b.Length < 1000 || b[0] != 'M' || b[1] != 'Z') throw new Oops("The new version of this app is damaged, so it was not used.");
+    public static byte[] GetApp(string file, string sha, Action<string, int> say) { var b = Get(file, sha, p => say("Getting that version of this app", p)); if (b.Length < 1000 || b[0] != 'M' || b[1] != 'Z') throw new Oops("That version of this app is damaged, so it was not used."); return b; }
+    public static void UpdateApp(Action<string, int> say) { PutApp(GetApp(Book.AppFile, Book.AppSha, say)); }
+    // the app's own files, as they are now: an older version may not know all of what is in them
+    public static string KeepOwn(string why) { var to = Path.Combine(Home, "kept", why + " " + DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss")); Directory.CreateDirectory(to); foreach (var f in Directory.GetFiles(Home).Where(f => f.EndsWith(".json") || f.EndsWith(".ini"))) File.Copy(f, Path.Combine(to, Path.GetFileName(f)), true); return to; }
+    public static void PutApp(byte[] b) {                 // the running exe steps aside for the other one
         var me = Assembly.GetExecutingAssembly().Location;
         try {
             File.WriteAllBytes(me + ".new", b);
@@ -567,6 +609,9 @@ static class Core {
                 if (a[0] == "player" && a.Length >= 7) g.Players.Add(new Player { Place = Num(a[1]), Steam = Regex.IsMatch(a[2], "^[0-9]{17}$") ? a[2] : "", Name = Who(a[3]), Here = Num(a[4]), X = Num(a[5]), Z = Num(a[6]) });
                 if (a[0] == "vehicle" && a.Length >= 15) g.Machines.Add(new Machine { Number = Num(a[1]), Id = a[2], Name = Clean(a[3]), Owner = Num(a[4]), Driver = Num(a[5]), State = a[6], Out = Num(a[7]), Idle = Num(a[8]), X = Num(a[9]), Z = Num(a[10]), Modded = a[11] == "mod", Stays = Clean(a[12]), Serial = a[13], Up = a.Length > 15 && a[15] != "" ? Num(a[15]) : 100 });
             }
+            var numbers = new HashSet<int>();
+            var serials = new HashSet<string>();
+            if (g.Machines.Any(m => !numbers.Add(m.Number) || !serials.Add(m.Serial))) return null;
             if (g.State == "alone" && g.Machines.Count == 1 && g.Machines[0].Owner < 0 && g.Machines[0].X == 60 && g.Machines[0].Z == 70) return null;      // the show vehicle behind the main menu
             if (g.State == "hosting" && g.Players.All(x => x.Place != 0)) g.Players.Insert(0, new Player { Name = "You", Steam = "", Here = g.Seconds });
             return g;

@@ -8,7 +8,7 @@
 
 <p align="center"><b>Only the host needs it.</b> Your friends install nothing to play with you.</p>
 
-<p align="center"><a href="#the-mods">The mods</a> · <a href="#get-started">Get started</a> · <a href="#see-it">See it</a> · <a href="#new-in-351">New in 3.5.1</a> · <a href="#report-a-bug">Report a bug</a> · <a href="#coming-next">Coming next</a> · <a href="#questions">Questions</a></p>
+<p align="center"><a href="#the-mods">The mods</a> · <a href="#get-started">Get started</a> · <a href="#see-it">See it</a> · <a href="#new-in-352">New in 3.5.2</a> · <a href="#report-a-bug">Report a bug</a> · <a href="#coming-next">Coming next</a> · <a href="#questions">Questions</a></p>
 
 ---
 
@@ -74,9 +74,9 @@ Take one or take them all. You can switch each one on and off while you play.
 
 ### See your game while you host
 
-Who is here, what is out and what has rolled over. **HELP IT** stands a vehicle back up or puts it beside the station, and **LOCKDOWN** stops all guests from spawning.
+What is out, who drives it and what has rolled over. **HELP IT** stands a vehicle back up or puts it beside the station, and **LOCKDOWN** at the top, on every page, stops all guests from spawning.
 
-<img src="images/your-game.png" alt="The Your Game page with made-up players" width="100%">
+<img src="images/your-game.png" alt="The Vehicles page with made-up players" width="100%">
 
 <p align="center"><i>With made-up players.</i></p>
 
@@ -102,13 +102,13 @@ Your message shows on your guests' screens for about 13 seconds. They need no mo
 
 Search every vehicle in your game, your own mods included, and click one.
 
-<img src="images/q-vehicle.png" alt="The Q Vehicle page with the excavator picked" width="100%">
+<img src="images/q-vehicle.png" alt="The Default Q page with the excavator picked" width="100%">
 
 ### Choose what can be spawned
 
 One click allows or blocks a vehicle. It counts within two seconds, even while you host.
 
-<img src="images/vehicles.png" alt="The Vehicles page with four vehicles blocked" width="100%">
+<img src="images/vehicles.png" alt="The Allowed vehicles page with four vehicles blocked" width="100%">
 
 ### Live Dash, an early version
 
@@ -167,37 +167,47 @@ Opens on your PC only and reads only. It is not fully working yet: the data is l
 
 <img src="images/players.png" alt="The Players page with made-up players" width="100%">
 
+**Versions:** go back to an earlier version, or only to its mods.
+
+<img src="images/versions.png" alt="The Versions page with 3.5.1 and 3.5 to go back to" width="100%">
+
 **Limits and rules:** the most vehicles for each player, each kind or the whole site.
 
 <img src="images/limits.png" alt="The Limits and Rules page" width="100%">
 
-**Live List:** what happens in your game, as it happens.
+**Spawn log:** what happens in your game, as it happens.
 
-<img src="images/live-list.png" alt="The Live List page with made-up players" width="100%">
+<img src="images/live-list.png" alt="The Spawn log with made-up players" width="100%">
 
 </details>
 
 <a name="try-the-beta"></a>
 
-## New in 3.5.1
+## New in 3.5.2
 
-- **Your own groups**, with a name, a colour and their own rules
-- **Ban times of any length**, and **notes** on players and vehicles that stay with you
-- **Better zones:** nothing, light vehicles only or anything, and places that the cleanup leaves alone. Trusted players may spawn in all of them
-- **Pick several vehicles** and send them back or protect them together
-- **Protect a whole type**, all excavators for example
-- **Presets:** compare two of them, or give each site its own
-- **Notifications** that you choose yourself, and a quiet mode
-- **A card in the game** that you can move, resize and make see-through
-- **A warning for guests** a minute before the cleanup
-- **The app finds updates by itself**
+- **A new menu:** seven entries instead of twelve, with the pages of each one listed below. Lockdown is at the top of every page while you host
+- **Go back to an earlier version** from inside the app, or only to its mods
+- **History by day**, and for each vehicle
+- **High contrast**, and control by **keyboard**
+- **Quick buttons on the Dashboard** for a zone, a message and your presets
+- **A start animation.** A click skips it, and you can switch it off in Settings
+- **It tidies up after itself:** the old app and half-written files go after an update. Your backups, players and settings stay
 
-New in 3.5, the update before: help for rolled vehicles, messages, the Dashboard, the Workshop page and Live Dash.
+Fixed:
+
+- Losing one player file could wipe your bans
+- The cleanup could start by itself when the settings file was damaged
+- A double click on REMOVE could delete two messages or zones
+- A private message could reach the wrong guest after a change of players
+- A vehicle could be sent back just as somebody got in
+- Unsaved settings were lost when you changed page
+
+The game mods are the same as in 3.5.1.
 
 **Have the app already?** Close Dirt Town, click **CHECK FOR UPDATES** and restart the app.
 
 > [!NOTE]
-> This version is out for testing. The new parts were tried in a test setup, not yet in a full game with guests. The movable card is the newest of them. It is off until you switch it on, and you can switch it off again if something looks wrong.
+> This version is out for testing. It was tried in a test setup, not yet in a full game with guests. If something gives you trouble, open **Settings**, then **Versions**, and go back to 3.5.1.
 
 ## Report a bug
 
@@ -210,9 +220,9 @@ If we ask for the log, send `mods\modloader.log` from your Dirt Town folder in a
 
 ## Coming next
 
-- Going back to an earlier version from inside the app
-- History by day and for each vehicle
-- High contrast, and control by keyboard
+- Live Dash that shows your vehicle moving: the bed, the arms and the blade
+- Small fixes for the card in the game
+- A thank-you page for the testers
 - Whatever you ask for in a report
 
 Plans can change.

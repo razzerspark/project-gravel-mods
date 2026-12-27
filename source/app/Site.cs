@@ -47,14 +47,18 @@ static class Vault {
 class Place { public string Site = "", Name = ""; public int X, Z, R = 30; public bool On = true, Free, Light, Keep; }      // neither Free nor Light: nothing may be spawned, as in the zones from before
 static class Places {
     public static List<Place> All = new List<Place>(); static string sent = "";
-    public static void Load() { All = Files.Get<List<Place>>(Files.In("zones.json")) ?? new List<Place>(); All.RemoveAll(p => p == null || p.Name == null || p.Site == null); }
-    public static void Save() { Files.Put(Files.In("zones.json"), Files.Json().Serialize(All)); sent = ""; }
+    public static void Load() { All = Files.Get<List<Place>>(Files.In("zones.json")) ?? new List<Place>(); All.RemoveAll(p => p == null || string.IsNullOrWhiteSpace(p.Name) || p.Site == null); }
+    public static void Save() {
+        try { Files.Put(Files.In("zones.json"), Files.Json().Serialize(All)); }
+        catch { Load(); throw; }
+        sent = "";
+    }
     static string here = ""; static List<Core.Vehicle> small = new List<Core.Vehicle>(); static DateTime smallAt;
     public static List<Core.Vehicle> Small { get { if (DateTime.UtcNow - smallAt > TimeSpan.FromSeconds(30)) { try { small = Core.Whitelist().Where(v => Core.TypeOf(v) == "Light vehicles").ToList(); } catch { } smallAt = DateTime.UtcNow; } return small; } }
     // the zone that keeps the cleanup away from this spot, or "". While the site is not known yet, those of every site count
     public static string Spares(int x, int z) { var p = All.FirstOrDefault(q => q.On && q.Keep && (q.Site == here || here == "") && (double)(x - q.X) * (x - q.X) + (double)(z - q.Z) * (z - q.Z) <= (double)q.R * q.R); return p == null ? "" : p.Name; }
     public static void Push(string run, string site) {    // only those of the site that is loaded
-        here = site ?? ""; bool can = Core.Compare(Core.Installed("host_tools"), "1.6") >= 0; var l = All.Where(p => p.On && !p.Free && p.Site == site && (can || !p.Light)).ToList(); var t = new StringBuilder("run\t" + run + "\r\n"); if (l.Any(p => p.Light)) foreach (var v in Small.Take(500)) t.Append("small\t" + v.Id + "\r\n");
+        here = site == "Unknown site" ? "" : site ?? ""; bool can = Core.Compare(Core.Installed("host_tools"), "1.6") >= 0; var l = All.Where(p => here != "" && p.On && !p.Free && p.Site == here && (can || !p.Light)).ToList(); var t = new StringBuilder("run\t" + run + "\r\n"); if (l.Any(p => p.Light)) foreach (var v in Small.Take(500)) t.Append("small\t" + v.Id + "\r\n");
         foreach (var p in l) t.Append((p.Light ? "light" : "zone") + "\t" + p.X + "\t" + p.Z + "\t" + p.R + "\t" + p.Name.Replace('\t', ' ') + "\r\n"); t.Append("end\r\n");
         if (t.ToString() == sent) return; Core.PutTools("zones.txt", t.ToString()); sent = t.ToString();
     }
@@ -80,12 +84,62 @@ static class Fleet {
     public static string No(string serial) { return numbers.Get(serial) ?? ""; }
     public static void Rename(string serial, string to) { string why; if (!Regex.IsMatch(to, "^[A-Za-z0-9-]{1,7}$")) throw new Oops("Use up to 7 letters and digits, like EX07 or BOSS1."); if (!numbers.Rename(serial, to.ToUpperInvariant(), out why)) throw new Oops(why); Save(); }
     // what Host Tools is asked to do. It looks at the file every two seconds and does all of it each time it changes, so what comes too soon waits here.
-    static readonly List<string> waiting = new List<string>(); static DateTime putAt = DateTime.MinValue; static string forRun = "";
-    static void Order(Core.LiveGame g, IEnumerable<string> lines) { if (forRun != g.Run) { waiting.Clear(); forRun = g.Run; } waiting.AddRange(lines); Push(g); }
-    public static void Push(Core.LiveGame g) { if (waiting.Count == 0 || g.State == "guest" || DateTime.UtcNow - putAt < TimeSpan.FromSeconds(4)) return; if (forRun != g.Run) { waiting.Clear(); return; } Core.PutTools("orders.txt", "run\t" + g.Run + "\r\n" + string.Concat(waiting.Select(s => s + "\r\n").ToArray()) + "end\r\n"); waiting.Clear(); putAt = DateTime.UtcNow; }
-    public static void SendBack(Core.LiveGame g, IEnumerable<string> serials) { Order(g, serials); }
-    public static void Help(Core.LiveGame g, string serial, bool station) { Order(g, new[] { (station ? "station" : "right") + "\t" + serial }); }
-    public static void Tell(Core.LiveGame g, int place, string text) { Order(g, new[] { "say\t" + place + "\t" + text }); }      // place -1: every guest
+    delegate IEnumerable<string> PendingOrder(Core.LiveGame current);
+    static readonly List<PendingOrder> waiting = new List<PendingOrder>();
+    static DateTime putAt = DateTime.MinValue;
+    static string forRun = "";
+
+    public static Core.LiveGame Current(Core.LiveGame original) {
+        var current = Core.Live();
+        if (original == null || current == null || current.State == "guest" || current.Run != original.Run)
+            throw new Oops("Your game changed or closed. Please check again.");
+        return current;
+    }
+    static void Order(Core.LiveGame original, PendingOrder lines) {
+        var current = Current(original);
+        if (!lines(current).Any()) throw new Oops("Something changed. Nothing was sent.");
+        if (forRun != current.Run) { waiting.Clear(); forRun = current.Run; }
+        waiting.Add(lines);
+        Push(current);
+    }
+    public static void Push(Core.LiveGame g) {
+        if (waiting.Count == 0) return;
+        if (g == null || g.State == "guest" || forRun != g.Run) { waiting.Clear(); return; }
+        if (DateTime.UtcNow - putAt < TimeSpan.FromSeconds(4)) return;
+        var lines = waiting.SelectMany(order => order(g)).ToArray();
+        waiting.Clear();
+        if (lines.Length == 0) return;
+        Core.PutTools("orders.txt", "run\t" + g.Run + "\r\n" + string.Join("\r\n", lines) + "\r\nend\r\n");
+        putAt = DateTime.UtcNow;
+    }
+    public static void SendBack(Core.LiveGame g, IEnumerable<string> serials) {
+        var requested = new HashSet<string>(serials);
+        var original = g.Machines.Where(m => requested.Contains(m.Serial)).ToDictionary(m => m.Serial, m => m.Id);
+        Order(g, current => {
+            var kept = Core.Kept(current);
+            var kinds = Core.KeptKinds();
+            bool mine = Core.On(Core.GetIni("host_tools", "protect my vehicles") ?? "false");
+            return current.Machines.Where(m => original.ContainsKey(m.Serial) && original[m.Serial] == m.Id
+                && m.Driver < 0 && m.State != "used" && m.Stays == "" && !kept.Contains(m.Serial)
+                && !(mine && m.Owner == 0) && !ByKind(m, kinds)).Select(m => m.Serial);
+        });
+    }
+    public static void Help(Core.LiveGame g, string serial, bool station) {
+        var original = g.Machines.FirstOrDefault(m => m.Serial == serial);
+        Order(g, current => current.Machines.Where(m => original != null && m.Serial == serial &&
+            m.Id == original.Id && m.State != "used" && m.Driver < 0)
+            .Select(m => (station ? "station" : "right") + "\t" + serial));
+    }
+    public static void Tell(Core.LiveGame g, int place, string text) {
+        var recipient = g.Players.FirstOrDefault(p => p.Place == place);
+        Order(g, current => {
+            if (current.State != "hosting" || !current.Players.Any(p => p.Place != 0)) return new string[0];
+            // Guest slots can be reused while the message box is open or the order is waiting.
+            if (place >= 0 && (recipient == null || string.IsNullOrEmpty(recipient.Steam) ||
+                !current.Players.Any(p => p.Place == place && p.Steam == recipient.Steam))) return new string[0];
+            return new[] { "say\t" + place + "\t" + text };
+        });
+    }
 
     // clearing away: off until the host wants it. What would go is shown for a minute first, and can be called off.
     public static List<string> Pending = new List<string>(); public static DateTime Due; static readonly HashSet<string> Spared = new HashSet<string>();
@@ -119,8 +173,11 @@ static class Speech {
     public const int Most = 120; public static Kept Now = Fresh(); static string sent = "";
     static string Store { get { return Files.In("messages.json"); } }
     static Kept Fresh() { return new Kept { Ready = new List<string> { "Restart in 5 minutes", "Please send back vehicles you do not use", "Closing in 10 minutes, thanks for playing" }, Welcome = "Welcome! Have fun, and please leave other people's vehicles alone" }; }
-    public static void Load() { var k = Files.Get<Kept>(Store); if (k == null) return; Now = k; Now.Ready = (k.Ready ?? new List<string>()).Select(Clean).Where(s => s != "").Take(50).ToList(); Now.Welcome = Clean(k.Welcome); }
-    public static void Save() { Files.Put(Store, Files.Json().Serialize(Now)); }
+    public static void Load() { var k = Files.Get<Kept>(Store) ?? Fresh(); Now = k; Now.Ready = (k.Ready ?? new List<string>()).Select(Clean).Where(s => s != "").Take(50).ToList(); Now.Welcome = Clean(k.Welcome); }
+    public static void Save() {
+        try { Files.Put(Store, Files.Json().Serialize(Now)); }
+        catch { Load(); throw; }
+    }
     public static string Clean(string s) { s = Regex.Replace(s ?? "", @"[\s\p{C}]+", " ").Trim(); return s.Length <= Most ? s : s.Substring(0, char.IsHighSurrogate(s[Most - 1]) ? Most - 1 : Most).Trim(); }
     public static void Push(string run) { string t = (Now.Greets && Now.Welcome != "" ? "welcome\t" + Now.Welcome + "\r\n" : "") + "end\r\n"; if (sent == run + t) return; Core.PutTools("welcome.txt", t); sent = run + t; }
 }
@@ -130,7 +187,13 @@ static class Journal {
     static ActivityStore store; public static List<SessionInfo> Sessions = new List<SessionInfo>(); public static SessionInfo Now; public static int Changes;
     static Core.LiveGame last; static DateTime lastSeen, savedAt, logTime; static int tries; static bool firstTries; static string Book { get { return Files.In("sessions.json"); } }
     public static ActivityStore Store { get { return store; } }
-    public static void Load() { try { store = new ActivityStore(Files.In("history"), 2 << 20, 180); store.RemoveOld(DateTime.UtcNow); } catch { store = null; } Sessions = Files.Get<List<SessionInfo>>(Book) ?? new List<SessionInfo>(); Sessions.RemoveAll(s => s == null || s.Id == null); }
+    public static void Load() { try { store = new ActivityStore(Files.In("history"), 2 << 20, 180); store.RemoveOld(DateTime.UtcNow); } catch { store = null; } Sessions = Files.Get<List<SessionInfo>>(Book) ?? new List<SessionInfo>(); Sessions.RemoveAll(s => s == null || s.Id == null);
+        foreach (var s in Sessions) {
+            s.SiteName = string.IsNullOrWhiteSpace(s.SiteName) ? "Unknown site" : s.SiteName;
+            s.HostName = s.HostName ?? "";
+            if (s.Counts == null) s.Counts = new List<PlayerCount>();
+        }
+    }
     public static void Add(string type, string player, string vehicle = "", string number = "", string result = "ok", string reason = "", string admin = "") {
         if (store == null) return; try { store.Add(new ActivityEvent { Utc = DateTime.UtcNow, Session = Now == null ? "" : Now.Id, Type = type, Player = player ?? "", Vehicle = vehicle ?? "", FleetNumber = number ?? "", Result = result, Reason = reason ?? "", Admin = admin ?? "" }); Changes++; } catch { }
     }

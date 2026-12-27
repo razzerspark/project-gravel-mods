@@ -62,7 +62,7 @@ partial class Window {
     // ---- two presets side by side. "" is what is set now
     string leftOf = "", rightOf = "", cmpKey = ""; List<Diffs.Diff> cmp = new List<Diffs.Diff>();
     void ComparePage() {
-        if (sets == null) ReadSets(); Title("COMPARE PRESETS", 1370); Hollow("compare back", "BACK", 1390, 175, 163, 46, 16, () => Go("presets")); T("What is different between two sets of rules.", text, 18, White, 267, 251);
+        if (sets == null) ReadSets(); Title("COMPARE PRESETS", 1370); Hollow("compare back", "BACK", 1390, 175, 163, 46, 16, Back); T("What is different between two sets of rules.", text, 18, White, 267, 251);
         if (sets.All(p => p.Id != leftOf)) leftOf = ""; if (sets.All(p => p.Id != rightOf)) rightOf = sets.Count > 0 ? sets[0].Id : ""; var ids = new[] { "" }.Concat(sets.Select(p => p.Id)).ToList();
         Func<string, string> name = id => id == "" ? "What you have now" : sets.First(p => p.Id == id).Name; Action<string, float, string, Action<string>> pick = (key, x, now, put) => { int i = ids.IndexOf(now); Arrow("less " + key, false, x, 305, ids.Count > 1, () => { put(ids[(i + ids.Count - 1) % ids.Count]); Invalidate(); }); Box(x + 48, 285, 330, 40, 0, Dark, Edge); N(name(now), bold, 17, now == "" ? Yellow : White, x + 62, 305, 304); Arrow("more " + key, true, x + 386, 305, ids.Count > 1, () => { put(ids[(i + 1) % ids.Count]); Invalidate(); }); };
         pick("left", 654, leftOf, s => leftOf = s); pick("right", 1105, rightOf, s => rightOf = s);
@@ -78,7 +78,7 @@ partial class Window {
 
     // ---- a preset for each site
     void SitesPage() {
-        if (sets == null) ReadSets(); Title("A PRESET FOR EACH SITE", 1370); Hollow("sites back", "BACK", 1390, 175, 163, 46, 16, () => Go("presets")); T("When you start hosting a site, its preset is loaded by itself. This app has to be open for that.", text, 18, White, 267, 251);
+        if (sets == null) ReadSets(); Title("A PRESET FOR EACH SITE", 1370); Hollow("sites back", "BACK", 1390, 175, 163, 46, 16, Back); T("When you start hosting a site, its preset is loaded by itself. This app has to be open for that.", text, 18, White, 267, 251);
         bool live = game != null && game.State == "hosting"; string here = live ? Core.SiteName() : ""; var l = BySites.Known(here); var ids = new[] { "" }.Concat(sets.Select(p => p.Id)).ToList();
         Box(267, 281, 1286, 599, 16, Panel_, Edge); T("Site", bold, 16, Grey, 288, 307); T("Preset", bold, 16, Grey, 948, 307); Rule(288, 328, 1531, 328, Edge); if (l.Count == 0) T("No sites yet. Host one with this app open, and it shows up here.", text, 17, Grey, 288, 358); else if (sets.Count == 0) T("You have no presets yet. Make one on the Presets page first.", text, 17, Orange, 1531, 307, 2);
         const float top = 330, view = 543, row = 60; var clip = g.Clip; var inside = new RectangleF(270, top, 1262, view); int before = spots.Count; g.SetClip(inside);

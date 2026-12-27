@@ -28,17 +28,26 @@ static class People {
         r.MaxVehicles = few ? (int?)1 : null; r.QVehicle = ""; r.DenyVehicles.Clear();
     }
     public static void Load() {
-        Damaged = false; Book = Fresh(); if (!File.Exists(Store)) return;
+        Damaged = unsaved = false; Book = Fresh();
+        if (!File.Exists(Store) && !File.Exists(Store + ".bak")) return;
         foreach (var f in new[] { Store, Store + ".bak" }) try { var b = PermissionBook.Read(File.ReadAllText(f)); if (b != null) { Book = b; if (f != Store) unsaved = true; return; } } catch { }
-        Damaged = true; try { File.Copy(Store, Path.Combine(Core.Home, "players damaged " + DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss") + ".json"), true); } catch { }
+        Damaged = true; try { File.Copy(File.Exists(Store) ? Store : Store + ".bak", Path.Combine(Core.Home, "players damaged " + DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss") + ".json"), true); } catch { }
     }
     public static void Save() {
-        Directory.CreateDirectory(Core.Home); File.WriteAllText(Store + ".new", Book.ToJson(), new UTF8Encoding(false));
-        if (File.Exists(Store)) File.Delete(Store);
-        File.Move(Store + ".new", Store); File.Copy(Store, Store + ".bak", true);      // the copy comes after, so one of the two is always whole and up to date
+        try {
+            Directory.CreateDirectory(Core.Home);
+            File.WriteAllText(Store + ".new", Book.ToJson(), new UTF8Encoding(false));
+            if (File.Exists(Store)) File.Replace(Store + ".new", Store, null);
+            else File.Move(Store + ".new", Store);
+        } catch {
+            // A later refresh must never commit an edit we just reported as failed.
+            Load();
+            throw;
+        }
+        File.Copy(Store, Store + ".bak", true);
         Damaged = false; unsaved = false; saved = DateTime.UtcNow; Push();
     }
-    public static void Flush() { if (unsaved) try { Save(); } catch { } }
+    public static void Flush() { if (!Damaged && unsaved) try { Save(); } catch { } }
 
     // ---- groups
     public static PermissionGroup Group(string id) { return Book.Groups.First(g => g.Id == id); }
@@ -115,7 +124,7 @@ static class People {
         if (Book.Players.Count > Most) {                  // only those without rules are forgotten, the longest away first
             var gone = Book.Players.Where(p => p.GroupId == Book.DefaultGroupId && Ban(p.Key) == null && !p.OwnList && OwnQ(p.Key) == "" && string.IsNullOrEmpty(p.Note)).OrderBy(p => p.Seen ?? DateTime.MinValue).Take(Book.Players.Count - Most).ToList(); foreach (var p in gone) Book.Players.Remove(p); if (gone.Count > 0) now = true;
         }
-        if (now || unsaved && DateTime.UtcNow - saved > TimeSpan.FromMinutes(5)) Save();
+        if (!Damaged && (now || unsaved && DateTime.UtcNow - saved > TimeSpan.FromMinutes(5))) Save();
     }
 
     // ---- for the game

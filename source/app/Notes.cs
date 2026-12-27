@@ -47,7 +47,7 @@ static class Note {
 partial class Window {
     // ---- Notifications
     void NotesPage() {
-        Title("NOTIFICATIONS", 1370); Hollow("notes back", "BACK", 1390, 175, 163, 46, 16, () => Go("settings")); T("What tells you that something happened in the game you host.", text, 18, White, 267, 251);
+        Title("NOTIFICATIONS", 1370); Hollow("notes back", "BACK", 1390, 175, 163, 46, 16, Back); T("What tells you that something happened in the game you host.", text, 18, White, 267, 251);
         bool quiet = Quiet.On, win = Core.On(Core.Set["notify"]), have = Core.Installed("host_tools") != ""; int left = Quiet.Minutes;
         Box(267, 279, 1286, 146, 16, Panel_, quiet ? Yellow : Edge, quiet ? 2.4f : 1.5f); T("Quiet mode", bold, 20, White, 288, 307); T(!quiet ? "Off." : (left > 0 ? "On for " + (left == 1 ? "1 more minute" : left + " more minutes") : "On") + ". Only what is marked as important still comes through.", text, 16.5f, quiet ? Yellow : Grey, 288, 332);
         Action<bool, int> hush = (on, n) => Safe(() => { Quiet.Set(on, n); if (on) Note.Drop(); Look(true); }); Tab("quiet off", "OFF", 1010, 298, 80, 42, !quiet, () => hush(false, 0)); Tab("quiet hour", "1 HOUR", 1098, 298, 110, 42, quiet && left > 0, () => hush(true, 60)); Tab("quiet on", "UNTIL I SWITCH IT OFF", 1216, 298, 314, 42, Quiet.ForGood, () => hush(true, 0)); Rule(288, 354, 1530, 354, Edge);
@@ -72,7 +72,7 @@ partial class Window {
     static float[] Place_() { var p = (Core.GetIni(Tools, "display place") ?? "bottom").Split(new[] { ' ', ',' }, StringSplitOptions.RemoveEmptyEntries); int x, y; return p.Length == 2 && int.TryParse(p[0], out x) && int.TryParse(p[1], out y) ? new float[] { Math.Max(0, Math.Min(100, x)), Math.Max(0, Math.Min(100, y)) } : null; }
     void Put_(float x, float y) { Rule_("display place", (int)Math.Round(x) + " " + (int)Math.Round(y)); }
     void CardPage() {
-        bool old = Older("1.6"); Title("YOUR CARD IN THE GAME", 1370); Hollow("card back", "BACK", 1390, 175, 163, 46, 16, () => Go(cardFrom)); T(old ? "This needs Host Tools 1.6. Install or update it on the Mods page first." : "A small card that only you see while you host. A change shows in the game within a second.", text, 18, old ? Orange : White, 267, 251);
+        bool old = Older("1.6"); Title("YOUR CARD IN THE GAME", 1370); Hollow("card back", "BACK", 1390, 175, 163, 46, 16, Back); T(old ? "This needs Host Tools 1.6. Install or update it on the Mods page first." : "A small card that only you see while you host. A change shows in the game within a second.", text, 18, old ? Orange : White, 267, 251);
         bool on = Core.On(Core.GetIni(Tools, "host display") ?? "false"), locked = Core.Locked; Box(267, 279, 1286, 64, 16, Panel_, on ? Green : Edge); T("Show it while I host", bold, 20, White, 288, 311); if (!old) Toggle("card on", on, 1478, 297, () => Rule_("host display", on ? "false" : "true"));
         var place = Place_(); if (holding) place = cardX != null ? new[] { cardX.Value, cardY.Value } : place ?? new float[] { 50, 100 }; bool own = place != null; string shows = Core.GetIni(Tools, "display shows") ?? "players vehicles time refused"; int size = Ini_("display size", 100, 50, 200), clear = Ini_("display see-through", 15, 0, 90);
         Box(267, 359, 858, 561, 16, Panel_, Edge); T(own ? "Drag the card to where you want it." : "Drag the card to give it a place of its own.", text, 17, old ? Grey : White, 288, 384); if (!old) Tab("card bottom", "BOTTOM CENTRE", 926, 366, 178, 36, !own, () => Rule_("display place", "bottom"));
@@ -110,7 +110,7 @@ partial class Window {
     }
 
     // ---- what the notes come from, once a second
-    string problemRun = "", cardFrom = "settings", ready = ""; bool looking; DateTime lookAt = DateTime.MaxValue;
+    string problemRun = "", ready = ""; bool looking; DateTime lookAt = DateTime.MaxValue;
     // new versions: looked for when the app starts and every half hour while it is open, in the background. Only the list is read (a few
     // kilobytes); nothing is installed without a click
     void Lookout() {
