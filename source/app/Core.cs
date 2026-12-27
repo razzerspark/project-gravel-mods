@@ -30,7 +30,7 @@ class Book {                                              // mods.json: what the
 
     static string S(IDictionary<string, object> d, string k) { object v; return d.TryGetValue(k, out v) && v != null ? v.ToString() : ""; }
     static string[] L(object o) { var l = o as IEnumerable; return l == null || o is string ? new string[0] : l.Cast<object>().Select(x => x.ToString()).ToArray(); }
-    static string Check(string v, string pattern, string what) { if (!Regex.IsMatch(v, "^(?:" + pattern + ")$")) throw new Oops("The update list is damaged (" + what + ")."); return v; }
+    static string Check(string v, string pattern, string what) { if (!Regex.IsMatch(v, "^(?:" + pattern + ")$")) throw new Oops(Lang.Fill("The update list is damaged ({0}).", what)); return v; }
     const string FilePattern = @"[A-Za-z0-9_][A-Za-z0-9_.\- ]*(/[A-Za-z0-9_][A-Za-z0-9_.\- ]*)*", ShaPattern = "[0-9a-f]{64}", VersionPattern = @"\d{1,5}(\.\d{1,5}){1,3}";
     static string Line(string s, int most) { s = Regex.Replace(s, @"[\s\p{C}]+", " ").Trim(); return s.Length > most ? s.Substring(0, most).Trim() + "..." : s; }
     public static Book Read(string text) {                // whatever is wrong with a list, it is said in words, and the one before stays
@@ -689,5 +689,5 @@ static partial class Core {
         r.Starting = r.Running && !r.LoaderRan && DateTime.Now - Started() < TimeSpan.FromSeconds(40);
         return r;
     }
-    public static void Open(string what) { try { Process.Start(new ProcessStartInfo(what) { UseShellExecute = true }); } catch { throw new Oops("Windows could not open this:\n" + what); } }
+    public static void Open(string what) { try { Process.Start(new ProcessStartInfo(what) { UseShellExecute = true }); } catch { throw new Oops(Lang.Fill("Windows could not open {0}.", Environment.NewLine + what)); } }
 }
