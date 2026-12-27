@@ -1506,7 +1506,7 @@ A lost window returns. Drag the edges to resize it. Maximise was removed to prev
 Settings are protected if saving stops during a crash or power cut.|Einstellungen sind bei Absturz oder Stromausfall während des Speicherns geschützt.|Les réglages sont protégés en cas de panne ou de coupure pendant l’enregistrement.
 Damaged update lists are explained and installation stops.|Bei defekten Update-Listen gibt es einen Hinweis und die Installation stoppt.|Une liste de mises à jour endommagée est signalée et l’installation s’arrête.
 Versions is easier to read. Help explains the current Live Dash readings.|Versionen ist übersichtlicher. Hilfe erklärt die aktuellen Live-Dash-Werte.|Versions est plus lisible. Aide explique les mesures actuelles de Live Dash.
-Project Gravel opens on Windows again after 3.5.13. Every new version is now opened on a real Windows PC before it goes out.|Nach 3.5.13 startet die App wieder unter Windows. Jede neue Version wird jetzt vorher auf einem echten Windows-PC geöffnet.|Après la 3.5.13, l’appli redémarre sous Windows. Chaque nouvelle version est maintenant ouverte sur un vrai PC Windows avant sa sortie.
+Project Gravel opens on Windows again after 3.5.13. Every new version is now opened on Windows before it goes out.|Nach 3.5.13 startet die App wieder unter Windows. Jede neue Version wird jetzt vorher unter Windows geöffnet.|Après la 3.5.13, l’appli redémarre sous Windows. Chaque nouvelle version est maintenant ouverte sous Windows avant sa sortie.
 Live Dash also shows moving vehicles.|Live Dash zeigt auch fahrende Fahrzeuge.|Live Dash montre aussi les véhicules en mouvement.
 Zone names also appear in solo play. Pausing keeps the list visible.|Zonennamen erscheinen auch allein. Bei Pause bleibt die Liste sichtbar.|Les noms de zone apparaissent en solo. La liste reste visible en pause.
 Vehicle notices last five seconds. Help includes credits.|Fahrzeugmeldungen bleiben fünf Sekunden. Hilfe zeigt die Mitwirkenden.|Les alertes de véhicule durent cinq secondes. Aide inclut les remerciements.
@@ -1601,6 +1601,11 @@ Install Host Tools 1.6 or later.|Installiere Host Tools ab 1.6.|Installe Host To
 Save another preset to have a choice.|Speichere ein weiteres Preset zur Auswahl.|Enregistre un autre préréglage pour avoir le choix.
 This is the limit for this setting.|Das ist die Grenze dieser Einstellung.|C’est la limite de ce réglage.
 Wait for the current task to finish.|Warte, bis der Vorgang abgeschlossen ist.|Attends la fin de la tâche.
+There is nothing to undo on this map.|Auf dieser Karte gibt es nichts rückgängig zu machen.|Il n’y a rien à annuler sur cette carte.
+Host a game or close Dirt Town, then unlock zones in Map Options.|Hoste ein Spiel oder schließe Dirt Town, dann entsperre die Zonen in den Kartenoptionen.|Héberge une partie ou ferme Dirt Town, puis déverrouille les zones dans les options de carte.
+Open the site from the file first. A site holds up to 60 zones.|Öffne zuerst den Ort aus der Datei. Ein Ort fasst bis zu 60 Zonen.|Ouvre d’abord le lieu du fichier. Un lieu contient jusqu’à 60 zones.
+Host a game with your character on the site first.|Hoste zuerst ein Spiel mit deiner Figur auf der Karte.|Héberge d’abord une partie avec ton personnage sur place.
+This cannot be used right now.|Das geht gerade nicht.|Ce n’est pas possible pour le moment.
 WHY?|WARUM?|POURQUOI ?
 Page|Seite|Page
 Manage a player|Spieler verwalten|Gérer un joueur

@@ -29,14 +29,20 @@ static class GreyReason {
         new string[] { "light z,card on,card bottom,card drag","Install Host Tools 1.6 or later.","mods" },
         new string[] { "preset arrow","Save another preset to have a choice.","presets" },
         new string[] { "less,more,home less","This is the limit for this setting.","" },
-        new string[] { "wait","Wait for the current task to finish.","" },
+        new string[] { "gm undo","There is nothing to undo on this map.","" },
+        new string[] { "gm add,gm site,gm share,gm picture,gm adjust,gm open","Host a game or close Dirt Town, then unlock zones in Map Options.","" },
+        new string[] { "gm less,gm more,gm dim,gm bright,gm in,gm out","This is the limit for this setting.","" },
+        new string[] { "pin here","Host a game with your character on the site first.","" },
+        new string[] { "preview add,preview replace","Open the site from the file first. A site holds up to 60 zones.","" },
+        new string[] { "wait,health refresh","Wait for the current task to finish.","" },
+        new string[] { "now","This cannot be used right now.","" },
     };
     public static string[] For(string id,bool busy,string page) {
         if ((page=="compare" || page=="sites") && (id.StartsWith("less ") || id.StartsWith("more "))) id="preset arrow";
         if (busy && (id=="home go" || id=="launch" || id.StartsWith("only mods ") || id=="hook test")) id="wait";
         foreach (var r in reasons)
             if (r[0].Split(',').Any(k => id==k || id.StartsWith(k+" ",StringComparison.Ordinal))) return r;
-        return reasons[reasons.Length-1];
+        return reasons[reasons.Length-(busy?2:1)];
     }
 }
 partial class Window {

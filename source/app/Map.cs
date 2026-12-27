@@ -391,7 +391,7 @@ partial class Window {
             Box(r.Right-326,792,316,48,6,Dark,Edge);
             T(GridPosition(GravelView.Metres(gv.WX(r,gmPoint)),GravelView.Metres(gv.WZ(r,gmPoint))),bold,16,White,r.Right-20,816,2,296);
         }
-        string help = imageWaiting ? "Loading picture" : photo!=null && photo.Pins.Count>=3 && !FitOkay ? "Fix the pins in Map Options before placing zones." : gmWarning!="" ? gmWarning : gmBlocked ? "Host a game or close Dirt Town to edit." :
+        string help = busy || quiet ? status : imageWaiting ? "Loading picture" : photo!=null && photo.Pins.Count>=3 && !FitOkay ? "Fix the pins in Map Options before placing zones." : gmWarning!="" ? gmWarning : gmBlocked ? "Host a game or close Dirt Town to edit." :
             gmSite=="" ? "Load a site once to start." : gm.Locked ? "Unlock zones in Map Options to edit." :
             gmAdding ? "Click the spot, then name your zone. Esc cancels." :
             gmPicked!=null ? "Drag to move. Drag the edge to resize. Arrows move 1 m, Shift moves 10 m." :

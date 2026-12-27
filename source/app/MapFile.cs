@@ -231,7 +231,8 @@ partial class Window {
                     Files.Put(Files.In("maps.json"),Files.Json().Serialize(gm));
                     gmUndo.Change(site,() => {
                         if (replace) Places.All.RemoveAll(p => p.Site==site);
-                        Places.All.AddRange(data.Zones);
+                        // A zone that is here already is not added a second time.
+                        Places.All.AddRange(data.Zones.Where(n => !Places.All.Any(p => p.Site==site && p.Name==n.Name && p.X==n.X && p.Z==n.Z && p.R==n.R)).ToList());
                     },recover);
                 } catch { recover(); throw; }
                 ClearPhoto();
