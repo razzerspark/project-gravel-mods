@@ -9,7 +9,7 @@ using System.Linq;
 using System.Windows.Forms;
 
 class GravelView {
-    public double X, Z, Scale;
+    public double X, Z, Scale=1;      // never 0: everything on the map is divided by it
     public const double Min = 0.00000005, Max = 32;
     public static double Limit(double x) { return Math.Max(int.MinValue, Math.Min(int.MaxValue, x)); }
     public static int Metres(double x) { return (int)Math.Round(Limit(x)); }

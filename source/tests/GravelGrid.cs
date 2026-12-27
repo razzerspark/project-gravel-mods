@@ -9,6 +9,8 @@ static class GravelGridTests {
         sandbox.Start();
         if (Core.Home != sandbox.Home) throw new Exception("Tests require the isolated home.");
         var r=new RectangleF(267,286,874,552);
+        var first=new GravelView();
+        RunTests.Ok("The first visit to the map shows nothing", !double.IsNaN(first.DX(1,0)) && !double.IsInfinity(first.DX(1,0)));
         var q=new PointF(455,519);
         var view=new GravelView { X=-180,Z=70,Scale=1.3 };
         view.Orient(new MapFit { Turn=.42, Mirrored=true });
