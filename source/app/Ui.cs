@@ -80,7 +80,7 @@ partial class Window : Form {
         Shown += (a, b) => Tour();
 #endif
         DashStart(); tick.Tick += (a, b) => Look(false); tick.Start();
-        Shown += (a, b) => { ThreadPool.QueueUserWorkItem(o => { try { Core.More(); } catch { } try { Core.ScanMods(); Core.FreshTypes(); Core.CountShop(); BeginInvoke((Action)(() => { qMark = ""; Look(true); })); } catch { } }); Look(true); if (People.Damaged) Ask("Your player list was damaged", "I could not read either player list. Check your backups before editing players or loading a preset. Saving new rules will replace the old ones.", "OK", null); if (Core.Game == "") Ask("Dirt Town was not found", "I looked where Steam keeps its games and could not find Dirt Town. I can search your drives, which takes a few minutes, or you can show me the folder in Settings.", "SEARCH", FindIt); lookAt = DateTime.UtcNow; };
+        Shown += (a, b) => { ThreadPool.QueueUserWorkItem(o => { try { Core.More(); } catch { } try { Core.ScanMods(); Core.FreshTypes(); Core.CountShop(); BeginInvoke((Action)(() => { qMark = ""; Look(true); })); } catch { } }); Look(true); ResumePage(); if (People.Damaged) Ask("Your player list was damaged", "I could not read either player list. Check your backups before editing players or loading a preset. Saving new rules will replace the old ones.", "OK", null); if (Core.Game == "") Ask("Dirt Town was not found", "I looked where Steam keeps its games and could not find Dirt Town. I can search your drives, which takes a few minutes, or you can show me the folder in Settings.", "SEARCH", FindIt); lookAt = DateTime.UtcNow; };
         Look(true);
     }
     protected override CreateParams CreateParams { get { var c = base.CreateParams; c.Style |= 0x20000 | 0x80000; c.ClassStyle |= 8; return c; } }    // minimises from the taskbar
@@ -170,7 +170,8 @@ partial class Window : Form {
     void Title(string t, float end = 1553, bool sprayed = false) { var was = g.Transform; g.TranslateTransform(266, 188); g.ScaleTransform(.7f, .7f); Slashes(0, 0); g.Transform = was; float x = sprayed ? Sprayed(t, head, 29, 311, 199) : T(t, head, 29, White, 311, 199); if (end > x + 40) Rule(x + 28, 199, end, 199, Edge, 1.5f); }
     void Tab(string id, string t, float x, float y, float w, float h, bool on, Action a) { float px = 15; Less(ref y, ref h, ref px); Box(x, y, w, h, 8, on ? Yellow : Hot(id) ? Faint : Panel_, on ? (Color?)null : Edge); T(t, head, px, on ? Dark : White, x + w / 2, y + h / 2, 1, w - 14); Spot_(id, x, y, w, h, a); }
     void Bar(string id, float x, float y, float h, float total, float view) {      // a scroll bar, and how far one can go
-        longest[id] = Math.Max(0, total - view); scroll[id] = Math.Min(Off(id), longest[id]); if (total <= view) return;
+        if ((id=="workshop" && !shopRead) || (id=="backups" && copiesLoading)) return;
+        longest[id] = Math.Max(0, total - view); if (Off(id)>longest[id]) { scroll[id]=longest[id]; Invalidate(); } if (total <= view) return;
         float k = Math.Max(60, h * view / total); bool on = pulling == id || Hot("bar " + id); Box(x, y, 15, h, 0, Panel_, Edge, 1); Box(x, y + (h - k) * scroll[id] / longest[id], 15, k, 0, on ? Bright : Yellow, null);
         spots.Add(new Spot { Id = "bar " + id, At = new RectangleF(x - 4, y, 23, h), Bar = id, Knob = k });
     }
@@ -715,7 +716,7 @@ partial class Window : Form {
         var q = Sheet(e.Location); string id = page == "live" ? q.X < 683 ? "who" : "latest" : page == "person" ? "persongroups" : page == "groups" ? "grouplist" : page; float most; if (ask != null || !longest.TryGetValue(id, out most)) return;
         scroll[id] = Math.Max(0, Math.Min(most, Off(id) - e.Delta / 120f * 80)); Invalidate();
     }
-    protected override void OnFormClosing(FormClosingEventArgs e) { if (busy && e.CloseReason == CloseReason.UserClosing && status.StartsWith("Installing")) { e.Cancel = true; return; } GridSave(); EndPreview(); ClearPhoto(); if (finding) StopFind(); KeepPlace(); People.Flush(); Journal.Close(); Hook.Close(); Dash.Stop(); if (Dash.Wanted) Dash.Tell(false); if (tray != null) tray.Dispose(); base.OnFormClosing(e); }
+    protected override void OnFormClosing(FormClosingEventArgs e) { if (busy && e.CloseReason == CloseReason.UserClosing && status.StartsWith("Installing")) { e.Cancel = true; return; } GridSave(); EndPreview(); ClearPhoto(); if (finding) StopFind(); RememberPage(); KeepPlace(); People.Flush(); Journal.Close(); Hook.Close(); Dash.Stop(); if (Dash.Wanted) Dash.Tell(false); if (tray != null) tray.Dispose(); base.OnFormClosing(e); }
     protected override void WndProc(ref Message m) {
         if (m.Msg == 0x84 && WindowState == FormWindowState.Normal) {      // the edges: resize
             base.WndProc(ref m); long v = m.LParam.ToInt64(); var p = PointToClient(new Point((short)(v & 0xFFFF), (short)(v >> 16 & 0xFFFF))); int b = 4; bool l = p.X < b, r = p.X >= ClientSize.Width - b, t = p.Y < b, d = p.Y >= ClientSize.Height - b;

@@ -104,8 +104,8 @@ partial class Window {
     }
 
     // ---- Backups
-    List<BackupInfo> copies = new List<BackupInfo>(); bool copiesRead;
-    void ReadCopies() { copiesRead = true; System.Threading.ThreadPool.QueueUserWorkItem(o => { try { var l = Vault.Store.All().OrderByDescending(b => b.Utc).ToList(); BeginInvoke((Action)(() => { copies = l; Invalidate(); })); } catch { } }); }
+    List<BackupInfo> copies = new List<BackupInfo>(); bool copiesRead, copiesLoading;
+    void ReadCopies() { copiesLoading=true; copiesRead = true; System.Threading.ThreadPool.QueueUserWorkItem(o => { try { var l = Vault.Store.All().OrderByDescending(b => b.Utc).ToList(); BeginInvoke((Action)(() => { copiesLoading=false; copies = l; Invalidate(); })); } catch { try { BeginInvoke((Action)(() => { copiesLoading=false; Invalidate(); })); } catch (InvalidOperationException) { } } }); }
     void Now_(string what, Action a, string done) { Run(what, say => { say(what, 40); a(); }, () => { ReadCopies(); Say(done); }); }
     void BackupsPage() {
         if (!copiesRead) ReadCopies(); Title("BACKUPS", 1080); Hollow("backup folder", "OPEN FOLDER", 1100, 175, 183, 46, 16, () => Safe(() => { Directory.CreateDirectory(Vault.Store == null ? "" : Path.Combine(Core.Set["backup"], "backups")); Core.Open(Path.Combine(Core.Set["backup"], "backups")); }));

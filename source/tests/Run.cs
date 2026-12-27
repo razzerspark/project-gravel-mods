@@ -54,6 +54,7 @@ static class RunTests
             Own("What players download", () => DownloadTests.Run(repo));
             using (var game = new PretendGame(repo, temp))
             {
+                Own("Last page",LastPageTests.Run);
                 Own("Settings", () => SettingsTests.Run(game));
                 Own("Updates", () => UpdateTests.Run(game));
                 Own("Map archive", GravelArchiveTests.Run);
