@@ -1,4 +1,4 @@
-<p align="center"><img src="images/banner.png" alt="Project Gravel: host your game, your way. Free mods for Dirt Town hosts." width="100%"></p>
+<p align="center"><img src="images/banner.png" alt="Project Gravel: host your game, your way. Players, vehicles, rules, zones and paint for Dirt Town hosts." width="100%"></p>
 
 <p align="center">
 <a href="https://github.com/razzerspark/project-gravel-mods/raw/main/Project%20Gravel%20Mod%20Manager.exe"><img src="images/download.png" alt="Download the app" height="54"></a>
@@ -6,13 +6,49 @@
 <a href="https://discord.gg/dirttownhub"><img src="images/discord.png" alt="Join the Discord" height="54"></a>
 </p>
 
-<p align="center"><b>Only the host needs it.</b> Your friends install nothing to play with you.</p>
+<p align="center"><b>A free Windows app that runs your Dirt Town game for you:</b><br>who is on site, what they drive, what they may spawn, and where to go.<br><b>Only the host needs it.</b> Your friends install nothing to play with you.</p>
 
-<p align="center"><a href="#the-mods">The mods</a> · <a href="#get-started">Get started</a> · <a href="#see-it">See it</a> · <a href="#new-in-3512">New in 3.5.12</a> · <a href="#report-a-bug">Report a bug</a> · <a href="#coming-next">Coming next</a> · <a href="#questions">Questions</a></p>
+<p align="center"><a href="#what-you-can-do">What you can do</a> · <a href="#get-started">Get started</a> · <a href="#the-mods">The mods</a> · <a href="#see-it">See it</a> · <a href="#new-in-3512">New in 3.5.12</a> · <a href="#questions">Questions</a> · <a href="#report-a-bug">Report a bug</a> · <a href="#help-build-it">Help build it</a></p>
 
 ---
 
+## What you can do
+
+| While you host | |
+|---|---|
+| **See everything** | Who is here, what they drive, what is parked, unused or lying on its side. Every vehicle has a number, like AH01 |
+| **Decide who may do what** | Groups with their own rules. Stop one player from spawning for ten minutes, a day or for good |
+| **Decide what may be driven** | Allow or block each vehicle, and set limits for each player, each kind or the whole site |
+| **Fix things** | Stand a rolled vehicle back up, send unused ones back, or let the cleanup do it by itself |
+| **Lock it down** | One key and no guest can spawn anything |
+| **Guide your drivers** | Paint arrows, signs and your own pictures on the ground, and make zones that say their name to whoever drives in |
+| **Talk to everybody** | Messages on your guests' screens, and a welcome for whoever joins |
+
+| Around it | |
+|---|---|
+| **One vehicle on Q** | Everybody gets the vehicle you picked instead of a dirt bike, and sits in it straight away |
+| **A second screen** | Speed, RPM, gear, payload and arm angles of what you drive, in your browser |
+| **Rules to keep** | Save your rules as a preset, and load another one for each site |
+| **Look back** | A report of every session, and who tried to spawn what |
+| **Stay safe** | Your saves are backed up before every update. Go back to an older version with one click |
+| **Your language** | English, German and French |
+
+## Get started
+
+<img src="images/steps.png" alt="1. Download the app and close Dirt Town. 2. Install the mods you want. 3. Launch Dirt Town and host." width="100%">
+
+**[Download Project Gravel Mod Manager](https://github.com/razzerspark/project-gravel-mods/raw/main/Project%20Gravel%20Mod%20Manager.exe)** for Windows. After that it finds updates by itself and asks before it installs one.
+
+<sub>Version 3.5.12, SHA-256 <code>8b9b17260656df0fcea080d59659276620b3ef025cc01460991512ce80e73470</code></sub>
+
+> [!NOTE]
+> Windows may show a blue "Windows protected your PC" box, because the app is new and not signed. **More info**, then **Run anyway** gets you past that one. Want to look first? All the code is in the [source](source) folder.
+>
+> If your antivirus says it found a **threat** and removes the file, do not force it and do not switch your antivirus off. Tell us on [Discord](https://discord.gg/dirttownhub) which file it was, under "Affected items", so we can have it checked.
+
 ## The mods
+
+Seven small mods. Take one or take them all.
 
 <table>
 <tr>
@@ -28,7 +64,7 @@
 <tr>
 <td width="96" align="center"><img src="images/icon-host-tools.png" width="64" height="64" alt=""></td>
 <td width="190"><b>Host Tools</b></td>
-<td>See who is playing and what they drive. Put players in groups, stop somebody from spawning, set limits, protect vehicles, send messages, help rolled ones, set up zones, tell drivers which zone or vehicle they enter, or lock everything down with one key.</td>
+<td>Players, vehicles, groups, limits, zones, messages and lockdown.</td>
 </tr>
 <tr>
 <td width="96" align="center"><img src="images/icon-despawn.png" width="64" height="64" alt=""></td>
@@ -38,12 +74,12 @@
 <tr>
 <td width="96" align="center"><img src="images/icon-live-dash.png" width="64" height="64" alt=""></td>
 <td width="190"><b>Live Dash</b><br><i>early version</i></td>
-<td>Your vehicle on a second screen, in your browser. Speed, RPM, gear, engine load, payload, arm and blade angles, and the zone you are in. Guests can install it too.</td>
+<td>Your vehicle on a second screen, in your browser. Guests can install it too.</td>
 </tr>
 <tr>
 <td width="96" align="center"><img src="images/icon-site-paint.png" width="64" height="64" alt=""></td>
 <td width="190"><b>Site Paint</b><br><i>new, early version</i></td>
-<td>Paint arrows, signs, your own words or your own pictures on the ground, to show drivers where to go.</td>
+<td>Paint arrows, signs, your own words or your own pictures on the ground.</td>
 </tr>
 <tr>
 <td width="96" align="center"><img src="images/icon-log.png" width="64" height="64" alt=""></td>
@@ -52,149 +88,117 @@
 </tr>
 </table>
 
-Take one or take them all. You can switch each one on and off while you play.
-
-## Get started
-
-<img src="images/steps.png" alt="1. Download the app and close Dirt Town. 2. Install the mods you want. 3. Launch Dirt Town and host." width="100%">
-
-**[Download Project Gravel Mod Manager](https://github.com/razzerspark/project-gravel-mods/raw/main/Project%20Gravel%20Mod%20Manager.exe)** for Windows. From 3.5.1 on, the app finds updates by itself and asks before it installs one.
-
-<sub>Version 3.5.12, SHA-256 <code>8b9b17260656df0fcea080d59659276620b3ef025cc01460991512ce80e73470</code></sub>
-
-> [!NOTE]
-> Windows may show a blue "Windows protected your PC" box, because the app is new and not signed. **More info**, then **Run anyway** gets you past that one. Want to look first? All the code is in the [source](source) folder.
->
-> If your antivirus says it found a **threat** and removes the file, do not force it and do not switch your antivirus off. Tell us on [Discord](https://discord.gg/dirttownhub) which file it was, under "Affected items", so we can have it checked.
-
 ## See it
+
+<p align="center"><i>Every player in these pictures is made up.</i></p>
 
 ### Everything at a glance
 
-<img src="images/dashboard.png" alt="The Dashboard with made-up players" width="100%">
-
-### Your mods in one place
-
-<img src="images/mods.png" alt="The Mods page with the mods installed" width="100%">
+<img src="images/dashboard.png" alt="The Dashboard while hosting" width="100%">
 
 ### See your game while you host
 
-What is out, who drives it and what has rolled over. **HELP IT** stands a vehicle back up or puts it beside the station, and **LOCKDOWN** at the top, on every page, stops all guests from spawning.
+What is out, who drives it and what has rolled over. **HELP IT** stands a vehicle back up or puts it beside the station. **LOCKDOWN** is at the top of every page.
 
-<img src="images/your-game.png" alt="The Vehicles page with made-up players" width="100%">
-
-<p align="center"><i>With made-up players.</i></p>
+<img src="images/your-game.png" alt="The Vehicles page: number, owner, driver, status and what can be done" width="100%">
 
 ### Decide who may do what
 
-Stop somebody from spawning for ten minutes, a day, or any time you type. It follows their Steam account, so a new name does not help. You can keep a note about them that only you see.
+It follows their Steam account, so a new name does not help. You can keep a note about them that only you see.
 
-<img src="images/player.png" alt="The page of a made-up player: their group, and how long to stop them spawning" width="100%">
+<img src="images/player.png" alt="The page of one player: their group, and how long to stop them spawning" width="100%">
 
-### Make your own groups
+### Zones
 
-Moderators, a digger crew, whatever fits. Each group has its own rules, Q vehicle and vehicle list.
+Nothing may be spawned at the crusher, only light vehicles in the car park, and the cleanup leaves the parking row alone. A zone never stops anybody from driving.
 
-<img src="images/groups.png" alt="The Groups page with two made-up groups" width="100%">
-
-### Tell everybody something
-
-Your message shows on your guests' screens for about 13 seconds. They need no mods for it.
-
-<img src="images/messages.png" alt="The Messages page with ready lines and a welcome message" width="100%">
-
-### Pick what Q brings
-
-Search every vehicle in your game, your own mods included, and click one.
-
-<img src="images/q-vehicle.png" alt="The Default Q page with the excavator picked" width="100%">
-
-### Choose what can be spawned
-
-One click allows or blocks a vehicle. It counts within two seconds, even while you host.
-
-<img src="images/vehicles.png" alt="The Allowed vehicles page with four vehicles blocked" width="100%">
+<img src="images/zones.png" alt="The Zones page with three zones" width="100%">
 
 ### Paint the way
 
-Pick an arrow, a sign, your own words or your own picture in the app. Then get out on foot in the game and paint it on the ground. You need to be the host.
+Pick an arrow, a sign, your own words or your own picture. Then get out on foot in the game and paint it on the ground.
 
 <img src="images/site-paint.png" alt="The Site Paint page with arrows and signs to pick from" width="100%">
 
-### Live Dash, an early version
+### Live Dash on your second screen
 
-Opens on your PC only and reads only. While you drive it shows the name of your vehicle, speed, RPM, gear, engine load, pedal, parking brake, trip, grade, slope and lean, payload, the angles of tip, boom, blade and bucket, the site and your position, and the zone you are in with its rule. A message tells you when you get into a vehicle, come into a zone or leave it.
+It only reads, and only on your own PC. What a vehicle does not have stays blank, and the game has no fuel, temperature or oil pressure to show.
 
-It is not finished. What a vehicle does not have stays blank, and the game has no fuel, temperature or oil pressure to show. Guests see the site and their position, but not the host's zones.
+<img src="images/live-dash-browser.png" alt="The Live Dash page of the articulated hauler: speed, payload, gear, engine and slope" width="100%">
 
-<img src="images/live-dash-browser.png" alt="The Live Dash page of the articulated hauler with sample numbers: zone, speed, gear, RPM, engine load, pedal and trip" width="100%">
+<p align="center"><i>With sample numbers.</i></p>
 
 <details><summary><b>More pictures</b></summary>
 <br>
 
-**Credits:** everybody who made this possible.
+**Mods:** install, update and switch them.
 
-<img src="images/credits.png" alt="The Credits page" width="100%">
+<img src="images/mods.png" alt="Mods, a page of the app" width="100%">
 
-**Live Dash in the app:** switch it on, see what it reads and open it.
+**Pick what Q brings:** every vehicle in your game, your own mods included.
 
-<img src="images/live-dash.png" alt="The Live Dash page of the app" width="100%">
+<img src="images/q-vehicle.png" alt="Pick what Q brings, a page of the app" width="100%">
 
-**Workshop:** switch your Workshop mods on or off, one by one or all at once.
+**Q options:** getting in automatically, one vehicle for each player, the wait between presses.
 
-<img src="images/workshop.png" alt="The Workshop page with made-up mods" width="100%">
+<img src="images/q-options.png" alt="Q options, a page of the app" width="100%">
 
-**Q options:** getting in automatically, one vehicle for each player, the wait between presses and how close it appears.
+**Allowed vehicles:** one click allows or blocks a vehicle, even while you host.
 
-<img src="images/q-options.png" alt="The Q options page" width="100%">
+<img src="images/vehicles.png" alt="Allowed vehicles, a page of the app" width="100%">
 
-**History:** a report of every session you host.
+**Limits and rules:** for each player, each kind or the whole site.
 
-<img src="images/history.png" alt="The History page with a made-up session" width="100%">
+<img src="images/limits.png" alt="Limits and rules, a page of the app" width="100%">
 
-**Cleanup:** send back what nobody uses. Off until you switch it on, and you get a minute to call it off.
+**Groups:** moderators, a digger crew, whatever fits.
 
-<img src="images/cleanup.png" alt="The Cleanup page with made-up vehicles" width="100%">
-
-**Zones:** nothing at the crusher, only light vehicles in the car park, or a parking row that the cleanup leaves alone.
-
-<img src="images/zones.png" alt="The Zones page with three made-up zones" width="100%">
-
-**Protection:** guests cannot send these back, one kind or a whole type.
-
-<img src="images/protected.png" alt="The protected vehicles under Limits and Rules" width="100%">
-
-**Notifications:** choose what tells you, or go quiet for an hour.
-
-<img src="images/notifications.png" alt="The Notifications page" width="100%">
-
-**Your card in the game:** drag it where you want it. Only you see it.
-
-<img src="images/card.png" alt="The page to place the card, with a small picture of the screen" width="100%">
-
-**Presets:** one set of rules for public sessions, another for friends. Compare them, or let a site load its own.
-
-<img src="images/presets.png" alt="The Presets page" width="100%">
-
-**Backups:** make one, check it, put it back.
-
-<img src="images/backups.png" alt="The Backups page" width="100%">
+<img src="images/groups.png" alt="Groups, a page of the app" width="100%">
 
 **Players:** everybody who joined a game you hosted.
 
-<img src="images/players.png" alt="The Players page with made-up players" width="100%">
+<img src="images/players.png" alt="Players, a page of the app" width="100%">
 
-**Versions:** go back to an earlier version, or only to its mods.
+**Messages:** on your guests' screens for about 13 seconds.
 
-<img src="images/versions.png" alt="The Versions page with 3.5.1 and 3.5 to go back to" width="100%">
+<img src="images/messages.png" alt="Messages, a page of the app" width="100%">
 
-**Limits and rules:** the most vehicles for each player, each kind or the whole site.
+**Cleanup:** send back what nobody uses. Off until you switch it on.
 
-<img src="images/limits.png" alt="The Limits and Rules page" width="100%">
+<img src="images/cleanup.png" alt="Cleanup, a page of the app" width="100%">
+
+**Presets:** one set of rules for public sessions, another for friends.
+
+<img src="images/presets.png" alt="Presets, a page of the app" width="100%">
+
+**History:** a report of every session you host.
+
+<img src="images/history.png" alt="History, a page of the app" width="100%">
 
 **Spawn log:** what happens in your game, as it happens.
 
-<img src="images/live-list.png" alt="The Spawn log with made-up players" width="100%">
+<img src="images/live-list.png" alt="Spawn log, a page of the app" width="100%">
+
+**Notifications:** choose what tells you, or go quiet for an hour.
+
+<img src="images/notifications.png" alt="Notifications, a page of the app" width="100%">
+
+**Your card in the game:** drag it where you want it. Only you see it.
+
+<img src="images/card.png" alt="Your card in the game, a page of the app" width="100%">
+
+**Live Dash in the app:** switch it on, see what it reads and open it.
+
+<img src="images/live-dash.png" alt="Live Dash in the app, a page of the app" width="100%">
+
+**Versions:** go back to an earlier version, or only to its mods.
+
+<img src="images/versions.png" alt="Versions, a page of the app" width="100%">
+
+**Credits:** everybody who made this possible.
+
+<img src="images/credits.png" alt="Credits, a page of the app" width="100%">
+
 
 </details>
 
@@ -226,14 +230,17 @@ It is not finished. What a vehicle does not have stays blank, and the game has n
 
 **Please tell us:** if you join somebody's game, do you see the paint, and the messages when you enter a zone or vehicle? We have not been able to confirm that for guests yet. Tell us on [Discord](https://discord.gg/dirttownhub) or in a report.
 
-## New in 3.5.5
+<details><summary><b>Older versions</b></summary>
+<br>
+
+### New in 3.5.5
 
 - **Try new things first:** open Settings, then Versions, and switch on "Get test versions". Your app then gets them by itself, and you can switch back at any time.
 - **Updating while Dirt Town runs** no longer skips the mods in silence. The app tells you, and asks again when the game is closed.
 
 Test versions have not been tried much. Your saves are backed up before mods are updated, unless you switched that off.
 
-## New in 3.5.4
+### New in 3.5.4
 
 Only **Live Dash** again:
 
@@ -243,7 +250,7 @@ Only **Live Dash** again:
 
 **Update the app, then Live Dash on the Mods page, and restart Dirt Town.** Without the last two steps the dashboard keeps its old readings.
 
-## New in 3.5.3
+### New in 3.5.3
 
 A small update, only for **Live Dash**:
 
@@ -255,8 +262,7 @@ A small update, only for **Live Dash**:
 
 All other mods are the same as in 3.5.2. **Update the app, then Live Dash on the Mods page**, and restart the game.
 
-<details><summary><b>What 3.5.2 brought</b></summary>
-<br>
+### What 3.5.2 brought
 
 - **A new menu:** seven entries instead of twelve, with the pages of each one listed below. Lockdown is at the top of every page while you host
 - **Go back to an earlier version** from inside the app, or only to its mods
@@ -279,27 +285,34 @@ The game mods are the same as in 3.5.1.
 
 </details>
 
-**Have the app already?** Close Dirt Town, click **CHECK FOR UPDATES** and restart the app.
+**Have the app already?** Close Dirt Town and click **CHECK FOR UPDATES**.
 
-> [!NOTE]
-> This version is out for testing. The new readings were tried in a test setup, not yet in a full game with guests. If something gives you trouble, open **Settings**, then **Versions**, and go back to an earlier version.
+**Want new things first?** Open Settings, then Versions, and switch on **Get test versions**. They are less tested, and you can switch back at any time.
 
 ## Report a bug
 
-Found a bug, or want something fixed or added? **[Open a report on GitHub](https://github.com/razzerspark/project-gravel-mods/issues/new)**, or click **REPORT ON GITHUB** on the Help page of the app, which fills in your versions. Say what you did, what happened and what you expected.
+In the app, open **Help** and click **MAKE A REPORT**. It gathers what we need, takes out names, accounts and folders, and shows you all of it before you send it. You can also write on [GitHub](https://github.com/razzerspark/project-gravel-mods/issues/new) or [Discord](https://discord.gg/dirttownhub).
 
 > [!IMPORTANT]
 > Reports on GitHub are public. Leave out the names of players, and do not post your log file there.
 
-If we ask for the log, send `mods\modloader.log` from your Dirt Town folder in a private message on [Discord](https://discord.gg/dirttownhub). Copy it before you start the game again, because each start clears it. You can switch a mod off or remove it in the app if it gives you trouble.
+If something gives you trouble, switch that mod off, or go back to an earlier version under **Settings**, **Versions**.
 
 ## Coming next
 
-- Small fixes for the card in the game
+- An easier app: fewer pages, and everything where you would look for it
+- Zones on a map of your site, placed with the mouse
 - Site Paint made better with what you tell us
-- Whatever you ask for in a report
 
-Plans can change.
+Plans can change. Tell us what you want on [Discord](https://discord.gg/dirttownhub).
+
+## Help build it
+
+You do not have to write code: testing, ideas, translations and pictures count as much. **Whoever helps is thanked by name.**
+
+- [How to send a change](https://github.com/razzerspark/project-gravel-mods/blob/dev/CONTRIBUTING.md)
+- [How it fits together](https://github.com/razzerspark/project-gravel-mods/blob/dev/docs/HOW-IT-WORKS.md)
+- [Build it yourself](https://github.com/razzerspark/project-gravel-mods/blob/dev/docs/BUILD.md), with a double-click
 
 ## Questions
 
@@ -313,12 +326,14 @@ Plans can change.
 <details><summary><b>Dirt Town updated and the mods stopped. What now?</b></summary><br>They switch off when the game changes, until I have updated them. Click CHECK FOR UPDATES later.</details>
 <details><summary><b>How do I remove it?</b></summary><br>Click Remove on each mod, then delete the app. To take the mod loader out too, delete <code>version.dll</code> in your Dirt Town folder. Leave it if other mods use it.</details>
 
-## Community spotlight
+## Thank you
+
+**Cory Warden**, **unknown743**, **Stephanie "Bandersaur"**, **O.L**, **TYtheTITAN** and everybody who tried something, broke it and told us. [Who did what](https://github.com/razzerspark/project-gravel-mods/blob/dev/CONTRIBUTORS.md)
 
 **[Dirt Town More Players](https://github.com/blakeorlwnad/DirtTownMorePlayers)** by PSYCHO lets the host allow up to 8 players. It is his own separate mod, so get it from his page and ask him about it.
 
 ---
 
-<p align="center">Made by <b>razzerspark</b></p>
+<p align="center">Made by <b>razzerspark</b>, with help from Claude and ChatGPT</p>
 
 <sub>The mods run on the Dirt Town Community Loader by Fabinext, based on veilednet's Dirt Town Mod Loader. The fonts are changed versions of Montserrat and Inter, and the icons are from Lucide. Host Tools draws its card with Dear ImGui. Their licences are in [licenses](licenses). This is a fan project, not made or endorsed by the developers of Dirt Town.</sub>
