@@ -78,7 +78,7 @@ partial class Window {
         return result;
     }
     void StartFind() {
-        if (ClientSize.Width<=0 || ClientSize.Height<=0 || ask!=null || catching!="" || intro!=null || finding || holding || pulling!="") return;
+        if (ClientSize.Width<=0 || ClientSize.Height<=0 || ask!=null || catching!="" || intro!=null || finding || holding || gmDrag!=null || pinDrag>=0 || pulling!="") return;
         findAll=SearchPages();
         foreach (string s in new[]{"Language","Dirt Town folder","Backup folder","Mods folder","FIND MY GAME","KEY BINDS","Q Vehicle on/off","Whitelist on/off","Show blocked attempts","Reload settings","Force despawn","Lockdown","Next stamp","Paint the stamp","Look for updates by itself","Back up saves before updating","Let the host spawn anything","Simple mode: show only the basics","High contrast","Start animation"})
             findAll.Add(new GravelHit("settings",s,"Settings"));
