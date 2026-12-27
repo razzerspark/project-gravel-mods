@@ -1,0 +1,25 @@
+# Builds everything on a real Windows PC, for every change to dev and every pull request. It publishes nothing.
+name: Does it build?
+on:
+  push:
+    branches: [dev]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the app and the mods, the way a contributor does
+        shell: cmd
+        run: call source\build.bat mods
+      - name: Start the app and see that it stays open
+        shell: pwsh
+        run: |
+          $app = Start-Process "source/out/Project Gravel DEV.exe" -PassThru
+          Start-Sleep -Seconds 15
+          if ($app.HasExited) { Write-Host "The app closed by itself, code $($app.ExitCode)"; exit 1 }
+          Write-Host "The app is open. Window: '$((Get-Process -Id $app.Id).MainWindowTitle)'"
+          Stop-Process -Id $app.Id

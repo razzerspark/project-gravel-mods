@@ -177,8 +177,9 @@ namespace ProjectGravel
                 problem = "";
                 return preset;
             }
-            catch (Exception ex) when (PresetJson.IsInputError(ex))
+            catch (Exception ex)
             {
+                if (!PresetJson.IsInputError(ex)) throw;
                 problem = PresetJson.Problem(ex);
                 return null;
             }
@@ -222,8 +223,9 @@ namespace ProjectGravel
                 problem = "";
                 return handover;
             }
-            catch (Exception ex) when (PresetJson.IsInputError(ex))
+            catch (Exception ex)
             {
+                if (!PresetJson.IsInputError(ex)) throw;
                 problem = PresetJson.Problem(ex);
                 return null;
             }
