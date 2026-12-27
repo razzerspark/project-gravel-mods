@@ -39,7 +39,7 @@
 
 **[Download Project Gravel Mod Manager](https://github.com/razzerspark/project-gravel-mods/raw/main/Project%20Gravel%20Mod%20Manager.exe)** for Windows. After that it finds updates by itself and asks before it installs one.
 
-<sub>Version 3.5.12, SHA-256 <code>8b9b17260656df0fcea080d59659276620b3ef025cc01460991512ce80e73470</code></sub>
+<sub>Version 3.5.13, SHA-256 <code>1a7d8762750391e61a24db11b7198a72d25eb6f6103ff9f149120f899cc144c0</code></sub>
 
 > [!NOTE]
 > Windows may show a blue "Windows protected your PC" box, because the app is new and not signed. **More info**, then **Run anyway** gets you past that one. Want to look first? All the code is in the [source](source) folder.
