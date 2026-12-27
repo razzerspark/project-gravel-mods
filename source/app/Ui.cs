@@ -100,6 +100,7 @@ partial class Window : Form {
             m += "|" + (game == null ? "" : game.State + game.Paused);
             if (Fleet.Pending.Count > 0) m += "|cleanup" + DateTime.Now.Second;
             if (game != null || !running) Fleet.Push(game); Helping(); Journal.Look(game, running); Watch(); if (page == "notes") m += "|" + Quiet.On + Quiet.Minutes; if (page == "card") m += "|" + Core.Locked; if (page == "history" || page == "backups" || page == "discordset") m += "|" + Journal.Changes + Hook.Problem; if (page == "cleanup" || page == "zones" || page == "say" || page == "game" || page == "people" || page == "person") m += "|" + DateTime.Now.Second / 2;
+            if (GridActive) GridRefresh(false); else if (gmDirty && DateTime.UtcNow >= gmSaveAt) GridSave();
             if (page == "paint") m += "|" + DateTime.UtcNow.Second; if (page == "live") { tries = allTime ? Core.AllTime() : Core.ThisGame(); m += "|" + allTime + tries.Count; }
             if (page == "home") { HomeRead(now); m += "|" + homeKey + homeNo + progress + (game == null ? 0 : DateTime.Now.Second / 2 + 1); }
             DashAgain(); if (page == "dash" || page == "home") m += "|" + DashMark();
@@ -192,7 +193,7 @@ partial class Window : Form {
         g.ResetTransform(); using (var p = new Pen(Edge)) g.DrawRectangle(p, 0, 0, ClientSize.Width - 1, ClientSize.Height - 1);
     }
     string qFor = "", listFor = ""; readonly HashSet<string> never = new HashSet<string>(StringComparer.OrdinalIgnoreCase); string fromPage = "groups";
-    void OpenPage(string p) { page = p; focus = ""; carSession = carNo = ""; shownFor = ""; chosen.Clear(); part = "ALL"; if (p != "options") qFor = ""; listFor = ""; if (p == "workshop") ReadMods(); find = ""; box.Text = ""; scroll[p] = 0; catching = keyNote = ""; draft = p == "settings" ? new Dictionary<string, string>(Core.Set) : null; if (p == "settings") draft["game"] = Core.Game; if (p == "rules") limits = Core.Limits(); if (p == "vehicles" || p == "rules") try { white = Core.Whitelist(); } catch { } if (p == "pick") { choice = Core.ForQ(); from = "ALL"; } if (p == "pick" || p == "vehicles" || p == "rules") Scan(); Look(true); }
+    void OpenPage(string p) { GridClose(); page = p; focus = ""; carSession = carNo = ""; shownFor = ""; chosen.Clear(); part = "ALL"; if (p != "options") qFor = ""; listFor = ""; if (p == "workshop") ReadMods(); find = ""; box.Text = ""; scroll[p] = 0; catching = keyNote = ""; draft = p == "settings" ? new Dictionary<string, string>(Core.Set) : null; if (p == "settings") draft["game"] = Core.Game; if (p == "rules") limits = Core.Limits(); if (p == "vehicles" || p == "rules") try { white = Core.Whitelist(); } catch { } if (p == "pick") { choice = Core.ForQ(); from = "ALL"; } if (p == "pick" || p == "vehicles" || p == "rules") Scan(); Look(true); }
     void Foot() { using (var b = new SolidBrush(Dark)) g.FillRectangle(b, 0, H - 40, W, 40); Rule(0, H - 40, W, H - 40, Edge); T("Made by razzerspark", text, 16, Grey, W / 2, H - 19, 1); { string v = "v" + Core.Version + (Core.Beta ? " BETA" : ""); float w = Wide(v, bold, 15); T(v, bold, 15, Hot("version") ? White : Core.Beta ? Yellow : Grey, 1553, H - 19, 2); Rule(1553 - w, H - 9, 1553, H - 9, Hot("version") ? White : Edge, 1); Spot_("version", 1553 - w - 10, H - 38, w + 20, 36, () => Go("versions")); } }
     void Out(string id, string t, float y, string to) { var c = Hot(id) ? Yellow : White; Icon_("nav_" + id, 44, y, 24, c); T(t, text, 18, c, 72, y); Icon_("out", 203, y - 1, 17, Hot(id) ? Yellow : Grey); Spot_(id, 15, y - 23, 209, 46, () => Safe(() => Core.Open(to))); }
 
@@ -607,6 +608,7 @@ partial class Window : Form {
     protected override bool ProcessCmdKey(ref Message m, Keys k) {
         var c = k & Keys.KeyCode; if (RoadKeys(k) || ByKeys(k)) return true;
         if (ask != null) { if (c == Keys.Escape) { ask = null; Invalidate(); } else if (c == Keys.Enter) { var q = ask; ask = null; Invalidate(); Answer(q); } else if (ask.Take != null) return base.ProcessCmdKey(ref m, k); return true; }
+        if (GridKey(k)) return true;
         if (c == Keys.Escape && page == "game" && fleet && (chosen.Count > 0 || find != "")) { if (chosen.Count > 0) chosen.Clear(); else box.Text = ""; Look(true); return true; }
         if (c == Keys.Escape && catching == "") {
             if (find != "") box.Text = "";
@@ -691,10 +693,10 @@ partial class Window : Form {
     PointF OnPage(Point p) { var q = Sheet(p); return new PointF(q.X, q.Y + Up); }
     PointF Sheet(Point p) { return new PointF((p.X - ox) / scale, (p.Y - oy) / scale); }
     Spot At(Point p) { var q = Sheet(p); for (int i = spots.Count - 1; i >= 0; i--) if (spots[i].At.Contains(q)) return spots[i]; return null; }
-    protected override void OnMouseMove(MouseEventArgs e) { if (holding) { if ((e.Button & MouseButtons.Left) != 0) { Carry(OnPage(e.Location)); return; } Drop_(); } if (pulling != "") { if ((e.Button & MouseButtons.Left) != 0) { Pull(Sheet(e.Location).Y); return; } pulling = ""; } var s = At(e.Location); string n = s == null || s.Drag ? "" : s.Id; if (n != hot) { hot = n; Cursor = n == "" ? Cursors.Default : Cursors.Hand; Invalidate(); } }
-    protected override void OnMouseLeave(EventArgs e) { if (hot != "") { hot = ""; Invalidate(); } }
+    protected override void OnMouseMove(MouseEventArgs e) { if (GridMouse(e)) return; if (holding) { if ((e.Button & MouseButtons.Left) != 0) { Carry(OnPage(e.Location)); return; } Drop_(); } if (pulling != "") { if ((e.Button & MouseButtons.Left) != 0) { Pull(Sheet(e.Location).Y); return; } pulling = ""; } var s = At(e.Location); string n = s == null || s.Drag ? "" : s.Id; if (n != hot) { hot = n; Cursor = n == "" ? Cursors.Default : Cursors.Hand; Invalidate(); } }
+    protected override void OnMouseLeave(EventArgs e) { if (GridActive) { gmPoint = new PointF(-1,-1); Invalidate(); } if (hot != "") { hot = ""; Invalidate(); } }
     protected override void OnMouseDown(MouseEventArgs e) {
-        if (e.Button != MouseButtons.Left) return; if (ask == null && Take(OnPage(e.Location))) return; var s = At(e.Location); down = s == null ? "" : s.Id;
+        if (e.Button != MouseButtons.Left) return; if (GridDown(OnPage(e.Location))) return; if (ask == null && Take(OnPage(e.Location))) return; var s = At(e.Location); down = s == null ? "" : s.Id;
         // Removing a row puts the next Remove button under the same pointer.
         if (e.Clicks > 1 && (down.StartsWith("say del ") || down.StartsWith("del z"))) { down = ""; return; }
         if (focus != "") { focus = ""; Invalidate(); } if (s == null || s.Id != "search" && s.Id != "clear") if (box.Visible && box.Focused) { ActiveControl = null; Focus(); }
@@ -702,14 +704,15 @@ partial class Window : Form {
         if (s != null && s.Drag) { try { ReleaseCapture(); SendMessage(Handle, 0xA1, (IntPtr)2, IntPtr.Zero); } catch { } }
     }
     protected override void OnMouseUp(MouseEventArgs e) {
-        if (e.Button != MouseButtons.Left) return; if (holding) { Drop_(); return; } if (pulling != "") { pulling = ""; Invalidate(); OnMouseMove(e); return; } var s = At(e.Location); if (s == null || s.Drag || s.Id != down || s.Do == null) return;
+        if (e.Button != MouseButtons.Left) return; if (GridUp(OnPage(e.Location))) return; if (holding) { Drop_(); return; } if (pulling != "") { pulling = ""; Invalidate(); OnMouseMove(e); return; } var s = At(e.Location); if (s == null || s.Drag || s.Id != down || s.Do == null) return;
         if (ask != null) ask = null; else if (catching != "" && s.Id != "key " + catching) catching = keyNote = ""; Invalidate(); s.Do(); if (!IsDisposed) OnMouseMove(e);
     }
     protected override void OnMouseWheel(MouseEventArgs e) {
+        if (GridWheel(e)) return;
         var q = Sheet(e.Location); string id = page == "live" ? q.X < 683 ? "who" : "latest" : page == "person" ? "persongroups" : page == "groups" ? "grouplist" : page; float most; if (ask != null || !longest.TryGetValue(id, out most)) return;
         scroll[id] = Math.Max(0, Math.Min(most, Off(id) - e.Delta / 120f * 80)); Invalidate();
     }
-    protected override void OnFormClosing(FormClosingEventArgs e) { if (busy && e.CloseReason == CloseReason.UserClosing && status.StartsWith("Installing")) { e.Cancel = true; return; } KeepPlace(); People.Flush(); Journal.Close(); Hook.Close(); Dash.Stop(); if (Dash.Wanted) Dash.Tell(false); if (tray != null) tray.Dispose(); base.OnFormClosing(e); }
+    protected override void OnFormClosing(FormClosingEventArgs e) { if (busy && e.CloseReason == CloseReason.UserClosing && status.StartsWith("Installing")) { e.Cancel = true; return; } GridSave(); EndPreview(); ClearPhoto(); KeepPlace(); People.Flush(); Journal.Close(); Hook.Close(); Dash.Stop(); if (Dash.Wanted) Dash.Tell(false); if (tray != null) tray.Dispose(); base.OnFormClosing(e); }
     protected override void WndProc(ref Message m) {
         if (m.Msg == 0x84 && WindowState == FormWindowState.Normal) {      // the edges: resize
             base.WndProc(ref m); long v = m.LParam.ToInt64(); var p = PointToClient(new Point((short)(v & 0xFFFF), (short)(v >> 16 & 0xFFFF))); int b = 4; bool l = p.X < b, r = p.X >= ClientSize.Width - b, t = p.Y < b, d = p.Y >= ClientSize.Height - b;

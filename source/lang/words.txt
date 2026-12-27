@@ -687,3 +687,100 @@ SEE WHO IS IN YOUR GAME|SIEH, WER IN DEINEM SPIEL IST|VOIS QUI EST DANS TA PARTI
 Nothing here yet. Host a game with this app open: this shows who is in it, and afterwards how it went.|Noch nichts. Hoste ein Spiel mit offener App: Hier steht dann, wer dabei ist, und danach, wie es lief.|Rien encore. Héberge une partie avec l'appli ouverte : tu verras qui est là, puis comment cela s'est passé.
 You are in somebody else's game. The rules count in a game you host.|Du bist im Spiel von jemand anderem. Die Regeln gelten, wenn du hostest.|Tu es dans la partie de quelqu'un d'autre. Les règles valent quand tu héberges.
 1 out|1 draußen|1 sorti
+ADD|HINZUFÜGEN|AJOUTER
+CLOSE|SCHLIESSEN|FERMER
+Click the spot, then name your zone. Esc cancels.|Klick auf die Stelle und benenne die Zone. Esc bricht ab.|Clique sur le point puis nomme ta zone. Échap pour annuler.
+DONE|FERTIG|TERMINÉ
+Drag the grid to look around.|Zieh das Raster, um dich umzusehen.|Fais glisser la grille pour te déplacer.
+Drag to move. Drag the edge to resize. Arrows move 1 m, Shift moves 10 m.|Zum Verschieben ziehen, für die Größe am Rand ziehen. Pfeile 1 m, mit Umschalt 10 m.|Glisse la zone ou son bord pour changer sa taille. Flèches 1 m, avec Maj 10 m.
+EDIT ZONE|ZONE ÄNDERN|MODIFIER LA ZONE
+FIT|ALLES ZEIGEN|CADRER
+Follow Me|Mir folgen|Me suivre
+Give it a name, so that players know where they are.|Gib der Zone einen Namen, damit sich alle zurechtfinden.|Donne un nom à la zone pour que les joueurs se repèrent.
+HIDE|AUSBLENDEN|MASQUER
+Host a game or close Dirt Town to edit.|Hoste ein Spiel oder schließe Dirt Town zum Bearbeiten.|Héberge une partie ou ferme Dirt Town pour modifier la carte.
+LIST|LISTE|LISTE
+Live|Live|En direct
+Load a site once to start.|Lade zuerst einen Ort.|Charge un lieu pour commencer.
+Lock Zones|Zonen sperren|Verrouiller les zones
+MAP|KARTE|CARTE
+MAP OPTIONS|KARTENOPTIONEN|OPTIONS DE CARTE
+Map preferences could not be saved.|Kartenoptionen konnten nicht gespeichert werden.|Impossible d’enregistrer les options de carte.
+Map settings were damaged. Your zones are safe.|Kartendaten beschädigt. Deine Zonen sind sicher.|Données de carte endommagées. Tes zones sont intactes.
+NEW ZONE|NEUE ZONE|NOUVELLE ZONE
+NEXT SITE|NÄCHSTER ORT|LIEU SUIVANT
+Name this place|Benenne diesen Platz|Nomme cet endroit
+Names|Namen|Noms
+No site yet|Noch kein Ort|Aucun lieu
+Offline|Offline|Hors ligne
+Paused|Pausiert|En pause
+Picture brightness|Bildhelligkeit|Luminosité
+REMOVE ZONE|ZONE LÖSCHEN|SUPPRIMER LA ZONE
+Radius|Radius|Rayon
+Rename this zone|Zone umbenennen|Renommer cette zone
+Select a zone to edit it.|Wähle eine Zone zum Bearbeiten.|Choisis une zone à modifier.
+Select a zone to edit it. Drag the ground to pan. Scroll to zoom.|Zone zum Bearbeiten wählen. Boden ziehen zum Verschieben. Mausrad zum Zoomen.|Choisis une zone. Glisse le sol pour te déplacer. Utilise la molette pour zoomer.
+Show coordinates|Koordinaten zeigen|Afficher les coordonnées
+Sites with the same name share zones.|Gleichnamige Orte teilen sich die Zonen.|Les lieux de même nom partagent leurs zones.
+The site changed. Please try again.|Der Ort hat gewechselt. Versuch es erneut.|Le lieu a changé. Réessaie.
+There are 60 zones on this site already.|An diesem Ort gibt es schon 60 Zonen.|Il y a déjà 60 zones ici.
+UNDO|RÜCKGÄNGIG|ANNULER
+Unknown site|Unbekannter Ort|Lieu inconnu
+Unlock zones in Map Options to edit.|Entsperre die Zonen in den Kartenoptionen.|Déverrouille les zones dans les options de carte.
+Use New Zone to choose a spot.|Wähle mit Neue Zone eine Stelle.|Choisis un point avec Nouvelle zone.
+View only|Nur ansehen|Lecture seule
+Whoever comes into it reads this name in the game, exactly as you type it.|Wer die Zone betritt, sieht den Namen genau so, wie du ihn eingibst.|En entrant dans la zone, chacun voit le nom tel que tu le saisis.
+YOUR SITE MAP|DEINE KARTE|TA CARTE
+Update Host Tools to use Light Only.|Aktualisiere Host Tools für leichte Fahrzeuge.|Mets Host Tools à jour pour limiter aux véhicules légers.
+Hold on|Moment|Un instant
+ADJUST PINS|PUNKTE ÄNDERN|AJUSTER LES POINTS
+Check pin # (# m)|Prüfe Punkt # (# m)|Vérifie le point # (# m)
+Check the marked pin. Angled pictures will not line up.|Prüfe den markierten Punkt. Schräge Aufnahmen passen nicht.|Vérifie le point indiqué. Une vue oblique ne convient pas.
+Click that spot on the picture.|Klick diese Stelle im Bild an.|Clique à cet endroit sur l’image.
+Drag the red pin or remove it and retry.|Verschiebe den roten Punkt oder setze ihn neu.|Déplace le point rouge ou replace-le.
+Drive to a landmark, then press I am here.|Fahr zu einem markanten Ort und drück „Hier bin ich“.|Va à un repère puis clique sur « Je suis ici ».
+Fits within # m|Passt bis auf # m|Précision de # m
+Fix the pins in Map Options before placing zones.|Korrigiere zuerst die Punkte in den Kartenoptionen.|Corrige les points dans les options avant de placer des zones.
+I AM HERE|HIER BIN ICH|JE SUIS ICI
+Is your dot where you are?|Ist dein Punkt am richtigen Ort?|Ton point est-il au bon endroit ?
+LINE UP YOUR PICTURE|BILD AUSRICHTEN|ALIGNER TON IMAGE
+Loading picture|Bild wird geladen|Chargement de l’image
+Move one pin away from the line.|Zieh einen Punkt aus der Linie.|Écarte un point de la ligne.
+One of the spots has no place.|Ein Punkt hat keine Position.|Un point n’a pas de position.
+Picture missing or damaged. Your zones are safe.|Bild fehlt oder ist beschädigt. Deine Zonen sind sicher.|Image absente ou abîmée. Tes zones sont intactes.
+Rough fit within # m|Abweichung bis # m|Écart jusqu’à # m
+Rough fit. Zones may be misplaced. Adjust the pins for a closer fit.|Ungenaue Karte. Die Zonen können versetzt sein. Passe die Punkte an.|Alignement imprécis. Tes zones risquent d’être décalées. Ajuste les points.
+Spread the pins out|Punkte weiter verteilen|Écarte les points
+The spots are too close together or in one line. Pick one further to the side.|Die Punkte sind zu nah beieinander oder auf einer Linie. Wähle einen weiter seitlich.|Les points sont trop proches ou alignés. Décale un point sur le côté.
+Three spots are needed.|Drei Punkte nötig.|Il faut trois points.
+USE PICTURE|BILD VERWENDEN|UTILISER L’IMAGE
+USE ROUGH FIT|TROTZDEM VERWENDEN|ACCEPTER L’ÉCART
+USE THIS ZONE|DIESE ZONE NUTZEN|UTILISER CETTE ZONE
+USE YOUR OWN PICTURE|EIGENES BILD WÄHLEN|CHOISIR TON IMAGE
+Use 3 to 8 landmarks, far apart and not in a line. Drag a pin to correct it.|Wähle 3 bis 8 weit verteilte Punkte abseits einer Linie. Ziehe zum Korrigieren.|Choisis 3 à 8 points éloignés et non alignés. Déplace un point pour le corriger.
+Use a PNG or JPG up to 4096 × 4096 and 25 MB.|Nutze PNG oder JPG bis 4096 × 4096 und 25 MB.|Choisis un PNG ou JPG de 4096 × 4096 et 25 Mo maximum.
+Use a picture taken straight from above.|Nimm ein Bild senkrecht von oben.|Utilise une vue prise à la verticale.
+Wait for your site and position, then try again.|Warte auf Ort und Position und versuche es erneut.|Attends que le lieu et ta position soient connus puis réessaie.
+Zone placement paused|Zonen gesperrt|Placement en pause
+# of # pins|# von # Punkten|# points sur #
+ADD TO MINE|HINZUFÜGEN|AJOUTER AUX MIENNES
+Adding would exceed 60 zones.|Das wären mehr als 60 Zonen.|Cela dépasserait 60 zones.
+Could not save the map. Check the names, picture and folder.|Karte nicht gespeichert. Prüfe Namen, Bild und Ordner.|Carte non enregistrée. Vérifie les noms, l’image et le dossier.
+Include the zones and their names? Check the picture and names for private details first.|Zonen mit Namen teilen? Prüfe zuerst Bild und Namen auf private Angaben.|Inclure les zones et leurs noms ? Vérifie d’abord que l’image et les noms ne révèlent rien de privé.
+Map saved|Karte gespeichert|Carte enregistrée
+OPEN A MAP FILE|KARTENDATEI ÖFFNEN|OUVRIR UNE CARTE
+Open the matching site first.|Öffne zuerst den passenden Ort.|Ouvre d’abord le lieu correspondant.
+PICTURE ONLY|NUR BILD|IMAGE SEULE
+REPLACE MINE|MEINE ERSETZEN|REMPLACER LES MIENNES
+SHARE MAP|KARTE TEILEN|PARTAGER
+SITE IN FILE|ORT IN DER DATEI|LIEU DU FICHIER
+Saving map|Karte wird gespeichert|Enregistrement de la carte
+Share this map?|Diese Karte teilen?|Partager cette carte ?
+This map file is damaged or unsupported. Nothing was changed.|Karte beschädigt oder unbekannt. Nichts geändert.|Carte endommagée ou non prise en charge. Aucun changement.
+This replaces the site picture.|Das ersetzt das Bild des Orts.|L’image du lieu sera remplacée.
+Undo restores the previous map.|Rückgängig holt die alte Karte zurück.|Annuler rétablit la carte précédente.
+WITH ZONES|MIT ZONEN|AVEC ZONES
+# zones in this file|# Zonen in der Datei|# zones dans le fichier
+# zones on this site|# Zonen an diesem Ort|# zones sur ce lieu
+Keep my picture straight|Bild gerade halten|Garder mon image droite
+Use a smaller PNG or JPG (25 MB, 50 MP, 16384 pixels per side max).|Nimm ein kleineres PNG oder JPG (max. 25 MB, 50 MP, 16384 Pixel pro Seite).|Choisis un PNG ou JPG plus petit (25 Mo, 50 Mpx, 16384 pixels par côté max).

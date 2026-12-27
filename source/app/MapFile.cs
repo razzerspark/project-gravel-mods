@@ -1,0 +1,243 @@
+// Project Gravel v1 map interchange. Never extract a path from an archive.
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Text;
+using System.Windows.Forms;
+
+class GravelPackage : IDisposable {
+    public string Site;
+    public GravelPhoto Photo;
+    public List<Place> Zones;
+    public Bitmap Picture;
+    public MapFit Fit;
+    public bool Include;
+    public const int JsonLimit=128*1024, FileLimit=26*1024*1024;
+    public void Dispose() { if (Picture!=null) { Picture.Dispose(); Picture=null; } }
+    static void Need(bool good) { if (!good) throw new InvalidDataException(); }
+    static string Label(object raw) {
+        var s=raw as string; string clean=Places.Tidy(s);
+        Need(clean!="" && !clean.Contains("{") && !clean.Contains("}") && clean==s && !clean.Contains("/") && !clean.Contains("\\") && !clean.Contains("://")
+            && !System.Text.RegularExpressions.Regex.IsMatch(clean,@"\d{17}"));
+        return clean;
+    }
+    static int Whole(object o,int min,int max) {
+        Need(o is int && (int)o>=min && (int)o<=max); return (int)o;
+    }
+    static double Pixel(object o) {
+        Need(o is int || o is decimal || o is double);
+        double d=Convert.ToDouble(o); Need(d>=0 && d<4096); return d;
+    }
+    static object[] Row(object o,int length) {
+        var a=o as object[]; Need(a!=null && a.Length==length); return a;
+    }
+    static byte[] ReadEntry(ZipArchiveEntry entry,int limit) {
+        Need(entry.Length>0 && entry.Length<=limit && entry.CompressedLength<=FileLimit);
+        using (var stream=entry.Open()) {
+            var bytes=new byte[(int)entry.Length]; int offset=0;
+            while (offset<bytes.Length) {
+                int n=stream.Read(bytes,offset,bytes.Length-offset); Need(n>0); offset+=n;
+            }
+            Need(stream.ReadByte()==-1); return bytes;
+        }
+    }
+    public static GravelPackage Read(Stream input) {
+        Need(input.CanSeek && input.Length<=FileLimit && input.Length>22);
+        // Ordinary two-entry archives only. Reject ZIP64, spanned files and comments.
+        input.Position=input.Length-22;
+        using (var reader=new BinaryReader(input,Encoding.UTF8,true)) {
+            Need(reader.ReadUInt32()==0x06054b50 && reader.ReadUInt32()==0 && reader.ReadUInt16()==2 && reader.ReadUInt16()==2);
+            long size=reader.ReadUInt32(),at=reader.ReadUInt32();
+            Need(size<=512 && at+size==input.Length-22 && reader.ReadUInt16()==0);
+        }
+        input.Position=0;
+        byte[] meta,bytes;
+        using (var archive=new ZipArchive(input,ZipArchiveMode.Read,true)) {
+            Need(archive.Entries.Count==2);
+            var a=archive.GetEntry("map.json");
+            var b=archive.GetEntry("picture.png") ?? archive.GetEntry("picture.jpg");
+            Need(a!=null && b!=null);
+            meta=ReadEntry(a,JsonLimit); bytes=ReadEntry(b,GravelPhoto.MaxBytes);
+            Need((b.FullName=="picture.png" && bytes[0]==137) || (b.FullName=="picture.jpg" && bytes[0]==255));
+        }
+        var parser=Files.Json(); parser.MaxJsonLength=JsonLimit; parser.RecursionLimit=8;
+        string json=new UTF8Encoding(false,true).GetString(meta);
+        // Schema uses arrays only. No object keys, type hints or nested user records.
+        Need(json.IndexOf('{')<0 && json.IndexOf('}')<0);
+        var root=Row(parser.DeserializeObject(json),4);
+        Whole(root[0],1,1);
+        var map=new GravelPackage {Site=Label(root[1]), Photo=new GravelPhoto {Ready=true}, Zones=new List<Place>(), Include=root[3]!=null};
+        var pins=root[2] as object[]; Need(pins!=null && pins.Length>=3 && pins.Length<=8);
+        foreach (var pin in pins) {
+            var p=Row(pin,4);
+            map.Photo.Pins.Add(new MapPin { PX=Pixel(p[0]),PY=Pixel(p[1]),X=Whole(p[2],-9999999,9999999),Z=Whole(p[3],-9999999,9999999) });
+        }
+        var zones=map.Include ? root[3] as object[] : new object[0]; Need(zones!=null && zones.Length<=60);
+        foreach (var zone in zones) {
+            var a=Row(zone,9);
+            Need(a[4] is bool && a[5] is bool && a[6] is bool && a[7] is bool && a[8] is string);
+            var p=new Place { Site=map.Site,Name=Label(a[0]),X=Whole(a[1],-9999999,9999999),Z=Whole(a[2],-9999999,9999999),
+                R=Whole(a[3],5,300),On=(bool)a[4],Free=(bool)a[5],Light=(bool)a[6],Keep=(bool)a[7],Colour=(string)a[8] };
+            Need(!(p.Free && p.Light) && p.Colour==Places.ColourOf(p)); map.Zones.Add(p);
+        }
+        string why; map.Fit=MapFit.From(map.Photo.Pins,out why);
+        Need(map.Fit!=null && map.Fit.Verdict!="wrong" && map.Fit.Scale>0);
+        map.Picture=GravelPhoto.Decode(bytes);
+        if (!map.Photo.Valid(map.Picture.Width,map.Picture.Height)) { map.Dispose(); throw new InvalidDataException(); }
+        return map;
+    }
+    static void Put(ZipArchive zip,string name,byte[] bytes) {
+        var entry=zip.CreateEntry(name,CompressionLevel.Fastest);
+        using (var output=entry.Open()) output.Write(bytes,0,bytes.Length);
+    }
+    public static byte[] Manifest(string site,GravelPhoto photo,IEnumerable<Place> zones) {
+        var pins=photo.Pins.Select(p => new object[]{p.PX,p.PY,(int)p.X,(int)p.Z}).ToArray();
+        var list=zones==null ? null : zones.Select(p => new object[]{Label(p.Name),p.X,p.Z,p.R,p.On,p.Free,p.Light,p.Keep,Places.ColourOf(p)}).ToArray();
+        return Encoding.UTF8.GetBytes(Files.Json().Serialize(new object[]{1,Label(site),pins,list}));
+    }
+    public static void Export(string path,byte[] json,string source) {
+        using (var picture=GravelPhoto.Decode(GravelPhoto.Bytes(source)))
+        using (var data=new MemoryStream()) {
+            using (var zip=new ZipArchive(data,ZipArchiveMode.Create,true)) {
+                Put(zip,"map.json",json); Put(zip,"picture.png",GravelPhoto.Clean(picture));
+            }
+            data.Position=0;
+            using (var check=Read(data)) { }
+            string part=path+"."+Guid.NewGuid().ToString("N")+".tmp";
+            try {
+                File.WriteAllBytes(part,data.ToArray());
+                if (File.Exists(path)) File.Replace(part,path,null); else File.Move(part,path);
+            } finally { if (File.Exists(part)) File.Delete(part); }
+        }
+    }
+}
+
+partial class Window {
+    GravelPackage previewMap;
+    GridStamp previewStamp;
+    void EndPreview() {
+        if (previewMap!=null) previewMap.Dispose();
+        previewMap=null; previewStamp=null; Invalidate();
+    }
+    void OpenShared() {
+        if (busy || imageWaiting || gmBlocked || gm.Locked || gmSite=="") return;
+        using (var dlg=new OpenFileDialog {Filter="Project Gravel|*.gravelmap"}) {
+            if (dlg.ShowDialog(this)!=DialogResult.OK) return;
+            string file=dlg.FileName; var stamp=GridStampNow(); int epoch=photoEpoch;
+            imageWaiting=true;
+            System.Threading.ThreadPool.QueueUserWorkItem(delegate {
+                GravelPackage parsed=null;
+                try { using (var stream=File.OpenRead(file)) parsed=GravelPackage.Read(stream); } catch { }
+                try {
+                    Invoke((Action)delegate {
+                        if (!GridActive || epoch!=photoEpoch) return;
+                        imageWaiting=false;
+                        if (parsed==null) { Ask("Hold on","This map file is damaged or unsupported. Nothing was changed.","OK",null); return; }
+                        if (stamp.Site!=gmSite || stamp.Run!=gmRun || stamp.Live!=gmLive) return;
+                        GridCancel(); previewStamp=stamp; previewMap=parsed; parsed=null;
+                        Invalidate();
+                    });
+                } catch (InvalidOperationException) { }
+                finally { if (parsed!=null) parsed.Dispose(); }
+            });
+        }
+    }
+    void SharePicture() {
+        Ask("Share this map?","Include the zones and their names? Check the picture and names for private details first.",
+            "WITH ZONES",() => WriteShared(true));
+        ask.Also="PICTURE ONLY"; ask.DoAlso=() => WriteShared(false);
+    }
+    void WriteShared(bool zones) {
+        if (photo==null || !photo.Ready || !FitOkay || busy) return;
+        using (var dlg=new SaveFileDialog {Filter="Project Gravel|*.gravelmap",DefaultExt="gravelmap",AddExtension=true,FileName="site.gravelmap"}) {
+            if (dlg.ShowDialog(this)!=DialogResult.OK) return;
+            string path=dlg.FileName, source=photo.FileName();
+            Safe(() => {
+                var meta=GravelPackage.Manifest(gmSite,photo,zones?Places.All.Where(p => p.Site==gmSite):null);
+                Run("Saving map",report => {
+                    try { GravelPackage.Export(path,meta,source); }
+                    catch { throw new Oops("Could not save the map. Check the names, picture and folder."); }
+                },() => Say("Map saved"));
+            });
+        }
+    }
+    void SharedPage() {
+        var data=previewMap;
+        Title("OPEN A MAP FILE",1370); Hollow("preview cancel","CANCEL",1390,175,163,46,16,EndPreview);
+        N(gmSite,bold,20,White,267,247,1200);
+        Box(267,286,874,644,0,Dark,Edge);
+        var bmp=data.Picture; float scaleImage=Math.Min(874f/bmp.Width,644f/bmp.Height);
+        var rect=new RectangleF(704-bmp.Width*scaleImage/2,608-bmp.Height*scaleImage/2,bmp.Width*scaleImage,bmp.Height*scaleImage);
+        g.DrawImage(bmp,rect);
+        var saved=g.Save();
+        try {
+            g.SetClip(rect);
+            foreach (var zone in data.Zones) {
+                double px,py; data.Fit.ToPicture(zone.X,zone.Z,out px,out py);
+                float x=rect.X+(float)px*scaleImage, y=rect.Y+(float)py*scaleImage;
+                float radius=(float)Math.Min(4000,zone.R*scaleImage/data.Fit.Scale);
+                if (!rect.IntersectsWith(new RectangleF(x-radius,y-radius,radius*2,radius*2))) continue;
+                using (var pen=new Pen(Shade(zone.Colour),2)) g.DrawEllipse(pen,x-radius,y-radius,radius*2,radius*2);
+            }
+        } finally { g.Restore(saved); }
+        Box(1157,286,396,644,16,Panel_,Edge);
+        T("SITE IN FILE",head,18,Grey,1176,322,0,350);
+        N(data.Site,bold,21,White,1176,362,353);
+        int count=Places.All.Count(p => p.Site==gmSite);
+        T(data.Zones.Count+" zones in this file",bold,17,White,1176,423,0,353);
+        T(count+" zones on this site",text,17,Grey,1176,457,0,353);
+        T(data.Fit.Verdict=="rough"?"Rough fit within "+Math.Ceiling(data.Fit.Worst)+" m":"Fits within "+Math.Ceiling(data.Fit.Worst)+" m",bold,17,data.Fit.Verdict=="rough"?Orange:Green,1176,498,0,350);
+        T("This replaces the site picture.",text,17,White,1176,551,0,350);
+        T("Undo restores the previous map.",text,17,White,1176,585,0,350);
+        bool match=gmSite==data.Site;
+        if (!match) T("Open the matching site first.",bold,16,Orange,1176,632,0,353);
+        else if (data.Zones.Count+count>60) T("Adding would exceed 60 zones.",bold,16,Orange,1176,632,0,353);
+        Solid("preview add",data.Include?"ADD TO MINE":"USE PICTURE",1176,666,353,48,16,() => ImportShared(false),match && data.Zones.Count+count<=60 && !busy);
+        if (data.Include && data.Zones.Count>0) Hollow("preview replace","REPLACE MINE",1176,730,353,48,16,() => ImportShared(true),match && !busy);
+    }
+    void ImportShared(bool replace) {
+        var data=previewMap;
+        if (busy || data==null || gmSite!=data.Site || imageWaiting) return;
+        var stamp=previewStamp;
+        Safe(() => {
+            GridGuard(stamp);
+            if (!replace && Places.All.Count(p => p.Site==gmSite)+data.Zones.Count>60)
+                throw new Oops("Adding would exceed 60 zones.");
+            // The worker receives its own image. Leaving the preview may dispose the original.
+            var copy=new Bitmap(data.Picture);
+            Run("Saving map",progress => {
+                using (copy) {
+                    try { data.Photo.Store(copy); }
+                    catch { throw new Oops("Could not save the map. Check the names, picture and folder."); }
+                }
+            },() => Safe(() => {
+                if (previewMap!=data) return;
+                GridGuard(stamp);
+                string site=stamp.Site;
+                if (!replace && Places.All.Count(p => p.Site==site)+data.Zones.Count>60)
+                    throw new Oops("Adding would exceed 60 zones.");
+                GravelPhoto previous;
+                gm.Photos.TryGetValue(site,out previous);
+                var oldView=new GravelView { X=gv.X,Z=gv.Z,Scale=gv.Scale };
+                Action recover=() => {
+                    if (previous==null) gm.Photos.Remove(site); else gm.Photos[site]=previous;
+                    gv=oldView; gm.Views[site]=gv; GridDirty(); GridSave(); ReadPhoto();
+                };
+                gm.Photos[site]=data.Photo;
+                try {
+                    Files.Put(Files.In("maps.json"),Files.Json().Serialize(gm));
+                    gmUndo.Change(site,() => {
+                        if (replace) Places.All.RemoveAll(p => p.Site==site);
+                        Places.All.AddRange(data.Zones);
+                    },recover);
+                } catch { recover(); throw; }
+                ClearPhoto();
+                photo=data.Photo; siteImage=data.Picture; data.Picture=null; gm.Used=true;
+                EndPreview(); GridCancel(); FramePins(); FitPins(); ApplyPins(); GridSave(); Look(true);
+            }));
+        });
+    }
+}
