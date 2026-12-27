@@ -687,100 +687,111 @@ SEE WHO IS IN YOUR GAME|SIEH, WER IN DEINEM SPIEL IST|VOIS QUI EST DANS TA PARTI
 Nothing here yet. Host a game with this app open: this shows who is in it, and afterwards how it went.|Noch nichts. Hoste ein Spiel mit offener App: Hier steht dann, wer dabei ist, und danach, wie es lief.|Rien encore. Héberge une partie avec l'appli ouverte : tu verras qui est là, puis comment cela s'est passé.
 You are in somebody else's game. The rules count in a game you host.|Du bist im Spiel von jemand anderem. Die Regeln gelten, wenn du hostest.|Tu es dans la partie de quelqu'un d'autre. Les règles valent quand tu héberges.
 1 out|1 draußen|1 sorti
-ADD|HINZUFÜGEN|AJOUTER
+PATCH NOTES|ÄNDERUNGEN|NOTES DE VERSION
+WHAT I MISSED|WAS ICH VERPASST HABE|CE QUE J’AI MANQUÉ
+WHAT'S NEW|NEU IN DIESER VERSION|NOUVEAUTÉS
+WITHDRAWN|ZURÜCKGEZOGEN|RETIRÉE
+INSTALLED|INSTALLIERT|INSTALLÉE
+TEST ONLY|NUR TEST|TEST UNIQUEMENT
+New|Neu|Nouveau
+Better|Verbessert|Améliorations
+Fixed|Behoben|Correctifs
 CLOSE|SCHLIESSEN|FERMER
-Click the spot, then name your zone. Esc cancels.|Klick auf die Stelle und benenne die Zone. Esc bricht ab.|Clique sur le point puis nomme ta zone. Échap pour annuler.
-DONE|FERTIG|TERMINÉ
-Drag the grid to look around.|Zieh das Raster, um dich umzusehen.|Fais glisser la grille pour te déplacer.
-Drag to move. Drag the edge to resize. Arrows move 1 m, Shift moves 10 m.|Zum Verschieben ziehen, für die Größe am Rand ziehen. Pfeile 1 m, mit Umschalt 10 m.|Glisse la zone ou son bord pour changer sa taille. Flèches 1 m, avec Maj 10 m.
-EDIT ZONE|ZONE ÄNDERN|MODIFIER LA ZONE
-FIT|ALLES ZEIGEN|CADRER
-Follow Me|Mir folgen|Me suivre
-Give it a name, so that players know where they are.|Gib der Zone einen Namen, damit sich alle zurechtfinden.|Donne un nom à la zone pour que les joueurs se repèrent.
-HIDE|AUSBLENDEN|MASQUER
-Host a game or close Dirt Town to edit.|Hoste ein Spiel oder schließe Dirt Town zum Bearbeiten.|Héberge une partie ou ferme Dirt Town pour modifier la carte.
-LIST|LISTE|LISTE
-Live|Live|En direct
-Load a site once to start.|Lade zuerst einen Ort.|Charge un lieu pour commencer.
-Lock Zones|Zonen sperren|Verrouiller les zones
-MAP|KARTE|CARTE
-MAP OPTIONS|KARTENOPTIONEN|OPTIONS DE CARTE
-Map preferences could not be saved.|Kartenoptionen konnten nicht gespeichert werden.|Impossible d’enregistrer les options de carte.
-Map settings were damaged. Your zones are safe.|Kartendaten beschädigt. Deine Zonen sind sicher.|Données de carte endommagées. Tes zones sont intactes.
-NEW ZONE|NEUE ZONE|NOUVELLE ZONE
-NEXT SITE|NÄCHSTER ORT|LIEU SUIVANT
-Name this place|Benenne diesen Platz|Nomme cet endroit
-Names|Namen|Noms
-No site yet|Noch kein Ort|Aucun lieu
-Offline|Offline|Hors ligne
-Paused|Pausiert|En pause
-Picture brightness|Bildhelligkeit|Luminosité
-REMOVE ZONE|ZONE LÖSCHEN|SUPPRIMER LA ZONE
-Radius|Radius|Rayon
-Rename this zone|Zone umbenennen|Renommer cette zone
-Select a zone to edit it.|Wähle eine Zone zum Bearbeiten.|Choisis une zone à modifier.
-Select a zone to edit it. Drag the ground to pan. Scroll to zoom.|Zone zum Bearbeiten wählen. Boden ziehen zum Verschieben. Mausrad zum Zoomen.|Choisis une zone. Glisse le sol pour te déplacer. Utilise la molette pour zoomer.
-Show coordinates|Koordinaten zeigen|Afficher les coordonnées
-Sites with the same name share zones.|Gleichnamige Orte teilen sich die Zonen.|Les lieux de même nom partagent leurs zones.
-The site changed. Please try again.|Der Ort hat gewechselt. Versuch es erneut.|Le lieu a changé. Réessaie.
-There are 60 zones on this site already.|An diesem Ort gibt es schon 60 Zonen.|Il y a déjà 60 zones ici.
-UNDO|RÜCKGÄNGIG|ANNULER
-Unknown site|Unbekannter Ort|Lieu inconnu
-Unlock zones in Map Options to edit.|Entsperre die Zonen in den Kartenoptionen.|Déverrouille les zones dans les options de carte.
-Use New Zone to choose a spot.|Wähle mit Neue Zone eine Stelle.|Choisis un point avec Nouvelle zone.
-View only|Nur ansehen|Lecture seule
-Whoever comes into it reads this name in the game, exactly as you type it.|Wer die Zone betritt, sieht den Namen genau so, wie du ihn eingibst.|En entrant dans la zone, chacun voit le nom tel que tu le saisis.
-YOUR SITE MAP|DEINE KARTE|TA CARTE
-Update Host Tools to use Light Only.|Aktualisiere Host Tools für leichte Fahrzeuge.|Mets Host Tools à jour pour limiter aux véhicules légers.
-Hold on|Moment|Un instant
-ADJUST PINS|PUNKTE ÄNDERN|AJUSTER LES POINTS
-Check pin # (# m)|Prüfe Punkt # (# m)|Vérifie le point # (# m)
-Check the marked pin. Angled pictures will not line up.|Prüfe den markierten Punkt. Schräge Aufnahmen passen nicht.|Vérifie le point indiqué. Une vue oblique ne convient pas.
-Click that spot on the picture.|Klick diese Stelle im Bild an.|Clique à cet endroit sur l’image.
-Drag the red pin or remove it and retry.|Verschiebe den roten Punkt oder setze ihn neu.|Déplace le point rouge ou replace-le.
-Drive to a landmark, then press I am here.|Fahr zu einem markanten Ort und drück „Hier bin ich“.|Va à un repère puis clique sur « Je suis ici ».
-Fits within # m|Passt bis auf # m|Précision de # m
-Fix the pins in Map Options before placing zones.|Korrigiere zuerst die Punkte in den Kartenoptionen.|Corrige les points dans les options avant de placer des zones.
-I AM HERE|HIER BIN ICH|JE SUIS ICI
-Is your dot where you are?|Ist dein Punkt am richtigen Ort?|Ton point est-il au bon endroit ?
-LINE UP YOUR PICTURE|BILD AUSRICHTEN|ALIGNER TON IMAGE
-Loading picture|Bild wird geladen|Chargement de l’image
-Move one pin away from the line.|Zieh einen Punkt aus der Linie.|Écarte un point de la ligne.
-One of the spots has no place.|Ein Punkt hat keine Position.|Un point n’a pas de position.
-Picture missing or damaged. Your zones are safe.|Bild fehlt oder ist beschädigt. Deine Zonen sind sicher.|Image absente ou abîmée. Tes zones sont intactes.
-Rough fit within # m|Abweichung bis # m|Écart jusqu’à # m
-Rough fit. Zones may be misplaced. Adjust the pins for a closer fit.|Ungenaue Karte. Die Zonen können versetzt sein. Passe die Punkte an.|Alignement imprécis. Tes zones risquent d’être décalées. Ajuste les points.
-Spread the pins out|Punkte weiter verteilen|Écarte les points
-The spots are too close together or in one line. Pick one further to the side.|Die Punkte sind zu nah beieinander oder auf einer Linie. Wähle einen weiter seitlich.|Les points sont trop proches ou alignés. Décale un point sur le côté.
-Three spots are needed.|Drei Punkte nötig.|Il faut trois points.
-USE PICTURE|BILD VERWENDEN|UTILISER L’IMAGE
-USE ROUGH FIT|TROTZDEM VERWENDEN|ACCEPTER L’ÉCART
-USE THIS ZONE|DIESE ZONE NUTZEN|UTILISER CETTE ZONE
-USE YOUR OWN PICTURE|EIGENES BILD WÄHLEN|CHOISIR TON IMAGE
-Use 3 to 8 landmarks, far apart and not in a line. Drag a pin to correct it.|Wähle 3 bis 8 weit verteilte Punkte abseits einer Linie. Ziehe zum Korrigieren.|Choisis 3 à 8 points éloignés et non alignés. Déplace un point pour le corriger.
-Use a PNG or JPG up to 4096 × 4096 and 25 MB.|Nutze PNG oder JPG bis 4096 × 4096 und 25 MB.|Choisis un PNG ou JPG de 4096 × 4096 et 25 Mo maximum.
-Use a picture taken straight from above.|Nimm ein Bild senkrecht von oben.|Utilise une vue prise à la verticale.
-Wait for your site and position, then try again.|Warte auf Ort und Position und versuche es erneut.|Attends que le lieu et ta position soient connus puis réessaie.
-Zone placement paused|Zonen gesperrt|Placement en pause
-# of # pins|# von # Punkten|# points sur #
-ADD TO MINE|HINZUFÜGEN|AJOUTER AUX MIENNES
-Adding would exceed 60 zones.|Das wären mehr als 60 Zonen.|Cela dépasserait 60 zones.
-Could not save the map. Check the names, picture and folder.|Karte nicht gespeichert. Prüfe Namen, Bild und Ordner.|Carte non enregistrée. Vérifie les noms, l’image et le dossier.
-Include the zones and their names? Check the picture and names for private details first.|Zonen mit Namen teilen? Prüfe zuerst Bild und Namen auf private Angaben.|Inclure les zones et leurs noms ? Vérifie d’abord que l’image et les noms ne révèlent rien de privé.
-Map saved|Karte gespeichert|Carte enregistrée
-OPEN A MAP FILE|KARTENDATEI ÖFFNEN|OUVRIR UNE CARTE
-Open the matching site first.|Öffne zuerst den passenden Ort.|Ouvre d’abord le lieu correspondant.
-PICTURE ONLY|NUR BILD|IMAGE SEULE
-REPLACE MINE|MEINE ERSETZEN|REMPLACER LES MIENNES
-SHARE MAP|KARTE TEILEN|PARTAGER
-SITE IN FILE|ORT IN DER DATEI|LIEU DU FICHIER
-Saving map|Karte wird gespeichert|Enregistrement de la carte
-Share this map?|Diese Karte teilen?|Partager cette carte ?
-This map file is damaged or unsupported. Nothing was changed.|Karte beschädigt oder unbekannt. Nichts geändert.|Carte endommagée ou non prise en charge. Aucun changement.
-This replaces the site picture.|Das ersetzt das Bild des Orts.|L’image du lieu sera remplacée.
-Undo restores the previous map.|Rückgängig holt die alte Karte zurück.|Annuler rétablit la carte précédente.
-WITH ZONES|MIT ZONEN|AVEC ZONES
-# zones in this file|# Zonen in der Datei|# zones dans le fichier
-# zones on this site|# Zonen an diesem Ort|# zones sur ce lieu
-Keep my picture straight|Bild gerade halten|Garder mon image droite
-Use a smaller PNG or JPG (25 MB, 50 MP, 16384 pixels per side max).|Nimm ein kleineres PNG oder JPG (max. 25 MB, 50 MP, 16384 Pixel pro Seite).|Choisis un PNG ou JPG plus petit (25 Mo, 50 Mpx, 16384 pixels par côté max).
+No notes match this search.|Keine passenden Einträge.|Aucun résultat.
+Patch notes are unavailable.|Änderungen nicht verfügbar.|Notes indisponibles.
+No notes were kept for this version.|Für diese Version fehlen die Notizen.|Aucune note conservée pour cette version.
+Q Vehicle 3.0 combined the host’s Q choice and the dirt bike block.|Q Vehicle 3.0 vereinte die Q-Auswahl des Hosts und die Dirtbike-Sperre.|Q Vehicle 3.0 a réuni le choix du véhicule Q et le blocage des motos.
+This release included Q Vehicle 3.1.|Q Vehicle 3.1 war dabei.|Cette version incluait Q Vehicle 3.1.
+Force Despawn and a new app icon.|Force Despawn und ein neues Symbol.|Force Despawn et une nouvelle icône.
+A new look and a wait between Q presses.|Neues Design und Wartezeit zwischen Q-Tastendrücken.|Nouvel aspect et délai entre deux appuis sur Q.
+A separate test download added Host Tools and Q Vehicle 3.3.|Eigener Testdownload mit Host Tools und Q Vehicle 3.3.|Version de test séparée avec Host Tools et Q Vehicle 3.3.
+Host Tools and Q Vehicle 3.3 reached everyone.|Host Tools und Q Vehicle 3.3 für alle.|Host Tools et Q Vehicle 3.3 pour tous.
+Players, groups, spawn bans and a Workshop switch.|Spieler, Gruppen, Spawn-Sperren und Workshop-Schalter.|Joueurs, groupes, interdictions de spawn et interrupteur Workshop.
+Fleet, cleanup, zones, history, backups, presets, handover and Discord.|Fuhrpark, Aufräumen, Zonen, Verlauf, Backups, Presets, Übergabe und Discord.|Flotte, nettoyage, zones, historique, sauvegardes, préréglages, passation et Discord.
+Right rolled vehicles, send messages and try Live Dash.|Stelle Fahrzeuge auf, sende Nachrichten und teste Live Dash.|Redresse les véhicules, envoie des messages et essaie Live Dash.
+Custom groups, timed bans, notes and presets by site.|Eigene Gruppen, Sperren auf Zeit, Notizen und Presets pro Ort.|Groupes perso, interdictions temporaires, notes et préréglages par lieu.
+A simpler menu, version rollback and history by day or vehicle.|Einfacheres Menü, ältere Versionen und Verlauf nach Tag oder Fahrzeug.|Menu simplifié, retour de version et historique par jour ou véhicule.
+Live Dash shows RPM, gear, engine load, pedals and location.|Live Dash zeigt Drehzahl, Gang, Motorlast, Pedale und Position.|Live Dash affiche régime, rapport, charge moteur, pédales et position.
+Live Dash gained slope readings and zone alerts.|Live Dash zeigt Neigungen und Zonenhinweise.|Live Dash affiche les pentes et les alertes de zone.
+Switch to test versions from Versions.|Wechsle unter Versionen zur Testversion.|Passe aux versions de test depuis Versions.
+Site Paint and more live readings for working vehicles.|Site Paint und mehr Live-Werte für Arbeitsfahrzeuge.|Site Paint et plus de mesures en direct pour les engins.
+Solo players see zone names. Pausing keeps the list.|Auch allein siehst du Zonennamen. Die Liste bleibt beim Pausieren.|Les noms de zone apparaissent en solo. La liste reste en pause.
+Vehicle numbers, longer notices and credits.|Fahrzeugnummern, längere Hinweise und Mitwirkende.|Numéros de véhicule, avis prolongés et crédits.
+The in-game note now shows just the vehicle number.|Im Spiel steht nur noch die Fahrzeugnummer im Hinweis.|L’avis en jeu indique seulement le numéro du véhicule.
+Vehicle and zone notices now reach the driver only.|Nur der Fahrer sieht Fahrzeug- und Zonenhinweise.|Seul le conducteur voit les avis de véhicule et de zone.
+The window could disappear on a second screen.|Das Fenster konnte auf dem zweiten Bildschirm verschwinden.|La fenêtre pouvait disparaître sur le second écran.
+This build failed to open on Windows. Use 3.5.14.|Diese Version startete unter Windows nicht. Nutze 3.5.14.|Impossible de lancer cette version sous Windows. Utilise la 3.5.14.
+Project Gravel opens on Windows again.|Project Gravel startet wieder unter Windows.|Project Gravel se lance à nouveau sous Windows.
+Settings have a backup copy. Damaged update lists are explained.|Einstellungen haben eine Sicherung. Defekte Updatelisten werden erklärt.|Tes réglages ont une copie de secours. Les erreurs de liste sont expliquées.
+Host Tools adds Your Game, F11 lockdown, limits and vehicle protection.|Host Tools bringt Dein Spiel, F11-Lockdown, Limits und Fahrzeugschutz.|Host Tools ajoute Ta partie, le verrouillage F11, les limites et la protection.
+Q Vehicle 3.3 respects limits. You can turn off automatic entry.|Q Vehicle 3.3 beachtet Limits. Du kannst den automatischen Einstieg abschalten.|Q Vehicle 3.3 respecte les limites. Tu peux désactiver la montée automatique.
+See if PSYCHO’s eight-player app is running and open it here.|Prüfe und starte PSYCHOs App für acht Spieler direkt hier.|Vérifie si l’appli huit joueurs de PSYCHO tourne et lance-la ici.
+Manage each player’s group and temporary spawn bans on their page.|Verwalte Gruppe und Spawn-Sperren auf der Spielerseite.|Gère le groupe et les blocages temporaires sur la fiche du joueur.
+Set group permissions. Trusted players can spawn during lockdown.|Lege Gruppenrechte fest. Vertraute Spieler spawnen auch im Lockdown.|Règle les droits des groupes. Les joueurs de confiance gardent le spawn en verrouillage.
+Turn Workshop mods off and back on together without deleting them.|Schalte Workshop-Mods gemeinsam aus und ein, ohne sie zu löschen.|Désactive et réactive les mods du Workshop ensemble sans les supprimer.
+Vehicles get IDs like EX01. Send them back from the app.|Fahrzeuge bekommen Nummern wie EX01. Schick sie per App zurück.|Les véhicules ont un numéro comme EX01. Renvoie-les depuis l’appli.
+Optional cleanup returns unused vehicles. It starts off.|Optionales Aufräumen schickt ungenutzte Fahrzeuge zurück. Anfangs aus.|Le nettoyage renvoie les véhicules inutilisés. Il est désactivé au départ.
+Mark zones where guests cannot spawn vehicles.|Markiere Zonen ohne Gast-Spawns.|Crée des zones sans spawn pour les invités.
+Session reports show arrivals, spawns and blocked attempts.|Sitzungsberichte zeigen Beitritte, Spawns und blockierte Versuche.|Les rapports indiquent arrivées, spawns et tentatives bloquées.
+Create and check backups, then restore your saves.|Erstelle und prüfe Backups und stelle Spielstände wieder her.|Crée et vérifie des copies puis restaure tes sauvegardes.
+Switch presets or pass your rules to the next host.|Wechsle Presets oder gib Regeln an den nächsten Host weiter.|Change de préréglage ou transmets tes règles au prochain hôte.
+Discord and Windows notifications are optional and start off.|Discord- und Windows-Meldungen sind anfangs aus.|Notifications Discord et Windows désactivées par défaut.
+See a small host card in game or hide extra options with Simple mode.|Nutze die Infobox im Spiel oder den einfachen Modus für weniger Optionen.|Utilise la fiche en jeu ou le mode simple pour masquer les options avancées.
+Stand a rolled vehicle up or return it to the station.|Richte umgekippte Fahrzeuge auf oder bring sie zur Station.|Redresse un véhicule renversé ou ramène-le à la station.
+Send saved messages to one player or everyone. Welcome new arrivals.|Sende gespeicherte Nachrichten einzeln oder an alle. Begrüße Neulinge.|Envoie des messages enregistrés à un joueur ou à tous. Accueille les nouveaux.
+The Dashboard shows players, vehicles and recent events.|Das Dashboard zeigt Spieler, Fahrzeuge und neue Ereignisse.|Le tableau de bord affiche joueurs, véhicules et événements récents.
+Switch individual Workshop mods on or off.|Schalte Workshop-Mods einzeln um.|Active ou désactive chaque mod du Workshop.
+Choose Q vehicles and allowed lists by group or player.|Wähle Q-Fahrzeug und Liste pro Gruppe oder Spieler.|Choisis le véhicule Q et la liste par groupe ou joueur.
+Cap a type across the site, such as three excavators in total.|Begrenze einen Typ am ganzen Ort, etwa auf drei Bagger.|Limite un type sur le site, par exemple à trois pelles.
+Guests who keep pressing Q wait longer.|Gäste warten bei häufigem Drücken von Q länger.|Les invités qui insistent sur Q attendent plus longtemps.
+Early Live Dash shows speed on a second screen.|Die erste Live-Dash-Version zeigt Tempo auf einem zweiten Bildschirm.|La première version de Live Dash affiche la vitesse sur un second écran.
+Create groups with names, colours and rules.|Erstelle Gruppen mit Namen, Farben und Regeln.|Crée des groupes avec nom, couleur et règles.
+Choose ban durations and keep private player and vehicle notes.|Bestimme Sperrzeiten und notiere privat etwas zu Spielern und Fahrzeugen.|Choisis la durée des blocages et garde des notes privées sur les joueurs et véhicules.
+Allow all, light or no vehicles in zones. Exempt trusted players and protect zones from cleanup.|Erlaube alle, leichte oder keine Fahrzeuge. Vertraute sind ausgenommen. Schütze Zonen vor dem Aufräumen.|Autorise tout, les légers ou rien. Les joueurs de confiance sont exemptés. Exclus des zones du nettoyage.
+Send back or protect several vehicles at once.|Schicke mehrere Fahrzeuge zurück oder schütze sie zusammen.|Renvoie ou protège plusieurs véhicules à la fois.
+Protect a whole type, such as all excavators.|Schütze einen ganzen Typ, etwa alle Bagger.|Protège tout un type, par exemple toutes les pelles.
+Compare presets or load one automatically per site.|Vergleiche Presets oder lade pro Ort automatisch eins.|Compare les préréglages ou charge-en un automatiquement par site.
+Choose notifications or use Quiet mode.|Wähle Meldungen oder nutze den Ruhemodus.|Choisis tes notifications ou utilise le mode silencieux.
+Move the in-game card and adjust size and transparency.|Verschiebe die Infobox und ändere Größe und Transparenz.|Déplace la fiche et règle sa taille et sa transparence.
+Warn guests a minute before cleanup.|Warne Gäste eine Minute vor dem Aufräumen.|Préviens les invités une minute avant le nettoyage.
+The app checks for updates automatically.|Die App sucht automatisch nach Updates.|L’appli cherche les mises à jour automatiquement.
+Seven menu sections replace twelve. Hosts see Lockdown on every page.|Sieben statt zwölf Menüpunkte. Hosts sehen Lockdown auf jeder Seite.|Sept rubriques au lieu de douze. L’hôte voit le verrouillage sur chaque page.
+Go back to an older app or just its mods.|Wechsle zu einer älteren App oder nur zu ihren Mods.|Reviens à une ancienne version ou seulement à ses mods.
+Browse history by day or vehicle.|Durchsuche den Verlauf nach Tag oder Fahrzeug.|Consulte l’historique par jour ou véhicule.
+Use high contrast and keyboard controls.|Nutze hohen Kontrast und Tastatursteuerung.|Utilise le contraste élevé et le clavier.
+Open zones, messages and presets from the Dashboard.|Öffne Zonen, Nachrichten und Presets im Dashboard.|Accède aux zones, messages et préréglages depuis le tableau de bord.
+Click to skip the opening animation or disable it in Settings.|Überspringe die Animation per Klick oder schalte sie in den Einstellungen aus.|Clique pour passer l’animation ou désactive-la dans Réglages.
+Updates clear the old app and partial files. Backups, players and settings stay.|Updates entfernen alte App und Dateireste. Backups, Spieler und Einstellungen bleiben.|Après mise à jour, l’ancienne appli et les fichiers incomplets disparaissent. Copies, joueurs et réglages restent.
+Losing one player file could erase bans.|Eine fehlende Spielerdatei konnte Sperren löschen.|La perte d’un fichier joueur pouvait effacer les blocages.
+Damaged settings could start cleanup unexpectedly.|Beschädigte Einstellungen konnten das Aufräumen starten.|Des réglages endommagés pouvaient lancer le nettoyage.
+Double-clicking Remove could delete two zones or messages.|Ein Doppelklick konnte zwei Zonen oder Nachrichten löschen.|Un double clic pouvait supprimer deux zones ou messages.
+A private message could reach a different guest after players changed.|Nach Spielerwechsel konnte eine private Nachricht den falschen Gast erreichen.|Après un changement de joueurs, un message privé pouvait arriver au mauvais invité.
+A vehicle could be returned as someone got in.|Ein Fahrzeug konnte beim Einsteigen zurückgeschickt werden.|Un véhicule pouvait être renvoyé pendant la montée d’un joueur.
+Changing pages could lose unsaved settings.|Beim Seitenwechsel gingen ungespeicherte Einstellungen verloren.|Changer de page pouvait effacer les réglages non enregistrés.
+Live Dash shows RPM, gear, engine load, pedal, parking brake and dozer track speed.|Live Dash zeigt Drehzahl, Gang, Motorlast, Pedal, Feststellbremse und Kettentempo der Raupe.|Live Dash affiche régime, rapport, charge moteur, pédale, frein de stationnement et vitesse des chenilles.
+See vehicle names, including modded vehicles.|Sieh Fahrzeugnamen auch bei Mod-Fahrzeugen.|Vois le nom des véhicules, même moddés.
+See the current zone and rule, or the nearest zone and distance.|Sieh Zone und Regel oder die nächste Zone mit Entfernung.|Vois la zone et sa règle ou la zone la plus proche et sa distance.
+See the site and your position.|Sieh Ort und Position.|Vois le site et ta position.
+Small windows cut off numbers.|Kleine Fenster schnitten Zahlen ab.|Les petites fenêtres coupaient les chiffres.
+Live Dash tells you when you enter a vehicle or cross a zone boundary.|Live Dash meldet Einstieg und Zonenwechsel.|Live Dash signale la montée à bord et les entrées et sorties de zone.
+See grade, slope and vehicle lean.|Sieh Steigung, Gefälle und Seitenneigung.|Vois la pente, le dénivelé et l’inclinaison du véhicule.
+Missing zones are explained when the mod is old, the site has none or you are a guest.|Fehlende Zonen werden erklärt, etwa bei altem Mod, leerem Ort oder als Gast.|Les zones absentes sont expliquées si le mod est ancien, le site sans zone ou si tu es invité.
+Opt into automatic test builds under Settings → Versions. Switch back there too.|Aktiviere automatische Testversionen unter Einstellungen → Versionen. Dort kannst du zurückwechseln.|Active les versions de test automatiques dans Réglages → Versions. Reviens au même endroit pour les quitter.
+If the game is open during an update, the app asks again about skipped mods after you close it.|Bei laufendem Spiel fragt die App nach Spielende erneut nach übersprungenen Mod-Updates.|Si le jeu tourne, l’appli te repropose les mises à jour de mods ignorées quand tu le fermes.
+Site Paint adds arrows, signs, custom text and pictures on the ground.|Bodenmarkierungen bringen Pfeile, Schilder, Text und Bilder auf den Boden.|Le marquage ajoute flèches, panneaux, texte libre et images au sol.
+See vehicle and zone names in game. Name zones and choose their Live Dash colours.|Sieh Fahrzeug- und Zonennamen im Spiel. Wähle Zonennamen und Farben für Live Dash.|Vois les noms en jeu. Nomme tes zones et choisis leur couleur dans Live Dash.
+Vehicles get name-based numbers like AH01 for an Articulated hauler.|Fahrzeuge erhalten passende Nummern wie AH01 für den Articulated hauler.|Les numéros reprennent le nom, comme AH01 pour le premier Articulated hauler.
+Live Dash shows payload and angles for the bed, boom, blade and bucket.|Live Dash zeigt Zuladung und Winkel von Mulde, Ausleger, Schild und Schaufel.|Live Dash affiche la charge et les angles de benne, flèche, lame et godet.
+Choose German or French in Settings.|Wähle Deutsch oder Französisch in den Einstellungen.|Choisis l’allemand ou le français dans Réglages.
+Help includes credits and a problem report you can share.|Hilfe enthält Mitwirkende und einen teilbaren Problembericht.|Aide inclut les remerciements et un rapport à partager.
+The app warns when two mods share a key.|Die App warnt bei doppelter Tastenbelegung.|L’appli signale les touches partagées entre deux mods.
+Only the driver sees their zone and vehicle notices. Passengers no longer trigger them.|Nur Fahrer sehen ihre Zonen- und Fahrzeugmeldungen. Mitfahrer lösen keine aus.|Seul le conducteur voit ses alertes de zone et véhicule. Les passagers ne les déclenchent plus.
+A lost window returns. Drag the edges to resize it. Maximise was removed to prevent it disappearing on a second screen.|Verlorene Fenster kehren zurück. Zieh die Ränder zum Vergrößern. Maximieren entfällt wegen Problemen am zweiten Bildschirm.|La fenêtre perdue revient. Étire ses bords. L’agrandissement a été retiré pour éviter sa disparition sur un second écran.
+Settings are protected if saving stops during a crash or power cut.|Einstellungen sind bei Absturz oder Stromausfall während des Speicherns geschützt.|Les réglages sont protégés en cas de panne ou de coupure pendant l’enregistrement.
+Damaged update lists are explained and installation stops.|Bei defekten Update-Listen gibt es einen Hinweis und die Installation stoppt.|Une liste de mises à jour endommagée est signalée et l’installation s’arrête.
+Versions is easier to read. Help explains the current Live Dash readings.|Versionen ist übersichtlicher. Hilfe erklärt die aktuellen Live-Dash-Werte.|Versions est plus lisible. Aide explique les mesures actuelles de Live Dash.
+Project Gravel opens on Windows again after 3.5.13. The team says it now opens each release on a Windows PC before publishing.|Nach 3.5.13 startet die App wieder unter Windows. Laut Versionshinweis wird der Windows-Start geprüft.|Après la 3.5.13, l’appli redémarre sous Windows. Les notes annoncent une vérification du lancement sous Windows.
+Live Dash also shows moving vehicles.|Live Dash zeigt auch fahrende Fahrzeuge.|Live Dash montre aussi les véhicules en mouvement.
+Zone names also appear in solo play. Pausing keeps the list visible.|Zonennamen erscheinen auch allein. Bei Pause bleibt die Liste sichtbar.|Les noms de zone apparaissent en solo. La liste reste visible en pause.
+Vehicle notices last five seconds. Help includes credits.|Fahrzeugmeldungen bleiben fünf Sekunden. Hilfe zeigt die Mitwirkenden.|Les alertes de véhicule durent cinq secondes. Aide inclut les remerciements.
+In-game vehicle notices now show just the vehicle number.|Fahrzeugmeldungen zeigen nur noch die Nummer.|Les alertes de véhicule affichent seulement le numéro.

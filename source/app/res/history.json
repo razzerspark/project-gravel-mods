@@ -1,0 +1,607 @@
+[
+ {
+  "Id": "3.5.14",
+  "Day": "2026-12-27",
+  "Beta": false,
+  "Withdrawn": false,
+  "Gap": false,
+  "Details": [
+   {
+    "Label": "Fixed",
+    "Body": "Project Gravel opens on Windows again after 3.5.13. The team says it now opens each release on a Windows PC before publishing."
+   },
+   {
+    "Label": "Better",
+    "Body": "Settings are protected if saving stops during a crash or power cut."
+   },
+   {
+    "Label": "Better",
+    "Body": "Damaged update lists are explained and installation stops."
+   },
+   {
+    "Label": "Better",
+    "Body": "Versions is easier to read. Help explains the current Live Dash readings."
+   }
+  ]
+ },
+ {
+  "Id": "3.5.13",
+  "Day": "2026-12-27",
+  "Beta": false,
+  "Withdrawn": true,
+  "Gap": false,
+  "Fixed": "This build failed to open on Windows. Use 3.5.14.",
+  "Details": [
+   {
+    "Label": "Better",
+    "Body": "Settings are protected if saving stops during a crash or power cut."
+   },
+   {
+    "Label": "Better",
+    "Body": "Damaged update lists are explained and installation stops."
+   },
+   {
+    "Label": "Better",
+    "Body": "Versions is easier to read. Help explains the current Live Dash readings."
+   }
+  ]
+ },
+ {
+  "Id": "3.5.12",
+  "Day": "2026-12-27",
+  "Beta": false,
+  "Withdrawn": false,
+  "Gap": false,
+  "Details": [
+   {
+    "Label": "Fixed",
+    "Body": "A lost window returns. Drag the edges to resize it. Maximise was removed to prevent it disappearing on a second screen."
+   }
+  ]
+ },
+ {
+  "Id": "3.5.11",
+  "Day": "2026-12-27",
+  "Beta": false,
+  "Withdrawn": false,
+  "Gap": false,
+  "Details": [
+   {
+    "Label": "Fixed",
+    "Body": "Only the driver sees their zone and vehicle notices. Passengers no longer trigger them."
+   },
+   {
+    "Label": "New",
+    "Body": "Site Paint adds arrows, signs, custom text and pictures on the ground."
+   },
+   {
+    "Label": "New",
+    "Body": "Vehicles get name-based numbers like AH01 for an Articulated hauler."
+   },
+   {
+    "Label": "New",
+    "Body": "Live Dash shows payload and angles for the bed, boom, blade and bucket."
+   },
+   {
+    "Label": "New",
+    "Body": "Choose German or French in Settings."
+   },
+   {
+    "Label": "New",
+    "Body": "Help includes credits and a problem report you can share."
+   }
+  ]
+ },
+ {
+  "Id": "3.5.10",
+  "Day": "2026-12-27",
+  "Beta": false,
+  "Withdrawn": false,
+  "Gap": false,
+  "Details": [
+   {
+    "Label": "New",
+    "Body": "Site Paint adds arrows, signs, custom text and pictures on the ground."
+   },
+   {
+    "Label": "New",
+    "Body": "See vehicle and zone names in game. Name zones and choose their Live Dash colours."
+   },
+   {
+    "Label": "New",
+    "Body": "Vehicles get name-based numbers like AH01 for an Articulated hauler."
+   },
+   {
+    "Label": "New",
+    "Body": "Live Dash shows payload and angles for the bed, boom, blade and bucket."
+   },
+   {
+    "Label": "New",
+    "Body": "Choose German or French in Settings."
+   },
+   {
+    "Label": "New",
+    "Body": "Help includes credits and a problem report you can share."
+   },
+   {
+    "Label": "New",
+    "Body": "The app warns when two mods share a key."
+   },
+   {
+    "Label": "New",
+    "Body": "Live Dash also shows moving vehicles."
+   },
+   {
+    "Label": "New",
+    "Body": "Zone names also appear in solo play. Pausing keeps the list visible."
+   },
+   {
+    "Label": "New",
+    "Body": "Vehicle notices last five seconds. Help includes credits."
+   },
+   {
+    "Label": "Better",
+    "Body": "In-game vehicle notices now show just the vehicle number."
+   }
+  ]
+ },
+ {
+  "Id": "3.5.9",
+  "Day": "2026-12-27",
+  "Beta": true,
+  "Withdrawn": false,
+  "Gap": false,
+  "Details": [
+   {
+    "Label": "New",
+    "Body": "Vehicle notices last five seconds. Help includes credits."
+   },
+   {
+    "Label": "New",
+    "Body": "Zone names also appear in solo play. Pausing keeps the list visible."
+   },
+   {
+    "Label": "New",
+    "Body": "Live Dash also shows moving vehicles."
+   },
+   {
+    "Label": "New",
+    "Body": "Site Paint adds arrows, signs, custom text and pictures on the ground."
+   },
+   {
+    "Label": "New",
+    "Body": "See vehicle and zone names in game. Name zones and choose their Live Dash colours."
+   },
+   {
+    "Label": "New",
+    "Body": "Live Dash shows payload and angles for the bed, boom, blade and bucket."
+   },
+   {
+    "Label": "New",
+    "Body": "Choose German or French in Settings."
+   },
+   {
+    "Label": "New",
+    "Body": "The app warns when two mods share a key."
+   }
+  ]
+ },
+ {
+  "Id": "3.5.8",
+  "Day": "2026-12-27",
+  "Beta": true,
+  "Withdrawn": false,
+  "Gap": false,
+  "Details": [
+   {
+    "Label": "New",
+    "Body": "Zone names also appear in solo play. Pausing keeps the list visible."
+   },
+   {
+    "Label": "New",
+    "Body": "Live Dash also shows moving vehicles."
+   },
+   {
+    "Label": "New",
+    "Body": "Site Paint adds arrows, signs, custom text and pictures on the ground."
+   },
+   {
+    "Label": "New",
+    "Body": "See vehicle and zone names in game. Name zones and choose their Live Dash colours."
+   },
+   {
+    "Label": "New",
+    "Body": "Live Dash shows payload and angles for the bed, boom, blade and bucket."
+   },
+   {
+    "Label": "New",
+    "Body": "Choose German or French in Settings."
+   },
+   {
+    "Label": "New",
+    "Body": "The app warns when two mods share a key."
+   }
+  ]
+ },
+ {
+  "Id": "3.5.7",
+  "Day": "2026-12-27",
+  "Beta": true,
+  "Withdrawn": false,
+  "Gap": false,
+  "Details": [
+   {
+    "Label": "New",
+    "Body": "Live Dash also shows moving vehicles."
+   },
+   {
+    "Label": "New",
+    "Body": "Site Paint adds arrows, signs, custom text and pictures on the ground."
+   },
+   {
+    "Label": "New",
+    "Body": "See vehicle and zone names in game. Name zones and choose their Live Dash colours."
+   },
+   {
+    "Label": "New",
+    "Body": "Live Dash shows payload and angles for the bed, boom, blade and bucket."
+   },
+   {
+    "Label": "New",
+    "Body": "Choose German or French in Settings."
+   },
+   {
+    "Label": "New",
+    "Body": "The app warns when two mods share a key."
+   }
+  ]
+ },
+ {
+  "Id": "3.5.5",
+  "Day": "2026-12-27",
+  "Beta": false,
+  "Withdrawn": false,
+  "Gap": false,
+  "Details": [
+   {
+    "Label": "New",
+    "Body": "Opt into automatic test builds under Settings → Versions. Switch back there too."
+   },
+   {
+    "Label": "Fixed",
+    "Body": "If the game is open during an update, the app asks again about skipped mods after you close it."
+   }
+  ]
+ },
+ {
+  "Id": "3.5.4",
+  "Day": "2026-12-27",
+  "Beta": false,
+  "Withdrawn": false,
+  "Gap": false,
+  "Details": [
+   {
+    "Label": "New",
+    "Body": "Live Dash tells you when you enter a vehicle or cross a zone boundary."
+   },
+   {
+    "Label": "New",
+    "Body": "See grade, slope and vehicle lean."
+   },
+   {
+    "Label": "Better",
+    "Body": "Missing zones are explained when the mod is old, the site has none or you are a guest."
+   }
+  ]
+ },
+ {
+  "Id": "3.5.3",
+  "Day": "2026-12-27",
+  "Beta": false,
+  "Withdrawn": false,
+  "Gap": false,
+  "Details": [
+   {
+    "Label": "New",
+    "Body": "Live Dash shows RPM, gear, engine load, pedal, parking brake and dozer track speed."
+   },
+   {
+    "Label": "New",
+    "Body": "See vehicle names, including modded vehicles."
+   },
+   {
+    "Label": "New",
+    "Body": "See the current zone and rule, or the nearest zone and distance."
+   },
+   {
+    "Label": "New",
+    "Body": "See the site and your position."
+   },
+   {
+    "Label": "Fixed",
+    "Body": "Small windows cut off numbers."
+   }
+  ]
+ },
+ {
+  "Id": "3.5.2",
+  "Day": "2026-12-27",
+  "Beta": false,
+  "Withdrawn": false,
+  "Gap": false,
+  "Details": [
+   {
+    "Label": "Better",
+    "Body": "Seven menu sections replace twelve. Hosts see Lockdown on every page."
+   },
+   {
+    "Label": "New",
+    "Body": "Go back to an older app or just its mods."
+   },
+   {
+    "Label": "New",
+    "Body": "Browse history by day or vehicle."
+   },
+   {
+    "Label": "New",
+    "Body": "Use high contrast and keyboard controls."
+   },
+   {
+    "Label": "New",
+    "Body": "Open zones, messages and presets from the Dashboard."
+   },
+   {
+    "Label": "New",
+    "Body": "Click to skip the opening animation or disable it in Settings."
+   },
+   {
+    "Label": "Better",
+    "Body": "Updates clear the old app and partial files. Backups, players and settings stay."
+   },
+   {
+    "Label": "Fixed",
+    "Body": "Losing one player file could erase bans."
+   },
+   {
+    "Label": "Fixed",
+    "Body": "Damaged settings could start cleanup unexpectedly."
+   },
+   {
+    "Label": "Fixed",
+    "Body": "Double-clicking Remove could delete two zones or messages."
+   },
+   {
+    "Label": "Fixed",
+    "Body": "A private message could reach a different guest after players changed."
+   },
+   {
+    "Label": "Fixed",
+    "Body": "A vehicle could be returned as someone got in."
+   },
+   {
+    "Label": "Fixed",
+    "Body": "Changing pages could lose unsaved settings."
+   }
+  ]
+ },
+ {
+  "Id": "3.5.1",
+  "Day": "2026-12-26",
+  "Beta": false,
+  "Withdrawn": false,
+  "Gap": false,
+  "Details": [
+   {
+    "Label": "New",
+    "Body": "Create groups with names, colours and rules."
+   },
+   {
+    "Label": "New",
+    "Body": "Choose ban durations and keep private player and vehicle notes."
+   },
+   {
+    "Label": "Better",
+    "Body": "Allow all, light or no vehicles in zones. Exempt trusted players and protect zones from cleanup."
+   },
+   {
+    "Label": "New",
+    "Body": "Send back or protect several vehicles at once."
+   },
+   {
+    "Label": "New",
+    "Body": "Protect a whole type, such as all excavators."
+   },
+   {
+    "Label": "New",
+    "Body": "Compare presets or load one automatically per site."
+   },
+   {
+    "Label": "New",
+    "Body": "Choose notifications or use Quiet mode."
+   },
+   {
+    "Label": "Better",
+    "Body": "Move the in-game card and adjust size and transparency."
+   },
+   {
+    "Label": "Better",
+    "Body": "Warn guests a minute before cleanup."
+   },
+   {
+    "Label": "New",
+    "Body": "The app checks for updates automatically."
+   }
+  ]
+ },
+ {
+  "Id": "3.5",
+  "Day": "2026-12-26",
+  "Beta": false,
+  "Withdrawn": false,
+  "Gap": false,
+  "Details": [
+   {
+    "Label": "New",
+    "Body": "Stand a rolled vehicle up or return it to the station."
+   },
+   {
+    "Label": "New",
+    "Body": "Send saved messages to one player or everyone. Welcome new arrivals."
+   },
+   {
+    "Label": "New",
+    "Body": "The Dashboard shows players, vehicles and recent events."
+   },
+   {
+    "Label": "New",
+    "Body": "Switch individual Workshop mods on or off."
+   },
+   {
+    "Label": "New",
+    "Body": "Choose Q vehicles and allowed lists by group or player."
+   },
+   {
+    "Label": "New",
+    "Body": "Cap a type across the site, such as three excavators in total."
+   },
+   {
+    "Label": "Better",
+    "Body": "Guests who keep pressing Q wait longer."
+   },
+   {
+    "Label": "New",
+    "Body": "Early Live Dash shows speed on a second screen."
+   }
+  ]
+ },
+ {
+  "Id": "3.0",
+  "Day": "2026-12-26",
+  "Beta": false,
+  "Withdrawn": false,
+  "Gap": false,
+  "Details": [
+   {
+    "Label": "New",
+    "Body": "Vehicles get IDs like EX01. Send them back from the app."
+   },
+   {
+    "Label": "New",
+    "Body": "Optional cleanup returns unused vehicles. It starts off."
+   },
+   {
+    "Label": "New",
+    "Body": "Mark zones where guests cannot spawn vehicles."
+   },
+   {
+    "Label": "New",
+    "Body": "Session reports show arrivals, spawns and blocked attempts."
+   },
+   {
+    "Label": "New",
+    "Body": "Create and check backups, then restore your saves."
+   },
+   {
+    "Label": "New",
+    "Body": "Switch presets or pass your rules to the next host."
+   },
+   {
+    "Label": "New",
+    "Body": "Discord and Windows notifications are optional and start off."
+   },
+   {
+    "Label": "New",
+    "Body": "See a small host card in game or hide extra options with Simple mode."
+   }
+  ]
+ },
+ {
+  "Id": "2.5",
+  "Day": "2026-12-26",
+  "Beta": false,
+  "Withdrawn": false,
+  "Gap": false,
+  "Details": [
+   {
+    "Label": "New",
+    "Body": "Manage each player’s group and temporary spawn bans on their page."
+   },
+   {
+    "Label": "New",
+    "Body": "Set group permissions. Trusted players can spawn during lockdown."
+   },
+   {
+    "Label": "New",
+    "Body": "Turn Workshop mods off and back on together without deleting them."
+   }
+  ]
+ },
+ {
+  "Id": "2.4",
+  "Day": "2026-12-26",
+  "Beta": false,
+  "Withdrawn": false,
+  "Gap": false,
+  "Details": [
+   {
+    "Label": "New",
+    "Body": "Host Tools adds Your Game, F11 lockdown, limits and vehicle protection."
+   },
+   {
+    "Label": "Better",
+    "Body": "Q Vehicle 3.3 respects limits. You can turn off automatic entry."
+   },
+   {
+    "Label": "New",
+    "Body": "See if PSYCHO’s eight-player app is running and open it here."
+   }
+  ]
+ },
+ {
+  "Id": "2.3",
+  "Day": "2026-12-26",
+  "Beta": true,
+  "Withdrawn": false,
+  "Gap": true,
+  "New": "A separate test download added Host Tools and Q Vehicle 3.3."
+ },
+ {
+  "Id": "2.0",
+  "Day": "2026-12-26",
+  "Beta": false,
+  "Withdrawn": false,
+  "Gap": true,
+  "Better": "A new look and a wait between Q presses."
+ },
+ {
+  "Id": "1.3",
+  "Day": "2026-12-26",
+  "Beta": false,
+  "Withdrawn": false,
+  "Gap": true,
+  "New": "Force Despawn and a new app icon."
+ },
+ {
+  "Id": "1.2",
+  "Day": "2026-12-26",
+  "Beta": false,
+  "Withdrawn": false,
+  "Gap": true,
+  "New": "This release included Q Vehicle 3.1."
+ },
+ {
+  "Id": "1.1",
+  "Day": "2026-12-26",
+  "Beta": false,
+  "Withdrawn": false,
+  "Gap": true,
+  "New": "Q Vehicle 3.0 combined the host’s Q choice and the dirt bike block."
+ },
+ {
+  "Id": "1.0",
+  "Day": "2026-12-26",
+  "Beta": false,
+  "Withdrawn": false,
+  "Gap": true
+ }
+]
