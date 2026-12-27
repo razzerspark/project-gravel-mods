@@ -13,7 +13,7 @@ Thanks for helping! Here is how to do it without breaking anything for players.
 
 1. Press **Fork** at the top of the GitHub page. Leave **Copy the main branch only** switched off, because you need `dev`.
 2. In your fork, make a new branch from `dev`.
-3. Make one small change in the `source` folder.
+3. Make one small change in the `source` folder, build it and try it in the game.
 4. Open a pull request to **`dev`** of `razzerspark/project-gravel-mods`. GitHub suggests `main` by itself, so pick `dev` in the list.
 5. It is looked at, built and tested. When it is released, you are thanked by the name you choose.
 
@@ -26,4 +26,10 @@ Thanks for helping! Here is how to do it without breaking anything for players.
 
 Real names, addresses, IP addresses, Steam IDs, passwords, keys or Discord webhook links.
 
-Not sure about something? Ask on [Discord](https://discord.gg/dirttownhub) before you start. A guide for building the app yourself is coming.
+## Read next
+
+- [How it fits together](docs/HOW-IT-WORKS.md)
+- [Build it yourself](docs/BUILD.md): double-click one file
+- [Rules for AI helpers](AGENTS.md): give this to your Claude or ChatGPT first
+
+Not sure about something? Ask on [Discord](https://discord.gg/dirttownhub) before you start.
