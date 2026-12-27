@@ -18,9 +18,9 @@ partial class Window {
 
     // ---- a question with a line to type in
     readonly TextBox ink = new TextBox { BorderStyle = BorderStyle.None, Visible = false, MaxLength = 400, TabStop = false }; RectangleF inkAt; float inkPx;
-    void MakeInk() { ink.BackColor = Dark; ink.ForeColor = White; Controls.Add(ink); }
+    void MakeInk() { ink.TextChanged+=(a,b) => FilterFind(); ink.BackColor = Dark; ink.ForeColor = White; Controls.Add(ink); }
     void PlaceInk() {
-        bool show = ask != null && ask.Take != null && inkAt.Width > 0;
+        bool show = (finding || ask != null && ask.Take != null) && inkAt.Width > 0;
         if (show) { float px = Math.Max(8, 18 * scale); if (Math.Abs(px - inkPx) > .3f) { inkPx = px; ink.Font = new Font(sys.Family, px, FontStyle.Regular, GraphicsUnit.Pixel); } var at = new Rectangle((int)(ox + inkAt.X * scale), (int)(oy + (inkAt.Y + inkAt.Height / 2) * scale - ink.Height / 2f), (int)(inkAt.Width * scale), ink.Height); if (ink.Bounds != at) ink.Bounds = at; }
         if (show != ink.Visible) { ink.Visible = show; if (show) { ink.Focus(); ink.SelectAll(); } else { ink.Text = ""; ActiveControl = null; Focus(); } }
     }

@@ -184,6 +184,7 @@ partial class Window : Form {
     void PaintPage(Graphics surface) {
         g = surface; scale = Math.Min(ClientSize.Width / W, ClientSize.Height / H); if (scale <= 0) return; ox = (ClientSize.Width - W * scale) / 2; oy = (ClientSize.Height - H * scale) / 2;
         g.Clear(Dark); g.TranslateTransform(ox, oy); g.ScaleTransform(scale, scale); g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = TextRenderingHint.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+        if (finding) { PaintFind(); return; }
         spots.Clear(); Frame(); first = spots.Count; var flat = g.Transform; if (page != "home") g.TranslateTransform(0, -Up);
         if (page == "home") HomePage(); else if (page == "dash") DashPage(); else if (page == "report") ReportPage(); else if (page == "credits") CreditsPage(); else if (page == "mods") ModsPage(); else if (page == "live") LivePage(); else if (page == "game") GamePage(); else if (page == "rules") RulesPage(); else if (page == "people") PeoplePage(); else if (page == "person") PersonPage(); else if (page == "groups") GroupsPage(); else if (page == "history") HistoryPage(); else if (page == "workshop") WorkshopPage(); else if (page == "backups") BackupsPage(); else if (page == "presets") PresetsPage(); else if (page == "cleanup") CleanupPage(); else if (page == "zones") ZonesPage(); else if (page == "paint") SitePaintPage(); else if (page == "say") SayPage(); else if (page == "discordset") DiscordPage(); else if (page == "notes") NotesPage(); else if (page == "card") CardPage(); else if (page == "compare") ComparePage(); else if (page == "sites") SitesPage(); else if (page == "versions") VersionsPage(); else if (page == "settings") SettingsPage(); else if (page == "vehicles") VehiclesPage(); else if (page == "pick") PickPage(); else if (page == "options") OptionsPage(); else HelpPage();
         g.Transform = flat; if (page != "home") for (int i = first; i < spots.Count; i++) { var r = spots[i].At; r.Y -= Up; spots[i].At = r; }
@@ -269,7 +270,7 @@ partial class Window : Form {
     }
     float boxPx;
     void PlaceBox() {
-        bool show = (page == "pick" || page == "vehicles" || page == "rules" || page == "people" || page == "workshop" || page == "history" && events || page == "game" && fleetFind) && ask == null && boxAt.Width > 0;
+        bool show = !finding && (page == "pick" || page == "vehicles" || page == "rules" || page == "people" || page == "workshop" || page == "history" && events || page == "game" && fleetFind) && ask == null && boxAt.Width > 0;
         if (show) {
             float px = Math.Max(8, 17.5f * scale); if (Math.Abs(px - boxPx) > .3f) { boxPx = px; box.Font = new Font(sys.Family, px, FontStyle.Regular, GraphicsUnit.Pixel); }
             int w = (int)(boxAt.Width * scale), y = (int)(oy + (boxAt.Y - Up + boxAt.Height / 2) * scale - box.Height / 2f); var at = new Rectangle((int)(ox + boxAt.X * scale), y, w, box.Height); if (box.Bounds != at) box.Bounds = at;
@@ -605,6 +606,7 @@ partial class Window : Form {
         if (n == "") return ""; return ((k & Keys.Control) != 0 ? "Ctrl+" : "") + ((k & Keys.Alt) != 0 ? "Alt+" : "") + ((k & Keys.Shift) != 0 ? "Shift+" : "") + n;
     }
     protected override bool ProcessCmdKey(ref Message m, Keys k) {
+        if (FindKeys(k)) return true; if (finding) return base.ProcessCmdKey(ref m,k);
         var c = k & Keys.KeyCode; if (RoadKeys(k) || ByKeys(k)) return true;
         if (ask != null) { if (c == Keys.Escape) { ask = null; Invalidate(); } else if (c == Keys.Enter) { var q = ask; ask = null; Invalidate(); Answer(q); } else if (ask.Take != null) return base.ProcessCmdKey(ref m, k); return true; }
         if (c == Keys.Escape && page == "game" && fleet && (chosen.Count > 0 || find != "")) { if (chosen.Count > 0) chosen.Clear(); else box.Text = ""; Look(true); return true; }
@@ -652,7 +654,7 @@ partial class Window : Form {
     }
 
     // ---- questions and work
-    void Ask(string title, string t, string yes, Action a, string no = "CANCEL") { ask = new Question { Title = title, Text = t, Yes = yes, No = a == null ? null : no, Do = a }; Invalidate(); }
+    void Ask(string title, string t, string yes, Action a, string no = "CANCEL") { if (finding) StopFind(); ask = new Question { Title = title, Text = t, Yes = yes, No = a == null ? null : no, Do = a }; Invalidate(); }
     void Asking() {
         using (var b = new SolidBrush(Color.FromArgb(178, 11, 12, 15))) g.FillRectangle(b, -2000, -2000, W + 4000, H + 4000); spots.Clear();
         float line = ask.Take != null ? 62 : 0, h = Tall(ask.Text, text, 19, 660) + 176 + line, x = W / 2 - 361, y = H / 2 - h / 2; Box(x, y, 722, h, 20, Panel_, White, 2.4f); T(ask.Title.ToUpperInvariant(), head, 28, White, x + 28, y + 29); Rule(x + 1, y + 54, x + 721, y + 54, Yellow, 2); { float end = Words(ask.Text, text, 19, White, x + 28, y + 78, 660); if (ask.Take != null) { Box(x + 28, end + 12, 666, 46, 0, Dark, Yellow, 2); inkAt = new RectangleF(x + 42, end + 19, 638, 32); } }
@@ -694,7 +696,7 @@ partial class Window : Form {
     protected override void OnMouseMove(MouseEventArgs e) { if (holding) { if ((e.Button & MouseButtons.Left) != 0) { Carry(OnPage(e.Location)); return; } Drop_(); } if (pulling != "") { if ((e.Button & MouseButtons.Left) != 0) { Pull(Sheet(e.Location).Y); return; } pulling = ""; } var s = At(e.Location); string n = s == null || s.Drag ? "" : s.Id; if (n != hot) { hot = n; Cursor = n == "" ? Cursors.Default : Cursors.Hand; Invalidate(); } }
     protected override void OnMouseLeave(EventArgs e) { if (hot != "") { hot = ""; Invalidate(); } }
     protected override void OnMouseDown(MouseEventArgs e) {
-        if (e.Button != MouseButtons.Left) return; if (ask == null && Take(OnPage(e.Location))) return; var s = At(e.Location); down = s == null ? "" : s.Id;
+        if (e.Button != MouseButtons.Left) return; if (!finding && ask == null && Take(OnPage(e.Location))) return; var s = At(e.Location); down = s == null ? "" : s.Id;
         // Removing a row puts the next Remove button under the same pointer.
         if (e.Clicks > 1 && (down.StartsWith("say del ") || down.StartsWith("del z"))) { down = ""; return; }
         if (focus != "") { focus = ""; Invalidate(); } if (s == null || s.Id != "search" && s.Id != "clear") if (box.Visible && box.Focused) { ActiveControl = null; Focus(); }
@@ -706,10 +708,11 @@ partial class Window : Form {
         if (ask != null) ask = null; else if (catching != "" && s.Id != "key " + catching) catching = keyNote = ""; Invalidate(); s.Do(); if (!IsDisposed) OnMouseMove(e);
     }
     protected override void OnMouseWheel(MouseEventArgs e) {
+        if (finding) return;
         var q = Sheet(e.Location); string id = page == "live" ? q.X < 683 ? "who" : "latest" : page == "person" ? "persongroups" : page == "groups" ? "grouplist" : page; float most; if (ask != null || !longest.TryGetValue(id, out most)) return;
         scroll[id] = Math.Max(0, Math.Min(most, Off(id) - e.Delta / 120f * 80)); Invalidate();
     }
-    protected override void OnFormClosing(FormClosingEventArgs e) { if (busy && e.CloseReason == CloseReason.UserClosing && status.StartsWith("Installing")) { e.Cancel = true; return; } KeepPlace(); People.Flush(); Journal.Close(); Hook.Close(); Dash.Stop(); if (Dash.Wanted) Dash.Tell(false); if (tray != null) tray.Dispose(); base.OnFormClosing(e); }
+    protected override void OnFormClosing(FormClosingEventArgs e) { if (busy && e.CloseReason == CloseReason.UserClosing && status.StartsWith("Installing")) { e.Cancel = true; return; } if (finding) StopFind(); KeepPlace(); People.Flush(); Journal.Close(); Hook.Close(); Dash.Stop(); if (Dash.Wanted) Dash.Tell(false); if (tray != null) tray.Dispose(); base.OnFormClosing(e); }
     protected override void WndProc(ref Message m) {
         if (m.Msg == 0x84 && WindowState == FormWindowState.Normal) {      // the edges: resize
             base.WndProc(ref m); long v = m.LParam.ToInt64(); var p = PointToClient(new Point((short)(v & 0xFFFF), (short)(v >> 16 & 0xFFFF))); int b = 4; bool l = p.X < b, r = p.X >= ClientSize.Width - b, t = p.Y < b, d = p.Y >= ClientSize.Height - b;

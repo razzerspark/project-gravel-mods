@@ -687,3 +687,10 @@ SEE WHO IS IN YOUR GAME|SIEH, WER IN DEINEM SPIEL IST|VOIS QUI EST DANS TA PARTI
 Nothing here yet. Host a game with this app open: this shows who is in it, and afterwards how it went.|Noch nichts. Hoste ein Spiel mit offener App: Hier steht dann, wer dabei ist, und danach, wie es lief.|Rien encore. Héberge une partie avec l'appli ouverte : tu verras qui est là, puis comment cela s'est passé.
 You are in somebody else's game. The rules count in a game you host.|Du bist im Spiel von jemand anderem. Die Regeln gelten, wenn du hostest.|Tu es dans la partie de quelqu'un d'autre. Les règles valent quand tu héberges.
 1 out|1 draußen|1 sorti
+Page|Seite|Page
+Manage a player|Spieler verwalten|Gérer un joueur
+Language|Sprache|Langue
+FIND ANYTHING|ALLES SUCHEN|TOUT RECHERCHER
+No matches.|Keine Treffer.|Aucun résultat.
+Enter to open. Arrow keys to choose. Esc to close.|Enter öffnet. Pfeiltasten wählen. Esc schließt.|Entrée pour ouvrir. Flèches pour choisir. Échap pour fermer.
+ESC|ESC|ÉCHAP
