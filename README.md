@@ -190,10 +190,12 @@ It is not finished. Payload and the positions of the bed, arms and blade stay bl
 - **Try new things first:** open Settings, then Versions, and switch on "Get test versions". Your app then gets them by itself, and you can switch back at any time.
 - **Updating while Dirt Town runs** no longer skips the mods in silence. The app tells you, and asks again when the game is closed.
 
-**In the test version now (3.5.8), please tell us what you see:**
+**In the test version now (3.5.9), please tell us what you see:**
 
 - **Site Paint**, a new mod: paint arrows, signs, your own words and your own pictures on the ground
-- The game says which **zone or vehicle** you enter
+- The game says which **zone or vehicle** you enter, and the note stays for about five seconds
+- Every vehicle has a **number** made from its name, like CD01 for Crawler dozer
+- A **credits page**, opened from the Help page
 - **Live Dash** shows payload, tip, boom, blade and bucket angles
 - **German and French**, a **problem report** on the Help page, and a warning when two mods use one key
 
