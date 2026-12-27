@@ -47,6 +47,7 @@ static class DownloadTests
             Read(root, r.File, r.Sha, what + ", back to " + r.Version);
             foreach (var m in r.Mods.Values) Mod(root, m, what + ", back to " + r.Version);
         }
+        RunTests.Ok(what + ": 3.5.13 does not start on Windows and may not be offered", b.AppVersion != "3.5.13" && b.Older.All(r => r.Version != "3.5.13"));
         return b;
     }
 

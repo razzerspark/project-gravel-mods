@@ -1,1 +1,1 @@
-Your settings are safer: a crash or a power cut while they are saved can no longer lose them. A damaged update list is now said in plain words.
+Repaired: version 3.5.13 did not open on Windows. This one does, with the same improvements: your settings can no longer be lost in a crash or a power cut, and a damaged update list is said in plain words.

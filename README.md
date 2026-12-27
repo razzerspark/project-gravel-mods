@@ -8,7 +8,7 @@
 
 <p align="center"><b>A free Windows app that runs your Dirt Town game for you:</b><br>who is on site, what they drive, what they may spawn, and where to go.<br><b>Only the host needs it.</b> Your friends install nothing to play with you.</p>
 
-<p align="center"><a href="#what-you-can-do">What you can do</a> · <a href="#get-started">Get started</a> · <a href="#the-mods">The mods</a> · <a href="#see-it">See it</a> · <a href="#new-in-3513">New in 3.5.13</a> · <a href="#questions">Questions</a> · <a href="#report-a-bug">Report a bug</a> · <a href="#help-build-it">Help build it</a></p>
+<p align="center"><a href="#what-you-can-do">What you can do</a> · <a href="#get-started">Get started</a> · <a href="#the-mods">The mods</a> · <a href="#see-it">See it</a> · <a href="#new-in-3514">New in 3.5.14</a> · <a href="#questions">Questions</a> · <a href="#report-a-bug">Report a bug</a> · <a href="#help-build-it">Help build it</a></p>
 
 ---
 
@@ -39,7 +39,7 @@
 
 **[Download Project Gravel Mod Manager](https://github.com/razzerspark/project-gravel-mods/raw/main/Project%20Gravel%20Mod%20Manager.exe)** for Windows. After that it finds updates by itself and asks before it installs one.
 
-<sub>Version 3.5.13, SHA-256 <code>1a7d8762750391e61a24db11b7198a72d25eb6f6103ff9f149120f899cc144c0</code></sub>
+<sub>Version 3.5.14, SHA-256 <code>f04277e4f539f84717be0dafc1cc465943eacd76c0b77df00988f3abebb03ece</code></sub>
 
 > [!NOTE]
 > Windows may show a blue "Windows protected your PC" box, because the app is new and not signed. **More info**, then **Run anyway** gets you past that one. Want to look first? All the code is in the [source](source) folder.
@@ -204,13 +204,14 @@ It only reads, and only on your own PC. What a vehicle does not have stays blank
 
 <a name="try-the-beta"></a>
 
-## New in 3.5.13
+## New in 3.5.14
 
+- **Repaired:** version 3.5.13 did not open on Windows. Sorry about that. Every new version is now opened on a real Windows PC before it goes out
 - **Your settings are safer.** A crash or a power cut while they are saved can no longer lose them
 - **A damaged update list** is now said in plain words, and nothing is installed from it
 - The **Versions** page is easier to read, and Help says what Live Dash shows today
 
-The mods are the same, so only the app updates.
+**App does not open any more?** [Download it again](https://github.com/razzerspark/project-gravel-mods/raw/main/Project%20Gravel%20Mod%20Manager.exe) and put it in place of the old one. Your settings, lists and saves are all still there.
 
 ## New in 3.5.12
 

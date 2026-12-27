@@ -2,7 +2,7 @@
 name: Does it build and work?
 on:
   push:
-    branches: [dev]
+    branches: [dev, "try-*"]
   pull_request:
 permissions:
   contents: read
@@ -26,6 +26,16 @@ jobs:
           if ($app.HasExited) { Write-Host "The app closed by itself, code $($app.ExitCode)"; exit 1 }
           Write-Host "The app is open. Window: '$((Get-Process -Id $app.Id).MainWindowTitle)'"
           Stop-Process -Id $app.Id
+      - name: The two apps that people download start here and stay open
+        shell: powershell
+        run: |
+          foreach ($file in "Project Gravel Mod Manager.exe", "beta/Project Gravel BETA.exe") {
+            $copy = "$env:TEMP\try.exe"; Copy-Item $file $copy -Force
+            $app = Start-Process $copy -PassThru; Start-Sleep -Seconds 12; $app.Refresh()
+            if ($app.HasExited) { throw "$file closes by itself, code $($app.ExitCode)" }
+            if ($app.MainWindowHandle -eq 0) { throw "$file shows no window" }
+            Write-Host "$file $((Get-Item $copy).VersionInfo.FileVersion): open, window '$($app.MainWindowTitle)'"; Stop-Process -Id $app.Id; Start-Sleep -Seconds 1
+          }
       - name: The window can always be seen and is never maximised
         shell: powershell
         run: |

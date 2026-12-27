@@ -38,6 +38,9 @@ static class Release
     static void Text(StringBuilder t, string s) { t.Append('"'); foreach (char c in s) if (c == '"' || c == '\\') t.Append('\\').Append(c); else if (c < 32 || c > 126) t.Append("\\u" + ((int)c).ToString("x4")); else t.Append(c); t.Append('"'); }
     static void Save(string file, object list) { var t = new StringBuilder(); Write(t, list, 0); File.WriteAllText(file, t + "\n", Plain); }
 
+    // versions that nobody may go back to, because they do not work
+    static readonly string[] Withdrawn = { "3.5.13" };
+
     static string Side(string side) { return side == "beta" ? Path.Combine(repo, "beta") : repo; }
     static string Exe(string side) { return side == "beta" ? "Project Gravel BETA.exe" : "Project Gravel Mod Manager.exe"; }
     static string Version() { return Regex.Match(File.ReadAllText(Path.Combine(repo, "source", "app", "Core.cs")), "Version = \"([\\d.]+)\"").Groups[1].Value; }
@@ -71,7 +74,7 @@ static class Release
             // the one that is out now becomes the first to go back to
             var before = new Dictionary<string, object> { { "version", S(app, "version") }, { "day", S(app, "day") }, { "news", S(app, "news") }, { "file", S(app, "file") }, { "sha256", S(app, "sha256") } };
             before["mods"] = All(list["mods"]).ToDictionary(m => S(m, "id"), m => (object)new Dictionary<string, object> { { "version", S(m, "version") }, { "file", S(m, "file") }, { "sha256", S(m, "sha256") } });
-            list["older"] = new object[] { before }.Concat(All(list["older"]).Where(o => S(o, "version") != version).Cast<object>()).Take(30).ToList();
+            list["older"] = new object[] { before }.Concat(All(list["older"]).Where(o => S(o, "version") != version).Cast<object>()).Where(o => !Withdrawn.Contains(S((Dictionary<string, object>)o, "version"))).Take(30).ToList();
             list["number"] = number;
             list["app"] = new Dictionary<string, object> { { "version", version }, { "day", DateTime.Now.ToString("d MMMM yyyy", CultureInfo.InvariantCulture) }, { "news", news }, { "file", "files/app-" + version + ".exe" }, { "sha256", new string('0', 64) } };
 

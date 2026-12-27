@@ -1,11 +1,11 @@
 {
-  "number": 33,
+  "number": 34,
   "app": {
-    "version": "3.5.13",
+    "version": "3.5.14",
     "day": "27 December 2026",
-    "news": "Your settings are safer: a crash or a power cut while they are saved can no longer lose them. A damaged update list is now said in plain words.",
-    "file": "files/app-3.5.13.exe",
-    "sha256": "ce1faab5204c8b0baa214c5c2362a682574e4a2ec62fcaa92fe36419e15baa28"
+    "news": "Repaired: version 3.5.13 did not open on Windows. This one does, with the same improvements: your settings can no longer be lost in a crash or a power cut, and a damaged update list is said in plain words.",
+    "file": "files/app-3.5.14.exe",
+    "sha256": "69cc296bb54d13e38f9328f3b154cb97e65967d3ec8ae66afa68955dbd60c489"
   },
   "loader": {
     "version": "4.0.12",

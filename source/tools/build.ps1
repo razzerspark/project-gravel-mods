@@ -112,9 +112,11 @@ function Build-App([switch]$Checks, [string]$Side = "") {      # Side: the app o
     foreach ($file in Get-ChildItem $app -Filter *.cs -File | Sort-Object Name) { $lines.Add("`"$($file.FullName)`"") }
     if ($Checks) { foreach ($file in Get-ChildItem (Join-Path $source "tests") -Filter *.cs -File | Sort-Object Name) { $lines.Add("`"$($file.FullName)`"") } }
 
+    # On Linux: against the exact .NET Framework that Windows has. Without this the app uses things that Windows does not know, and closes at once there (3.5.13)
+    $compiler = Find-CSharp
+    if ((Split-Path -Leaf $compiler) -eq "mcs") { $lines.Insert(0, "-sdk:4.6.2-api") }
     $answers = Join-Path $work "app.rsp"
     [IO.File]::WriteAllLines($answers, $lines, (New-Object System.Text.UTF8Encoding($true)))
-    $compiler = Find-CSharp
     & $compiler "@$answers"
     if ($LASTEXITCODE -ne 0) { Stop-Build "the app has mistakes. They are listed above: file, line and what is wrong." }
     if ($Side -ne "") { Write-Host "  done" -ForegroundColor Green; return }
