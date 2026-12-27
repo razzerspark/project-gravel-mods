@@ -1,7 +1,7 @@
 name = "Live Dash"
-version = "1.0"
+version = "1.1"
 author = "razzerspark"
-description = "Tells the mod manager which vehicle you drive and how fast it goes, for a dashboard on your second screen. Reads only, on this PC only. Needed by whoever wants the dashboard."
+description = "Tells the mod manager which vehicle you drive, its speed, RPM, gear and engine load, for a dashboard on your second screen. Reads only, on this PC only. Needed by whoever wants the dashboard."
 loader = "4.0"
 needs = ["live_dash.dll"]
 events = ["tick", "frame"]

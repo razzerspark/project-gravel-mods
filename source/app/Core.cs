@@ -60,7 +60,7 @@ class Book {                                              // mods.json: what the
 }
 
 static class Core {
-    public const string Version = "3.5.2";
+    public const string Version = "3.5.3";
     public const string GitHub = "https://github.com/razzerspark", Discord = "https://discord.gg/dirttownhub";
     // a new report on GitHub, with the versions filled in; nothing is sent until the person sends it there
     public static string NewReport() { string mods = ""; try { mods = string.Join(", ", Book.Mods.Where(m => Installed(m.Id) != "").Select(m => m.Name + " " + Installed(m.Id)).ToArray()); } catch { } return GitHub + "/project-gravel-mods/issues/new?body=" + Uri.EscapeDataString("What did you do?\n\n\nWhat happened, and what did you expect?\n\n\nApp: " + Version + (Beta ? " BETA" : "") + "\nMods: " + (mods == "" ? "none" : mods) + "\nDirt Town: " + (Build() == "" ? "not known" : Build()) + "\n\n(Everybody can read this. Please leave out names of players and your log file.)"); }

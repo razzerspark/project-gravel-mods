@@ -20,11 +20,12 @@ static class Dash {
     // the game's own vehicles and the design made for each; all others get the general one
     static readonly Dictionary<string, string> Design = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { { "excavator", "excavator" }, { "large_loader", "wheel-loader" }, { "hauler", "articulated-dump-truck" }, { "dozer", "bulldozer" }, { "compactor", "road-roller" }, { "truck", "pickup-truck" } };
     // what the mod may say, and the page's own name for it (js/vehicles.js has its unit). A name that is not here is never passed on.
-    static readonly string[] Numbers = { "speed", "trip" };
+    static readonly string[] Numbers = { "speed", "trip", "rpm", "trackSpeed", "engineLoad", "throttle", "gear", "brake" };
+    static string Said(string key, double v) { return key == "gear" ? v < 1 ? "\"R\"" : "\"" + v.ToString("0", CultureInfo.InvariantCulture) + "\"" : key == "brake" ? v == 0 ? "\"Released\"" : "\"Set\"" : v.ToString("0.###", CultureInfo.InvariantCulture); }
     static readonly Dictionary<string, string> Kinds = new Dictionary<string, string> { { "html", "text/html; charset=utf-8" }, { "css", "text/css; charset=utf-8" }, { "js", "text/javascript; charset=utf-8" }, { "svg", "image/svg+xml" } };
     static readonly string[] Files = { "index.html", "preview.html", "css/dash.css", "js/vehicles.js", "js/adapter.js", "js/dash.js", "assets/icon.svg" };
 
-    public class Shot { public string State = "waiting", Reason = "", Id = "", Name = "", Type = "", Json = ""; public long At; public Dictionary<string, double> Values = new Dictionary<string, double>(); public bool Driving { get { return State == "active" || State == "unsupported"; } } }
+    public class Shot { public string State = "waiting", Reason = "", Id = "", Name = "", Type = "", Json = ""; public long At; public Dictionary<string, double> Values = new Dictionary<string, double>(); public Dictionary<string, string> Where = new Dictionary<string, string>(); public bool Driving { get { return State == "active" || State == "unsupported"; } } }
     static readonly object gate = new object(); static readonly List<TcpClient> open = new List<TcpClient>();
     static TcpListener ear; static int turn, watching; static volatile Shot last = new Shot(); static long number; static volatile Dictionary<string, string> names = new Dictionary<string, string>();
     public static string Trouble = "";
@@ -52,19 +53,22 @@ static class Dash {
     public static void Know(IEnumerable<Core.Vehicle> all) { var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase); foreach (var v in all) d[v.Id] = v.Name; foreach (var s in Core.Stock) if (!d.ContainsKey(s.Split('|')[0])) d[s.Split('|')[0]] = s.Split('|')[1]; names = d; }
 
     // ---- what the mod says: one block of 512 bytes, its first and its last line carry the same number
-    class Block { public long At; public string State = "", Vehicle = ""; public Dictionary<string, double> Values = new Dictionary<string, double>(); }
+    class Block { public long At; public string State = "", Vehicle = "", Who = ""; public double? X, Z; public Dictionary<string, double> Values = new Dictionary<string, double>(); }
     static Block Read(string file) {
         byte[] b = new byte[512]; int n = 0; using (var f = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) while (n < b.Length) { int k = f.Read(b, n, b.Length - n); if (k <= 0) break; n += k; }
         var l = Encoding.UTF8.GetString(b, 0, n).TrimEnd(' ').Split('\n').Where(s => s != "").Select(s => s.Split('\t')).ToList();
         if (l.Count < 2 || l[0].Length < 6 || l[0][0] != "dash" || l[0][1] != "1" || l[l.Count - 1].Length < 2 || l[l.Count - 1][0] != "end" || l[l.Count - 1][1] != l[0][2]) return null;
-        var r = new Block { State = l[0][4] }; if (!long.TryParse(l[0][3], NumberStyles.None, CultureInfo.InvariantCulture, out r.At)) return null;
-        foreach (var a in l.Skip(1)) { double v; if (a.Length < 2) continue; if (a[0] == "vehicle") r.Vehicle = Regex.Replace(a[1], @"\p{C}", "").Trim(); else if (Numbers.Contains(a[0]) && double.TryParse(a[1], NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out v) && !double.IsNaN(v) && !double.IsInfinity(v)) r.Values[a[0]] = v; }
+        var r = new Block { State = l[0][4], Who = l[0][5] }; if (!long.TryParse(l[0][3], NumberStyles.None, CultureInfo.InvariantCulture, out r.At)) return null;
+        foreach (var a in l.Skip(1)) { double v; if (a.Length < 2) continue; if (a[0] == "vehicle") r.Vehicle = Regex.Replace(a[1], @"\p{C}", "").Trim(); else if ((a[0] == "x" || a[0] == "z") && double.TryParse(a[1], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out v) && Math.Abs(v) < 1e6) { if (a[0] == "x") r.X = v; else r.Z = v; } else if (Numbers.Contains(a[0]) && double.TryParse(a[1], NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out v) && !double.IsNaN(v) && !double.IsInfinity(v)) r.Values[a[0]] = v; }
         return r;
     }
     static long Clock { get { return (DateTime.UtcNow.Ticks - 621355968000000000) / 10000; } }
     // "delivered_large_loader_2" is a large_loader; a mod's own id may end in a number, so the whole name is tried first
     static string IdOf(string machine) { var d = names; string s = Regex.Replace(machine, "^delivered_", ""); if (d.ContainsKey(s)) return s; string t = Regex.Replace(s, @"_\d+$", ""); return t == "" ? s : t; }
-    static string NameOf(string id) { string n; return names.TryGetValue(id, out n) && n != "" ? n : id.Replace('_', ' '); }
+    // "hauler_l30d" is a hauler too. Not so for truck: that can be any lorry somebody made.
+    static bool DesignOf(string id, out string type) { if (Design.TryGetValue(id, out type)) return true; foreach (var d in Design) if (d.Key != "truck" && id.StartsWith(d.Key + "_", StringComparison.OrdinalIgnoreCase)) { type = d.Value; return true; } return false; }
+    static string NameOf(string id) { string n; return names.TryGetValue(id, out n) && n != "" && !n.Equals(id, StringComparison.OrdinalIgnoreCase) ? n : Tidy(id); }
+    static string Tidy(string id) { string t = Regex.Replace(id.Replace('_', ' ').Trim(), @"\S*\d\S*", m => m.Value.ToUpperInvariant()); return t == "" ? id : char.ToUpperInvariant(t[0]) + t.Substring(1); }      // a name nobody gave us: "hauler_l30d" is Hauler L30D
     static Shot Look(bool game, bool mod, long gameSince, ref long inSince) {
         var s = new Shot { At = Clock }; if (!game) { inSince = 0; return s; }
         if (!mod) { s.State = "unavailable"; s.Reason = "The Live Dash mod is not installed"; return s; }
@@ -76,11 +80,23 @@ static class Dash {
         s.At = b.At; if (b.State == "paused") { s.State = "unavailable"; s.Reason = "The game is paused"; return s; }
         if (b.State != "active" || b.Vehicle == "") { s.State = "idle"; inSince = 0; return s; }
         if (inSince == 0) inSince = now; if (b.Values.Count == 0 && now - inSince < 1000) { s.State = "idle"; return s; }      // just got in: the speed takes a quarter of a second
-        s.Id = IdOf(b.Vehicle); s.Name = NameOf(s.Id); string type; bool known = Design.TryGetValue(s.Id, out type); s.State = known ? "active" : "unsupported"; s.Type = known ? type : s.Id; s.Values = b.Values; return s;
+        s.Id = IdOf(b.Vehicle); s.Name = NameOf(s.Id); string type; bool known = DesignOf(s.Id, out type); s.State = known ? "active" : "unsupported"; s.Type = known ? type : s.Id; s.Values = b.Values; s.Where = WhereIs(b); return s;
+    }
+    // ---- where that is: the site, the spot and the zone, by the zones of the Zones page
+    class Chart { public string Site = ""; public Place[] Zones = new Place[0]; } static volatile Chart chart = new Chart();
+    public static void Know(string site, IEnumerable<Place> all) { site = site == "Unknown site" ? "" : site ?? ""; chart = new Chart { Site = site, Zones = site == "" ? new Place[0] : all.Where(p => p.On && p.Site == site).Select(p => new Place { Name = p.Name, X = p.X, Z = p.Z, R = p.R, Free = p.Free, Light = p.Light }).ToArray() }; }
+    static string Cut(string t) { t = Regex.Replace(t, @"\p{C}", " ").Trim(); return t.Length > 60 ? t.Substring(0, 60) : t; }
+    static Dictionary<string, string> WhereIs(Block b) {
+        var w = new Dictionary<string, string>(); if (b.X == null || b.Z == null) return w; var c = chart; double x = b.X.Value, z = b.Z.Value; if (c.Site != "") w["site"] = Cut(c.Site); w["position"] = x.ToString("0", CultureInfo.InvariantCulture) + ", " + z.ToString("0", CultureInfo.InvariantCulture);
+        if (b.Who == "guest" || c.Site == "") return w;       // a guest's own zones say nothing about the host's site
+        Func<Place, double> off = p => Math.Sqrt((x - p.X) * (x - p.X) + (z - p.Z) * (z - p.Z)) - p.R; Func<Place, int> strict = p => p.Free ? 2 : p.Light ? 1 : 0;
+        var here = c.Zones.Where(p => off(p) <= 0).OrderBy(strict).ThenBy(p => p.R).FirstOrDefault();      // where two meet, the closed one counts, as in the game
+        if (here != null) { w["zone"] = Cut(here.Name); w["zoneRule"] = here.Free ? "Guests may spawn" : here.Light ? "Light vehicles only" : "No guest spawning"; return w; }
+        var near = c.Zones.OrderBy(off).FirstOrDefault(); if (near != null) w["nearest"] = Cut(near.Name) + ", " + Math.Max(1, Math.Round(off(near))).ToString("0", CultureInfo.InvariantCulture) + " m"; w["zone"] = ""; return w;
     }
     static string Write(Shot s) {
         var j = new JavaScriptSerializer(); var b = new StringBuilder("{\"state\":" + j.Serialize(s.State)); if (s.Reason != "") b.Append(",\"reason\":" + j.Serialize(s.Reason)); b.Append(",\"timestamp\":" + s.At.ToString(CultureInfo.InvariantCulture));
-        if (s.Driving) b.Append(",\"vehicle\":{\"type\":" + j.Serialize(s.Type) + ",\"name\":" + j.Serialize(s.Name) + "},\"values\":{" + string.Join(",", s.Values.Select(v => j.Serialize(v.Key) + ":" + v.Value.ToString("0.###", CultureInfo.InvariantCulture)).ToArray()) + "}");
+        if (s.Driving) b.Append(",\"vehicle\":{\"type\":" + j.Serialize(s.Type) + ",\"name\":" + j.Serialize(s.Name) + "},\"values\":{" + string.Join(",", s.Values.Select(v => j.Serialize(v.Key) + ":" + Said(v.Key, v.Value)).Concat(s.Where.Select(v => j.Serialize(v.Key) + ":" + j.Serialize(v.Value))).ToArray()) + "}");
         return b.Append("}").ToString();                  // no "warnings": the game's warnings are not known, and the page says so
     }
     static void Watch(int mine) {                         // ten looks a second while somebody drives and watches, else one or two
@@ -153,7 +169,7 @@ partial class Window {
 
     void DashPage() {
         bool on = Dash.Wanted, serving = Dash.Serving, have = Core.Installed(Dash.ModId) != ""; var s = Dash.Now; var mod = Core.Find(Dash.ModId); bool old = have && mod != null && Core.Outdated(mod); Title("LIVE DASH", 1290); Chip("LIMITED DATA", 1312, 199, Orange, OrangeLine);
-        T(on ? "On" : "Off", bold, 19, on ? White : Grey, 1478, 199, 2); Toggle("dash on", on, 1498, 185, () => Safe(() => DashOn(!on))); Dot(275, 251, Orange); N("Early version, not fully working yet. Only limited data comes from the game so far, so many gauges stay blank.", text, 18.5f, White, 291, 251, 1250);
+        T(on ? "On" : "Off", bold, 19, on ? White : Grey, 1478, 199, 2); Toggle("dash on", on, 1498, 185, () => Safe(() => DashOn(!on))); Dot(275, 251, Orange); N("Early version. Engine, gear and speed are live. Fuel, temperature, payload and arm positions stay blank for now.", text, 18.5f, White, 291, 251, 1250);
 
         // the way to it
         Box(267, 284, 1286, 150, 18, Panel_, serving ? Yellow : Edge, 2); bool bad = on && !serving; Dot(296, 322, serving ? Green : bad ? Red : Grey); T(serving ? "Ready to open" : bad ? "It could not start" : "Switched off", bold, 22, White, 314, 322);
@@ -163,17 +179,17 @@ partial class Window {
 
         // what it says now
         const float top = 452, tall = 226; Box(267, top, 635, tall, 16, Panel_, Edge); T("RIGHT NOW", head, 23, White, 288, top + 34); Rule(288, top + 62, 881, top + 62, Edge); float y = top + 88;
-        Action<string, string, Color> row = (a, b, c) => { T(a, text, 17.5f, Grey, 288, y); Dot(430, y, c); N(b, bold, 17.5f, White, 448, y, 430); y += 34; };
+        Action<string, string, Color> row = (a, b, c) => { T(a, text, 17.5f, Grey, 288, y); Dot(430, y, c); N(b, bold, 17.5f, White, 448, y, 430); y += 28; };
         row("Game", Core.Game == "" ? "Dirt Town not found" : running ? "Running" : "Not running", running ? Green : Grey); bool answers = serving && have && (s.State == "idle" || s.Driving || s.Reason == "The game is paused"); row("Live Dash mod", !have ? "Not installed" : old ? "Update available" : !running ? "Installed" : answers ? "Sending" : !serving ? "Installed" : s.State == "waiting" ? "Starting" : "Not answering. Restart Dirt Town", !have || old ? Orange : answers ? Green : running && serving && s.State != "waiting" ? Orange : Grey);
-        row("Vehicle", !serving ? "Switch Live Dash on to see it" : s.Driving ? s.Name : s.Reason == "The game is paused" ? "The game is paused" : answers ? "On foot" : "None", s.Driving ? Green : Grey); double v; row("Speed", s.Driving && s.Values.TryGetValue("speed", out v) ? v.ToString("0.0") + " km/h" : "None", s.Driving && s.Values.ContainsKey("speed") ? Green : Grey);
+        row("Vehicle", !serving ? "Switch Live Dash on to see it" : s.Driving ? s.Name : s.Reason == "The game is paused" ? "The game is paused" : answers ? "On foot" : "None", s.Driving ? Green : Grey); double v; string fast = s.Driving && s.Values.TryGetValue("speed", out v) ? v.ToString("0.0") + " km/h" : "", turns = s.Driving && s.Values.TryGetValue("rpm", out v) ? v.ToString("#,0") + " rpm" : ""; row("Reading", fast + turns == "" ? "None" : fast + (fast == "" || turns == "" ? "" : ", ") + turns, fast + turns == "" ? Grey : Green); string spot, zone; row("Place", !s.Driving || !s.Where.TryGetValue("position", out spot) ? "None" : s.Where.TryGetValue("zone", out zone) && zone != "" ? zone : (s.Where.ContainsKey("site") ? s.Where["site"] + ", " : "") + spot, s.Driving && s.Where.ContainsKey("position") ? Green : Grey);
 
         // what it can and cannot
-        Box(918, top, 635, tall, 16, Panel_, Edge); T("WHAT IT SHOWS", head, 23, White, 939, top + 34); Rule(939, top + 62, 1532, top + 62, Edge); y = top + 88; string[] can = { "The vehicle you drive, with its own layout", "Speed and trip distance, on the designs that have them" }; foreach (var t in can) { Dot(945, y, Green); T(t, text, 17.5f, White, 963, y); y += 34; }
-        foreach (var t in new[] { "Not yet: RPM, gear, load, and arm or blade angles", "Not yet: any numbers on the excavator and bulldozer" }) { Dot(945, y, Orange); T(t, text, 17.5f, Grey, 963, y); y += 34; }
+        Box(918, top, 635, tall, 16, Panel_, Edge); T("WHAT IT SHOWS", head, 23, White, 939, top + 34); Rule(939, top + 62, 1532, top + 62, Edge); y = top + 88; string[] can = { "The vehicle you drive, with its own layout", "RPM, engine load, gear, pedal, brake, speed and trip", "The site, your position and the zone you are in" }; foreach (var t in can) { Dot(945, y, Green); T(t, text, 17.5f, White, 963, y); y += 28; }
+        foreach (var t in new[] { "Not yet: bed, arm and blade positions, and payload", "The game has no fuel, temperature or oil pressure" }) { Dot(945, y, Orange); T(t, text, 17.5f, Grey, 963, y); y += 28; }
 
         // the mod it needs
         Box(267, 696, 1286, 104, 16, Panel_, !have || old ? Yellow : Edge); Box(287, 713, 70, 70, 10, Dark, Edge); Icon_("nav_dash", 322, 748, 38, have ? Yellow : Grey); T("Live Dash mod", bold, 21, White, 377, 734);
-        N(!have ? "Needed for live readings. Whoever wants the dashboard installs it, host or guest." : old ? "There is a newer one." : "Installed. It asks the mod loader what you drive, and changes nothing in the game.", text, 17, Grey, 377, 765, 850); if (mod != null && (!have || old)) Solid("dash get", have ? "UPDATE" : "INSTALL", 1342, 725, 190, 46, 17, () => Do(new[] { mod }), !busy);
+        N(!have ? "Needed for live readings. Whoever wants the dashboard installs it, host or guest." : old ? "There is a newer one." : "Installed. It only reads what you drive, and changes nothing in the game.", text, 17, Grey, 377, 765, 850); if (mod != null && (!have || old)) Solid("dash get", have ? "UPDATE" : "INSTALL", 1342, 725, 190, 46, 17, () => Do(new[] { mod }), !busy);
         Words("Drag the browser to your second screen, then use its fullscreen button. The preview shows every design with sample numbers and says so on the screen.", text, 17, Grey, 267, 826, 1280);
     }
 }

@@ -8,7 +8,7 @@
 
 <p align="center"><b>Only the host needs it.</b> Your friends install nothing to play with you.</p>
 
-<p align="center"><a href="#the-mods">The mods</a> · <a href="#get-started">Get started</a> · <a href="#see-it">See it</a> · <a href="#new-in-352">New in 3.5.2</a> · <a href="#report-a-bug">Report a bug</a> · <a href="#coming-next">Coming next</a> · <a href="#questions">Questions</a></p>
+<p align="center"><a href="#the-mods">The mods</a> · <a href="#get-started">Get started</a> · <a href="#see-it">See it</a> · <a href="#new-in-353">New in 3.5.3</a> · <a href="#report-a-bug">Report a bug</a> · <a href="#coming-next">Coming next</a> · <a href="#questions">Questions</a></p>
 
 ---
 
@@ -37,8 +37,8 @@
 </tr>
 <tr>
 <td width="96" align="center"><img src="images/icon-live-dash.png" width="64" height="64" alt=""></td>
-<td width="190"><b>Live Dash</b><br><i>early, limited data</i></td>
-<td>Your vehicle on a second screen, in your browser. It shows speed and trip distance for now, and guests can install it too.</td>
+<td width="190"><b>Live Dash</b><br><i>early version</i></td>
+<td>Your vehicle on a second screen, in your browser. Speed, RPM, gear, engine load, and the zone you are in. Guests can install it too.</td>
 </tr>
 <tr>
 <td width="96" align="center"><img src="images/icon-log.png" width="64" height="64" alt=""></td>
@@ -112,9 +112,11 @@ One click allows or blocks a vehicle. It counts within two seconds, even while y
 
 ### Live Dash, an early version
 
-Opens on your PC only and reads only. It is not fully working yet: the data is limited, so many gauges stay blank, and the excavator and bulldozer pages show no numbers at all.
+Opens on your PC only and reads only. While you drive it shows the name of your vehicle, speed, RPM, gear, engine load, pedal, parking brake and trip, the site and your position, and the zone you are in with its rule.
 
-<img src="images/live-dash-browser.png" alt="The Live Dash page of the articulated hauler: speed and trip distance are filled in, the other gauges are blank" width="100%">
+It is not finished. Payload and the positions of the bed, arms and blade stay blank for now, and the game has no fuel, temperature or oil pressure to show. Guests see the site and their position, but not the host's zones.
+
+<img src="images/live-dash-browser.png" alt="The Live Dash page of the articulated hauler with sample numbers: zone, speed, gear, RPM, engine load, pedal and trip" width="100%">
 
 <details><summary><b>More pictures</b></summary>
 <br>
@@ -183,7 +185,20 @@ Opens on your PC only and reads only. It is not fully working yet: the data is l
 
 <a name="try-the-beta"></a>
 
-## New in 3.5.2
+## New in 3.5.3
+
+A small update, only for **Live Dash**:
+
+- **RPM, gear, engine load, pedal and parking brake** of the vehicle you drive, and the track speed of the bulldozer
+- **The name of your vehicle**, modded ones included
+- **The zone you are in** and its rule, or the nearest zone and how far it is
+- **The site and your position**
+- Numbers are no longer cut off in small windows
+
+All other mods are the same as in 3.5.2. **Update the app, then Live Dash on the Mods page**, and restart the game.
+
+<details><summary><b>What 3.5.2 brought</b></summary>
+<br>
 
 - **A new menu:** seven entries instead of twelve, with the pages of each one listed below. Lockdown is at the top of every page while you host
 - **Go back to an earlier version** from inside the app, or only to its mods
@@ -204,10 +219,12 @@ Fixed:
 
 The game mods are the same as in 3.5.1.
 
+</details>
+
 **Have the app already?** Close Dirt Town, click **CHECK FOR UPDATES** and restart the app.
 
 > [!NOTE]
-> This version is out for testing. It was tried in a test setup, not yet in a full game with guests. If something gives you trouble, open **Settings**, then **Versions**, and go back to 3.5.1.
+> This version is out for testing. The new readings were tried in a test setup, not yet in a full game with guests. If something gives you trouble, open **Settings**, then **Versions**, and go back to 3.5.2.
 
 ## Report a bug
 

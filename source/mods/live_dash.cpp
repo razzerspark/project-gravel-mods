@@ -1,11 +1,14 @@
 // Live Dash: what you drive, where it is and how fast it goes, for the mod manager's dashboard on your second screen. By razzerspark.
-// It asks the loader, by its documented calls only: Controlled, MachineName and PlayerPos. It hooks nothing, changes nothing and knows no
-// address of the game, so it needs no particular build of it. The speed is the way the vehicle really went, by the game's own clock of
+// Vehicle, speed and trip come from the loader's documented calls only: Controlled, MachineName and PlayerPos, on any version of the game.
+// Engine, gear, pedal, track speed and parking brake are read where the game's own printout of a machine reads them ("speed, tread_speed,
+// rpm, engine_load, pedal, ... park_brake", its code at 0x116DB64), on the one build this was checked against; on any other they stay out.
+// It hooks nothing and changes nothing. The speed is the way the vehicle really went, by the game's own clock of
 // 60 ticks a second. Ten times a second it writes one small block to now.txt beside this mod: only while the mod manager wants it.
 // Works for whoever drives: the host, a guest, or alone.
 #include "modloader.h"
 #include <string.h>
 #include <math.h>
+#include <initializer_list>
 
 static const char kMod[] = "live_dash";
 static const MLApi* ml;
@@ -21,6 +24,14 @@ static bool g_seated, g_moved;
 static ULONGLONG g_wrote, g_looked, g_ticked;
 static uint32_t g_count;
 static bool g_on;
+static const char kGame[] = "8bc760ee0dcf";               // the build the places below belong to
+static const uintptr_t kFree = 0x5E9, kSpeed = 0x6DC, kTread = 0x6E0, kPedal = 0x6E8, kRpm = 0xCD0, kRuns = 0xCD4, kGear = 0xCEC;      // on the machine
+static const uintptr_t kKind = 0x28, kCanPark = 0xB0, kLoad = 0x2C0, kGears = 0x128;      // questions the machine answers; how many gears its kind has
+static uintptr_t g_end;                                   // where the game's program ends in memory; 0: not that build
+static uint64_t g_gears;
+static bool g_engine;
+struct Engine { bool ok, runs, geared, park, brake; float rpm, load, pedal, tread, speed; int gear; };
+static Engine g_now;
 
 static size_t Add(char* o, size_t at, const char* t) { while (*t && at + 1 < kBlock) o[at++] = *t++; return at; }
 static size_t AddNo(char* o, size_t at, uint64_t v) { char d[24]; int k = 23; d[k] = 0; do d[--k] = (char)('0' + v % 10); while (v /= 10); return Add(o, at, d + k); }
@@ -31,6 +42,33 @@ static size_t AddThree(char* o, size_t at, double v) {    // three places, never
     return Add(o, at, p);
 }
 static double Way(const double* a, const double* b) { const double x = a[0] - b[0], y = a[1] - b[1], z = a[2] - b[2]; return sqrt(x * x + y * y + z * z); }
+static size_t AddLine(char* o, size_t at, const char* name, double v) { at = Add(o, at, name); at = Add(o, at, "\t"); at = AddThree(o, at, v); return Add(o, at, "\n"); }
+static bool InGame(uintptr_t p) { return p >= (uintptr_t)ml->game && p < g_end; }
+static bool Readable(uintptr_t p, size_t n) {
+    MEMORY_BASIC_INFORMATION i;
+    return p && VirtualQuery((const void*)p, &i, sizeof i) && i.State == MEM_COMMIT && !(i.Protect & (PAGE_NOACCESS | PAGE_GUARD)) && p + n <= (uintptr_t)i.BaseAddress + i.RegionSize;
+}
+static uintptr_t Ask(uintptr_t m, uintptr_t what) { return *(const uintptr_t*)(*(const uintptr_t*)m + what); }
+static void Meet(uintptr_t m) {                           // once for each vehicle: is all of it where it should be
+    g_engine = false; g_gears = 0; g_now = {};
+    if (!g_end || !Readable(m, kGear + 4) || !InGame(*(const uintptr_t*)m) || !Readable(*(const uintptr_t*)m, kLoad + 8)) return;
+    for (uintptr_t q : { kKind, kCanPark, kLoad }) if (!InGame(Ask(m, q))) return;
+    const uintptr_t kind = ((uintptr_t (*)(uintptr_t))Ask(m, kKind))(m);
+    if (Readable(kind, kGears + 8)) g_gears = *(const uint64_t*)(kind + kGears);
+    g_engine = true;
+}
+static void Feel(uintptr_t m) {                           // on the game's own thread, between two of its ticks
+    if (!g_engine) return;
+    Engine e = {};
+    e.runs = *(const uint8_t*)(m + kRuns) == 2; e.rpm = *(const float*)(m + kRpm); e.pedal = *(const float*)(m + kPedal);
+    e.speed = *(const float*)(m + kSpeed); e.tread = *(const float*)(m + kTread); e.gear = *(const int32_t*)(m + kGear);
+    e.load = ((float (*)(uintptr_t))Ask(m, kLoad))(m);
+    e.park = ((bool (*)(uintptr_t))Ask(m, kCanPark))(m); e.brake = !*(const uint8_t*)(m + kFree);
+    e.geared = g_gears > 1 && g_gears <= 20 && e.gear >= 0 && (uint64_t)e.gear < g_gears;
+    // a figure no machine can have means that this one keeps other things there: then none of them is believed
+    e.ok = e.rpm >= 0 && e.rpm < 10000 && fabsf(e.pedal) <= 1.01f && fabsf(e.speed) < 200 && fabsf(e.tread) < 200;
+    g_now = e;
+}
 static bool Wanted() {
     char v[16] = "";
     ml->Setting(kMod, "send readings", v, sizeof v);
@@ -70,6 +108,24 @@ static void Write() {
             n = Add(b, n, "speed\t"); n = AddThree(b, n, Way(first, last) / kSpan * 60 * 3.6); n = Add(b, n, "\n");
             n = Add(b, n, "trip\t"); n = AddThree(b, n, g_trip / 1000); n = Add(b, n, "\n");
         }
+        if (!still && g_have) {                           // the spot on the map, in whole metres: the mod manager knows the zones
+            const double* p = g_at[(g_next + kSpan) % (kSpan + 1)];
+            for (int i = 0; i < 3; i += 2) if (fabs(p[i]) < 1e6) {
+                n = Add(b, n, i ? "z\t" : "x\t"); if (p[i] <= -0.5) n = Add(b, n, "-");
+                n = AddNo(b, n, (uint64_t)(fabs(p[i]) + 0.5)); n = Add(b, n, "\n");
+            }
+        }
+        const Engine& e = g_now;
+        if (!still && e.ok) {
+            n = AddLine(b, n, "rpm", e.rpm);
+            n = AddLine(b, n, "trackSpeed", fabsf(e.tread) * 3.6);
+            if (e.runs) {
+                if (e.load >= 0 && e.load <= 1.001f) n = AddLine(b, n, "engineLoad", e.load * 100);
+                n = AddLine(b, n, "throttle", fabsf(e.pedal) * 100);
+                if (e.geared) { n = Add(b, n, "gear\t"); n = AddNo(b, n, e.speed < -0.1f ? 0 : (uint64_t)e.gear + 1); n = Add(b, n, "\n"); }      // 0: backwards
+            }
+            if (e.park) { n = Add(b, n, e.brake ? "brake\t1\n" : "brake\t0\n"); }
+        }
     }
     n = Add(b, n, "end\t"); n = AddNo(b, n, g_count); n = Add(b, n, "\n");
     memset(b + n, ' ', kBlock - n);
@@ -86,8 +142,10 @@ static void Tick(uintptr_t site) {
         g_seated = seated; g_machine = m; g_have = g_next = 0; g_trip = 0; g_moved = false;
         for (char* c = name; *c; c++) if ((unsigned char)*c < 32) *c = ' ';
         memcpy(g_name, name, sizeof g_name);
+        if (seated) Meet(m); else { g_engine = false; g_now = {}; }
         g_wrote = 0;                                      // and said at once
     }
+    if (seated) Feel(m);
     double p[3];
     if (seated && ml->PlayerPos(site, p)) {
         if (g_have && Way(p, g_at[(g_next + kSpan) % (kSpan + 1)]) > 5) { g_have = g_next = 0; g_moved = false; }      // more than 5 m in one tick: it was put somewhere
@@ -110,8 +168,9 @@ extern "C" BOOL WINAPI DllMain(HINSTANCE h, DWORD why, LPVOID) {
     while (n && g_path[n - 1] != L'\\') n--;
     if (!n || n >= MAX_PATH) { ml->Log(kMod, "OFF: its own folder was not found"); return TRUE; }
     memcpy(g_path + n, L"now.txt", sizeof L"now.txt");
+    if (ml->game && ml->game_id && !strcmp(ml->game_id, kGame)) g_end = (uintptr_t)ml->game + *(const uint32_t*)(ml->game + *(const int32_t*)(ml->game + 0x3C) + 0x50);
     const bool ok = ml->Subscribe(kMod, ML_TICK, (void*)&Tick);
     if (ok) ml->Subscribe(kMod, ML_FRAME, (void*)&Frame);
-    ml->Log(kMod, ok ? "ON: ready for the dashboard, reading only" : "OFF: this game is not as expected");
+    ml->Log(kMod, ok ? g_end ? "ON: ready for the dashboard, reading only" : "ON: speed and trip only, the engine readings need another version of the game" : "OFF: this game is not as expected");
     return TRUE;
 }
