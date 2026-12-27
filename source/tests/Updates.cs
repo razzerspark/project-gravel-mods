@@ -73,19 +73,19 @@ static class UpdateTests
         // ---- test versions
         g.Page.Remove("beta/mods.json");
         RunTests.Ok("test versions cannot be had: the switch must stay off", Refused(() => Core.SwitchBeta(true)) && !Core.Beta);
-        list = g.List(); ((Dictionary<string, object>)list["app"])["version"] = "99.0"; g.Put(list, "beta/"); Core.SwitchBeta(true);
-        RunTests.Ok("test versions must come from the beta folder", Core.Beta && Core.Book.AppVersion == "99.0");
+        list = g.List(); ((Dictionary<string, object>)list["app"])["version"] = "9000.0"; g.Put(list, "beta/"); Core.SwitchBeta(true);
+        RunTests.Ok("test versions must come from the beta folder", Core.Beta && Core.Book.AppVersion == "9000.0");
         g.Put(g.List()); Core.SwitchBeta(false);
-        RunTests.Ok("going back from test versions did not work", !Core.Beta && Core.Book.AppVersion != "99.0");
+        RunTests.Ok("going back from test versions did not work", !Core.Beta && Core.Book.AppVersion != "9000.0");
 
         // ---- the app itself. This program stands in for it
         string me = Assembly.GetExecutingAssembly().Location; var own = File.ReadAllBytes(me);
         var next = new byte[5000]; next[0] = (byte)'M'; next[1] = (byte)'Z'; next[4999] = 7;
-        list = g.List(); var app = (Dictionary<string, object>)list["app"]; app["version"] = "99.1"; app["file"] = "files/app-99.1.exe"; app["sha256"] = Core.Sha(next); g.Put(list); Core.FetchBook();
+        list = g.List(); var app = (Dictionary<string, object>)list["app"]; app["version"] = "9000.1"; app["file"] = "files/app-9000.1.exe"; app["sha256"] = Core.Sha(next); g.Put(list); Core.FetchBook();
         RunTests.Ok("a new version of the app was not seen", Core.AppOld);
-        g.Page["files/app-99.1.exe"] = Encoding.UTF8.GetBytes(new string('x', 5000));
+        g.Page["files/app-9000.1.exe"] = Encoding.UTF8.GetBytes(new string('x', 5000));
         RunTests.Ok("an app that is not the right file must be refused", Refused(() => Core.UpdateApp(Quiet_)) && File.ReadAllBytes(me).SequenceEqual(own));
-        g.Page["files/app-99.1.exe"] = next; g.CutOff = "files/app-99.1.exe";
+        g.Page["files/app-9000.1.exe"] = next; g.CutOff = "files/app-9000.1.exe";
         RunTests.Ok("an app whose download breaks off must be refused", Refused(() => Core.UpdateApp(Quiet_)) && File.ReadAllBytes(me).SequenceEqual(own));
         g.CutOff = ""; Core.UpdateApp(Quiet_);
         RunTests.Ok("the app was not replaced", File.ReadAllBytes(me).SequenceEqual(next) && File.ReadAllBytes(me + ".old").SequenceEqual(own));
