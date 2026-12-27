@@ -75,7 +75,7 @@ partial class Window : Form {
         float dpi = 1; using (var x = CreateGraphics()) dpi = x.DpiX / 96f;
         var area = Screen.PrimaryScreen.WorkingArea; float w = Math.Min(1320 * dpi, Math.Min(area.Width * .94f, area.Height * .94f * W / H)); ClientSize = new Size((int)w, (int)(w * H / W));
         Contrast(Core.On(Core.Set["contrast"])); BackColor = Dark; Placed(); MakeBox(); MakeInk(); MakeNotes(); if (Core.Game != "" && Core.Book.Mods.Any(m => Core.Installed(m.Id) != "")) page = "home";      // with nothing installed yet, the mods come first
-        Lang.Use(Core.Set["language"]); StartIntro();
+        Lang.Use(Core.Set["language"]); PatchStart(); StartIntro();
 #if TEST
         Shown += (a, b) => Tour();
 #endif
@@ -104,7 +104,7 @@ partial class Window : Form {
             if (page == "home") { HomeRead(now); m += "|" + homeKey + homeNo + progress + (game == null ? 0 : DateTime.Now.Second / 2 + 1); }
             DashAgain(); if (page == "dash" || page == "home") m += "|" + DashMark();
             if (!busy && !quiet) { status = Resting(); progress = 100; }
-            m += status; if (m != mark || now) { mark = m; Invalidate(); }
+            PatchWelcome(); m += status; if (m != mark || now) { mark = m; Invalidate(); }
         } catch { }
     }
     int troubles; DateTime troubledAt;                     // looked up every ten seconds, not at each drawing
@@ -192,7 +192,7 @@ partial class Window : Form {
         g.ResetTransform(); using (var p = new Pen(Edge)) g.DrawRectangle(p, 0, 0, ClientSize.Width - 1, ClientSize.Height - 1);
     }
     string qFor = "", listFor = ""; readonly HashSet<string> never = new HashSet<string>(StringComparer.OrdinalIgnoreCase); string fromPage = "groups";
-    void OpenPage(string p) { page = p; focus = ""; carSession = carNo = ""; shownFor = ""; chosen.Clear(); part = "ALL"; if (p != "options") qFor = ""; listFor = ""; if (p == "workshop") ReadMods(); find = ""; box.Text = ""; scroll[p] = 0; catching = keyNote = ""; draft = p == "settings" ? new Dictionary<string, string>(Core.Set) : null; if (p == "settings") draft["game"] = Core.Game; if (p == "rules") limits = Core.Limits(); if (p == "vehicles" || p == "rules") try { white = Core.Whitelist(); } catch { } if (p == "pick") { choice = Core.ForQ(); from = "ALL"; } if (p == "pick" || p == "vehicles" || p == "rules") Scan(); Look(true); }
+    void OpenPage(string p) { patchOpen=false; page = p; focus = ""; carSession = carNo = ""; shownFor = ""; chosen.Clear(); part = "ALL"; if (p != "options") qFor = ""; listFor = ""; if (p == "workshop") ReadMods(); find = ""; box.Text = ""; scroll[p] = 0; catching = keyNote = ""; draft = p == "settings" ? new Dictionary<string, string>(Core.Set) : null; if (p == "settings") draft["game"] = Core.Game; if (p == "rules") limits = Core.Limits(); if (p == "vehicles" || p == "rules") try { white = Core.Whitelist(); } catch { } if (p == "pick") { choice = Core.ForQ(); from = "ALL"; } if (p == "pick" || p == "vehicles" || p == "rules") Scan(); Look(true); }
     void Foot() { using (var b = new SolidBrush(Dark)) g.FillRectangle(b, 0, H - 40, W, 40); Rule(0, H - 40, W, H - 40, Edge); T("Made by razzerspark", text, 16, Grey, W / 2, H - 19, 1); { string v = "v" + Core.Version + (Core.Beta ? " BETA" : ""); float w = Wide(v, bold, 15); T(v, bold, 15, Hot("version") ? White : Core.Beta ? Yellow : Grey, 1553, H - 19, 2); Rule(1553 - w, H - 9, 1553, H - 9, Hot("version") ? White : Edge, 1); Spot_("version", 1553 - w - 10, H - 38, w + 20, 36, () => Go("versions")); } }
     void Out(string id, string t, float y, string to) { var c = Hot(id) ? Yellow : White; Icon_("nav_" + id, 44, y, 24, c); T(t, text, 18, c, 72, y); Icon_("out", 203, y - 1, 17, Hot(id) ? Yellow : Grey); Spot_(id, 15, y - 23, 209, 46, () => Safe(() => Core.Open(to))); }
 
@@ -269,7 +269,7 @@ partial class Window : Form {
     }
     float boxPx;
     void PlaceBox() {
-        bool show = (page == "pick" || page == "vehicles" || page == "rules" || page == "people" || page == "workshop" || page == "history" && events || page == "game" && fleetFind) && ask == null && boxAt.Width > 0;
+        bool show = (page == "versions" && patchOpen || page == "pick" || page == "vehicles" || page == "rules" || page == "people" || page == "workshop" || page == "history" && events || page == "game" && fleetFind) && ask == null && boxAt.Width > 0;
         if (show) {
             float px = Math.Max(8, 17.5f * scale); if (Math.Abs(px - boxPx) > .3f) { boxPx = px; box.Font = new Font(sys.Family, px, FontStyle.Regular, GraphicsUnit.Pixel); }
             int w = (int)(boxAt.Width * scale), y = (int)(oy + (boxAt.Y - Up + boxAt.Height / 2) * scale - box.Height / 2f); var at = new Rectangle((int)(ox + boxAt.X * scale), y, w, box.Height); if (box.Bounds != at) box.Bounds = at;
