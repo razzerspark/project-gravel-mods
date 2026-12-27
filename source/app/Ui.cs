@@ -720,7 +720,23 @@ partial class Window : Form {
         var q = Sheet(e.Location); string id = page == "live" ? q.X < 683 ? "who" : "latest" : page == "person" ? "persongroups" : page == "groups" ? "grouplist" : page; float most; if (ask != null || !longest.TryGetValue(id, out most)) return;
         scroll[id] = Math.Max(0, Math.Min(most, Off(id) - e.Delta / 120f * 80)); Invalidate();
     }
-    void Max() { MaximizedBounds = Screen.FromHandle(Handle).WorkingArea; WindowState = WindowState == FormWindowState.Maximized ? FormWindowState.Normal : FormWindowState.Maximized; }
+    // Windows counts the place of a maximised window from the corner of the screen it is on, not from that of the first screen. With the wrong one
+    // it was put a whole screen further, where nobody could see it.
+    internal static Rectangle Filled(Rectangle screen, Rectangle work) { return new Rectangle(work.X - screen.X, work.Y - screen.Y, work.Width, work.Height); }
+    void Max() {
+        var on = Screen.FromHandle(Handle); MaximizedBounds = Filled(on.Bounds, on.WorkingArea);
+        WindowState = WindowState == FormWindowState.Maximized ? FormWindowState.Normal : FormWindowState.Maximized;
+    }
+    // Windows also changes the size by itself where the screens are not equally large, and moves the window with its own keys: look at where it
+    // really ended up, and put it onto the screen it is on
+    void Fit() {
+        try {
+            if (IsDisposed || WindowState != FormWindowState.Maximized) return;
+            Box4 r; if (!GetWindowRect(Handle, out r)) return;
+            var a = Screen.FromHandle(Handle).WorkingArea; if (r.L == a.Left && r.T == a.Top && r.R == a.Right && r.B == a.Bottom) return;
+            SetWindowPos(Handle, IntPtr.Zero, a.X, a.Y, a.Width, a.Height, 0x14);      // neither its order nor the focus changes
+        } catch { }
+    }
     protected override void OnFormClosing(FormClosingEventArgs e) { if (busy && e.CloseReason == CloseReason.UserClosing && status.StartsWith("Installing")) { e.Cancel = true; return; } KeepPlace(); People.Flush(); Journal.Close(); Hook.Close(); Dash.Stop(); if (Dash.Wanted) Dash.Tell(false); if (tray != null) tray.Dispose(); base.OnFormClosing(e); }
     protected override void WndProc(ref Message m) {
         if (m.Msg == 0x84 && WindowState == FormWindowState.Normal) {      // the edges: resize
@@ -732,9 +748,12 @@ partial class Window : Form {
             if (e == 3 || e == 6) r.R = r.L + (int)(h * W / H); else if (e == 4 || e == 5) r.T = r.B - (int)(w * H / W); else r.B = r.T + (int)(w * H / W); Marshal.StructureToPtr(r, m.LParam, false); m.Result = (IntPtr)1; return;
         }
         base.WndProc(ref m);
+        if ((m.Msg == 0x5 && m.WParam.ToInt64() == 2 || m.Msg == 0x7E) && IsHandleCreated) BeginInvoke((Action)Fit);      // just maximised, or the screens changed
     }
     struct Box4 { public int L, T, R, B; }
     [DllImport("user32.dll")] static extern bool ReleaseCapture();
+    [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out Box4 r);
+    [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int w, int h2, uint flags);
     [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int m, IntPtr w, IntPtr l);
 }
 

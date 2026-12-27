@@ -23,3 +23,26 @@ jobs:
           if ($app.HasExited) { Write-Host "The app closed by itself, code $($app.ExitCode)"; exit 1 }
           Write-Host "The app is open. Window: '$((Get-Process -Id $app.Id).MainWindowTitle)'"
           Stop-Process -Id $app.Id
+      - name: Maximised it must be seen, also when it opens that way
+        shell: powershell
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          Add-Type 'using System; using System.Runtime.InteropServices; public static class Win { public struct Box { public int L, T, R, B; } [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out Box r); [DllImport("user32.dll")] public static extern bool IsZoomed(IntPtr h); [DllImport("user32.dll")] public static extern bool SetProcessDPIAware(); }'
+          [void][Win]::SetProcessDPIAware()
+          $exe = (Resolve-Path "source/out/Project Gravel DEV.exe").Path
+          # the sum itself, for a second screen on the right, one on the left and above, and one with its taskbar on top
+          $filled = [Reflection.Assembly]::LoadFile($exe).GetTypes() | ForEach-Object { $_.GetMethod("Filled", [Reflection.BindingFlags]"NonPublic,Static") } | Where-Object { $_ }
+          foreach ($t in @(1920,0,1920,1080, 1920,0,1920,1040, 0,0), @(-2560,-300,2560,1440, -2560,-300,2560,1400, 0,0), @(1920,0,2560,720, 1920,40,2560,680, 0,40)) {
+            $r = $filled.Invoke($null, @((New-Object Drawing.Rectangle $t[0],$t[1],$t[2],$t[3]), (New-Object Drawing.Rectangle $t[4],$t[5],$t[6],$t[7])))
+            Write-Host "place on its own screen: $r"
+            if ($r.X -ne $t[8] -or $r.Y -ne $t[9] -or $r.Width -ne $t[6] -or $r.Height -ne $t[7]) { throw "wrong place" }
+          }
+          $home_ = "$env:APPDATA\Project Gravel"; New-Item -ItemType Directory -Force $home_ | Out-Null
+          $screen = [Windows.Forms.Screen]::PrimaryScreen.WorkingArea; Write-Host "screen: $screen"
+          [IO.File]::WriteAllLines("$home_\settings.ini", @("window = $($screen.X + 10),$($screen.Y + 10),910,1"))
+          $app = Start-Process $exe -PassThru; Start-Sleep -Seconds 15; $app.Refresh()
+          $r = New-Object Win+Box; [void][Win]::GetWindowRect($app.MainWindowHandle, [ref]$r); $zoomed = [Win]::IsZoomed($app.MainWindowHandle)
+          Write-Host "maximised: $zoomed, window: $($r.L),$($r.T) to $($r.R),$($r.B)"
+          Stop-Process -Id $app.Id
+          if (-not $zoomed) { throw "it did not open maximised" }
+          if ($r.L -ne $screen.Left -or $r.T -ne $screen.Top -or $r.R -ne $screen.Right -or $r.B -ne $screen.Bottom) { throw "it does not fill the screen" }
