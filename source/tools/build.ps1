@@ -72,7 +72,6 @@ function Build-App([switch]$Checks) {
         $kind = "-target:exe"
         $lines.Add("-define:TEST")
         $lines.Add("-main:RunTests")
-        foreach ($file in Get-ChildItem (Join-Path $source "tests") -Filter *.cs -File | Sort-Object Name) { $lines.Add("`"$($file.FullName)`"") }
     }
     foreach ($option in "-nologo", $kind, "-optimize+", "-platform:anycpu", "-codepage:65001", "-warn:0") { $lines.Add($option) }
     $lines.Add("-out:`"$target`"")
@@ -96,6 +95,7 @@ function Build-App([switch]$Checks) {
         $lines.Add("-res:`"$(Join-Path $app "dash/$name")`",dash/$name")
     }
     foreach ($file in Get-ChildItem $app -Filter *.cs -File | Sort-Object Name) { $lines.Add("`"$($file.FullName)`"") }
+    if ($Checks) { foreach ($file in Get-ChildItem (Join-Path $source "tests") -Filter *.cs -File | Sort-Object Name) { $lines.Add("`"$($file.FullName)`"") } }
 
     $answers = Join-Path $work "app.rsp"
     [IO.File]::WriteAllLines($answers, $lines, (New-Object System.Text.UTF8Encoding($true)))
