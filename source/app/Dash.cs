@@ -18,14 +18,19 @@ using System.Web.Script.Serialization;
 static class Dash {
     public const string ModId = "live_dash"; const int OldAfter = 2500, Seats = 8;      // milliseconds a reading counts, browser windows at once
     // the game's own vehicles and the design made for each; all others get the general one
-    static readonly Dictionary<string, string> Design = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { { "excavator", "excavator" }, { "large_loader", "wheel-loader" }, { "hauler", "articulated-dump-truck" }, { "dozer", "bulldozer" }, { "compactor", "road-roller" }, { "truck", "pickup-truck" } };
+    static readonly Dictionary<string, string> Design = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { { "excavator", "excavator" }, { "large_loader", "wheel-loader" }, { "hauler", "articulated-dump-truck" }, { "dozer", "bulldozer" }, { "compactor", "road-roller" }, { "truck", "pickup-truck" }, { "hooklift", "hooklift-truck" } };
+    // a modded one the game has no kind of its own for: by the words in its name and id, as on the Vehicles page
+    static readonly Dictionary<string, string> ByWords = new Dictionary<string, string> { { "Excavators", "excavator" }, { "Wheel loaders", "wheel-loader" }, { "Haul trucks", "articulated-dump-truck" }, { "Bulldozers", "bulldozer" }, { "Rollers and compactors", "road-roller" }, { "Light vehicles", "pickup-truck" } };
     // what the mod may say, and the page's own name for it (js/vehicles.js has its unit). A name that is not here is never passed on.
     static readonly string[] Numbers = { "speed", "trip", "rpm", "trackSpeed", "engineLoad", "throttle", "gear", "brake", "incline", "roll", "grade" };
-    static string Said(string key, double v) { return key == "gear" ? v < 1 ? "\"R\"" : "\"" + v.ToString("0", CultureInfo.InvariantCulture) + "\"" : key == "brake" ? v == 0 ? "\"Released\"" : "\"Set\"" : v.ToString("0.###", CultureInfo.InvariantCulture); }
+    // from the third block: load, joints, blade and grade hold. Yes or no is said as On and Off.
+    static readonly string[] More = { "payloadTonnes", "bedAngle", "gateAngle", "boomAngle", "stickAngle", "bucketTurn", "slewAngle", "bladeLift", "bladePitch", "bladeTurn", "bladeTilt", "armAngle", "bend", "hookSwing", "hookSlide", "holdHeight", "holdOffset" }, YesNo = { "vibration", "holdGrade", "tiltLock", "hookLocked" };
+    static string Said(string key, double v) { return YesNo.Contains(key) ? v == 0 ? "\"Off\"" : "\"On\"" : key == "gear" ? v < 1 ? "\"R\"" : "\"" + v.ToString("0", CultureInfo.InvariantCulture) + "\"" : key == "brake" ? v == 0 ? "\"Released\"" : "\"Set\"" : v.ToString("0.###", CultureInfo.InvariantCulture); }
     static readonly Dictionary<string, string> Kinds = new Dictionary<string, string> { { "html", "text/html; charset=utf-8" }, { "css", "text/css; charset=utf-8" }, { "js", "text/javascript; charset=utf-8" }, { "svg", "image/svg+xml" } };
     static readonly string[] Files = { "index.html", "preview.html", "css/dash.css", "js/vehicles.js", "js/adapter.js", "js/dash.js", "assets/icon.svg" };
 
-    public class Shot { public string State = "waiting", Reason = "", Id = "", Name = "", Type = "", Json = ""; public long At; public Dictionary<string, double> Values = new Dictionary<string, double>(); public Dictionary<string, string> Where = new Dictionary<string, string>(); public bool Driving { get { return State == "active" || State == "unsupported"; } } }
+    public static volatile string Mine = "";                // "id <tab> number" of what the host drives, by the Vehicles page
+    public class Shot { public string No; public object Pose; public string State = "waiting", Reason = "", Id = "", Name = "", Type = "", Json = ""; public long At; public Dictionary<string, double> Values = new Dictionary<string, double>(); public Dictionary<string, string> Where = new Dictionary<string, string>(); public bool Driving { get { return State == "active" || State == "unsupported"; } } }
     static readonly object gate = new object(); static readonly List<TcpClient> open = new List<TcpClient>();
     static TcpListener ear; static int turn, watching; static volatile Shot last = new Shot(); static long number; static volatile Dictionary<string, string> names = new Dictionary<string, string>();
     public static string Trouble = "";
@@ -53,20 +58,43 @@ static class Dash {
     public static void Know(IEnumerable<Core.Vehicle> all) { var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase); foreach (var v in all) d[v.Id] = v.Name; foreach (var s in Core.Stock) if (!d.ContainsKey(s.Split('|')[0])) d[s.Split('|')[0]] = s.Split('|')[1]; names = d; }
 
     // ---- what the mod says: one block of 512 bytes, its first and its last line carry the same number
-    class Block { public long At; public string State = "", Vehicle = "", Who = ""; public double? X, Z; public Dictionary<string, double> Values = new Dictionary<string, double>(); }
+    class Block { public object Pose; public long At; public string Kind = "", State = "", Vehicle = "", Who = ""; public double? X, Z; public Dictionary<string, double> Values = new Dictionary<string, double>(); }
     static Block Read(string file) {
-        byte[] b = new byte[512]; int n = 0; using (var f = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) while (n < b.Length) { int k = f.Read(b, n, b.Length - n); if (k <= 0) break; n += k; }
-        var l = Encoding.UTF8.GetString(b, 0, n).TrimEnd(' ').Split('\n').Where(s => s != "").Select(s => s.Split('\t')).ToList();
+        byte[] b = new byte[6144]; int n = 0; using (var f = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) while (n < b.Length) { int k = f.Read(b, n, b.Length - n); if (k <= 0) break; n += k; }
+        var l = Encoding.UTF8.GetString(b, 0, Math.Min(n,512)).TrimEnd(' ').Split('\n').Where(s => s != "").Select(s => s.Split('\t')).ToList();
         if (l.Count < 2 || l[0].Length < 6 || l[0][0] != "dash" || l[0][1] != "1" || l[l.Count - 1].Length < 2 || l[l.Count - 1][0] != "end" || l[l.Count - 1][1] != l[0][2]) return null;
         var r = new Block { State = l[0][4], Who = l[0][5] }; if (!long.TryParse(l[0][3], NumberStyles.None, CultureInfo.InvariantCulture, out r.At)) return null;
         foreach (var a in l.Skip(1)) { double v; if (a.Length < 2) continue; if (a[0] == "vehicle") r.Vehicle = Regex.Replace(a[1], @"\p{C}", "").Trim(); else if ((a[0] == "x" || a[0] == "z") && double.TryParse(a[1], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out v) && Math.Abs(v) < 1e6) { if (a[0] == "x") r.X = v; else r.Z = v; } else if (Numbers.Contains(a[0]) && double.TryParse(a[1], NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out v) && !double.IsNaN(v) && !double.IsInfinity(v)) r.Values[a[0]] = v; }
+        // Reject the extension independently of the base block.
+        if (n >= 4608 && r.State == "active" && r.Vehicle.Length > 0) {
+            var lines = Encoding.ASCII.GetString(b, 512, 4096).TrimEnd(' ').Split('\n');
+            string tag = l[0][2] + "\t" + l[0][3];
+            string prefix = "parts1\t" + tag + "\t";
+            if (lines.Length == 3 && lines[0].StartsWith(prefix, StringComparison.Ordinal) && lines[2] == "end\t" + tag) {
+                uint group; long tick;
+                var fields = lines[1].Split('\t');
+                if (uint.TryParse(lines[0].Substring(prefix.Length), out group) && fields.Length >= 3 && fields.Length <= 26 &&
+                    fields[0] == "t" && long.TryParse(fields[1], NumberStyles.None, CultureInfo.InvariantCulture, out tick) &&
+                    fields.Skip(2).Select((f,i) => Regex.IsMatch(f, i == 0 ? @"\A-?\d{1,4}( -?\d{1,4}){2}\z" : @"\A-?\d{1,6}( -?\d{1,6}){11}\z")).All(ok => ok))
+                    r.Pose = new { name = r.Vehicle, group = group, line = lines[1] };
+            }
+        }
+        if (n == b.Length && r.State == "active" && r.Vehicle != "") {
+            var more = Encoding.ASCII.GetString(b, 4608, 1536).TrimEnd(' ').Split('\n').Where(t => t != "").Select(t => t.Split('\t')).ToList();
+            if (more.Count > 2 && more.All(a => a.Length == 2) && more[0][0] == "more1" && more[0][1] == l[0][2] && more[more.Count - 1][0] == "end" && more[more.Count - 1][1] == l[0][2])
+                foreach (var a in more.Skip(1).Take(more.Count - 2)) { double v; if (a[0] == "kind") r.Kind = Regex.IsMatch(a[1], @"\A[a-z_]{1,24}\z") ? a[1] : ""; else if ((More.Contains(a[0]) || YesNo.Contains(a[0])) && double.TryParse(a[1], NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out v) && Math.Abs(v) < 1e6) r.Values[a[0]] = v; }
+        }
         return r;
     }
     static long Clock { get { return (DateTime.UtcNow.Ticks - 621355968000000000) / 10000; } }
     // "delivered_large_loader_2" is a large_loader; a mod's own id may end in a number, so the whole name is tried first
     static string IdOf(string machine) { var d = names; string s = Regex.Replace(machine, "^delivered_", ""); if (d.ContainsKey(s)) return s; string t = Regex.Replace(s, @"_\d+$", ""); return t == "" ? s : t; }
     // "hauler_l30d" is a hauler too. Not so for truck: that can be any lorry somebody made.
-    static bool DesignOf(string id, out string type) { if (Design.TryGetValue(id, out type)) return true; foreach (var d in Design) if (d.Key != "truck" && id.StartsWith(d.Key + "_", StringComparison.OrdinalIgnoreCase)) { type = d.Value; return true; } return false; }
+    static bool DesignOf(string id, string kind, out string type) {
+        if (kind != "" && Design.TryGetValue(kind, out type)) return true;      // the game itself says what it is, whatever it is called
+        if (Design.TryGetValue(id, out type)) return true; foreach (var d in Design) if (d.Key != "truck" && id.StartsWith(d.Key + "_", StringComparison.OrdinalIgnoreCase)) { type = d.Value; return true; }
+        return !Core.Stock.Any(s => s.StartsWith(id + "|", StringComparison.OrdinalIgnoreCase)) && ByWords.TryGetValue(ProjectGravel.VehicleCategories.Guess(id, NameOf(id) + " " + id, true, false), out type);
+    }
     static string NameOf(string id) { string n; return names.TryGetValue(id, out n) && n != "" && !n.Equals(id, StringComparison.OrdinalIgnoreCase) ? n : Tidy(id); }
     static string Tidy(string id) { string t = Regex.Replace(id.Replace('_', ' ').Trim(), @"\S*\d\S*", m => m.Value.ToUpperInvariant()); return t == "" ? id : char.ToUpperInvariant(t[0]) + t.Substring(1); }      // a name nobody gave us: "hauler_l30d" is Hauler L30D
     static Shot Look(bool game, bool mod, long gameSince, ref long inSince) {
@@ -80,11 +108,11 @@ static class Dash {
         s.At = b.At; if (b.State == "paused") { s.State = "unavailable"; s.Reason = "The game is paused"; return s; }
         if (b.State != "active" || b.Vehicle == "") { s.State = "idle"; inSince = 0; return s; }
         if (inSince == 0) inSince = now; if (b.Values.Count == 0 && now - inSince < 1000) { s.State = "idle"; return s; }      // just got in: the speed takes a quarter of a second
-        s.Id = IdOf(b.Vehicle); s.Name = NameOf(s.Id); string type; bool known = DesignOf(s.Id, out type); s.State = known ? "active" : "unsupported"; s.Type = known ? type : s.Id; s.Values = b.Values; s.Where = WhereIs(b); return s;
+        s.Id = IdOf(b.Vehicle); s.Name = NameOf(s.Id); string type; bool known = DesignOf(s.Id, b.Kind, out type); s.State = known ? "active" : "unsupported"; s.Type = known ? type : s.Id; s.Pose = b.Pose; s.Values = b.Values; s.Where = WhereIs(b); if (b.Who != "guest") { var mine = Mine.Split('\t'); s.No = mine.Length == 2 && mine[0].Equals(s.Id, StringComparison.OrdinalIgnoreCase) ? mine[1] : ""; } return s;
     }
     // ---- where that is: the site, the spot and the zone, by the zones of the Zones page
     class Chart { public string Site = ""; public Place[] Zones = new Place[0]; } static volatile Chart chart = new Chart();
-    public static void Know(string site, IEnumerable<Place> all) { site = site == "Unknown site" ? "" : site ?? ""; chart = new Chart { Site = site, Zones = site == "" ? new Place[0] : all.Where(p => p.On && p.Site == site).Select(p => new Place { Name = p.Name, X = p.X, Z = p.Z, R = p.R, Free = p.Free, Light = p.Light }).ToArray() }; }
+    public static void Know(string site, IEnumerable<Place> all) { site = site == "Unknown site" ? "" : site ?? ""; chart = new Chart { Site = site, Zones = site == "" ? new Place[0] : all.Where(p => p.On && p.Site == site).Select(p => new Place { Name = p.Name, X = p.X, Z = p.Z, R = p.R, Free = p.Free, Light = p.Light, Colour = Places.ColourOf(p) }).ToArray() }; }
     static string Cut(string t) { t = Regex.Replace(t, @"\p{C}", " ").Trim(); return t.Length > 60 ? t.Substring(0, 60) : t; }
     static Dictionary<string, string> WhereIs(Block b) {
         var w = new Dictionary<string, string>(); if (b.X == null || b.Z == null) { if (b.Values.ContainsKey("speed")) w["hint"] = "Old Live Dash mod still running. Update it on the Mods page, then restart Dirt Town"; return w; }      // 1.0 sends no spot, all later ones do
@@ -93,12 +121,12 @@ static class Dash {
         if (c.Site == "" || c.Zones.Length == 0) { w["zone"] = ""; w["zoneRule"] = c.Site == "" ? "Waiting for the site name" : "No zones set on this site"; return w; }
         Func<Place, double> off = p => Math.Sqrt((x - p.X) * (x - p.X) + (z - p.Z) * (z - p.Z)) - p.R; Func<Place, int> strict = p => p.Free ? 2 : p.Light ? 1 : 0;
         var here = c.Zones.Where(p => off(p) <= 0).OrderBy(strict).ThenBy(p => p.R).FirstOrDefault();      // where two meet, the closed one counts, as in the game
-        if (here != null) { w["zone"] = Cut(here.Name); w["zoneRule"] = here.Free ? "Guests may spawn" : here.Light ? "Light vehicles only" : "No guest spawning"; return w; }
+        if (here != null) { w["zone"] = Cut(here.Name); w["zoneColour"] = here.Colour; w["zoneRule"] = here.Free ? "" : here.Light ? "Light vehicles only" : "No guest spawning"; return w; }
         var near = c.Zones.OrderBy(off).FirstOrDefault(); if (near != null) w["nearest"] = Cut(near.Name) + ", " + Math.Max(1, Math.Round(off(near))).ToString("0", CultureInfo.InvariantCulture) + " m"; w["zone"] = ""; return w;
     }
     static string Write(Shot s) {
         var j = new JavaScriptSerializer(); var b = new StringBuilder("{\"state\":" + j.Serialize(s.State)); if (s.Reason != "") b.Append(",\"reason\":" + j.Serialize(s.Reason)); b.Append(",\"timestamp\":" + s.At.ToString(CultureInfo.InvariantCulture));
-        if (s.Driving) b.Append(",\"vehicle\":{\"type\":" + j.Serialize(s.Type) + ",\"name\":" + j.Serialize(s.Name) + "},\"values\":{" + string.Join(",", s.Values.Select(v => j.Serialize(v.Key) + ":" + Said(v.Key, v.Value)).Concat(s.Where.Select(v => j.Serialize(v.Key) + ":" + j.Serialize(v.Value))).ToArray()) + "}");
+        if (s.Driving) b.Append(",\"vehicle\":{\"type\":" + j.Serialize(s.Type) + ",\"name\":" + j.Serialize(s.Name) + (s.No == null ? "" : ",\"number\":" + j.Serialize(s.No)) + "},\"values\":{" + (s.Pose == null ? "" : "\"pose\":" + j.Serialize(s.Pose) + (s.Values.Count + s.Where.Count > 0 ? "," : "")) + string.Join(",", s.Values.Select(v => j.Serialize(v.Key) + ":" + Said(v.Key, v.Value)).Concat(s.Where.Select(v => j.Serialize(v.Key) + ":" + j.Serialize(v.Value))).ToArray()) + "}");
         return b.Append("}").ToString();                  // no "warnings": the game's warnings are not known, and the page says so
     }
     static void Watch(int mine) {                         // ten looks a second while somebody drives and watches, else one or two
@@ -170,8 +198,8 @@ partial class Window {
     string DashMark() { var s = Dash.Now; return Dash.Serving + "|" + s.State + s.Reason + s.Id + "|" + Dash.Watching + (page == "dash" && s.Driving ? "|" + s.At : ""); }
 
     void DashPage() {
-        bool on = Dash.Wanted, serving = Dash.Serving, have = Core.Installed(Dash.ModId) != ""; var s = Dash.Now; var mod = Core.Find(Dash.ModId); bool old = have && mod != null && Core.Outdated(mod); Title("LIVE DASH", 1290); Chip("LIMITED DATA", 1312, 199, Orange, OrangeLine);
-        T(on ? "On" : "Off", bold, 19, on ? White : Grey, 1478, 199, 2); Toggle("dash on", on, 1498, 185, () => Safe(() => DashOn(!on))); Dot(275, 251, Orange); N("Early version. Engine, gear and speed are live. Fuel, temperature, payload and arm positions stay blank for now.", text, 18.5f, White, 291, 251, 1250);
+        bool on = Dash.Wanted, serving = Dash.Serving, have = Core.Installed(Dash.ModId) != ""; var s = Dash.Now; var mod = Core.Find(Dash.ModId); bool old = have && mod != null && Core.Outdated(mod); Title("LIVE DASH", 1290); 
+        T(on ? "On" : "Off", bold, 19, on ? White : Grey, 1478, 199, 2); Toggle("dash on", on, 1498, 185, () => Safe(() => DashOn(!on))); Dot(275, 251, Orange); N("Engine, gear, speed, payload and arm positions are live. Fuel and temperature stay blank: the game has none.", text, 18.5f, White, 291, 251, 1250);
 
         // the way to it
         Box(267, 284, 1286, 150, 18, Panel_, serving ? Yellow : Edge, 2); bool bad = on && !serving; Dot(296, 322, serving ? Green : bad ? Red : Grey); T(serving ? "Ready to open" : bad ? "It could not start" : "Switched off", bold, 22, White, 314, 322);
@@ -187,7 +215,7 @@ partial class Window {
 
         // what it can and cannot
         Box(918, top, 635, tall, 16, Panel_, Edge); T("WHAT IT SHOWS", head, 23, White, 939, top + 34); Rule(939, top + 62, 1532, top + 62, Edge); y = top + 88; string[] can = { "The vehicle you drive, with its own layout", "RPM, engine load, gear, pedal, brake, speed and trip", "Slope and lean, your position and the zone you are in" }; foreach (var t in can) { Dot(945, y, Green); T(t, text, 17.5f, White, 963, y); y += 28; }
-        foreach (var t in new[] { "Not yet: bed, arm and blade positions, and payload", "The game has no fuel, temperature or oil pressure" }) { Dot(945, y, Orange); T(t, text, 17.5f, Grey, 963, y); y += 28; }
+        foreach (var t in new[] { "Payload, tip, boom, blade and bucket angles, hold grade", "The game has no fuel, temperature or oil pressure" }) { bool has = t[0] == 'P'; Dot(945, y, has ? Green : Orange); T(t, text, 17.5f, has ? White : Grey, 963, y); y += 28; }
 
         // the mod it needs
         Box(267, 696, 1286, 104, 16, Panel_, !have || old ? Yellow : Edge); Box(287, 713, 70, 70, 10, Dark, Edge); Icon_("nav_dash", 322, 748, 38, have ? Yellow : Grey); T("Live Dash mod", bold, 21, White, 377, 734);

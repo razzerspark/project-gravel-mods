@@ -59,11 +59,11 @@ class Book {                                              // mods.json: what the
     }
 }
 
-static class Core {
-    public const string Version = "3.5.5";
+static partial class Core {
+    public const string Version = "3.5.10";
     public const string GitHub = "https://github.com/razzerspark", Discord = "https://discord.gg/dirttownhub";
     // a new report on GitHub, with the versions filled in; nothing is sent until the person sends it there
-    public static string NewReport() { string mods = ""; try { mods = string.Join(", ", Book.Mods.Where(m => Installed(m.Id) != "").Select(m => m.Name + " " + Installed(m.Id)).ToArray()); } catch { } return GitHub + "/project-gravel-mods/issues/new?body=" + Uri.EscapeDataString("What did you do?\n\n\nWhat happened, and what did you expect?\n\n\nApp: " + Version + (Beta ? " BETA" : "") + "\nMods: " + (mods == "" ? "none" : mods) + "\nDirt Town: " + (Build() == "" ? "not known" : Build()) + "\n\n(Everybody can read this. Please leave out names of players and your log file.)"); }
+    public static string NewReport() { string mods = ""; try { mods = string.Join(", ", Book.Mods.Where(m => Installed(m.Id) != "").Select(m => m.Name + " " + Installed(m.Id)).ToArray()); } catch { } return GitHub + "/project-gravel-mods/issues/new?body=" + Uri.EscapeDataString("What did you do?\n\n\nWhat happened, and what did you expect?\n\n\nApp: " + Version + (Beta ? " BETA" : "") + "\nMods: " + (mods == "" ? "none" : mods) + "\nDirt Town: " + (Build() == "" ? "not known" : Build()) + "\n\n(Everybody can read this. Please leave out names of players. You can drag the problem report from the app in here.)"); }
     public const string PsychoPage = "https://github.com/blakeorlwnad/DirtTownMorePlayers", PsychoDownload = PsychoPage + "/releases/latest";
     // test versions have a list of mods and updates of their own, in beta/. Anybody can switch over on the Versions page; the setting is
     // empty until then, and an app that was downloaded as the beta counts as switched on. Every public version goes in that list too.
@@ -85,15 +85,15 @@ static class Core {
     public static readonly Dictionary<string, string> Set = new Dictionary<string, string>();
     public static readonly string[][] Defaults = {
         new[] { "backup", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Dirt Town Backups") }, new[] { "game", "" }, new[] { "psycho", "" },
-        new[] { "key q", "F6" }, new[] { "key whitelist", "F7" }, new[] { "key show", "F8" }, new[] { "key reload", "F9" }, new[] { "key despawn", "Delete" }, new[] { "key lockdown", "F11" },
+        new[] { "key q", "F6" }, new[] { "key whitelist", "F7" }, new[] { "key show", "F8" }, new[] { "key reload", "F9" }, new[] { "key despawn", "Delete" }, new[] { "key lockdown", "F11" }, new[] { "key stamp", "F3" }, new[] { "key paint", "F4" },
         new[] { "check on startup", "true" }, new[] { "back up saves", "true" }, new[] { "tell the host", "true" }, new[] { "host can spawn anything", "false" },
-        new[] { "notify", "false" }, new[] { "simple", "false" }, new[] { "beta", "" }, new[] { "window", "" }, new[] { "dash on", "false" }, new[] { "dash port", "8527" }, new[] { "cleanup on", "false" }, new[] { "cleanup minutes", "60" }, new[] { "cleanup keep", "3" }, new[] { "cleanup left", "true" }, new[] { "cleanup careful", "true" }, new[] { "cleanup warn", "true" },
+        new[] { "notify", "false" }, new[] { "simple", "false" }, new[] { "beta", "" }, new[] { "language", "" }, new[] { "window", "" }, new[] { "dash on", "false" }, new[] { "dash port", "8527" }, new[] { "cleanup on", "false" }, new[] { "cleanup minutes", "60" }, new[] { "cleanup keep", "3" }, new[] { "cleanup left", "true" }, new[] { "cleanup careful", "true" }, new[] { "cleanup warn", "true" },
         new[] { "quiet", "false" }, new[] { "tell joins", "false" }, new[] { "tell leaves", "false" }, new[] { "note gap", "8" }, new[] { "note join", "true" }, new[] { "note leave", "true" }, new[] { "note blocked", "true" }, new[] { "note spawn", "false" }, new[] { "note return", "false" }, new[] { "note cleanup", "true" }, new[] { "note lockdown", "true" }, new[] { "note session", "true" }, new[] { "note preset", "true" }, new[] { "site done", "" }, new[] { "contrast", "false" }, new[] { "start animation", "true" }, new[] { "note update", "true" }, new[] { "note problem", "true" }, new[] { "told", "0" } };
     // which settings of which mods a line of the Settings page stands for: setting, mod, the mod's own name for it
     static readonly string[][] Links = {
         new[] { "key q", "zz_q_vehicle", "switch key" }, new[] { "key whitelist", "vehicle_whitelist", "switch key" },
         new[] { "key show", "blocked_attempts_log", "show key" }, new[] { "key reload", "vehicle_whitelist", "reload key" },
-        new[] { "key despawn", "force_despawn", "despawn key" }, new[] { "key lockdown", "host_tools", "lockdown key" }, new[] { "tell the host", "host_tools", "tell the host" }, new[] { "tell the host", "vehicle_whitelist", "tell the host" }, new[] { "tell the host", "zz_q_vehicle", "tell the host" }, new[] { "tell joins", "host_tools", "tell joins" }, new[] { "tell leaves", "host_tools", "tell leaves" },
+        new[] { "key despawn", "force_despawn", "despawn key" }, new[] { "key lockdown", "host_tools", "lockdown key" }, new[] { "key stamp", "site_paint", "next stamp" }, new[] { "key paint", "site_paint", "paint key" }, new[] { "tell the host", "host_tools", "tell the host" }, new[] { "tell the host", "vehicle_whitelist", "tell the host" }, new[] { "tell the host", "zz_q_vehicle", "tell the host" }, new[] { "tell joins", "host_tools", "tell joins" }, new[] { "tell leaves", "host_tools", "tell leaves" },
         new[] { "host can spawn anything", "vehicle_whitelist", "host can spawn anything" }, new[] { "host can spawn anything", "zz_q_vehicle", "host can spawn anything" } };
     public static readonly string[] Stock = { "truck|Pickup truck", "excavator|Excavator", "large_loader|Large wheel loader", "dozer|Crawler dozer", "compactor|Single drum roller", "hauler|Articulated hauler", "hooklift|Hooklift truck", "bandvagn|Tracked carrier", "dirtbike|Dirt bike", "snowmobile|Snowmobile", "feeder|Track feeder", "trailer|Tipping trailer", "bale_trailer|Bale trailer", "wheeled_crusher|Wheeled crusher", "screener|Screener" };
     static readonly Encoding Utf8 = new UTF8Encoding(false), Latin = Encoding.GetEncoding(28591);
@@ -608,13 +608,13 @@ static class Core {
     // ---- the game that is being hosted: Host Tools writes it to live.txt every two seconds
     public class Player { public int Place; public string Steam, Name; public int Here, X, Z; }
     public class Machine { public int Number, Owner, Driver, Out, Idle, X, Z, Up = 100; public string Id, Name, State, Stays, Serial; public bool Modded; }
-    public class LiveGame { public string State = "", Run = ""; public int Seconds; public List<Player> Players = new List<Player>(); public List<Machine> Machines = new List<Machine>(); }
+    public class LiveGame { public bool Paused; public string State = "", Run = ""; public int Seconds; public List<Player> Players = new List<Player>(); public List<Machine> Machines = new List<Machine>(); }
     static string LiveFile { get { return Path.Combine(ModDir("host_tools"), "live.txt"); } }
-    public static LiveGame Live() {                       // null = nothing fresh: no game, no mod, or half a file
+    public static LiveGame Live() {                       // null = no game, no mod, or half a file
         try {
             var f = new FileInfo(LiveFile); if (!Running || !f.Exists) return null;
             var all = Shared(LiveFile).Split('\n').Select(s => s.TrimEnd('\r').Split('\t')).ToList(); if (all.Count < 2 || all[0].Length < 6 || all[0][0] != "live" || all[0][1] != "2" || !all.Any(a => a[0] == "end")) return null;
-            var g = new LiveGame { State = all[0][2], Seconds = Num(all[0][4]), Run = all[0][5] }; if (g.State != "guest" && DateTime.UtcNow - f.LastWriteTimeUtc > TimeSpan.FromSeconds(8)) return null;
+            var g = new LiveGame { State = all[0][2], Seconds = Num(all[0][4]), Run = all[0][5] }; if (g.State != "guest" && DateTime.UtcNow - f.LastWriteTimeUtc > TimeSpan.FromSeconds(8)) g.Paused = true;      // the game stands still, as it does when you play alone and click out of it: what was there is still there
             if (f.LastWriteTime < Started()) return null;     // from the last time the game ran
             foreach (var a in all) {
                 if (a[0] == "player" && a.Length >= 7) g.Players.Add(new Player { Place = Num(a[1]), Steam = Regex.IsMatch(a[2], "^[0-9]{17}$") ? a[2] : "", Name = Who(a[3]), Here = Num(a[4]), X = Num(a[5]), Z = Num(a[6]) });
@@ -666,6 +666,9 @@ static class Core {
     public static bool Locked { get { return Installed("host_tools") != "" && On(GetIni("host_tools", "lockdown") ?? "false"); } set { PutIni("host_tools", "lockdown", value ? "true" : "false"); } }
 
     // ---- what the game did with the mods, by the loader's own log
+    public static string LoaderLogFile { get { return LoaderLog; } }
+    public static string ReadShared(string p) { return Shared(p); }
+    public static string SavesFolder { get { return SavesRoot; } }
     static string LoaderLog { get { return Path.Combine(Mods, "modloader.log"); } }
     static DateTime Started() { try { foreach (var p in Process.GetProcessesByName("dirttown")) using (p) return p.StartTime; } catch { } return DateTime.MinValue; }
     public class Report { public bool Running, LoaderRan, Starting; readonly Dictionary<string, string> made = new Dictionary<string, string>(); public string Log = "";

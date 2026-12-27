@@ -32,7 +32,7 @@ partial class Window {
 
     void HomePage() {
         var l = game; bool have = Core.Installed("host_tools") != "", host = l != null && l.State == "hosting", alone = l != null && l.State == "alone", simple = Core.On(Core.Set["simple"]); Title("DASHBOARD", 1266); Solid("home dash", "OPEN LIVE DASHBOARD", 1290, 177, 263, 44, 17, () => { if (Core.Installed(Dash.ModId) == "") Go("dash"); else DashOpen(); });
-        string say = busy || quiet ? status + (busy && progress > 0 ? ", " + progress + "%" : "") : Core.Game == "" ? "I could not find Dirt Town. Show me where it is in Settings." : host ? "Live. You are hosting " + Core.SiteName(true) + ", for " + For_(l.Seconds) + " so far." : alone ? "You are playing on your own." : l != null && l.State == "guest" ? "You are in somebody else's game. The rules count in a game you host." : status;
+        string say = busy || quiet ? status + (busy && progress > 0 ? ", " + progress + "%" : "") : Core.Game == "" ? "I could not find Dirt Town. Show me where it is in Settings." : l != null && l.Paused ? "The game is paused. This is how it was a moment ago." : host ? "Live. You are hosting " + Core.SiteName(true) + ", for " + For_(l.Seconds) + " so far." : alone ? "You are playing on your own." : l != null && l.State == "guest" ? "You are in somebody else's game. The rules count in a game you host." : status;
         bool wait = status.StartsWith("Restart") || status.StartsWith("The mods did not") || status.Contains("update") || status.Contains("changed"); Dot(275, 251, busy ? Orange : Core.Game == "" ? Red : host ? Green : wait ? Orange : running ? Yellow : Green); N(say, text, 18.5f, White, 291, 251, 1240);
 
         // four numbers

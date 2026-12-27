@@ -1,0 +1,585 @@
+# allowed, # blocked|# erlaubt, # gesperrt|# autorisés, # bloqués
+# h # min|# Std. # Min.|# h # min
+# h ago|vor # Std.|il y a # h
+# m around|# m Umkreis|# m autour
+# metres|# Meter|# mètres
+# minutes|# Minuten|# minutes
+# min|# Min.|# min
+# seconds|# Sekunden|# secondes
+# players, # vehicles|# Spieler, # Fahrzeuge|# joueurs, # véhicules
+# vehicles|# Fahrzeuge|# véhicules
+# vehicle limit, # vehicles blocked|# Fahrzeuglimit, # Fahrzeuge gesperrt|# limite, # véhicules bloqués
+# vehicles blocked.|# Fahrzeuge gesperrt.|# véhicules bloqués.
+# updates ready|# Updates bereit|# mises à jour prêtes
+# update ready|# Update bereit|# mise à jour prête
+# times|# Mal|# fois
+# time|# Mal|# fois
+# difference|# Unterschied|# différence
+# differences|# Unterschiede|# différences
+A lockdown always shows on it, in red.|Ein Lockdown steht immer darauf, in Rot.|Un verrouillage y figure toujours, en rouge.
+A mod did not start with the game|Ein Mod startete nicht mit dem Spiel|Un mod n'a pas démarré avec le jeu
+A new one sends their last one back. One with somebody in it is never taken.|Ein neues schickt das letzte zurück. Ein besetztes wird nie genommen.|Un nouveau renvoie le précédent. Un véhicule occupé n'est jamais repris.
+A session ends, with its report|Eine Sitzung endet, mit Bericht|Une session se termine, avec son rapport
+A session starts|Eine Sitzung beginnt|Une session commence
+A shift handover|Eine Schichtübergabe|Une passation d'équipe
+A small card that only you see while you host. A change shows in the game within a second.|Eine kleine Infobox, die nur du als Host siehst. Änderungen erscheinen im Spiel binnen einer Sekunde.|Une petite carte que toi seul vois quand tu héberges. Un changement apparaît en jeu en une seconde.
+A vehicle comes out|Ein Fahrzeug kommt heraus|Un véhicule apparaît
+A vehicle goes back|Ein Fahrzeug geht zurück|Un véhicule est renvoyé
+A zone is a circle around where you are at that moment.|Eine Zone ist ein Kreis um die Stelle, an der du gerade bist.|Une zone est un cercle autour de l'endroit où tu te trouves.
+Activity|Aktivität|Activité
+ADD ADDRESS|ADRESSE EINTRAGEN|AJOUTER L'ADRESSE
+Address|Adresse|Adresse
+ALL|ALLE|TOUS
+ALL #|ALLE #|TOUS #
+All # are on|Alle # sind an|Les # sont activés
+All players|Alle Spieler|Tous les joueurs
+All, for the whole site|Alle, für den ganzen Ort|Tous, pour tout le site
+Allowed|Erlaubt|Autorisé
+Allowed vehicles|Erlaubte Fahrzeuge|Véhicules autorisés
+ALSO|AUSSERDEM|AUSSI
+Always|Immer|Toujours
+Always leave on site|Immer vor Ort lassen|Toujours laisser sur le site
+Always on: it only goes on clear, flat, dry ground. With no room, the player is told so and nothing is spawned.|Immer an: nur auf freiem, ebenem, trockenem Boden. Ist kein Platz, erfährt es der Spieler und nichts erscheint.|Toujours actif : seulement sur un sol libre, plat et sec. Sans place, le joueur est prévenu et rien n'apparaît.
+An update is ready|Ein Update ist bereit|Une mise à jour est prête
+And anybody new|Und alle Neuen|Et tous les nouveaux
+and vehicles that belong to nobody|und Fahrzeuge, die niemandem gehören|et les véhicules sans propriétaire
+Anyone who has it can post in that channel, so treat it like a password.|Wer sie hat, kann in den Kanal schreiben. Behandle sie wie ein Passwort.|Quiconque l'a peut écrire dans ce salon : traite-la comme un mot de passe.
+At most one every|Eine je|Une toutes les
+Back up saves before updating|Spielstände vor Updates sichern|Copier les sauvegardes avant une mise à jour
+Backup folder|Backup-Ordner|Dossier des copies
+Blocked|Gesperrt|Bloqué
+Blocked attempts|Gesperrte Versuche|Tentatives bloquées
+Blocked attempts of a session|Gesperrte Versuche einer Sitzung|Tentatives bloquées d'une session
+BY NAME|NACH NAME|PAR NOM
+Can I change things while playing?|Kann ich beim Spielen etwas ändern?|Puis-je changer des choses en jouant ?
+Can players have different Q vehicles?|Können Spieler verschiedene Q-Fahrzeuge haben?|Les joueurs peuvent-ils avoir des véhicules Q différents ?
+Choose which vehicles can be spawned.|Bestimme, welche Fahrzeuge gespawnt werden dürfen.|Choisis les véhicules que l'on peut faire apparaître.
+Clean up by itself|Von selbst aufräumen|Nettoyer automatiquement
+Cleaned up|Aufgeräumt|Nettoyés
+Cleanup|Aufräumen|Nettoyage
+Click a mod to switch it on or off. It counts the next time you start Dirt Town.|Klicke einen Mod an, um ihn ein- oder auszuschalten. Es gilt ab dem nächsten Start von Dirt Town.|Clique sur un mod pour l'activer ou non. Cela compte au prochain démarrage de Dirt Town.
+Click a mod to switch it on or off. It counts the next time you start Dirt Town. Switched on: # KB.|Klicke einen Mod an, um ihn ein- oder auszuschalten. Es gilt ab dem nächsten Start von Dirt Town. Aktiv: # KB.|Clique sur un mod pour l'activer ou non. Cela compte au prochain démarrage de Dirt Town. Activés : # Ko.
+Click a vehicle to allow or block it. It counts within two seconds, even while you host.|Klicke ein Fahrzeug an, um es zu erlauben oder zu sperren. Es gilt binnen zwei Sekunden, auch beim Hosten.|Clique sur un véhicule pour l'autoriser ou le bloquer. Cela compte en deux secondes, même en hébergeant.
+Click INSTALL on a mod to begin|Klicke bei einem Mod auf INSTALLIEREN|Clique sur INSTALLER pour commencer
+Close Dirt Town, open Mods and click INSTALL on the mods you want, then click LAUNCH DIRT TOWN and host a game.|Schließe Dirt Town, öffne Mods, klicke bei den gewünschten Mods auf INSTALLIEREN, dann auf DIRT TOWN STARTEN und hoste ein Spiel.|Ferme Dirt Town, ouvre Mods, clique sur INSTALLER pour les mods voulus, puis sur LANCER DIRT TOWN et héberge une partie.
+COMMUNITY SPOTLIGHT|AUS DER COMMUNITY|DE LA COMMUNAUTÉ
+Created by PSYCHO. Separate mod, installed on its own.|Von PSYCHO. Eigener Mod, wird getrennt installiert.|Créé par PSYCHO. Mod séparé, installé à part.
+Crusher area|Crusher area|Crusher area
+Default Q|Standard-Q|Q par défaut
+Dirt Town folder|Dirt-Town-Ordner|Dossier de Dirt Town
+Dirt Town found|Dirt Town gefunden|Dirt Town trouvé
+Dirt Town not found|Dirt Town nicht gefunden|Dirt Town introuvable
+Dirt Town is running|Dirt Town läuft|Dirt Town est lancé
+Dirt Town is starting|Dirt Town startet|Dirt Town démarre
+Dirt Town is starting.|Dirt Town startet.|Dirt Town démarre.
+Dirt Town is closed. This is your last game.|Dirt Town ist geschlossen. Das ist dein letztes Spiel.|Dirt Town est fermé. Voici ta dernière partie.
+Dirt Town has changed: check for updates|Dirt Town wurde geändert: nach Updates suchen|Dirt Town a changé : cherche les mises à jour
+Dirt Town updated and the mods stopped|Dirt Town wurde aktualisiert und die Mods laufen nicht|Dirt Town a été mis à jour et les mods ne marchent plus
+DISABLE ALL|ALLE AUS|TOUT DÉSACTIVER
+ENABLE ALL|ALLE AN|TOUT ACTIVER
+Discord messages|Discord-Nachrichten|Messages Discord
+Do my friends need this?|Brauchen meine Freunde das auch?|Mes amis en ont-ils besoin ?
+Drag the browser to your second screen, then use its fullscreen button. The preview shows every design with sample numbers and says so on the screen.|Zieh den Browser auf den zweiten Bildschirm und nutze dort Vollbild. Die Vorschau zeigt jedes Design mit Beispielwerten und sagt das auch.|Glisse le navigateur sur ton second écran, puis passe en plein écran. L'aperçu montre chaque vue avec des valeurs d'exemple et l'indique.
+Drag the card to where you want it.|Zieh die Infobox an ihre Stelle.|Glisse la carte où tu la veux.
+Earlier|Früher|Avant
+Events|Ereignisse|Événements
+Everybody can spawn again.|Alle können wieder spawnen.|Tout le monde peut de nouveau faire apparaître.
+Everybody who joined a game you hosted. Rules follow the Steam account, so a new name changes nothing.|Alle, die je bei dir mitgespielt haben. Regeln hängen am Steam-Konto, ein neuer Name ändert nichts.|Tous ceux qui ont rejoint une de tes parties. Les règles suivent le compte Steam : changer de nom n'y change rien.
+Everyone else|Alle anderen|Tous les autres
+Everything is fine|Alles in Ordnung|Tout va bien
+Everything is ready|Alles bereit|Tout est prêt
+Everything is up to date|Alles ist aktuell|Tout est à jour
+Face the way the player does|In Blickrichtung des Spielers|Orienté comme le joueur
+First add a webhook address below.|Trag zuerst unten eine Webhook-Adresse ein.|Ajoute d'abord une adresse webhook ci-dessous.
+Fleet|Fuhrpark|Parc
+FOLDERS|ORDNER|DOSSIERS
+for # seconds|für # Sekunden|pendant # secondes
+For each player|Für jeden Spieler|Pour chaque joueur
+For everybody in the game you host. A change counts within two seconds.|Für alle in deinem Spiel. Änderungen gelten binnen zwei Sekunden.|Pour tous dans la partie que tu héberges. Un changement compte en deux secondes.
+For the game you host. A change counts within a few seconds. Nothing that is out already is taken away.|Für dein Spiel. Änderungen gelten binnen weniger Sekunden. Was schon draußen ist, bleibt.|Pour la partie que tu héberges. Un changement compte en quelques secondes. Rien de ce qui est déjà sorti n'est retiré.
+Force despawn|Fahrzeug entfernen|Retrait forcé
+FOUND A BUG?|FEHLER GEFUNDEN?|UN BUG ?
+From the fourth in a row, a guest waits longer each time, up to two minutes. Not you.|Ab dem vierten in Folge wartet ein Gast jedes Mal länger, bis zu zwei Minuten. Du nicht.|Dès le quatrième d'affilée, un invité attend plus longtemps, jusqu'à deux minutes. Pas toi.
+Game|Spiel|Jeu
+General|Allgemein|Général
+Get in automatically|Automatisch einsteigen|Monter automatiquement
+Get test versions|Testversionen bekommen|Recevoir les versions de test
+GO BACK TO #.#.#|ZURÜCK ZU #.#.#|REVENIR À #.#.#
+Go over the limits|Limits überschreiten|Dépasser les limites
+Got with Q|Mit Q geholt|Obtenu avec Q
+Group|Gruppe|Groupe
+Groups|Gruppen|Groupes
+Guests cannot send my vehicles back|Gäste können meine Fahrzeuge nicht zurückschicken|Les invités ne peuvent pas renvoyer mes véhicules
+Guests cannot spawn vehicles for now.|Gäste können gerade nichts spawnen.|Les invités ne peuvent rien faire apparaître pour l'instant.
+Guests may spawn|Gäste dürfen spawnen|Les invités peuvent faire apparaître
+haul trucks, trailers, crushers, modded ones|Muldenkipper, Anhänger, Brecher, Mods|camions-bennes, remorques, concasseurs, mods
+Here now|Jetzt da|Présents
+HERE NOW #|JETZT DA #|PRÉSENTS #
+High contrast|Hoher Kontrast|Contraste élevé
+His page|Seine Seite|Sa page
+Load a site and go to the place you want a zone for.|Lade eine Baustelle und geh dorthin, wo du eine Zone willst.|Charge un site et va à l’endroit où tu veux une zone.
+Hosted by|Host|Hébergé par
+Hosting for # h # min|Hostet seit # Std. # Min.|En ligne depuis # h # min
+Hosting for # min|Hostet seit # Min.|En ligne depuis # min
+How close it may be put. A bigger vehicle is put as far away as its size needs.|Wie nah es stehen darf. Größere Fahrzeuge stehen so weit weg, wie sie Platz brauchen.|À quelle distance minimale. Un véhicule plus grand est placé aussi loin que nécessaire.
+How do I get a dashboard on my second screen?|Wie bekomme ich ein Dashboard auf den zweiten Bildschirm?|Comment avoir un tableau de bord sur mon second écran ?
+How do I open the # player mod from here?|Wie öffne ich den Mod für # Spieler von hier?|Comment ouvrir d'ici le mod à # joueurs ?
+How do I play without my Workshop mods?|Wie spiele ich ohne meine Workshop-Mods?|Comment jouer sans mes mods du Workshop ?
+How do I remove everything?|Wie entferne ich alles?|Comment tout supprimer ?
+How do I start?|Wie fange ich an?|Comment commencer ?
+How do I stop one player from spawning?|Wie hindere ich einen Spieler am Spawnen?|Comment empêcher un joueur de faire apparaître ?
+How far to look|Wie weit suchen|Distance de recherche
+How long each player waits before Q brings another one.|Wie lange jeder wartet, bis Q wieder eins bringt.|Combien de temps chacun attend avant que Q en apporte un autre.
+How long you have hosted|Wie lange du schon hostest|Depuis quand tu héberges
+How many players|Wie viele Spieler|Nombre de joueurs
+How many vehicles|Wie viele Fahrzeuge|Nombre de véhicules
+How much further out to look for clear, flat, dry ground.|Wie viel weiter draußen nach freiem, ebenem, trockenem Boden gesucht wird.|Jusqu'où chercher plus loin un sol libre, plat et sec.
+Important|Wichtig|Important
+In the game|Im Spiel|Dans le jeu
+In your last game|In deinem letzten Spiel|Dans ta dernière partie
+In-game card|Infobox im Spiel|Carte en jeu
+INSTALL|INSTALLIEREN|INSTALLER
+Install|Installieren|Installer
+Installed|Installiert|Installé
+Installed. It only reads what you drive, and changes nothing in the game.|Installiert. Er liest nur, was du fährst, und ändert nichts im Spiel.|Installé. Il lit seulement ce que tu conduis et ne change rien au jeu.
+It happens once each time you start a site. What you change afterwards stays. On the Presets page you can go back to how it was before.|Es passiert einmal bei jedem Start eines Ortes. Spätere Änderungen bleiben. Auf der Seite Presets kannst du zum vorherigen Stand zurück.|Une fois à chaque démarrage d'un site. Tes changements ensuite restent. La page Préréglages permet de revenir à l'état d'avant.
+It snaps to the edges and the middle.|Sie rastet an den Rändern und in der Mitte ein.|Elle s'aligne sur les bords et le milieu.
+Keep a set of rules for each kind of session, and switch between them with one click.|Behalte Regeln für jede Art von Sitzung und wechsle mit einem Klick.|Garde un jeu de règles par type de session et passe de l'un à l'autre en un clic.
+KEY BINDS|TASTEN|TOUCHES
+Key to show and hide it|Taste zum Ein- und Ausblenden|Touche pour l'afficher ou la masquer
+Last here|Zuletzt da|Dernière visite
+Latest|Neueste|Dernier
+LATEST|NEUESTES|DERNIERS
+LAUNCH DIRT TOWN|DIRT TOWN STARTEN|LANCER DIRT TOWN
+Leave what may be loaded|Lassen, was beladen sein könnte|Laisser ce qui peut être chargé
+Length|Dauer|Durée
+Let the host spawn anything|Host darf alles spawnen|L'hôte peut tout faire apparaître
+Lets the host allow up to # players.|Lässt den Host bis zu # Spieler erlauben.|Permet à l'hôte d'accepter jusqu'à # joueurs.
+Light vehicles: Pickup truck, Dirt bike, Snowmobile.|Leichte Fahrzeuge: Pickup truck, Dirt bike, Snowmobile.|Véhicules légers : Pickup truck, Dirt bike, Snowmobile.
+LIMIT PER PLAYER|LIMIT PRO SPIELER|LIMITE PAR JOUEUR
+Limits and rules|Limits und Regeln|Limites et règles
+Live Dash mod|Live-Dash-Mod|Mod Live Dash
+Live. Shows what happens in the game you host.|Live. Zeigt, was in deinem Spiel passiert.|En direct. Montre ce qui se passe dans ta partie.
+Loading a preset does not change the versions of your mods, your key binds, notes, or groups that it does not know.|Ein Preset ändert weder Mod-Versionen noch Tasten, Notizen oder Gruppen, die es nicht kennt.|Charger un préréglage ne change ni les versions des mods, ni les touches, ni les notes, ni les groupes qu'il ne connaît pas.
+Lockdown|Lockdown|Verrouillage
+Lockdown on|Lockdown an|Verrouillage activé
+Lockdown off|Lockdown aus|Verrouillage désactivé
+Lockdown on or off|Lockdown an oder aus|Verrouillage activé ou non
+Longer waits for many presses|Längere Wartezeit bei vielem Drücken|Attente plus longue si l'on appuie trop
+LOOK|AUSSEHEN|APPARENCE
+Look for updates by itself|Selbst nach Updates suchen|Chercher les mises à jour tout seul
+Made|Erstellt|Créé
+Made by razzerspark|Von razzerspark|Créé par razzerspark
+MANAGE|VERWALTEN|GÉRER
+MESSAGE ALL|AN ALLE|MESSAGE À TOUS
+Messages|Nachrichten|Messages
+Messages hold the host's name, the site and numbers. The names of your guests and Steam accounts are never sent, unless you write them in a handover note.|Nachrichten enthalten Hostnamen, Ort und Zahlen. Namen deiner Gäste und Steam-Konten werden nie gesendet, außer du schreibst sie in eine Übergabe.|Contenu : nom de l'hôte, site et nombres. Jamais les noms des invités ni les comptes Steam, sauf si tu les écris dans une passation.
+Modded, for the whole site|Mods, für den ganzen Ort|Moddés, pour tout le site
+Mods folder|Mods-Ordner|Dossier des mods
+Mods installed|Mods installiert|Mods installés
+Most at once|Höchstens zugleich|Max. à la fois
+MOST BLOCKED|AM MEISTEN GESPERRT|LES PLUS BLOQUÉS
+Most used|Am meisten benutzt|Les plus utilisés
+Name|Name|Nom
+Nearest distance|Kleinster Abstand|Distance minimale
+Needs a free account|Braucht ein kostenloses Konto|Nécessite un compte gratuit
+Never touched: vehicles with somebody in them, moving ones, protected ones, those in a zone marked No cleanup, and those the game itself will not let go.|Nie angerührt: besetzte, fahrende und geschützte Fahrzeuge, solche in einer Zone ohne Aufräumen und solche, die das Spiel nicht freigibt.|Jamais touchés : véhicules occupés, en mouvement, protégés, dans une zone sans nettoyage, et ceux que le jeu ne laisse pas partir.
+New versions reach you first, before everybody else. They are less tested, so expect a fault now and then.|Du bekommst neue Versionen vor allen anderen. Sie sind weniger getestet, rechne also mit Fehlern.|Tu reçois les nouvelles versions avant tout le monde. Elles sont moins testées : attends-toi à des défauts.
+No backups here yet. Click BACK UP NOW to make the first one.|Noch keine Backups. Klicke auf JETZT SICHERN.|Pas encore de copie. Clique sur COPIER MAINTENANT.
+No cleanup|Kein Aufräumen|Pas de nettoyage
+No dirt bikes. Q puts everyone in your pick.|Keine Dirt Bikes. Q bringt alle in deine Wahl.|Pas de motos. Q met chacun dans ton choix.
+No key|Keine Taste|Aucune touche
+No limit|Kein Limit|Pas de limite
+No site is loaded|Kein Ort geladen|Aucun site chargé
+Nobody|Niemand|Personne
+Nobody yet.|Noch niemand.|Personne pour l'instant.
+Nobody is hosting|Niemand hostet|Personne n'héberge
+None|Keine|Aucun
+Not installed|Nicht installiert|Non installé
+Not running|Läuft nicht|Arrêté
+Not used for|Unbenutzt seit|Inutilisé depuis
+Nothing|Nichts|Rien
+Notifications|Meldungen|Notifications
+of #|von #|sur #
+Off|Aus|Non
+Off.|Aus.|Désactivé.
+OFF #|AUS #|NON #
+Off. Nothing was deleted|Aus. Nichts wurde gelöscht|Désactivés. Rien n'a été supprimé
+Off: it may also stand crosswise, where there is only room for that.|Aus: Es darf auch quer stehen, wo nur dafür Platz ist.|Non : il peut aussi être placé en travers si la place manque.
+On|An|Oui
+ON #|AN #|OUI #
+One is made before every install and update. The last # of those are kept, and all of your own.|Vor jeder Installation und jedem Update entsteht eins. Die letzten # bleiben, und alle eigenen.|Une copie est faite avant chaque installation ou mise à jour. Les # dernières sont gardées, et toutes les tiennes.
+One vehicle per player|Ein Fahrzeug pro Spieler|Un véhicule par joueur
+Only from players who have left|Nur von Spielern, die weg sind|Seulement des joueurs partis
+Opening it switches it on|Öffnen schaltet es ein|L'ouvrir l'active
+Open|Offen|Ouvert
+Closed|Zu|Fermé
+Place|Ort|Endroit
+Place and look|Ort und Aussehen|Place et apparence
+Player|Spieler|Joueur
+Players here|Spieler da|Joueurs présents
+Players, vehicles, limits, bans and lockdown.|Spieler, Fahrzeuge, Limits, Sperren und Lockdown.|Joueurs, véhicules, limites, exclusions et verrouillage.
+Posts to a channel of your own Discord server. Off until you set it up.|Schreibt in einen Kanal deines eigenen Discord-Servers. Aus, bis du es einrichtest.|Écrit dans un salon de ton propre serveur Discord. Désactivé tant que tu ne l'as pas réglé.
+Preset|Preset|Préréglage
+PROJECT GRAVEL MODS|PROJECT-GRAVEL-MODS|MODS PROJECT GRAVEL
+Put players in a group with MANAGE beside their name.|Ordne Spieler mit VERWALTEN neben ihrem Namen einer Gruppe zu.|Mets les joueurs dans un groupe avec GÉRER à côté de leur nom.
+Q brings:|Q bringt:|Q apporte :
+Q KEY|Q-TASTE|TOUCHE Q
+Q puts the player in the driver's seat. Off: the vehicle is only put beside them.|Q setzt den Spieler ans Steuer. Aus: Das Fahrzeug steht nur daneben.|Q met le joueur au volant. Non : le véhicule est seulement placé à côté.
+Q Vehicle on/off|Q-Fahrzeug an/aus|Véhicule Q oui/non
+Quiet mode|Ruhemodus|Mode silencieux
+Reading|Wert|Mesure
+Reading your mods...|Mods werden gelesen...|Lecture de tes mods...
+READY TO SEND|SENDEBEREIT|PRÊTS À ENVOYER
+Reload settings|Einstellungen neu laden|Recharger les réglages
+Remove|Entfernen|Supprimer
+Remove any empty vehicle without asking.|Entfernt jedes leere Fahrzeug ohne Nachfrage.|Retire tout véhicule vide sans demander.
+Restart Dirt Town to use the new mods|Dirt Town neu starten, um die neuen Mods zu nutzen|Redémarre Dirt Town pour les nouveaux mods
+Restart Dirt Town, so that it loads the mods.|Starte Dirt Town neu, damit es die Mods lädt.|Redémarre Dirt Town pour charger les mods.
+RIGHT NOW|GERADE JETZT|EN CE MOMENT
+Saved.|Gespeichert.|Enregistré.
+SEARCH|SUCHEN|CHERCHER
+SEE WHAT CLASHES|KONFLIKT ANZEIGEN|VOIR LE CONFLIT
+See who tried to spawn what.|Sieh, wer was spawnen wollte.|Vois qui a essayé de faire apparaître quoi.
+See-through|Durchsichtig|Transparence
+Send messages|Nachrichten senden|Envoyer des messages
+Sends back vehicles that nobody uses, the way the game does it itself. Works while this app is open.|Schickt unbenutzte Fahrzeuge zurück, so wie das Spiel es selbst tut. Läuft, solange diese App offen ist.|Renvoie les véhicules que personne n'utilise, comme le jeu lui-même. Fonctionne tant que cette appli est ouverte.
+Sessions|Sitzungen|Sessions
+SHIFT HANDOVER|SCHICHTÜBERGABE|PASSATION D'ÉQUIPE
+Show a small card while I host|Kleine Infobox beim Hosten zeigen|Afficher une petite carte quand j'héberge
+Show blocked attempts|Gesperrte Versuche zeigen|Voir les tentatives bloquées
+Show it while I host|Beim Hosten zeigen|L'afficher quand j'héberge
+Shows on the screens of your guests for about # seconds. They need no mods for it.|Erscheint etwa # Sekunden bei deinen Gästen. Sie brauchen dafür keine Mods.|S'affiche chez tes invités pendant environ # secondes. Ils n'ont besoin d'aucun mod.
+Shows up here while you host.|Erscheint hier, während du hostest.|S'affiche ici quand tu héberges.
+Simple mode: show only the basics|Einfacher Modus: nur das Nötigste|Mode simple : seulement l'essentiel
+Site|Ort|Site
+Site rules|Regeln|Règles
+Size|Größe|Taille
+Somebody is blocked|Jemand wird gesperrt|Quelqu'un est bloqué
+Somebody joins|Jemand kommt dazu|Quelqu'un arrive
+Somebody leaves|Jemand geht|Quelqu'un part
+Something wrong with the newest one? Go back to one that worked for you. Your saves are never touched.|Stimmt etwas mit der neuesten nicht? Geh zu einer zurück, die lief. Deine Spielstände bleiben unberührt.|Un souci avec la plus récente ? Reviens à une version qui marchait. Tes sauvegardes ne sont jamais touchées.
+Spawn in a lockdown|Im Lockdown spawnen|Apparition pendant un verrouillage
+Spawn in closed zones|In gesperrten Zonen spawnen|Apparition dans les zones fermées
+Spawn log|Spawn-Log|Journal
+SPAWN LOG|SPAWN-LOG|JOURNAL DES VÉHICULES
+Spawn modded vehicles|Mod-Fahrzeuge spawnen|Faire apparaître des véhicules moddés
+Spawn vehicles|Fahrzeuge spawnen|Faire apparaître des véhicules
+Spawned|Gespawnt|Apparus
+Spawning|Spawnen|Apparition
+Speed, RPM, gear and load on a second screen.|Tempo, Drehzahl, Gang und Last auf dem zweiten Bildschirm.|Vitesse, régime, rapport et charge sur un second écran.
+Start animation|Startanimation|Animation de démarrage
+Start Dirt Town and host a game.|Starte Dirt Town und hoste ein Spiel.|Lance Dirt Town et héberge une partie.
+Start Dirt Town to use the mods|Starte Dirt Town, um die Mods zu nutzen|Lance Dirt Town pour utiliser les mods
+Still stuck? Ask on Discord.|Klappt es nicht? Frag auf Discord.|Toujours bloqué ? Demande sur Discord.
+STOPPED #|GESTOPPT #|ARRÊTÉS #
+Switch Live Dash on to see it|Live Dash einschalten, um es zu sehen|Active Live Dash pour le voir
+Switched off|Ausgeschaltet|Désactivé
+Tell the guests a minute before|Gäste eine Minute vorher warnen|Prévenir les invités une minute avant
+The cleanup is about to start|Das Aufräumen beginnt gleich|Le nettoyage va commencer
+The colour shows here and on Live Dash: yellow information, green safe, blue services, orange caution, red danger. A zone never stops anybody from driving in.|Die Farbe erscheint hier und auf Live Dash: Gelb Info, Grün sicher, Blau Service, Orange Vorsicht, Rot Gefahr. Eine Zone hält niemanden vom Hineinfahren ab.|La couleur apparaît ici et sur Live Dash : jaune info, vert sûr, bleu services, orange prudence, rouge danger. Une zone n'empêche jamais d'entrer.
+The game has no fuel, temperature or oil pressure|Das Spiel kennt keinen Kraftstoff, keine Temperatur, keinen Öldruck|Le jeu n'a ni carburant, ni température, ni pression d'huile
+The key binds are for the host. They work while you play.|Die Tasten sind für den Host. Sie gelten im Spiel.|Ces touches sont pour l'hôte. Elles marchent en jeu.
+The limits count for me too|Die Limits gelten auch für mich|Les limites comptent pour moi aussi
+The lockdown goes on or off|Der Lockdown geht an oder aus|Le verrouillage change
+The mods did not start with the game|Die Mods starteten nicht mit dem Spiel|Les mods n'ont pas démarré avec le jeu
+THE MOST THAT MAY BE OUT|SO VIEL DARF DRAUSSEN SEIN|LE MAXIMUM AUTORISÉ
+The newest|Die neueste|La plus récente
+The preset of a site was loaded|Das Preset eines Ortes wurde geladen|Le préréglage d'un site a été chargé
+The vehicle you drive, with its own layout|Dein Fahrzeug mit eigener Ansicht|Ton véhicule, avec sa propre vue
+They show up here by themselves.|Sie erscheinen hier von selbst.|Ils apparaîtront ici tout seuls.
+Times|Anzahl|Fois
+To let only certain people spawn, switch off "Spawn vehicles" for Everyone else and put those people in another group.|Damit nur bestimmte Leute spawnen: „Fahrzeuge spawnen“ bei Alle anderen ausschalten und diese Leute in eine andere Gruppe setzen.|Pour que seuls certains fassent apparaître : désactive « Faire apparaître des véhicules » pour Tous les autres et mets ces personnes dans un autre groupe.
+Use Q|Q benutzen|Utiliser Q
+Vehicle|Fahrzeug|Véhicule
+Vehicles|Fahrzeuge|Véhicules
+Vehicles at a time|Fahrzeuge zugleich|Véhicules à la fois
+Vehicles out|Fahrzeuge draußen|Véhicules sortis
+Vehicles used in a session|Benutzte Fahrzeuge einer Sitzung|Véhicules utilisés dans une session
+Version, not changed by loading|Version, wird beim Laden nicht geändert|Version, non modifiée au chargement
+Versions|Versionen|Versions
+VERSIONS AND BETA|VERSIONEN UND BETA|VERSIONS ET BÊTA
+Wait between presses|Wartezeit zwischen Drücken|Attente entre deux appuis
+Webhook address|Webhook-Adresse|Adresse webhook
+WELCOME|GRUSS|ACCUEIL
+Went back|Zurückgegangen|Renvoyés
+What does the lockdown do?|Was macht der Lockdown?|Que fait le verrouillage ?
+What does the Q key do?|Was macht die Q-Taste?|Que fait la touche Q ?
+What each group may do in the game you host. A change counts within a few seconds.|Was jede Gruppe in deinem Spiel darf. Änderungen gelten binnen weniger Sekunden.|Ce que chaque groupe peut faire dans ta partie. Un changement compte en quelques secondes.
+What is different between two sets of rules.|Was zwei Regelsätze unterscheidet.|Ce qui diffère entre deux jeux de règles.
+WHAT IT SHOWS|WAS SIE ZEIGT|CE QU'ELLE MONTRE
+What tells you that something happened in the game you host.|Was dir sagt, dass in deinem Spiel etwas passiert ist.|Ce qui te prévient d'un événement dans ta partie.
+WHAT TO SEND|WAS SENDEN|QUOI ENVOYER
+WHAT WOULD GO NOW|WAS JETZT GEHEN WÜRDE|CE QUI PARTIRAIT MAINTENANT
+What you have now|Was du jetzt hast|Ce que tu as maintenant
+When|Wann|Quand
+When you start hosting a site, its preset is loaded by itself. This app has to be open for that.|Startest du einen Ort als Host, wird sein Preset von selbst geladen. Dafür muss diese App offen sein.|Quand tu héberges un site, son préréglage se charge tout seul. Cette appli doit être ouverte.
+Where are my backups?|Wo sind meine Backups?|Où sont mes copies ?
+Where are the host tools?|Wo sind die Host-Werkzeuge?|Où sont les outils d'hôte ?
+Whitelist on/off|Whitelist an/aus|Liste autorisée oui/non
+Who joins, spawns or is blocked shows up here while you host.|Wer kommt, spawnt oder gesperrt wird, erscheint hier, während du hostest.|Ceux qui arrivent, font apparaître ou sont bloqués s'affichent ici quand tu héberges.
+WHO WAS BLOCKED|WER WURDE GESPERRT|QUI A ÉTÉ BLOQUÉ
+Who was refused last|Wer zuletzt abgelehnt wurde|Le dernier refusé
+Whoever comes into a zone reads its name in the game, guests too. Click a name to change it, and its colour for the next one.|Wer eine Zone betritt, liest ihren Namen im Spiel, auch Gäste. Klick auf den Namen, um ihn zu ändern, auf die Farbe für die nächste.|Qui entre dans une zone lit son nom en jeu, invités compris. Clique sur un nom pour le changer, sur sa couleur pour la suivante.
+Whoever joins sees this after about # seconds.|Wer dazukommt, sieht das nach etwa # Sekunden.|Qui arrive voit ceci après environ # secondes.
+Windows notes|Win.-Meldungen|Notif. Windows
+Windows notes come while this app is open. What happens close together is put into one. All of it is on the History page too.|Windows-Meldungen kommen, solange diese App offen ist. Was kurz hintereinander passiert, wird zusammengefasst. Alles steht auch im Verlauf.|Les notifications Windows arrivent tant que l'appli est ouverte. Ce qui se suit de près est regroupé. Tout est aussi dans l'historique.
+With Q|Mit Q|Avec Q
+with the vehicles' names, so that they can get in|mit den Fahrzeugnamen, damit sie einsteigen können|avec le nom des véhicules, pour qu'ils puissent monter
+Without a mouse: Tab, Enter and Esc. Ctrl+number for the menu, Ctrl+F to search.|Ohne Maus: Tab, Enter und Esc. Strg+Zahl fürs Menü, Strg+F zum Suchen.|Sans souris : Tab, Entrée et Échap. Ctrl+chiffre pour le menu, Ctrl+F pour chercher.
+Without a number of its own, a group follows "For each player" in Site rules, Limits and rules.|Ohne eigene Zahl gilt für eine Gruppe „Für jeden Spieler“ unter Regeln, Limits und Regeln.|Sans nombre propre, un groupe suit « Pour chaque joueur » dans Règles, Limites et règles.
+Workshop mods|Workshop-Mods|Mods du Workshop
+Written while you host and this app is open. It stays on this PC.|Wird geschrieben, während du hostest und diese App offen ist. Bleibt auf diesem PC.|Écrit quand tu héberges et que l'appli est ouverte. Reste sur ce PC.
+You are not hosting a game right now.|Du hostest gerade kein Spiel.|Tu n'héberges pas de partie en ce moment.
+You have changes to save.|Du hast ungespeicherte Änderungen.|Tu as des changements à enregistrer.
+You have this one|Die hast du|Tu as celle-ci
+YOUR LAST SESSION|DEINE LETZTE SITZUNG|TA DERNIÈRE SESSION
+Your mods are running|Deine Mods laufen|Tes mods sont actifs
+Your session has ended|Deine Sitzung ist zu Ende|Ta session est terminée
+Zone|Zone|Zone
+Zones|Zonen|Zones
+MORE MODS ON THE WAY|WEITERE MODS KOMMEN|D'AUTRES MODS ARRIVENT
+Not everything goes together|Nicht alles passt zusammen|Tout ne va pas ensemble
+OPEN SETTINGS|EINSTELLUNGEN ÖFFNEN|OUVRIR LES RÉGLAGES
+OK|OK|OK
+LATER|SPÄTER|PLUS TARD
+CANCEL|ABBRECHEN|ANNULER
+RESTART|NEU STARTEN|REDÉMARRER
+YES|JA|OUI
+NO|NEIN|NON
+Press a key...|Taste drücken...|Appuie...
+Idle # h|Steht # Std.|Inactif # h
+In use|In Benutzung|Utilisé
+Moving|Fährt|En mouvement
+Checking for updates|Suche nach Updates|Recherche de mises à jour
+CHECK FOR UPDATES|NACH UPDATES SUCHEN|CHERCHER LES MISES À JOUR
+NEW ZONE HERE|NEUE ZONE HIER|NOUVELLE ZONE ICI
+Dashboard|Dashboard|Tableau de bord
+Settings|Einstellungen|Réglages
+Players|Spieler|Joueurs
+History|Verlauf|Historique
+Help|Hilfe|Aide
+Presets|Presets|Préréglages
+Backups|Backups|Copies
+OPEN LIVE DASHBOARD|LIVE DASH ÖFFNEN|OUVRIR LIVE DASH
+CHANGE|ÄNDERN|CHANGER
+OPEN|ÖFFNEN|OUVRIR
+BROWSE|WÄHLEN|PARCOURIR
+SAVE|SPEICHERN|ENREGISTRER
+VEHICLES|FAHRZEUGE|VÉHICULES
+FIND MY GAME|SPIELORDNER SUCHEN|TROUVER MON JEU
+RESET TO DEFAULTS|STANDARDWERTE LADEN|VALEURS PAR DÉFAUT
+CARD IN THE GAME|INFOBOX IM SPIEL|CARTE EN JEU
+NOTIFICATIONS|MELDUNGEN|NOTIFICATIONS
+DISCORD MESSAGES|DISCORD-NACHRICHTEN|MESSAGES DISCORD
+I HAVE IT|HAB ICH|JE L'AI
+VIEW ON GITHUB|AUF GITHUB ANSEHEN|VOIR SUR GITHUB
+DOWNLOAD|DOWNLOAD|TÉLÉCHARGER
+OPTIONS|OPTIONEN|OPTIONS
+FULL REPORT|GANZER BERICHT|RAPPORT COMPLET
+SHOW ALL|ALLE ZEIGEN|TOUT VOIR
+SESSIONS|SITZUNGEN|SESSIONS
+CLEAR HISTORY|VERLAUF LEEREN|VIDER L'HISTORIQUE
+COPY|KOPIEREN|COPIER
+SAVE AS WEB PAGE|ALS WEBSEITE|EN PAGE WEB
+SAVE AS TABLE|ALS TABELLE|EN TABLEAU
+REMOVE|ENTFERNEN|SUPPRIMER
+Your Game|Dein Spiel|Ta partie
+MODS|MODS|MODS
+Q VEHICLE|Q-FAHRZEUG|VÉHICULE Q
+Q OPTIONS|Q-OPTIONEN|OPTIONS DE Q
+YOUR GAME|DEIN SPIEL|TA PARTIE
+CLEANUP|AUFRÄUMEN|NETTOYAGE
+YOUR CARD IN THE GAME|DEINE INFOBOX IM SPIEL|TA CARTE EN JEU
+COMPARE PRESETS|PRESETS VERGLEICHEN|COMPARER LES PRÉRÉGLAGES
+A PRESET FOR EACH SITE|EIN PRESET PRO ORT|UN PRÉRÉGLAGE PAR SITE
+UPDATE|UPDATE|METTRE À JOUR
+OPEN LOG|LOG ÖFFNEN|OUVRIR LE JOURNAL
+OPEN LOG FILE|LOGDATEI ÖFFNEN|OUVRIR LE JOURNAL
+AS USUAL|WIE ÜBLICH|COMME D'HABITUDE
+BACK|ZURÜCK|RETOUR
+ALLOW ALL|ALLE ERLAUBEN|TOUT AUTORISER
+BLOCK ALL|ALLE SPERREN|TOUT BLOQUER
+INSTALL HOST TOOLS|HOST TOOLS INSTALLIEREN|INSTALLER HOST TOOLS
+CLEAR|LEEREN|EFFACER
+OTHER|ANDERE|AUTRE
+UNTIL THE GAME IS CLOSED|BIS SPIELENDE|JUSQU'À LA FERMETURE DU JEU
+UNTIL I LET THEM|BIS ZUR FREIGABE|JUSQU'À MON ACCORD
+LET THEM SPAWN AGAIN|WIEDER SPAWNEN LASSEN|AUTORISER DE NOUVEAU
+NEW GROUP|NEUE GRUPPE|NOUVEAU GROUPE
+RENAME|UMBENENNEN|RENOMMER
+DELETE|LÖSCHEN|SUPPRIMER
+EACH VEHICLE|JEDES FAHRZEUG|CHAQUE VÉHICULE
+BY TYPE|NACH TYP|PAR TYPE
+PROTECTED|GESCHÜTZT|PROTÉGÉS
+THIS GAME|DIESES SPIEL|CETTE PARTIE
+ALL TIME|GESAMT|DEPUIS TOUJOURS
+OTHER VERSIONS|ANDERE VERSIONEN|AUTRES VERSIONS
+REPORT ON GITHUB|AUF GITHUB MELDEN|SIGNALER SUR GITHUB
+OPEN DISCORD|DISCORD ÖFFNEN|OUVRIR DISCORD
+MESSAGE|NACHRICHT|MESSAGE
+WHAT HAPPENED|WAS PASSIERT IST|CE QUI S'EST PASSÉ
+OPEN FOLDER|ORDNER ÖFFNEN|OUVRIR LE DOSSIER
+BACK UP NOW|JETZT SICHERN|COPIER MAINTENANT
+RESTORE SAVES|SAVES EINSPIELEN|RESTAURER LES SAUVEGARDES
+RESTORE ALL|ALLES EINSPIELEN|TOUT RESTAURER
+CHECK|PRÜFEN|VÉRIFIER
+BY SITE|NACH ORT|PAR SITE
+FROM A FILE|AUS DATEI|D'UN FICHIER
+SAVE CURRENT|AKTUELLES SPEICHERN|ENREGISTRER L'ACTUEL
+COMPARE|VERGLEICH|COMPARER
+LOAD|LADEN|CHARGER
+TO A FILE|IN DATEI|VERS UN FICHIER
+MAKE HANDOVER|ÜBERGABE ERSTELLEN|FAIRE LA PASSATION
+SEND THESE BACK NOW|JETZT ZURÜCKSENDEN|RENVOYER MAINTENANT
+NOTHING|NICHTS|RIEN
+LIGHT ONLY|NUR LEICHTE|LÉGERS SEULS
+ANYTHING|ALLES|TOUT
+WRITE A MESSAGE|NACHRICHT SCHREIBEN|ÉCRIRE UN MESSAGE
+ADD ONE|HINZUFÜGEN|AJOUTER
+SEND|SENDEN|ENVOYER
+SEND A TEST|TEST SENDEN|ENVOYER UN TEST
+OFF|AUS|NON
+# HOUR|# STUNDE|# HEURE
+UNTIL I SWITCH IT OFF|BIS ICH ES AUSSCHALTE|JUSQU'À CE QUE JE L'ARRÊTE
+SHOW ONE|TEST ZEIGEN|EN VOIR UNE
+RESET|RESET|RÉINITIALISER
+BOTTOM CENTRE|UNTEN MITTIG|EN BAS AU CENTRE
+NONE|KEINE|AUCUN
+LOAD THIS ONE|DIESES LADEN|CHARGER CELUI-CI
+ONLY ITS MODS|NUR DEREN MODS|SEULEMENT SES MODS
+PREVIEW|VORSCHAU|APERÇU
+Payload, tip, boom, blade and bucket angles, hold grade|Zuladung, Kippwinkel, Ausleger, Schild, Schaufel, Höhenhaltung|Charge, bennage, flèche, lame, godet, maintien de niveau
+Engine, gear, speed, payload and arm positions are live. Fuel and temperature stay blank: the game has none.|Motor, Gang, Tempo, Zuladung und Armstellung sind live. Kraftstoff und Temperatur bleiben leer: Das Spiel kennt sie nicht.|Moteur, rapport, vitesse, charge et position des bras sont en direct. Carburant et température restent vides : le jeu n'en a pas.
+RPM, engine load, gear, pedal, brake, speed and trip|Drehzahl, Last, Gang, Pedal, Bremse, Tempo und Strecke|Régime, charge moteur, rapport, pédale, frein, vitesse et trajet
+Slope and lean, your position and the zone you are in|Neigung, deine Position und deine Zone|Pente et inclinaison, ta position et ta zone
+# VEHICLES BLOCKED|# FAHRZEUGE GESPERRT|# VÉHICULES BLOQUÉS
+# item, # KB|# Datei, # KB|# fichier, # Ko
+# items, # KB|# Dateien, # KB|# fichiers, # Ko
+An earlier version does not know the newest settings. Yours are kept on this PC first, in the app's folder under "kept".|Eine frühere Version kennt die neuesten Einstellungen nicht. Deine werden vorher auf diesem PC im App-Ordner unter „kept“ gesichert.|Une version antérieure ne connaît pas les derniers réglages. Les tiens sont d'abord gardés sur ce PC, dans le dossier « kept » de l'appli.
+For when somebody else hosts next. It makes a file with your rules, the vehicles on site and a note, and copies a summary for your chat. It does not hold the save itself: the next host needs that too.|Wenn als Nächstes jemand anders hostet: eine Datei mit deinen Regeln, den Fahrzeugen vor Ort und einer Notiz, dazu eine Kurzfassung für den Chat. Der Spielstand selbst ist nicht dabei: Den braucht der nächste Host auch.|Quand quelqu'un d'autre héberge ensuite : un fichier avec tes règles, les véhicules du site et une note, plus un résumé pour le chat. La sauvegarde n'y est pas : le prochain hôte en a besoin aussi.
+Got one? Use FROM A FILE at the top.|Hast du eine? Nimm oben AUS DATEI.|Tu en as un ? Utilise D'UN FICHIER en haut.
+A problem report shows what went wrong. Names and accounts are taken out, and you see all of it before you send it.|Ein Problembericht zeigt, was schiefging. Namen und Konten werden entfernt, und du siehst alles, bevor du es sendest.|Un rapport montre ce qui a échoué. Noms et comptes sont retirés, et tu vois tout avant de l'envoyer.
+MAKE A REPORT|BERICHT ERSTELLEN|FAIRE UN RAPPORT
+OPEN GITHUB|GITHUB ÖFFNEN|OUVRIR GITHUB
+PROBLEM REPORT|PROBLEMBERICHT|RAPPORT DE PROBLÈME
+This is everything in the report. Read it first: if something should stay private, do not send it. Nothing is sent by itself.|Das ist alles, was im Bericht steht. Lies es zuerst: Was privat bleiben soll, nicht senden. Nichts wird von selbst gesendet.|Voici tout le contenu du rapport. Lis-le d'abord : si quelque chose doit rester privé, ne l'envoie pas. Rien n'est envoyé tout seul.
+Send it with a few words on what you did and what happened. Drag the file into your message.|Schreib dazu, was du getan hast und was passiert ist. Zieh die Datei in deine Nachricht.|Ajoute quelques mots sur ce que tu as fait et ce qui s'est passé. Glisse le fichier dans ton message.
+SEND ON GITHUB|AUF GITHUB SENDEN|ENVOYER SUR GITHUB
+SEND ON DISCORD|AUF DISCORD SENDEN|ENVOYER SUR DISCORD
+SHOW THE FILE|DATEI ZEIGEN|VOIR LE FICHIER
+COPY THE TEXT|TEXT KOPIEREN|COPIER LE TEXTE
+Copied. Paste it into your message.|Kopiert. Füge es in deine Nachricht ein.|Copié. Colle-le dans ton message.
+Something went wrong|Etwas ging schief|Un problème est survenu
+Site Paint|Bodenmarkierungen|Marquage au sol
+Straight on|Geradeaus|Tout droit
+Turn left|Links abbiegen|Tourner à gauche
+Turn right|Rechts abbiegen|Tourner à droite
+On or left|Geradeaus oder links|Tout droit ou à gauche
+On or right|Geradeaus oder rechts|Tout droit ou à droite
+Three ways|Drei Richtungen|Trois directions
+Left or right|Links oder rechts|À gauche ou à droite
+Turn round|Wenden|Demi-tour
+STOP|STOPP|STOP
+WAIT HERE|HIER WARTEN|ATTENDRE ICI
+SLOW|LANGSAM|RALENTIR
+LOAD HERE|HIER LADEN|CHARGER ICI
+TIP HERE|HIER ABLADEN|DÉCHARGER ICI
+IN|EINFAHRT|ENTRÉE
+OUT|AUSFAHRT|SORTIE
+No entry|Einfahrt verboten|Sens interdit
+KEEP CLEAR|FREIHALTEN|LAISSER LIBRE
+Parking bay|Stellplatz|Place de parking
+GIVE WAY|VORFAHRT GEWÄHREN|CÉDEZ LE PASSAGE
+KEEP LEFT|LINKS HALTEN|SERRER À GAUCHE
+KEEP RIGHT|RECHTS HALTEN|SERRER À DROITE
+ONE WAY|EINBAHNSTRASSE|SENS UNIQUE
+Stop line|Haltelinie|Ligne d’arrêt
+Dashed centre line|Mittellinie|Ligne discontinue
+Edge line|Randlinie|Ligne de rive
+FUEL|TANKEN|CARBURANT
+WORKSHOP|WERKSTATT|ATELIER
+Pedestrian crossing|Zebrastreifen|Passage piéton
+Bay #|Platz #|Place #
+Own words|Eigener Text|Texte libre
+Use capitals, digits, spaces or - / ! ?|Großbuchstaben, Ziffern, Leerzeichen oder - / ! ?|Majuscules, chiffres, espaces ou - / ! ?
+Shorten the sign to fit 60 strokes.|Kürze den Text auf höchstens 60 Striche.|Raccourcis le texte à 60 traits maximum.
+Wait for the host on foot.|Warte, bis der Host zu Fuß ist.|Attends que l’hôte soit à pied.
+Check the latest stamp first.|Prüfe zuerst die letzte Markierung.|Vérifie le dernier marquage.
+Second line|Zweite Zeile|Deuxième ligne
+Leave blank for one line.|Für eine Zeile leer lassen.|Laisse vide pour une seule ligne.
+NEXT|WEITER|SUIVANT
+Check the Site Paint stamp file.|Prüfe die Datei mit den Bodenmarkierungen.|Vérifie le fichier des marquages.
+USE STAMP|ÜBERNEHMEN|UTILISER
+Selected stamp|Auswahl|Sélection
+In game|Im Spiel|En jeu
+Small|Klein|Petit
+Normal|Normal|Normal
+Large|Groß|Grand
+Auto|Auto|Auto
+White|Weiß|Blanc
+Yellow|Gelb|Jaune
+Red|Rot|Rouge
+Blue|Blau|Bleu
+Green|Grün|Vert
+Repeat is for arrows only.|Nur Pfeile lassen sich wiederholen.|Seules les flèches se répètent.
+UNDO LAST|LETZTE ZURÜCKNEHMEN|ANNULER LE DERNIER
+Undo the last stamp?|Letzte Markierung zurücknehmen?|Annuler le dernier marquage ?
+This removes ALL paint, including what players sprayed by hand. Only earlier stamps on this list will be painted again.|Das entfernt ALLE Farbe, auch von Hand gesprühte. Nur frühere Markierungen aus dieser Liste werden erneut gemalt.|Toute la peinture sera effacée, même celle tracée à la main. Seuls les marquages précédents de cette liste seront repeints.
+REMOVE ALL AND REPAINT|ALLES ENTFERNEN UND NEU MALEN|TOUT EFFACER ET REPEINDRE
+SITE PAINT|BODENMARKIERUNGEN|MARQUAGE AU SOL
+Next stamp|Nächste Markierung|Marquage suivant
+Paint the stamp|Markierung malen|Peindre le marquage
+Install Site Paint first.|Installiere zuerst Site Paint.|Installe d’abord Site Paint.
+Paint arrows, signs and pictures on the ground.|Pfeile, Schilder und Bilder auf den Boden malen.|Peins des flèches, des panneaux et des images au sol.
+The game has not noticed yet. Try again in a moment.|Das Spiel hat es noch nicht gemerkt. Versuch es gleich noch einmal.|Le jeu ne l’a pas encore vu. Réessaie dans un instant.
+Chosen. Press the paint key twice in the game.|Gewählt. Drücke im Spiel zweimal die Maltaste.|Choisi. Appuie deux fois sur la touche de peinture dans le jeu.
+Once|Einmal|Une fois
+Every # m|Alle # m|Tous les # m
+Pick a stamp|Markierung wählen|Choisis un marquage
+Press USE STAMP|ÜBERNEHMEN drücken|Clique sur UTILISER
+In the game, on foot: face the way to paint, press [key] twice|Im Spiel, zu Fuß: in Malrichtung schauen, zweimal [key]|En jeu, à pied : regarde où peindre, appuie deux fois sur [key]
+In the game: host, and get out on foot|Im Spiel: hosten und zu Fuß aussteigen|En jeu : héberge et descends à pied
+OWN WORDS|EIGENER TEXT|TEXTE LIBRE
+OWN PICTURE|EIGENES BILD|TON IMAGE
+Own picture|Eigenes Bild|Ton image
+Added. This is how it will look on the ground.|Hinzugefügt. So sieht es auf dem Boden aus.|Ajoutée. Voilà le rendu au sol.
+A picture keeps its own colours.|Ein Bild behält seine Farben.|Une image garde ses couleurs.
+REMOVE THIS PICTURE|DIESES BILD ENTFERNEN|SUPPRIMER CETTE IMAGE
+Remove this picture?|Dieses Bild entfernen?|Supprimer cette image ?
+It goes from this list. What is painted on your site stays, and so does your own file.|Es verschwindet aus dieser Liste. Was auf deiner Baustelle gemalt ist, bleibt, und deine eigene Datei auch.|Elle disparaît de cette liste. Ce qui est peint sur ton site reste, et ton fichier aussi.
+That picture is too big. Use one under # MB.|Das Bild ist zu groß. Nimm eins unter # MB.|Cette image est trop lourde. Prends-en une de moins de # Mo.
+That file is not a picture that can be read. Use a PNG or JPG.|Diese Datei lässt sich nicht als Bild lesen. Nimm PNG oder JPG.|Ce fichier n’est pas une image lisible. Prends un PNG ou un JPG.
+There is nothing to see in that picture.|Auf dem Bild ist nichts zu sehen.|Il n’y a rien à voir sur cette image.
+That picture has too much detail. Try a simple one, like a logo.|Das Bild hat zu viele Details. Nimm ein einfaches, etwa ein Logo.|Cette image est trop détaillée. Essaie plus simple, comme un logo.
+The game is paused. This is how it was a moment ago.|Das Spiel ist pausiert. So war es gerade eben noch.|Le jeu est en pause. Voici la situation juste avant.
+CREDITS|MITWIRKENDE|REMERCIEMENTS
+Thank you to everybody who made this possible.|Danke an alle, die das möglich gemacht haben.|Merci à tous ceux qui ont rendu cela possible.
+Tester|Testerin|Testeuse
+MADE BY|GEMACHT VON|CRÉÉ PAR
+See it on GitHub|Auf GitHub ansehen|Voir sur GitHub
+MOD LOADER|MOD-LOADER|CHARGEUR DE MODS
+Loader page|Zur Loader-Seite|Page du chargeur
+Testers|Tester|Testeurs
+Founder of the Dirt Town Community Hub & Lead Tester|Gründer des Dirt Town Community Hub und Haupttester|Fondateur du Dirt Town Community Hub et testeur principal
+For his continuous stream of ideas, suggestions, testing and feedback. Many of the features you see today, along with countless improvements and bug fixes, came from his contributions.|Für seine ständigen Ideen, Vorschläge, Tests und Rückmeldungen. Viele der heutigen Funktionen und unzählige Verbesserungen und Fehlerkorrekturen gehen auf ihn zurück.|Pour son flot continu d’idées, de suggestions, de tests et de retours. Beaucoup des fonctions actuelles, et d’innombrables améliorations et corrections, viennent de lui.
+Tester & Ideas Contributor|Tester und Ideengeber|Testeur et apporteur d’idées
+For helping with testing and suggesting a way to guide drivers around worksites — an idea that eventually became the in-game paint feature.|Für die Hilfe beim Testen und den Vorschlag, Fahrer über Baustellen zu leiten. Daraus wurden später die Bodenmarkierungen im Spiel.|Pour son aide aux tests et l’idée de guider les conducteurs sur les chantiers, devenue ensuite la peinture dans le jeu.
+For helping with testing and bringing antivirus warnings to our attention, allowing us to address them in later versions.|Für die Hilfe beim Testen und die Hinweise auf Virenwarnungen, die wir so in späteren Versionen angehen konnten.|Pour son aide aux tests et le signalement d’alertes antivirus, que nous avons ainsi pu traiter dans les versions suivantes.
+O.L & TYtheTITAN|O.L & TYtheTITAN|O.L & TYtheTITAN
+For taking the time to test the application and its mods in real multiplayer sessions, helping us identify issues and improve the experience.|Dafür, dass sie sich Zeit genommen haben, die App und ihre Mods in echten Mehrspielerrunden zu testen und Probleme zu finden.|Pour avoir pris le temps de tester l’application et ses mods dans de vraies parties multijoueurs et de repérer les problèmes.
+The Community|Die Community|La communauté
+Our Wonderful Test Dummies|Unsere wunderbaren Versuchskaninchen|Nos merveilleux cobayes
+To everyone who jumped into a game, tried something new, broke something and told us about it. We may not know all your names, but every contribution mattered. Thank you for helping shape Project Gravel.|An alle, die mitgespielt, Neues ausprobiert, etwas kaputt gemacht und uns davon erzählt haben. Wir kennen nicht alle Namen, aber jeder Beitrag hat gezählt. Danke, dass ihr Project Gravel mitgestaltet.|À tous ceux qui ont rejoint une partie, essayé du neuf, cassé quelque chose et nous l’ont dit. Nous ne connaissons pas tous vos noms, mais chaque contribution a compté. Merci d’avoir façonné Project Gravel.
+Creator and developer of Project Gravel Mod Manager and its mods, built with assistance from Claude and ChatGPT.|Schöpfer und Entwickler von Project Gravel Mod Manager und seinen Mods, gebaut mit Unterstützung von Claude und ChatGPT.|Créateur et développeur de Project Gravel Mod Manager et de ses mods, réalisés avec l’aide de Claude et ChatGPT.
+Fabinext & veilednet|Fabinext & veilednet|Fabinext & veilednet
+Project Gravel’s mods are powered by Fabinext’s Dirt Town Community Loader, building upon the original work of veilednet.|Die Mods von Project Gravel laufen mit dem Dirt Town Community Loader von Fabinext, der auf der Arbeit von veilednet aufbaut.|Les mods de Project Gravel utilisent le Dirt Town Community Loader de Fabinext, basé sur le travail original de veilednet.
+#-PLAYER MOD|#-SPIELER-MOD|MOD # JOUEURS
+Creator of Dirt Town More Players, an independently developed mod that is installed separately from Project Gravel.|Schöpfer von Dirt Town More Players, einer eigenständigen Mod, die getrennt von Project Gravel installiert wird.|Créateur de Dirt Town More Players, un mod indépendant qui s’installe séparément de Project Gravel.
+ADDITIONAL CREDITS|WEITERER DANK|AUTRES CRÉDITS
+Skyturns — Creators of Dirt Town.|Skyturns — Schöpfer von Dirt Town.|Skyturns — Créateurs de Dirt Town.
+Omar Cornut — Creator of Dear ImGui.|Omar Cornut — Schöpfer von Dear ImGui.|Omar Cornut — Créateur de Dear ImGui.
+Typography — Montserrat and Inter.|Schriften — Montserrat und Inter.|Typographie — Montserrat et Inter.
+Icons — Lucide.|Symbole — Lucide.|Icônes — Lucide.
+Project Gravel is an independent, community-driven fan project and is not affiliated with or endorsed by Skyturns.|Project Gravel ist ein unabhängiges Fanprojekt der Community und weder mit Skyturns verbunden noch von Skyturns unterstützt.|Project Gravel est un projet de fans indépendant, porté par la communauté, sans affiliation avec Skyturns ni approbation de leur part.
+Built for the community, shaped by the community.|Für die Community gebaut, von der Community geprägt.|Conçu pour la communauté, façonné par la communauté.

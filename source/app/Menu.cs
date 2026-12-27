@@ -20,7 +20,7 @@ partial class Window {
         new Section("fleet", "Vehicles", "truck",
             "fleet","Fleet", "cleanup","Cleanup", "dash","Live Dash"),
         new Section("rules", "Site rules", "nav_presets",
-            "rules","Limits and rules", "zones","Zones", "say","Messages",
+            "rules","Limits and rules", "zones","Zones", "paint","Site Paint", "say","Messages",
             "pick","Default Q", "vehicles","Allowed vehicles", "presets","Presets"),
         new Section("activity", "Activity", "nav_history",
             "live","Spawn log", "history","Sessions", "events","Events"),
@@ -44,7 +44,7 @@ partial class Window {
         if (qFor != "" || listFor != "") return fromPage == "groups" ? "groups" : "people";
         switch (page) {
             case "person": return "people";
-            case "options": return "pick";
+            case "options": return "pick"; case "report": case "credits": return "help";
             case "sites": case "compare": return "presets";
             default: return Route;
         }
@@ -75,35 +75,35 @@ partial class Window {
         int i=0;
         foreach (Section item in VisibleSections()) {
             float y=186+49*i++;
-            bool on = item == active && page != "help";
+            bool on = item == active && tool != "help";
             string id = "nav " + item.Id;
             if (on || Hot(id)) Box(15,y-22,209,44,13,on ? Yellow : Faint,null);
             var colour = on ? Dark : White;
             Icon_(item.Icon,42,y,25,colour);
-            T(item.Label,bold,18.5f,colour,67,y);
+            T(item.Label,bold,18.5f,colour,67,y,0,132);
             T(i.ToString(),text,14,on ? Dark : Grey,206,y,2);
             Spot_(id,15,y-22,209,44,() => Root(item.Id));
         }
         if (SimpleMenu) Hollow("show tools","SHOW ALL TOOLS",16,420,207,41,15,ShowTools);
         float top=SimpleMenu ? 482 : 512;
         Rule(24,top,215,top,Edge);
-        if (page != "help") {
-            float y=top+24;
+        if (tool != "help") {
+            float y=top+24, step=active.Children.Length>12 ? 32 : 37, tall=step-3;
             for (int j=0; j<active.Children.Length; j+=2) {
                 string target=active.Children[j], id="tool "+target;
                 if (SimpleMenu && (active.Id=="rules" || active.Id=="activity") && target!=tool) continue;
                 if (SimpleMenu && active.Id=="home" && (target=="zones" || target=="rules")) continue;
                 bool on=tool==target;
-                if (Hot(id) || on) Box(15,y-17,209,34,8,Dark,null);
+                if (Hot(id) || on) Box(15,y-tall/2,209,tall,8,Dark,null);
                 if (on) Rule(21,y-11,21,y+11,Yellow,4);
-                T(active.Children[j+1],bold,16.5f,on || Hot(id) ? Yellow : White,37,y);
-                Spot_(id,15,y-17,209,34,() => Tool(target));
-                y+=37;
+                if (target=="paint") Sprayed(active.Children[j+1],bold,16.5f,37,y); else T(active.Children[j+1],bold,16.5f,on || Hot(id) ? Yellow : White,37,y);
+                Spot_(id,15,y-tall/2,209,tall,() => Tool(target));
+                y+=step;
             }
         }
         if (trail.Count>0) Hollow("nav back","BACK",16,746,207,38,15,Back);
         Rule(24,796,215,796,Edge);
-        bool help=page=="help";
+        bool help=tool=="help";
         if (help || Hot("nav help")) Box(15,803,209,41,12,help ? Yellow : Faint,null);
         Icon_("nav_help",42,823,24,help ? Dark : White);
         T("Help",bold,18,help ? Dark : White,67,823);
@@ -131,8 +131,9 @@ partial class Window {
     void Tool(string target) {
         if (target==Route && qFor+listFor=="" && carSession=="") return;
         if (target=="pick" && Core.Installed("zz_q_vehicle")=="" ||
-            target=="vehicles" && Core.Installed("vehicle_whitelist")=="") {
-            Go("mods"); Say(target=="pick" ? "Install Q Vehicle first." : "Install Vehicle Whitelist first.");
+            target=="vehicles" && Core.Installed("vehicle_whitelist")=="" ||
+            target=="paint" && Core.Installed("site_paint")=="") {
+            Go("mods"); Say(target=="pick" ? "Install Q Vehicle first." : target=="paint" ? "Install Site Paint first." : "Install Vehicle Whitelist first.");
             return;
         }
         Go(target);

@@ -44,7 +44,7 @@ static class Vault {
 }
 
 // ---- zones, for each site: what guests may spawn there, and whether the cleanup leaves it alone
-class Place { public string Site = "", Name = ""; public int X, Z, R = 30; public bool On = true, Free, Light, Keep; }      // neither Free nor Light: nothing may be spawned, as in the zones from before
+class Place { public string Site = "", Name = ""; public int X, Z, R = 30; public bool On = true, Free, Light, Keep; public string Colour = "yellow"; }      // neither Free nor Light: nothing may be spawned, as in the zones from before
 static class Places {
     public static List<Place> All = new List<Place>(); static string sent = "";
     public static void Load() { All = Files.Get<List<Place>>(Files.In("zones.json")) ?? new List<Place>(); All.RemoveAll(p => p == null || string.IsNullOrWhiteSpace(p.Name) || p.Site == null); }
@@ -56,10 +56,15 @@ static class Places {
     static string here = ""; static List<Core.Vehicle> small = new List<Core.Vehicle>(); static DateTime smallAt;
     public static List<Core.Vehicle> Small { get { if (DateTime.UtcNow - smallAt > TimeSpan.FromSeconds(30)) { try { small = Core.Whitelist().Where(v => Core.TypeOf(v) == "Light vehicles").ToList(); } catch { } smallAt = DateTime.UtcNow; } return small; } }
     // the zone that keeps the cleanup away from this spot, or "". While the site is not known yet, those of every site count
+    public const int NameMost = 60;
+    // a colour says what kind of place it is; what is said is the name itself, exactly as it was typed
+    public static readonly string[][] Colours = { new[] { "yellow", "Information" }, new[] { "green", "Safe, general" }, new[] { "blue", "Services" }, new[] { "orange", "Caution" }, new[] { "red", "Danger, restricted" } };
+    public static string ColourOf(Place p) { return Colours.Any(c => c[0] == p.Colour) ? p.Colour : "yellow"; }
+    public static string Tidy(string name) { name = System.Text.RegularExpressions.Regex.Replace(name ?? "", @"\p{C}", " ").Trim(); if (name.Length > NameMost) name = name.Substring(0, char.IsHighSurrogate(name[NameMost - 1]) ? NameMost - 1 : NameMost); return name; }
     public static string Spares(int x, int z) { var p = All.FirstOrDefault(q => q.On && q.Keep && (q.Site == here || here == "") && (double)(x - q.X) * (x - q.X) + (double)(z - q.Z) * (z - q.Z) <= (double)q.R * q.R); return p == null ? "" : p.Name; }
     public static void Push(string run, string site) {    // only those of the site that is loaded
-        here = site == "Unknown site" ? "" : site ?? ""; bool can = Core.Compare(Core.Installed("host_tools"), "1.6") >= 0; var l = All.Where(p => here != "" && p.On && !p.Free && p.Site == here && (can || !p.Light)).ToList(); var t = new StringBuilder("run\t" + run + "\r\n"); if (l.Any(p => p.Light)) foreach (var v in Small.Take(500)) t.Append("small\t" + v.Id + "\r\n");
-        foreach (var p in l) t.Append((p.Light ? "light" : "zone") + "\t" + p.X + "\t" + p.Z + "\t" + p.R + "\t" + p.Name.Replace('\t', ' ') + "\r\n"); t.Append("end\r\n");
+        here = site == "Unknown site" ? "" : site ?? ""; bool can = Core.Compare(Core.Installed("host_tools"), "1.6") >= 0, tells = Core.Compare(Core.Installed("host_tools"), "1.7") >= 0; var l = All.Where(p => here != "" && p.On && !p.Free && p.Site == here && (can || !p.Light)).ToList(); var t = new StringBuilder("run\t" + run + "\r\n"); if (l.Any(p => p.Light)) foreach (var v in Small.Take(500)) t.Append("small\t" + v.Id + "\r\n");
+        foreach (var p in l) t.Append((p.Light ? "light" : "zone") + "\t" + p.X + "\t" + p.Z + "\t" + p.R + "\t" + p.Name.Replace('\t', ' ') + "\r\n"); if (tells && here != "") foreach (var p in All.Where(p => p.On && p.Site == here).Take(64)) t.Append("area\t" + p.X + "\t" + p.Z + "\t" + p.R + "\t" + Tidy(p.Name) + "\r\n"); t.Append("end\r\n");
         if (t.ToString() == sent) return; Core.PutTools("zones.txt", t.ToString()); sent = t.ToString();
     }
 }
@@ -70,7 +75,7 @@ static class Fleet {
     static Dictionary<string, string> notes = new Dictionary<string, string>();      // what the host wrote about a vehicle, for as long as it is there
     public static string NoteOf(string serial) { string n; return notes.TryGetValue(serial, out n) ? n : ""; }
     public static void SetNote(string serial, string text) { text = People.CleanNote(text); if (text == "") notes.Remove(serial); else notes[serial] = text; Save(); }
-    static FleetNumbers numbers = FleetNumbers.CreateDefault(); static string run = ""; static HashSet<string> known = new HashSet<string>();
+    static FleetNumbers numbers = FleetNumbers.CreateDefault(); static string run = "", called = ""; static HashSet<string> known = new HashSet<string>();
     static string Store { get { return Files.In("fleet.json"); } }
     // protected with all of its kind: for that Host Tools 1.6 has to know about it
     public static bool ByKind(Core.Machine m, HashSet<string> kinds) { return kinds.Count > 0 && (kinds.Contains(m.Id) || kinds.Contains("=" + Kind(m))) && Core.Compare(Core.Installed("host_tools"), "1.6") >= 0; }
@@ -78,11 +83,15 @@ static class Fleet {
     static void Save() { try { Files.Put(Store, Files.Json().Serialize(new Kept { Run = run, Json = numbers.ToJson(), Notes = notes })); } catch { } }
     public static void Look(Core.LiveGame g) {
         if (g.Run != run) { run = g.Run; numbers = FleetNumbers.CreateDefault(); known.Clear(); Pending.Clear(); Spared.Clear(); notes = new Dictionary<string, string>(); var k = Files.Get<Kept>(Store); if (k != null && k.Run == run) { notes = k.Notes ?? notes; try { numbers = FleetNumbers.FromJson(k.Json); } catch { } } }
-        bool changed = false; var now = new HashSet<string>(g.Machines.Select(m => m.Serial)); foreach (var m in g.Machines) if (known.Add(m.Serial)) { numbers.Assign(m.Serial, Kind(m)); changed = true; }
+        bool changed = false; var now = new HashSet<string>(g.Machines.Select(m => m.Serial)); foreach (var m in g.Machines) if (known.Add(m.Serial)) { numbers.AssignWith(m.Serial, FleetNumbers.CodeOf(m.Name)); changed = true; }
         foreach (var gone in known.Where(s => !now.Contains(s)).ToList()) { known.Remove(gone); numbers.Release(gone); notes.Remove(gone); changed = true; } if (changed) Save();
+        if (Core.Compare(Core.Installed("host_tools"), "1.7") >= 0) {      // what each one is called, for the note in the game to whoever gets in
+            var t = new StringBuilder("run\t" + g.Run + "\r\n"); foreach (var m in g.Machines.Take(512)) t.Append("no\t" + m.Serial + "\t" + Regex.Replace(No(m.Serial) != "" ? No(m.Serial) : m.Name, @"\p{C}", " ") + "\r\n"); t.Append("end\r\n");
+            if (t.ToString() != called) try { Core.PutTools("fleet.txt", t.ToString()); called = t.ToString(); } catch { }
+        }
     }
     public static string No(string serial) { return numbers.Get(serial) ?? ""; }
-    public static void Rename(string serial, string to) { string why; if (!Regex.IsMatch(to, "^[A-Za-z0-9-]{1,7}$")) throw new Oops("Use up to 7 letters and digits, like EX07 or BOSS1."); if (!numbers.Rename(serial, to.ToUpperInvariant(), out why)) throw new Oops(why); Save(); }
+    public static void Rename(string serial, string to) { string why; if (!Regex.IsMatch(to, "^[A-Za-z0-9-]{1,7}$")) throw new Oops("Use up to 7 letters and digits, like CD07 or BOSS1."); if (!numbers.Rename(serial, to.ToUpperInvariant(), out why)) throw new Oops(why); Save(); }
     // what Host Tools is asked to do. It looks at the file every two seconds and does all of it each time it changes, so what comes too soon waits here.
     delegate IEnumerable<string> PendingOrder(Core.LiveGame current);
     static readonly List<PendingOrder> waiting = new List<PendingOrder>();

@@ -182,36 +182,39 @@ partial class Window {
             string site = Core.SiteName(true);
             var me = live.Players.FirstOrDefault(p => p.Place == 0);
             var car = live.Machines.FirstOrDefault(m => m.Driver == 0);
-            if (live.State != "hosting" || site == "" || site == "Unknown site" || (car == null && me == null))
+            if (live.State == "guest" || site == "" || site == "Unknown site" || (car == null && me == null))
                 throw new Oops("Wait for your site and position, then try again.");
             int x = car == null ? me.X : car.X, z = car == null ? me.Z : car.Z;
-            AskLine("Name this place", "Guests see this name when they may not spawn there. At first nothing can be spawned in it. You can change that in the list.", "Crusher area", "ADD", s => {
-                string name = s.Trim();
-                if (name == "") throw new Oops("Give it a name, so that guests know what is meant.");
-                if (Fleet.Current(live).State != "hosting" || Core.SiteName(true) != site)
+            AskLine("Name this place", "Whoever comes into it reads this name in the game, exactly as you type it. Anything can be spawned there until you change that in the list.", "PAD 1 NORTH", "ADD", s => {
+                string name = Places.Tidy(s);
+                if (name == "") throw new Oops("Give it a name, so that players know where they are.");
+                if (Fleet.Current(live).State == "guest" || Core.SiteName(true) != site)
                     throw new Oops("The site changed. Please try again.");
                 if (Places.All.Count(p => p.Site == site) >= 60) throw new Oops("There are 60 zones on this site already.");
-                Places.All.Add(new Place { Site = site, Name = name.Length > 30 ? name.Substring(0, 30) : name, X = x, Z = z, R = 30 });
+                Places.All.Add(new Place { Site = site, Name = name, X = x, Z = z, R = 30, Free = true });
                 Places.Save();
-            });
+            }, false, Places.NameMost);
         });
     }
+    // the colour of a zone: a click takes the next one
+    static Color Shade(string c) { return c == "green" ? Green : c == "orange" ? Orange : c == "red" ? Red : c == "blue" ? Color.FromArgb(74, 144, 226) : Yellow; }
+    void Paint_(string id, string colour, float x, float y, Action next) { Box(x, y, 34, 34, 6, Shade(colour), Hot(id) ? White : Edge, Hot(id) ? 2.6f : 1.5f); Spot_(id, x, y, 34, 34, next); }
     void ZonesPage() {
-        Title("ZONES", 1370); Hollow("zones back", "BACK", 1390, 175, 163, 46, 16, Back); bool old = Older("1.3"), can = !Older("1.6"), live = game != null && game.State == "hosting"; string site = live ? Core.SiteName() : ""; T(old ? "This needs Host Tools 1.6. Install or update it on the Mods page first." : !can ? "Zones for light vehicles only need Host Tools 1.6. Update it on the Mods page." : "Decide what guests may spawn in a place, and whether the cleanup stays out of it. You can always spawn.", text, 18, !can ? Orange : White, 267, 251);
+        Title("ZONES", 1370); Hollow("zones back", "BACK", 1390, 175, 163, 46, 16, Back); bool old = Older("1.3"), can = !Older("1.6"), live = game != null && game.State != "guest"; string site = live ? Core.SiteName() : ""; T(old ? "This needs Host Tools 1.6. Install or update it on the Mods page first." : !can ? "Zones for light vehicles only need Host Tools 1.6. Update it on the Mods page." : Older("1.7") ? "Update Host Tools on the Mods page, so that the game tells players the name of a zone." : "Whoever comes into a zone reads its name in the game, guests too. Click a name to change it, and its colour for the next one.", text, 18, !can ? Orange : White, 267, 251);
         bool known = live && site != "" && site != "Unknown site";
         var me = live ? game.Players.FirstOrDefault(p => p.Place == 0) : null; var car = live ? game.Machines.FirstOrDefault(m => m.Driver == 0) : null; int x0 = car != null ? car.X : me != null ? me.X : 0, z0 = car != null ? car.Z : me != null ? me.Z : 0;
-        Box(267, 279, 1286, 96, 16, Panel_, Edge); N(live && !known ? "Waiting for the site name before you can add a zone." : live ? "You are on " + site + (car != null ? ", in the " + car.Name : ", on foot") : "Host a game and go to the place you want a zone for.", bold, 19, White, 288, 313, 900); T("A zone is a circle around where you are at that moment.", text, 16.5f, Grey, 288, 343); Solid("zone add", "NEW ZONE HERE", 1230, 302, 300, 50, 17, NewZone, known && !old);
+        Box(267, 279, 1286, 96, 16, Panel_, Edge); N(live && !known ? "Waiting for the site name before you can add a zone." : live ? "You are on " + site + (car != null ? ", in the " + car.Name : ", on foot") : "Load a site and go to the place you want a zone for.", bold, 19, White, 288, 313, 900); T("A zone is a circle around where you are at that moment.", text, 16.5f, Grey, 288, 343); Solid("zone add", "NEW ZONE HERE", 1230, 302, 300, 50, 17, NewZone, known && !old);
         Box(267, 395, 1286, 463, 16, Panel_, Edge); T("Zone", bold, 16, Grey, 288, 419); T("Size", bold, 16, Grey, 694, 419, 1); T("Guests may spawn", bold, 16, Grey, 828, 419); T("No cleanup", bold, 16, Grey, 1226, 419, 1); T("On", bold, 16, Grey, 1332, 419, 1); Rule(288, 440, 1531, 440, Edge);
         var l = Places.All.OrderByDescending(p => p.Site == site).ThenBy(p => p.Site).ThenBy(p => p.Name).ToList(); if (l.Count == 0) T("No zones yet.", text, 17, Grey, 288, 470); const float top = 442, view = 408, row = 64; var clip = g.Clip; var inside = new RectangleF(270, top, 1262, view); int before = spots.Count; g.SetClip(inside);
         for (int i = 0; i < l.Count; i++) {
-            float y = top + row / 2 + i * row - Off("zones"); if (y < top - row || y > top + view + row) continue; var p = l[i]; string id = i + " " + p.Name; N(p.Name, bold, 19, p.On ? White : Grey, 288, y - 11, 280); string far = live && p.Site == site ? ", " + (int)Math.Sqrt((double)(p.X - x0) * (p.X - x0) + (double)(p.Z - z0) * (p.Z - z0)) + " m from you" : ""; N(p.Site + far, text, 15.5f, live && p.Site == site ? Green : Grey, 288, y + 14, 280); Rule(288, y + row / 2, 1531, y + row / 2, Edge);
+            float y = top + row / 2 + i * row - Off("zones"); if (y < top - row || y > top + view + row) continue; var p = l[i]; string id = i + " " + p.Name; { var its = p; string rid = "name z" + id; Paint_("colour z" + id, Places.ColourOf(p), 288, y - 17, () => Safe(() => { int at = Array.FindIndex(Places.Colours, c => c[0] == Places.ColourOf(its)); its.Colour = Places.Colours[(at + 1) % Places.Colours.Length][0]; Places.Save(); Look(true); })); N(p.Name, bold, Math.Max(12.5f, Math.Min(18, 18 * 234 / Math.Max(1, Wide(p.Name, bold, 18)))), Hot(rid) ? Yellow : p.On ? White : Grey, 334, y - 11, 236); Spot_(rid, 330, y - 28, 240, 34, () => AskLine("Rename this zone", "Whoever comes into it reads this name in the game, exactly as you type it.", its.Name, "RENAME", v => { var n = Places.Tidy(v); if (n == "") throw new Oops("Give it a name, so that players know where they are."); its.Name = n; Places.Save(); Look(true); }, false, Places.NameMost)); } string far = live && p.Site == site ? ", " + (int)Math.Sqrt((double)(p.X - x0) * (p.X - x0) + (double)(p.Z - z0) * (p.Z - z0)) + " m from you" : ""; N(p.Site + far, text, 15.5f, live && p.Site == site ? Green : Grey, 334, y + 14, 236); Rule(288, y + row / 2, 1531, y + row / 2, Edge);
             Action<Action> set = a => Safe(() => { a(); Places.Save(); Look(true); }); int less = Rounds.LastOrDefault(z => z < p.R), more = Rounds.FirstOrDefault(z => z > p.R); Step("less z" + id, false, 582, y, less != 0, () => set(() => p.R = less)); Box(629, y - 20, 130, 40, 0, Dark, Edge); T(p.R + " m around", bold, 16, p.On ? White : Grey, 694, y, 1); Step("more z" + id, true, 766, y, more != 0, () => set(() => p.R = more));
             Tab("none z" + id, "NOTHING", 828, y - 20, 100, 40, !p.Free && !p.Light, () => set(() => { p.Free = p.Light = false; })); if (can) Tab("light z" + id, "LIGHT ONLY", 934, y - 20, 120, 40, p.Light && !p.Free, () => set(() => { p.Free = false; p.Light = true; })); else { Box(934, y - 20, 120, 40, 10, Panel_, Edge); T("LIGHT ONLY", head, 15, p.Light ? Orange : Grey, 994, y, 1); } Tab("free z" + id, "ANYTHING", 1060, y - 20, 106, 40, p.Free, () => set(() => { p.Free = true; p.Light = false; }));
             Toggle("keep z" + id, p.Keep, 1200, y - 14, () => set(() => p.Keep = !p.Keep)); Toggle("on z" + id, p.On, 1306, y - 14, () => set(() => p.On = !p.On)); Hollow("del z" + id, "REMOVE", 1405, y - 20, 126, 40, 15, () => set(() => Places.All.Remove(p)));
         }
         Keep(before, inside); g.Clip = clip; Bar("zones", 1534, top, view, l.Count * row, view);
         var few = Places.Small; int some = few.Count(v => v.Modded); string names = string.Join(", ", few.Where(v => !v.Modded).Select(v => v.Name).ToArray()); N("Light vehicles: " + (names == "" ? "none" : names) + (some == 0 ? "" : some == 1 ? ", and 1 modded one" : ", and " + some + " modded ones") + ".", text, 16.5f, Grey, 267, 882, 1286);
-        T("A zone is about spawning. Anybody can still drive in. Trusted players may spawn in every zone, which you can change under Players, GROUPS.", text, 16.5f, Grey, 267, 910);
+        T("The colour shows here and on Live Dash: yellow information, green safe, blue services, orange caution, red danger. A zone never stops anybody from driving in.", text, 16.5f, Grey, 267, 910);
     }
 
     // ---- helping a vehicle that lies on its side or is stuck

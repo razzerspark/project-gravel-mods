@@ -20,10 +20,10 @@ static volatile ULONGLONG g_drawn;                        // when it was last pa
 static void Put(const Text& t) { AcquireSRWLockExclusive(&g_lock); g_now = t; ReleaseSRWLockExclusive(&g_lock); }
 static ImU32 Ink(int r, int g, int b, float a) { return IM_COL32(r, g, b, (int)(255 * a + 0.5f)); }
 
-static void Paint(const MLImGui& g, const Text& t) {
+static bool Paint(const MLImGui& g, const Text& t) {
     ImFont* head = (ImFont*)(g.font_black ? g.font_black : g.font_bold), *body = (ImFont*)(g.font_bold ? g.font_bold : g.font_regular);
     const ImVec2 screen = ImGui::GetIO().DisplaySize;
-    if (!head || !body || screen.x < 320 || screen.y < 240) return;
+    if (!head || !body || screen.x < 320 || screen.y < 240) return false;
     const float k = (g.scale > 0.2f && g.scale < 8 ? g.scale : 1) * t.size, most = screen.x * 0.6f;
     const auto wide = [&](ImFont* f, float px, const char* s) { return f->CalcTextSizeA(px, 1e9f, 0, s).x; };
     const float big = floorf(17 * k), px = floorf(17 * k), step = floorf(23 * k), in = floorf(14 * k), bar = floorf(5 * k) + 1;
@@ -36,16 +36,16 @@ static void Paint(const MLImGui& g, const Text& t) {
     const float edge = floorf(16 * k), x = floorf(edge + (screen.x - w - edge * 2) * t.x), y = floorf(edge + (screen.y - h - edge * 2) * t.y);
     const float solid = 1 - t.clear, ink = solid < 0.55f ? 0.55f + solid * 0.45f : 1;      // the letters stay readable
     ImDrawList* d = ImGui::GetForegroundDrawList();
-    d->PushClipRect(ImVec2(x, y), ImVec2(x + w, y + h), false);
+    const ImVec4 inside(x, y, x + w, y + h);              // for the letters alone: nothing is pushed that others could trip over
     d->AddRectFilled(ImVec2(x, y), ImVec2(x + w, y + h), Ink(16, 17, 20, solid));
     d->AddRectFilled(ImVec2(x, y), ImVec2(x + bar, y + h), t.locked ? Ink(232, 85, 62, ink) : Ink(255, 186, 0, ink));
     float at = y + floorf(in * 0.55f);
     const float left = x + bar + in;
-    d->AddText(head, big, ImVec2(left, at), t.locked ? Ink(255, 120, 96, ink) : Ink(255, 186, 0, ink), title);
+    d->AddText(head, big, ImVec2(left, at), t.locked ? Ink(255, 120, 96, ink) : Ink(255, 186, 0, ink), title, nullptr, 0, &inside);
     at += step;
-    for (const auto& l : t.line) if (l[0]) { d->AddText(body, px, ImVec2(left, at), Ink(255, 255, 255, ink), l); at += step; }
-    if (t.bad[0]) d->AddText(body, px, ImVec2(left, at), Ink(255, 150, 80, ink), t.bad);
-    d->PopClipRect();
+    for (const auto& l : t.line) if (l[0]) { d->AddText(body, px, ImVec2(left, at), Ink(255, 255, 255, ink), l, nullptr, 0, &inside); at += step; }
+    if (t.bad[0]) d->AddText(body, px, ImVec2(left, at), Ink(255, 150, 80, ink), t.bad, nullptr, 0, &inside);
+    return true;
 }
 static void Frame(uintptr_t) {
     AcquireSRWLockShared(&g_lock);
@@ -57,7 +57,6 @@ static void Frame(uintptr_t) {
     if (!ml->ImGui(&g) || !g.context || !g.alloc || !g.free) return;
     ImGui::SetAllocatorFunctions(g.alloc, g.free, g.user);
     ImGui::SetCurrentContext((ImGuiContext*)g.context);
-    Paint(g, t);
-    g_drawn = now;
+    if (Paint(g, t)) g_drawn = now;
 }
 }

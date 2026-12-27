@@ -47,7 +47,7 @@ namespace ProjectGravel
             if (Matches(words, @"bulldozers?|dozers?")) return "Bulldozers";
             if (Matches(words, @"rollers?|compactors?")) return "Rollers and compactors";
             if (Matches(words, @"graders?|pavers?|cranes?|forklifts?|tracked carriers?|telehandlers?|drills?")) return "Specialised equipment";
-            if (Matches(words, @"pickups?|pick up trucks?|dirt bikes?|dirtbikes?|motorcycles?|snowmobiles?|cars?|vans?|atvs?|quads?|suvs?")) return "Light vehicles";
+            if (Matches(words, @"pickups?|pick up trucks?|utes?|land ?cruisers?|lc ?7[0-9]|hilux|tacoma|tundra|silverado|jeeps?|wranglers?|defenders?|broncos?|rangers?|raptors?|f ?[123]50|ram ?[123]500|4x4|utvs?|side by sides?|sedans?|buggy|buggies|dirt bikes?|dirtbikes?|motorcycles?|snowmobiles?|cars?|vans?|atvs?|quads?|suvs?")) return "Light vehicles";
             return fromMod ? "Custom vehicles" : "Uncategorised";
         }
     }
@@ -261,14 +261,31 @@ namespace ProjectGravel
             return fleet;
         }
 
+        // The first letter of each word of the name: "Crawler dozer" is CD, "Large wheel loader" LWL. One word gives its first two
+        // letters, a word that begins with a figure is left out, and so is the maker's name "Project Gravel". At most four letters.
+        public static string CodeOf(string name)
+        {
+            string plain = System.Text.RegularExpressions.Regex.Replace(name ?? "", "project gravel", " ", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            var words = System.Text.RegularExpressions.Regex.Matches(plain, @"[\p{L}\p{N}']+").Cast<System.Text.RegularExpressions.Match>()
+                .Select(m => m.Value).Where(w => char.IsLetter(w[0])).ToList();
+            if (words.Count == 0) return "UN";
+            string code = words.Count == 1 ? words[0].Substring(0, Math.Min(2, words[0].Length)) : string.Concat(words.Take(4).Select(w => w.Substring(0, 1)).ToArray());
+            code = code.ToUpperInvariant();
+            return code.All(char.IsLetter) ? code : "UN";
+        }
+
         public string Assign(string vehicleKey, string category)
+        {
+            return AssignWith(vehicleKey, PrefixFor(category));
+        }
+
+        public string AssignWith(string vehicleKey, string prefix)
         {
             if (string.IsNullOrWhiteSpace(vehicleKey)) throw new ArgumentException("Vehicle key is required.", "vehicleKey");
             lock (sync)
             {
                 string existing;
                 if (numbers.TryGetValue(vehicleKey, out existing)) return existing;
-                string prefix = PrefixFor(category);
                 var used = new HashSet<string>(numbers.Values, StringComparer.OrdinalIgnoreCase);
                 for (long i = 1; i <= int.MaxValue; i++)
                 {

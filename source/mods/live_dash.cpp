@@ -76,16 +76,63 @@ static void Feel(uintptr_t m) {                           // on the game's own t
     e.ok = e.rpm >= 0 && e.rpm < 10000 && fabsf(e.pedal) <= 1.01f && fabsf(e.speed) < 200 && fabsf(e.tread) < 200;
     g_now = e;
 }
+// How every part of the vehicle stands against its first one, for the moving drawing: a second block behind the first 512 bytes, which
+// an older app does not read. The list is the one that Lean has just asked for; nothing of it is kept. Written with ChatGPT Astra for razzerspark.
+static char poseText[3900];
+static ULONGLONG poseAt;
+static uint32_t entry;
+static bool Proper(const Pose& p) {
+    const float* r[] = {p.x,p.y,p.z};
+    for(int i=0;i<3;i++){
+        if(!(fabs(p.at[i]) < 1e9)) return false;
+        for(int j=0;j<=i;j++){
+            double d=0;
+            for(int k=0;k<3;k++) d+=double(r[i][k])*r[j][k];
+            if(!(fabs(d-(i==j?1:0)) < .002)) return false;
+        }
+    }
+    return (p.x[0]*p.y[1]-p.x[1]*p.y[0])*p.z[2]+(p.x[1]*p.y[2]-p.x[2]*p.y[1])*p.z[0]+(p.x[2]*p.y[0]-p.x[0]*p.y[2])*p.z[1]>.995;
+}
+static void Capture(uintptr_t site,const Bodies& b,const Pose& first){
+    if(!Proper(first)||b.n>24||!Readable((uintptr_t)b.p,b.n*sizeof(uint32_t))) return;
+    const float* a[]={first.x,first.y,first.z};
+    size_t used=0;
+    auto field=[&](double x,bool start){
+        if(!(fabs(x)<=500)||used+16>=sizeof poseText)return false;
+        poseText[used++]=start?'\t':' ';
+        int k=int(x*1000+(x<0?-.5:.5));
+        if(k<0){poseText[used++]='-';k=-k;}
+        char digits[12];int i=0;
+        do{digits[i++]=char('0'+k%10);k/=10;}while(k);
+        while(i)poseText[used++]=digits[--i];
+        return true;
+    };
+    for(int i=0;i<3;i++)if(!field(a[i][1],!i))return;
+    for(uint64_t k=1;k<b.n;k++){
+        for(uint64_t j=0;j<k;j++)if(b.p[j]==b.p[k])return;
+        alignas(32) Pose q={};
+        ((void (*)(void*, uintptr_t, uint32_t))(ml->game+kPose))(&q,site+kPhysics,b.p[k]);
+        if(!Proper(q)||Way(q.at,first.at)>499)return;
+        const float* r[]={q.x,q.y,q.z};
+        for(int j=-1;j<3;j++)for(int i=0;i<3;i++){
+            double d=0;
+            for(int u=0;u<3;u++)d+=a[i][u]*(j<0?q.at[u]-first.at[u]:double(r[j][u]));
+            if(!field(d,j<0&&!i))return;
+        }
+    }
+    poseText[used]=0;poseAt=g_ticked;
+}
 static void Lean(uintptr_t site, uintptr_t m) {
-    if (g_ticked - g_leaned < 90) return;
-    g_leaned = g_ticked; g_level = false;
+    if (g_ticked - g_leaned < 100) return;
+    poseAt = 0; g_leaned = g_ticked; g_level = false;
     if (!g_engine || !InGame(Ask(m, kParts))) return;
     Bodies b = {};
     ((void (*)(uintptr_t, Bodies*))Ask(m, kParts))(m, &b);
     if (!b.p) return;
-    if (b.n) {
+    if (b.n && Readable((uintptr_t)b.p,sizeof(uint32_t))) {
         alignas(32) Pose p = {};
         ((void (*)(void*, uintptr_t, uint32_t))(ml->game + kPose))(&p, site + kPhysics, b.p[0]);
+        Capture(site,b,p);
         const double up = p.z[1], side = p.x[1];
         if (fabs(up) <= 1.001 && fabs(side) <= 1.001 && fabs(p.y[1]) <= 1.001 && (up || side || p.y[1])) {
             const double deg = 57.29577951308232;
@@ -94,6 +141,60 @@ static void Lean(uintptr_t site, uintptr_t m) {
         }
     }
     ((void (*)(void*))(ml->game + kGive))(b.p);
+}
+// ---- what this kind of machine can say of itself: load, joints, blade, grade hold. All of it stands in the game's own printout of a
+// machine too ("hauler tip gate payload_kg", "joints slew boom stick bucket", "joints lift pitch angle tilt", "bed load_kg",
+// "grade_hold ... y ... offset", its code at 0x116DD4E to 0x116EE47 and 0x1172116), read from the same places. Angles are kept in radians.
+enum Kind { kPlain, kDigger, kDozer, kLoader, kHauler, kHook, kRoller, kFormat };      // kFormat: made in the game's mod format
+static Kind g_kind;
+typedef uintptr_t (*FindFn)(uintptr_t site, uintptr_t machine);                          // the machine itself, if it is one of that kind
+static const uint32_t kFormatTable = 0x1F3F870;
+static const uintptr_t kHold = 0x270, kTip = 0x1E0, kLoads = 0x167A0;
+static char g_more[1024];
+static size_t g_mores;
+static void Sort(uintptr_t site, uintptr_t m) {
+    static const struct { uint32_t find; Kind kind; } kinds[] = { { 0xD0E8E0, kDigger }, { 0xD11920, kDozer }, { 0xD0CF70, kLoader }, { 0xD0E4A0, kHauler }, { 0xD13FF0, kHook }, { 0xD114E0, kRoller } };
+    g_kind = kPlain;
+    if (!g_engine || !Readable(m, 0x1C20)) return;
+    if (*(const uintptr_t*)m == (uintptr_t)ml->game + kFormatTable) { if (Readable(m, 0x1F68)) g_kind = kFormat; return; }
+    for (auto& k : kinds) if (((FindFn)(ml->game + k.find))(site, m) == m) { g_kind = k.kind; return; }
+}
+static void Say(const char* name, double v, double least, double most) {                 // a figure that cannot be is not said
+    if (!(v >= least && v <= most) || g_mores + 64 > sizeof g_more) return;
+    char t[kBlock];
+    const size_t n = AddLine(t, 0, name, v);
+    memcpy(g_more + g_mores, t, n); g_mores += n;
+}
+static void More(uintptr_t site, uintptr_t m) {
+    g_mores = 0;
+    if (!g_engine || !g_now.ok) return;
+    const auto F = [m](uintptr_t at) { return (double)*(const float*)(m + at); };
+    const auto Turn = [&](const char* name, uintptr_t at) { Say(name, F(at) * 57.29577951308232, -720, 720); };
+    const char* kind = "";
+    switch (g_kind) {
+    case kDigger: kind = "excavator"; Turn("boomAngle", 0x1868); Turn("stickAngle", 0x186C); Turn("bucketTurn", 0x1870); Turn("slewAngle", 0x1864); break;
+    case kDozer: kind = "dozer"; Turn("bladeLift", 0x1C10); Turn("bladePitch", 0x1C14); Turn("bladeTurn", 0x1C18); Turn("bladeTilt", 0x1C1C); break;
+    case kLoader: kind = "large_loader"; Turn("armAngle", 0x13B4); Turn("bucketTurn", 0x13B8); Turn("bend", 0x13B0); break;
+    case kHauler: kind = "hauler"; Say("payloadTonnes", F(0x140C) / 1000, 0, 2000); Turn("bedAngle", 0x13F4); Turn("gateAngle", 0x1204); break;
+    case kHook: kind = "hooklift"; Turn("bedAngle", 0x1204); Turn("hookSwing", 0x1208); Say("hookSlide", F(0x120C), -50, 50); Say("hookLocked", *(const uint8_t*)(m + 0x1210) != 0, 0, 1); break;
+    case kRoller: kind = "compactor"; Say("vibration", *(const uint8_t*)(m + 0x1188) != 0, 0, 1); break;
+    case kFormat: {
+        const uintptr_t plan = *(const uintptr_t*)(m + 0x1D70);
+        if (Readable(plan, 0xBE1) && *(const uint8_t*)(plan + 0xBE0)) {                 // it has a bed
+            const int32_t bed = *(const int32_t*)(m + 0x1F00);
+            const uintptr_t list = *(const uintptr_t*)(site + kLoads); const uint64_t beds = *(const uint64_t*)(site + kLoads + 8);
+            if (bed >= 0 && (uint64_t)bed < beds && beds < 100000 && Readable(list + (uintptr_t)bed * 4, 4)) Say("payloadTonnes", (double)*(const float*)(list + (uintptr_t)bed * 4) / 1000, 0, 2000);
+            if (InGame(Ask(m, kTip))) { alignas(32) unsigned char t[64] = {}; ((void (*)(void*, uintptr_t))Ask(m, kTip))(t, m); if (t[0x14]) Say("bedAngle", (double)*(const float*)t * 57.29577951308232, -360, 360); }
+        }
+        break; }
+    default: break;
+    }
+    if (InGame(Ask(m, kHold)) && ((uintptr_t (*)(uintptr_t))Ask(m, kHold))(m)) {
+        const bool on = *(const uint8_t*)(m + 0x5EC) && g_now.runs;
+        Say("holdGrade", on, 0, 1); Say("tiltLock", *(const uint8_t*)(m + 0x5FC) != 0, 0, 1);
+        if (on) { Say("holdHeight", F(0x5F0), -5000, 9000); Say("holdOffset", F(0x608), -100, 100); }
+    }
+    if (*kind && g_mores + 32 < sizeof g_more) { g_mores += Add(g_more + g_mores, 0, "kind\t"); g_mores += Add(g_more + g_mores, 0, kind); g_mores += Add(g_more + g_mores, 0, "\n"); }
 }
 static bool Wanted() {
     char v[16] = "";
@@ -115,7 +216,7 @@ static void Write() {
         g_file = CreateFileW(g_path, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_ALWAYS, FILE_ATTRIBUTE_TEMPORARY, nullptr);
         if (g_file == INVALID_HANDLE_VALUE) return;
     }
-    char b[kBlock];
+    char b[kBlock + 4096 + 1536];
     int me = 0;
     const int in = ml->Session(&me);
     const bool still = now - g_ticked > 700;              // the game draws but its clock stands: paused, or a menu
@@ -159,8 +260,26 @@ static void Write() {
     }
     n = Add(b, n, "end\t"); n = AddNo(b, n, g_count); n = Add(b, n, "\n");
     memset(b + n, ' ', kBlock - n);
+    // The legacy reader stops at byte 512. Both ends identify the same snapshot.
+    memset(b+kBlock,' ',4096 + 1536);
+    if (!still && g_seated && g_mores) {                  // third block: the load and the joints, one to a line
+        char* more = b + kBlock + 4096;
+        size_t a = Add(more, 0, "more1\t"); a = AddNo(more, a, g_count); a = Add(more, a, "\n");
+        memcpy(more + a, g_more, g_mores); a += g_mores;
+        a += Add(more + a, 0, "end\t"); a += AddNo(more + a, 0, g_count); Add(more + a, 0, "\n");
+    }
+    if(!still && g_seated && poseAt && now-poseAt<=150){
+        char* tail=b+kBlock;
+        size_t a=Add(tail,0,"parts1\t");
+        a=AddNo(tail,a,g_count);a=Add(tail,a,"\t");a=AddNo(tail,a,ms);
+        a=Add(tail,a,"\t");a=AddNo(tail,a,entry);a=Add(tail,a,"\nt\t");
+        a=AddNo(tail,a,poseAt);
+        size_t len=strlen(poseText);
+        memcpy(tail+a,poseText,len);a+=len;
+        a+=Add(tail+a,0,"\nend\t");a+=AddNo(tail+a,0,g_count);a+=Add(tail+a,0,"\t");a+=AddNo(tail+a,0,ms);
+    }
     DWORD put = 0;
-    if (SetFilePointer(g_file, 0, nullptr, FILE_BEGIN) != 0 || !WriteFile(g_file, b, kBlock, &put, nullptr) || put != kBlock) Shut();
+    if (SetFilePointer(g_file, 0, nullptr, FILE_BEGIN) != 0 || !WriteFile(g_file, b, sizeof b, &put, nullptr) || put != sizeof b) Shut();
 }
 
 static void Tick(uintptr_t site) {
@@ -172,11 +291,12 @@ static void Tick(uintptr_t site) {
         g_seated = seated; g_machine = m; g_have = g_next = 0; g_trip = 0; g_moved = false;
         for (char* c = name; *c; c++) if ((unsigned char)*c < 32) *c = ' ';
         memcpy(g_name, name, sizeof g_name);
-        if (seated) Meet(m); else { g_engine = false; g_now = {}; }
-        g_level = false; g_leaned = 0;
+        g_mores = 0; g_kind = kPlain;
+        if (seated) { Meet(m); Sort(site, m); } else { g_engine = false; g_now = {}; }
+        g_level = false; g_leaned = poseAt = 0; ++entry;
         g_wrote = 0;                                      // and said at once
     }
-    if (seated) { Feel(m); Lean(site, m); }
+    if (seated) { Feel(m); if (g_ticked - g_leaned >= 100) More(site, m); Lean(site, m); }
     double p[3];
     if (seated && ml->PlayerPos(site, p)) {
         if (g_have && Way(p, g_at[(g_next + kSpan) % (kSpan + 1)]) > 5) { g_have = g_next = 0; g_moved = false; }      // more than 5 m in one tick: it was put somewhere

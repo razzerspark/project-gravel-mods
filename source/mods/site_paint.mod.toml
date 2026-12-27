@@ -1,0 +1,33 @@
+name = "Site Paint"
+version = "0.1"
+author = "razzerspark"
+description = "The host stands on foot, faces a way and paints an arrow, a sign or a picture of their own on the ground, three metres ahead. Only the host needs this. New: please tell us what your guests see."
+loader = "4.0"
+game = ["8bc760ee0dcf"]
+needs = ["site_paint.dll", "stamps.txt"]
+events = ["tick"]
+
+[[setting]]
+name = "next stamp"
+default = "F3"
+help = "Takes the next stamp. The mod manager has a page to choose from."
+
+[[setting]]
+name = "paint key"
+default = "F4"
+help = "On foot: press it twice within 6 seconds to paint. The first press only shows what will be painted."
+
+[[setting]]
+name = "swap left and right"
+default = false
+help = "true: if a left arrow comes out as a right one on your site. false: as drawn."
+
+[[setting]]
+name = "own words"
+default = false
+help = "true: you can write short signs of your own in the mod manager."
+
+[[setting]]
+name = "undo last"
+default = false
+help = "true: the mod manager can take the last stamp away. The game can only remove ALL paint, so what players sprayed by hand goes too, and the other stamps of this session are painted again."

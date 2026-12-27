@@ -209,6 +209,23 @@ static struct { uint32_t serial; int what; } g_orderOf[128];
 // same line again only stays longer. welcome.txt: "welcome <tab> text" for everybody who joins.
 struct Say { char text[176]; ULONGLONG next; int left; };
 static Say g_say[8];
+// zones.txt also has "area <tab> x <tab> z <tab> metres <tab> name" for every zone, whatever may be spawned there: whoever comes into one
+// is told its name, exactly as the host wrote it. A guest needs nothing installed for that: it is the game's own line of text.
+struct Area { double x, z, r; uint64_t id; char name[151]; };
+static Area g_area[64];
+static int g_areas;
+static uint64_t g_inside[8];                              // one bit for each area that a player is in
+static ULONGLONG g_lookAt;
+static struct { char text[176]; ULONGLONG until; } g_spot[8];
+// fleet.txt: "run" as above, then "no <tab> vehicle <tab> what it is called", like "EX01": told to whoever gets in at the wheel.
+struct Call { uint32_t serial; char name[80]; };
+static Call g_call[512];
+static int g_calls;
+static bool g_numbered;                                   // the mod manager gave out numbers since this start of the game
+static uint32_t g_wheel[8];                               // the vehicle that each player was told about last, while still in it
+static struct { uint32_t serial; ULONGLONG since, gone; } g_got[8];
+static struct { char text[176]; ULONGLONG until; } g_ride[8];
+static wchar_t g_fleetFile[MAX_PATH];
 static char g_welcome[176];
 static bool Changed(const wchar_t* path, uint64_t& stamp) {
     WIN32_FILE_ATTRIBUTE_DATA a = {};
@@ -247,6 +264,27 @@ static void Tell(int player, const char* text, size_t len, ULONGLONG when) {
     AddCut(g_say[player].text, sizeof g_say[player].text, Add(g_say[player].text, sizeof g_say[player].text, 0, "Host: "), text, len, 160);
     g_say[player].next = when; g_say[player].left = 3;
 }
+static void Calls() {                                     // the numbers, from the mod manager
+    static uint64_t calls;
+    static bool mine;
+    if (Changed(g_fleetFile, calls)) {
+        const size_t n = Read(g_fleetFile);
+        if (calls && !Whole(n)) calls = 2;
+        else {
+            mine = false; g_calls = 0; g_numbered = false;
+            Lines(n, [](const char* a, const char* tab, const char* end) {
+                if (tab - a == 3 && !memcmp(a, "run", 3)) { g_numbered = mine = Digits(tab + 1, end) == g_run; return; }
+                if (!mine || g_calls >= 512 || tab - a != 2 || memcmp(a, "no", 2) || tab == end) return;
+                const char* text = tab + 1;
+                while (text < end && *text != '\t') text++;
+                if (text + 1 >= end) return;
+                Call& c = g_call[g_calls++];
+                c.serial = (uint32_t)Digits(tab + 1, text);
+                AddCut(c.name, sizeof c.name, 0, text + 1, (size_t)(end - text - 1), 79);
+            });
+        }
+    }
+}
 static void Files() {
     static uint64_t orders, zones, hello;
     static bool mine;
@@ -278,11 +316,27 @@ static void Files() {
         const size_t n = Read(g_zoneFile);
         if (zones && !Whole(n)) zones = 2;
         else {
-            mine = false; g_zones = g_smalls = g_lights = 0;
+            static Area old[64];
+            const int olds = g_areas;
+            memcpy(old, g_area, sizeof old);
+            mine = false; g_zones = g_smalls = g_lights = g_areas = 0;
             Lines(n, [](const char* a, const char* tab, const char* end) {
                 if (tab - a == 3 && !memcmp(a, "run", 3)) { mine = Digits(tab + 1, end) == g_run; return; }
                 if (!mine) return;
                 const bool light = tab - a == 5 && !memcmp(a, "light", 5);
+                if (tab - a == 4 && !memcmp(a, "area", 4) && g_areas < 64) {
+                    const char* f[4] = {};
+                    int j = 0;
+                    for (const char* p = tab; p < end && j < 4; p++) if (*p == '\t') f[j++] = p + 1;
+                    Area& r = g_area[g_areas];
+                    if (j < 4 || f[3] >= end) return;
+                    r.x = (double)Signed(f[0], end); r.z = (double)Signed(f[1], end); r.r = (double)Digits(f[2], end);
+                    AddCut(r.name, sizeof r.name, 0, f[3], (size_t)(end - f[3]), 150);
+                    r.id = Hash(f[0], (size_t)(f[2] - f[0]));
+                    for (const char* c = r.name; *c; c++) r.id = (r.id ^ (unsigned char)*c) * 1099511628211ull;      // here letter case counts: another name is news
+                    if (r.r > 0) g_areas++;
+                    return;
+                }
                 if (tab - a == 5 && !memcmp(a, "small", 5)) { if (g_smalls < 512 && end > tab + 1) g_small[g_smalls++] = Hash(tab + 1, (size_t)(end - tab - 1)); return; }
                 if ((!light && (tab - a != 4 || memcmp(a, "zone", 4))) || g_zones >= 64) return;
                 const char* at[4] = {};
@@ -295,10 +349,16 @@ static void Files() {
                 z.light = light;
                 if (z.r > 0) { g_zones++; g_lights += light; }
             });
+            for (int i = 0; i < 8; i++) {                 // who is in one that was there before is not told again
+                uint64_t now = 0;
+                for (int k = 0; k < g_areas; k++) for (int j = 0; j < olds; j++) if (old[j].id == g_area[k].id && (g_inside[i] >> j & 1)) now |= 1ull << k;
+                g_inside[i] = now;
+            }
             if (g_lights) ml->Log(kMod, "zones read: %d without spawning, %d for light vehicles", g_zones - g_lights, g_lights);
             else ml->Log(kMod, "zones read: %d without spawning", g_zones);
         }
     }
+    Calls();
     if (Changed(g_welcomeFile, hello)) {
         const size_t n = Read(g_welcomeFile);
         if (hello && !Whole(n)) hello = 2;
@@ -454,7 +514,7 @@ static void Live(uintptr_t site, ULONGLONG now) {
         const uint64_t steam = SteamOf(site, who);
         if (!g_joined[who] || g_who[who] != steam) {      // another player in the same place
             g_joined[who] = now; g_who[who] = steam;
-            g_say[who].left = 0;
+            g_say[who].left = 0; g_inside[who] = 0; g_spot[who].until = 0; g_ride[who].until = 0; g_got[who] = {}; g_wheel[who] = 0;
             if (g_welcome[0] && who != me && now - g_since > 5000) Tell(who, g_welcome, strlen(g_welcome), now + 20000);     // once they stand on the site
         }
         char name[41];
@@ -471,6 +531,17 @@ static void Live(uintptr_t site, ULONGLONG now) {
         if (w) Where(w, xyz);
         at = No(at, (int64_t)xyz[0]); at = No(at, (int64_t)xyz[2]);
         at = Add(g_text, sizeof g_text, at, "\r\n");
+    }
+    if (!online) {                                        // on your own the game keeps no roster, but the app wants to know where you stand
+        const uintptr_t w = MachineAt(site, (int64_t)walkers);
+        double xyz[3] = {};
+        if (w) {
+            Where(w, xyz);
+            at = Add(g_text, sizeof g_text, at, "player\t0\t0\tYou");
+            at = No(at, (int64_t)((now - g_since) / 1000));
+            at = No(at, (int64_t)xyz[0]); at = No(at, (int64_t)xyz[2]);
+            at = Add(g_text, sizeof g_text, at, "\r\n");
+        }
     }
     for (int i = 0; i < 8; i++) if (!here[i]) {
         if (online && g_joined[i] && i != me && On("tell leaves")) Come(g_name[i], " left");
@@ -757,10 +828,100 @@ static void Card(ULONGLONG now) {
         } else if (was) { memset(&t, 0, sizeof t); card::Put(t); }
         was = on && own;
     }
-    if (!on || (own && now - card::g_drawn < 1000)) return;
+    static ULONGLONG since;                               // painting starts a moment after it was asked for: no loader card for that blink
+    if (!on || !own) since = 0; else if (!since) since = now;
+    if (!on || (own && (now < card::g_drawn + 1000 || now < since + 1000))) return;
     MLCard c = {};                                        // the loader's, also when the game lets us paint nothing
     c.title = "Your game"; c.state = g_shown; c.hint = On("lockdown") ? "LOCKDOWN ON" : nullptr;
     ml->Card(&c);
+}
+// A note on the host's own screen stays two and a half seconds. These are to be read while driving, so each is shown twice in a row,
+// which makes five, and a second one waits until the first is over.
+static struct { char text[2][176]; ULONGLONG next; int left; bool more; } g_note;
+static void Note(const char* t) {
+    if (g_note.left || g_note.next) { Add(g_note.text[1], sizeof g_note.text[1], 0, t); g_note.more = true; return; }
+    Add(g_note.text[0], sizeof g_note.text[0], 0, t); g_note.left = 2;
+}
+static void Notes(ULONGLONG now) {
+    if (now < g_note.next) return;
+    if (g_note.left) { ml->Toast(g_note.text[0]); g_note.left--; g_note.next = now + 2400; return; }
+    g_note.next = 0;
+    if (g_note.more) { g_note.more = false; Note(g_note.text[1]); }
+}
+// Twice a second: who sits at which wheel. A vehicle that was only just spawned has no number yet, so that is waited for a little.
+static void Rides(uintptr_t site, ULONGLONG now) {
+    const uint64_t count = *(const uint64_t*)(site + 0x15768), walkers = *(const uint64_t*)(site + 0x15690);
+    int at[8] = { -1, -1, -1, -1, -1, -1, -1, -1 };
+    for (int i = 0; i < (int)count && i < kMost; i++) {
+        const int d = DriverOf(site, i);
+        if (d < 0 || d > 7 || at[d] >= 0 || (uint64_t)i == walkers + (uint64_t)d || !Game<InUseFn>(kInUse)(site, (uint64_t)i)) continue;
+        const uintptr_t m = MachineAt(site, i);
+        if (m && g_site == site && g_seen[i].machine == m && g_seen[i].serial) at[d] = i;
+    }
+    const int me = Me();
+    static bool wait;
+    if (wait) Calls();                                    // somebody waits for a number: do not wait for the next round as well
+    wait = false;
+    for (int p = 0; p < 8; p++) {
+        if (p != me && (!g_joined[p] || now - g_joined[p] < 15000)) continue;
+        auto& got = g_got[p];
+        if (at[p] < 0) {                                  // out for a second and a half: the next time counts again
+            if (got.serial && !got.gone) got.gone = now;
+            if (got.serial && now - got.gone >= 1500) { got = {}; g_wheel[p] = 0; g_ride[p].until = 0; }
+            continue;
+        }
+        const uint32_t serial = g_seen[at[p]].serial;
+        got.gone = 0;
+        if (got.serial != serial) { got.serial = serial; got.since = now; }
+        if (g_wheel[p] == serial) continue;
+        const char* name = nullptr;
+        for (int i = 0; i < g_calls && !name; i++) if (g_call[i].serial == serial) name = g_call[i].name;
+        if (!name) {
+            if (now - got.since < (g_numbered ? 12000u : 5000u)) { wait = true; continue; }
+            Span c = {};
+            Game<CatalogFn>(kCatalog)(&c);
+            const Row* r = RowNamed(c, Game<RowFn>(kRowOf)(site, (uint64_t)at[p]), nullptr);
+            if (!r) continue;
+            name = Shown(r);
+        }
+        g_wheel[p] = serial;
+        AddCut(g_ride[p].text, sizeof g_ride[p].text, Add(g_ride[p].text, sizeof g_ride[p].text, 0, "VEHICLE ENTERED: "), name, strlen(name), 150);
+        g_ride[p].until = now + 20000;
+    }
+    if (g_ride[me & 7].until) { g_ride[me & 7].until = 0; Note(g_ride[me & 7].text); }
+}
+// Twice a second: where everybody is, at the wheel or on foot, and which areas that makes.
+static void Areas(uintptr_t site, ULONGLONG now) {
+    const uint64_t count = *(const uint64_t*)(site + 0x15768), walkers = *(const uint64_t*)(site + 0x15690);
+    uintptr_t at[8] = {};
+    for (int i = 0; i < (int)count && i < kMost; i++) {
+        const int d = DriverOf(site, i);
+        if (d < 0 || d > 7 || at[d] || (uint64_t)i == walkers + (uint64_t)d) continue;      // their own figure is not what they drive
+        const uintptr_t m = MachineAt(site, i);
+        if (m && Game<InUseFn>(kInUse)(site, (uint64_t)i)) at[d] = m;
+    }
+    const int me = Me();
+    for (int p = 0; p < 8; p++) {
+        if (p != me && (!g_joined[p] || now - g_joined[p] < 15000)) continue;      // still on the way in
+        const uintptr_t m = at[p] ? at[p] : MachineAt(site, (int64_t)(walkers + (uint64_t)p));
+        if (!m) continue;
+        double w[3];
+        Where(m, w);
+        uint64_t in = 0;
+        const Area* told = nullptr;
+        for (int k = 0; k < g_areas; k++) {
+            const double x = w[0] - g_area[k].x, z = w[2] - g_area[k].z, r = g_area[k].r + (g_inside[p] >> k & 1 ? 3 : 0);      // out only 3 m past the line: no coming and going along it
+            if (!(x * x + z * z <= r * r)) continue;
+            in |= 1ull << k;
+            if (!(g_inside[p] >> k & 1) && (!told || g_area[k].r < told->r)) told = &g_area[k];      // into several at once: the smallest
+        }
+        g_inside[p] = in;
+        if (!in) g_spot[p].until = 0;                     // gone again before it could be said
+        if (!told) continue;
+        AddCut(g_spot[p].text, sizeof g_spot[p].text, Add(g_spot[p].text, sizeof g_spot[p].text, 0, "AREA ENTERED: "), told->name, strlen(told->name), 150);
+        g_spot[p].until = now + 20000;
+    }
+    if (g_spot[me & 7].until) { g_spot[me & 7].until = 0; Note(g_spot[me & 7].text); }
 }
 static void Tick(uintptr_t site) {
     if (ml->KeyPressed(kMod, "display key")) ml->SetSetting(kMod, "host display", On("host display") ? "false" : "true");
@@ -784,6 +945,24 @@ static void Tick(uintptr_t site) {
         Game<AnswerFn>(kAnswer)(site, 2, i, -1, &kAny, y.text);
         y.next = now + 4000; y.left--;
     }
+    if (site && now >= g_lookAt) {
+        g_lookAt = now + 500;
+        if (!Guest() && g_areas && On("tell areas")) Areas(site, now); else for (int i = 0; i < 8; i++) { g_inside[i] = 0; g_spot[i].until = 0; }
+        if (!Guest() && On("tell vehicles")) Rides(site, now); else for (int i = 0; i < 8; i++) { g_wheel[i] = 0; g_got[i] = {}; g_ride[i].until = 0; }
+    }
+    Notes(now);
+    for (int i = 0; i < 8; i++) {                         // after what the host says, never over it, and never two at once
+        static ULONGLONG free[8];
+        const bool ride = g_ride[i].until != 0;
+        auto* until = ride ? &g_ride[i].until : &g_spot[i].until;
+        if (!*until || g_say[i].left || now < g_say[i].next || now < free[i]) continue;
+        if (!Guest() && g_joined[i] && i != Me() && now < *until) {
+            static const GameText kAny = { "truck", 5 };
+            Game<AnswerFn>(kAnswer)(site, 2, i, -1, &kAny, ride ? g_ride[i].text : g_spot[i].text);
+            free[i] = now + 3000;
+        }
+        *until = 0;
+    }
     if (now < g_next) return;
     g_next = now + 2000;
     if (!Guest()) Files();
@@ -801,8 +980,8 @@ extern "C" __attribute__((externally_visible)) BOOL WINAPI DllMain(HINSTANCE h, 
     DWORD n = GetModuleFileNameW(h, g_live, MAX_PATH);
     while (n && g_live[n - 1] != L'\\' && g_live[n - 1] != L'/') n--;
     g_live[n] = 0;
-    lstrcpyW(g_new, g_live); lstrcpyW(g_keepFile, g_live); lstrcpyW(g_limitFile, g_live); lstrcpyW(g_playerFile, g_live); lstrcpyW(g_orderFile, g_live); lstrcpyW(g_zoneFile, g_live); lstrcpyW(g_welcomeFile, g_live); lstrcpyW(g_kindFile, g_live);
-    lstrcatW(g_live, L"live.txt"); lstrcatW(g_new, L"live.new"); lstrcatW(g_keepFile, L"protected.txt"); lstrcatW(g_limitFile, L"..\\whitelist\\limits.txt"); lstrcatW(g_playerFile, L"..\\whitelist\\players.txt"); lstrcatW(g_orderFile, L"orders.txt"); lstrcatW(g_zoneFile, L"zones.txt"); lstrcatW(g_welcomeFile, L"welcome.txt"); lstrcatW(g_kindFile, L"..\\whitelist\\keep.txt");
+    lstrcpyW(g_new, g_live); lstrcpyW(g_keepFile, g_live); lstrcpyW(g_limitFile, g_live); lstrcpyW(g_playerFile, g_live); lstrcpyW(g_orderFile, g_live); lstrcpyW(g_zoneFile, g_live); lstrcpyW(g_welcomeFile, g_live); lstrcpyW(g_kindFile, g_live); lstrcpyW(g_fleetFile, g_live);
+    lstrcatW(g_live, L"live.txt"); lstrcatW(g_new, L"live.new"); lstrcatW(g_keepFile, L"protected.txt"); lstrcatW(g_limitFile, L"..\\whitelist\\limits.txt"); lstrcatW(g_playerFile, L"..\\whitelist\\players.txt"); lstrcatW(g_orderFile, L"orders.txt"); lstrcatW(g_zoneFile, L"zones.txt"); lstrcatW(g_welcomeFile, L"welcome.txt"); lstrcatW(g_fleetFile, L"fleet.txt"); lstrcatW(g_kindFile, L"..\\whitelist\\keep.txt");
     SYSTEMTIME st;
     GetLocalTime(&st);
     g_run = ((((uint64_t)st.wDay * 24 + st.wHour) * 60 + st.wMinute) * 60 + st.wSecond) * 1000 + st.wMilliseconds + 1;

@@ -106,7 +106,7 @@ partial class Window {
     void Drop_() { holding = false; if (cardX != null) Put_(cardX.Value, cardY.Value); cardX = cardY = null; Invalidate(); }
     // a key for the card, while the page waits for one
     void Took(string n) {
-        var used = new[] { "key q", "key whitelist", "key show", "key reload", "key despawn", "key lockdown" }; if (n == "") keyNote = "That key can't be used. Try an F key, a letter or a number."; else if (n == "F10") keyNote = "F10 opens the mod loader's own menu. Pick another."; else if (n == "Q") keyNote = "Q is the game's own key for the vehicle. Pick another."; else if (used.Any(a => string.Equals(Core.Set[a], n, StringComparison.OrdinalIgnoreCase))) keyNote = n + " is already used for something else here."; else { catching = keyNote = ""; Rule_("display key", n); }
+        var used = new[] { "key q", "key whitelist", "key show", "key reload", "key despawn", "key lockdown", "key stamp", "key paint" }; if (n == "") keyNote = "That key can't be used. Try an F key, a letter or a number."; else if (n == "F10") keyNote = "F10 opens the mod loader's own menu. Pick another."; else if (n == "Q") keyNote = "Q is the game's own key for the vehicle. Pick another."; else if (used.Any(a => string.Equals(Core.Set[a], n, StringComparison.OrdinalIgnoreCase))) keyNote = n + " is already used for something else here."; else { catching = keyNote = ""; Rule_("display key", n); }
     }
 
     // ---- what the notes come from, once a second

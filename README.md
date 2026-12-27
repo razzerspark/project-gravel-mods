@@ -8,7 +8,7 @@
 
 <p align="center"><b>Only the host needs it.</b> Your friends install nothing to play with you.</p>
 
-<p align="center"><a href="#the-mods">The mods</a> · <a href="#get-started">Get started</a> · <a href="#see-it">See it</a> · <a href="#new-in-355">New in 3.5.5</a> · <a href="#report-a-bug">Report a bug</a> · <a href="#coming-next">Coming next</a> · <a href="#questions">Questions</a></p>
+<p align="center"><a href="#the-mods">The mods</a> · <a href="#get-started">Get started</a> · <a href="#see-it">See it</a> · <a href="#new-in-3510">New in 3.5.10</a> · <a href="#report-a-bug">Report a bug</a> · <a href="#coming-next">Coming next</a> · <a href="#questions">Questions</a></p>
 
 ---
 
@@ -28,7 +28,7 @@
 <tr>
 <td width="96" align="center"><img src="images/icon-host-tools.png" width="64" height="64" alt=""></td>
 <td width="190"><b>Host Tools</b></td>
-<td>See who is playing and what they drive. Put players in groups, stop somebody from spawning, set limits, protect vehicles, send messages, help rolled ones, set up zones, or lock everything down with one key.</td>
+<td>See who is playing and what they drive. Put players in groups, stop somebody from spawning, set limits, protect vehicles, send messages, help rolled ones, set up zones, tell drivers which zone or vehicle they enter, or lock everything down with one key.</td>
 </tr>
 <tr>
 <td width="96" align="center"><img src="images/icon-despawn.png" width="64" height="64" alt=""></td>
@@ -38,7 +38,12 @@
 <tr>
 <td width="96" align="center"><img src="images/icon-live-dash.png" width="64" height="64" alt=""></td>
 <td width="190"><b>Live Dash</b><br><i>early version</i></td>
-<td>Your vehicle on a second screen, in your browser. Speed, RPM, gear, engine load, and the zone you are in. Guests can install it too.</td>
+<td>Your vehicle on a second screen, in your browser. Speed, RPM, gear, engine load, payload, arm and blade angles, and the zone you are in. Guests can install it too.</td>
+</tr>
+<tr>
+<td width="96" align="center"><img src="images/icon-site-paint.png" width="64" height="64" alt=""></td>
+<td width="190"><b>Site Paint</b><br><i>new, early version</i></td>
+<td>Paint arrows, signs, your own words or your own pictures on the ground, to show drivers where to go.</td>
 </tr>
 <tr>
 <td width="96" align="center"><img src="images/icon-log.png" width="64" height="64" alt=""></td>
@@ -110,16 +115,26 @@ One click allows or blocks a vehicle. It counts within two seconds, even while y
 
 <img src="images/vehicles.png" alt="The Allowed vehicles page with four vehicles blocked" width="100%">
 
+### Paint the way
+
+Pick an arrow, a sign, your own words or your own picture in the app. Then get out on foot in the game and paint it on the ground. You need to be the host.
+
+<img src="images/site-paint.png" alt="The Site Paint page with arrows and signs to pick from" width="100%">
+
 ### Live Dash, an early version
 
-Opens on your PC only and reads only. While you drive it shows the name of your vehicle, speed, RPM, gear, engine load, pedal, parking brake, trip, grade, slope and lean, the site and your position, and the zone you are in with its rule. A message tells you when you get into a vehicle, come into a zone or leave it.
+Opens on your PC only and reads only. While you drive it shows the name of your vehicle, speed, RPM, gear, engine load, pedal, parking brake, trip, grade, slope and lean, payload, the angles of tip, boom, blade and bucket, the site and your position, and the zone you are in with its rule. A message tells you when you get into a vehicle, come into a zone or leave it.
 
-It is not finished. Payload and the positions of the bed, arms and blade stay blank for now, and the game has no fuel, temperature or oil pressure to show. Guests see the site and their position, but not the host's zones.
+It is not finished. What a vehicle does not have stays blank, and the game has no fuel, temperature or oil pressure to show. Guests see the site and their position, but not the host's zones.
 
 <img src="images/live-dash-browser.png" alt="The Live Dash page of the articulated hauler with sample numbers: zone, speed, gear, RPM, engine load, pedal and trip" width="100%">
 
 <details><summary><b>More pictures</b></summary>
 <br>
+
+**Credits:** everybody who made this possible.
+
+<img src="images/credits.png" alt="The Credits page" width="100%">
 
 **Live Dash in the app:** switch it on, see what it reads and open it.
 
@@ -185,19 +200,24 @@ It is not finished. Payload and the positions of the bed, arms and blade stay bl
 
 <a name="try-the-beta"></a>
 
+## New in 3.5.10
+
+- **Site Paint**, a new mod: paint arrows, signs, your own words and your own pictures on the ground
+- **The game says which zone or vehicle you enter.** Give a zone any name you like, and pick its colour for Live Dash
+- **Every vehicle has a number** made from its name, like AH01 for the first Articulated hauler, so you can keep count
+- **Live Dash** shows payload, tip, boom, blade and bucket angles
+- **German and French**, under Settings
+- **Help page:** a problem report to send us, and the credits
+- **A warning** when two mods use the same key
+
+**Close Dirt Town, update the app, then update your mods on the Mods page.** Site Paint is new, so install it there if you want it.
+
+**Please tell us:** if you join somebody's game, do you see the paint, and the messages when you enter a zone or vehicle? We have not been able to confirm that for guests yet. Tell us on [Discord](https://discord.gg/dirttownhub) or in a report.
+
 ## New in 3.5.5
 
 - **Try new things first:** open Settings, then Versions, and switch on "Get test versions". Your app then gets them by itself, and you can switch back at any time.
 - **Updating while Dirt Town runs** no longer skips the mods in silence. The app tells you, and asks again when the game is closed.
-
-**In the test version now (3.5.10), please tell us what you see:**
-
-- **Site Paint**, a new mod: paint arrows, signs, your own words and your own pictures on the ground
-- The game says which **zone or vehicle** you enter, and the note stays for about five seconds
-- Every vehicle has a **number** made from its name, like CD01 for Crawler dozer. The note in the game gives only that number
-- A **credits page**, opened from the Help page
-- **Live Dash** shows payload, tip, boom, blade and bucket angles
-- **German and French**, a **problem report** on the Help page, and a warning when two mods use one key
 
 Test versions have not been tried much. Your saves are backed up before mods are updated, unless you switched that off.
 
@@ -263,9 +283,8 @@ If we ask for the log, send `mods\modloader.log` from your Dirt Town folder in a
 
 ## Coming next
 
-- Live Dash that shows your vehicle moving: the bed, the arms and the blade
 - Small fixes for the card in the game
-- A thank-you page for the testers
+- Site Paint made better with what you tell us
 - Whatever you ask for in a report
 
 Plans can change.
@@ -275,7 +294,7 @@ Plans can change.
 <details><summary><b>Do my friends need it?</b></summary><br>No. Only the host installs it. The host's mods do nothing when you join somebody else's game. Live Dash is the exception: whoever wants it installs it, host or guest.</details>
 <details><summary><b>How does Q Vehicle work?</b></summary><br>Everyone who presses Q gets the vehicle you picked instead of a dirt bike, one each. It appears on clear, flat ground a few steps away, and they are put in the driver's seat. Each player waits 5 seconds between vehicles, which you can change. If there is no safe spot, nothing spawns and the game says so.<br><br>Dirt bikes cannot be spawned from the menu either, and parked ones go back to the yard. The map must have the dirt bike unlocked, because the game checks that first. On maps with a sled, Q still calls the sled.</details>
 <details><summary><b>How does Force Despawn work?</b></summary><br>Stand beside a vehicle and press Delete to see which one it is and whose. Press it again within 6 seconds to remove it. "Send back" in the game's own list also goes through at once. It is for the host only, and it does not remove a vehicle with somebody in it.</details>
-<details><summary><b>What are the keys?</b></summary><br>F6 turns Q Vehicle on or off, F7 does the same for the whitelist, F8 shows blocked attempts, F11 is Lockdown, F9 reads your list again and Delete is for Force Despawn. You can change them all in Settings. Q is the game's own key and stays as it is.</details>
+<details><summary><b>What are the keys?</b></summary><br>F6 turns Q Vehicle on or off, F7 does the same for the whitelist, F8 shows blocked attempts, F11 is Lockdown, F9 reads your list again, Delete is for Force Despawn, and Site Paint uses F3 for the next stamp and F4 to paint. You can change them all in Settings. Q is the game's own key and stays as it is.</details>
 <details><summary><b>How do I play without my Workshop mods?</b></summary><br>Close Dirt Town and use the switch at the top of the Mods page. It uses the game's own list of mods that are off, so nothing is moved or deleted. Vehicles from those mods are missing from your sites until you switch them on again.</details>
 <details><summary><b>What does the app send over the internet?</b></summary><br>It asks GitHub for updates. Nothing else, unless you set up Discord messages yourself. Your player list, history and Live Dash stay on your PC.</details>
 <details><summary><b>Are my saves safe?</b></summary><br>The app backs up your saves before it installs, updates or removes a mod, and keeps the last twenty. You can make your own and put them back on the Backups page.</details>
