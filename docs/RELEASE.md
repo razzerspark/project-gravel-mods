@@ -19,6 +19,8 @@ build.bat release          for everybody, and for people on test versions
 build.bat release beta     only for people on test versions
 ```
 
+**Then push it to a branch called `try-` and the version, for example `try-3.5.14`.** GitHub opens both new downloads on a real Windows PC. Only when that check is green may it go out. 3.5.13 went out without this and did not open for anybody.
+
 It builds everything, makes the new lists, puts the files in their places and runs all checks. It stops when something does not fit, and says what. **It publishes nothing.** Look at the changes in Git, and open the new app once.
 
 ## Out it goes
