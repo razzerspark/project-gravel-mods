@@ -126,12 +126,15 @@
 = Your own map picture
 > Put a picture of your site under the zones.
 ~ image screenshot satellite align calibrate rotate scale landmarks upload photo png jpg black map
+- After you save, the game's own picture of your site lies on the map by itself, at its exact place, and is new after each save. Your save is only read.
+- If you lined up your own picture, it stays. {LINE UP BY ITSELF} in {MAP OPTIONS} swaps it for the game's picture, and {UNDO} brings yours back.
 - Take a picture from straight above. PNG or JPG, up to 25 MB.
 - In the map, open {MAP OPTIONS} and click {USE YOUR OWN PICTURE}. It is on the map at once, but not in the right place yet.
 - {BY LANDMARKS}: in the game, go to something you can find on the picture, like a crossing. Click {I AM HERE}, zoom in with the wheel and click that spot. Do this at three places, far apart and not in one line.
 - Check the fit and click {USE PICTURE}.
 - {BY HAND}: works without the game. Drag the picture under your zones, then use the buttons for size and turn. Click {DONE, LOCK IT}.
 - {LINE UP PICTURE} in {MAP OPTIONS} brings you back later.
+! Can't it line up by itself? Then it says why, and you line it up yourself as above.
 ! Once it is lined up, nothing else can move it. It is kept for each site and opens by itself.
 ! A picture taken at an angle cannot fit.
 ! A Dirt Town save is not a picture. The app cannot draw a map from it yet.

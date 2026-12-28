@@ -43,13 +43,14 @@ class GravelMaps {
     public bool Zones = true, Players = true, Vehicles = true, Names = true, Drawings = true;
     public int Brightness = 100;
     public Dictionary<string,GravelPhoto> Photos=new Dictionary<string,GravelPhoto>();
+    public List<string> ByHand = new List<string>();      // sites whose map does not line itself up, because somebody took that picture off
     public string Last = "";
     public Dictionary<string,GravelView> Views = new Dictionary<string,GravelView>();
     public static GravelMaps Read() {
         var a = Files.Get<GravelMaps>(Files.In("maps.json"));
         if (a == null || a.Views == null) return new GravelMaps();
         foreach (var key in a.Views.Keys.ToList()) if (a.Views[key] == null || !a.Views[key].Valid()) a.Views.Remove(key);
-        if (a.Photos==null) a.Photos=new Dictionary<string,GravelPhoto>();
+        if (a.Photos==null) a.Photos=new Dictionary<string,GravelPhoto>(); if (a.ByHand==null) a.ByHand=new List<string>();
         a.Brightness = Math.Max(20, Math.Min(100,a.Brightness));
         return a;
     }
@@ -159,7 +160,7 @@ partial class Window {
         else if (changed) { EndPreview(); GridCancel(); pendingPin=null; pinDrag=-1; pinPan=false; }
         if (gmPicked != null && !Places.All.Contains(gmPicked)) GridCancel();
         if (gm.Follow && gmDrag == null && !gmAdding && !handing && drawKind=="" && markHeld==null) GridFollow();
-        if (gmDirty && gmDrag==null && !handing && DateTime.UtcNow >= gmSaveAt) GridSave();
+        if (gmDirty && gmDrag==null && !handing && DateTime.UtcNow >= gmSaveAt) GridSave(); MapItself(gmSite,false);
         Invalidate();
     }
     bool GridHasDots { get { return gmLive && !gmBlocked && game != null && game.State != "guest"; } }
@@ -402,12 +403,12 @@ partial class Window {
             Box(r.Right-326,792,316,48,6,Dark,Edge);
             T(GridPosition(GravelView.Metres(gv.WX(r,gmPoint)),GravelView.Metres(gv.WZ(r,gmPoint))),bold,16,White,r.Right-20,816,2,296);
         }
-        string help = busy || quiet ? status : imageWaiting ? "Loading picture" : gmWarning!="" ? gmWarning : gmBlocked ? "Host a game or close Dirt Town to edit." :
+        string help = busy || quiet ? status : imageWaiting ? "Loading picture" : gmWarning!="" ? gmWarning : selfBusy && photo==null ? "Placing your map from your save." : SelfTold ? selfSay : gmBlocked ? "Host a game or close Dirt Town to edit." :
             gmSite=="" ? "Load a site once to start." : PictureLoose ? "Your picture is not lined up yet. Do that first in Map Options, or zones end up in the wrong place." : gm.Locked ? "Unlock zones in Map Options to edit." :
             gmAdding ? "Click the spot, then name your zone. Esc cancels." :
             gmPicked!=null ? "Drag to move. Drag the edge to resize. Arrows move 1 m, Shift moves 10 m." :
             "Select a zone to edit it. Drag the ground to pan. Scroll to zoom.";
-        T(help,text,17,gmAdding || gmWarning!="" || PictureLoose ? Yellow : Grey,280,907,0,820);
+        T(help,text,17,gmAdding || gmWarning!="" || PictureLoose || SelfTold ? Yellow : Grey,280,907,0,820);
     }
     static string GridPosition(int x,int z) { return "X " + x + " m     Z " + z + " m"; }
     void GridLayer(float x,string label,bool on,Action change) {
@@ -443,7 +444,7 @@ partial class Window {
             Step("gm dim",false,1176,620,gm.Brightness>20,() => { gm.Brightness-=10; GridDirty(); });
             T(gm.Brightness+"%",bold,18,White,1350,620,1);
             Step("gm bright",true,1490,620,gm.Brightness<100,() => { gm.Brightness+=10; GridDirty(); });
-            T(photo!=null && photo.Checked ? "The picture is locked in place." : "Sites with the same name share zones.",text,16,Grey,1176,898,0,358);
+            T(photo!=null && photo.Auto ? "This map lines itself up, new after each save." : photo!=null && photo.Checked ? "The picture is locked in place." : "Sites with the same name share zones.",text,16,Grey,1176,898,0,358);
             return;
         }
         var p=gmPicked;

@@ -22,7 +22,7 @@ partial class Window {
     }
     void EndHand(bool keep) {
         if (!handing) return; handing=handDown=false;
-        if (keep) { photo.Checked=true; photo.Hand=true; }
+        if (keep) { photo.Checked=true; photo.Hand=true; photo.Auto=false; }
         else { photo.CX=handWas[0]; photo.CZ=handWas[1]; photo.Size=handWas[2]; photo.Turn=handWas[3]; photo.Mirrored=handMirror; photo.Checked=handChecked; photo.Hand=handHand; }
         LayNow(); if (keep) ShowPicture(); GridDirty(); GridSave(); Invalidate();
     }

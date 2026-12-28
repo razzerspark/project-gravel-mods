@@ -65,6 +65,7 @@ partial class Window {
         if (baking || DateTime.UtcNow<bakeAt || game==null || game.State=="guest" || Older("1.12") || !Core.On(Core.GetIni("host_tools","map") ?? "false")) return; bakeAt=DateTime.UtcNow.AddSeconds(1);
         string site=Core.SiteName(true); ulong run; if (!GridKnown(site) || !ulong.TryParse(game.Run,out run)) { if (baked!="") { GameMap.Clear(); baked=""; } return; }
         if (gm==null) { Marks.Load(); gm=GravelMaps.Read(); }
+        if (!GridActive) MapItself(site,false);
         var zones=Places.All.Where(p => p.Site==site && p.On).ToList(); GravelPhoto one; gm.Photos.TryGetValue(site,out one); if (one!=null && (!one.Checked || !(one.Size>0))) one=null;      // not lined up: it would show the wrong place
         string now=string.Join("|",new[]{game.Run,site,one==null?"":one.Id+one.CX+","+one.CZ+","+one.Size+","+one.Turn+one.Mirrored,gm.Brightness+"",GravelUndo.Snapshot(site),Marks.Copy(site)}); if (now==baked) return;
         double x0=double.MaxValue,x1=double.MinValue,z0=x0,z1=x1; Action<double,double> add=(x,z) => { x0=Math.Min(x0,x); x1=Math.Max(x1,x); z0=Math.Min(z0,z); z1=Math.Max(z1,z); };

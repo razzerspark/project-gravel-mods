@@ -126,12 +126,15 @@
 = Ta propre image de carte
 > Mets une image de ton site sous les zones.
 ~ photo capture satellite aligner calibrer tourner taille repères importer png jpg noire
+- Quand tu as sauvegardé, l’image que le jeu fait de ton site se place toute seule sur la carte, exactement au bon endroit, et change à chaque sauvegarde. Ta sauvegarde est seulement lue.
+- Si tu as aligné ta propre image, elle reste. {LINE UP BY ITSELF} dans {MAP OPTIONS} la remplace par celle du jeu, et {UNDO} ramène la tienne.
 - Prends une image vue exactement d’en haut. PNG ou JPG, 25 Mo au plus.
 - Dans la carte, ouvre {MAP OPTIONS} et clique sur {USE YOUR OWN PICTURE}. Elle est tout de suite sur la carte, mais pas encore au bon endroit.
 - {BY LANDMARKS} : dans le jeu, va à un endroit visible sur l’image, comme un carrefour. Clique sur {I AM HERE}, zoome avec la molette et clique sur cet endroit. Fais-le à trois endroits, éloignés et pas sur une même ligne.
 - Vérifie que tout correspond et clique sur {USE PICTURE}.
 - {BY HAND} : marche sans le jeu. Glisse l’image sous tes zones, puis utilise les boutons de taille et de rotation. Clique sur {DONE, LOCK IT}.
 - {LINE UP PICTURE} dans {MAP OPTIONS} te ramène ici plus tard.
+! Ça ne marche pas tout seul ? L’appli dit pourquoi, et tu l’alignes toi-même comme plus haut.
 ! Une fois alignée, rien d’autre ne peut la déplacer. Elle est gardée pour chaque site et s’ouvre toute seule.
 ! Une image prise de biais ne peut pas correspondre.
 ! Une sauvegarde de Dirt Town n’est pas une image. L’appli ne peut pas encore en faire une carte.

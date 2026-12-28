@@ -15,6 +15,7 @@ class GravelPhoto {
     public bool Ready;
     // Where the picture lies: its middle, metres for one pixel, how far it is turned. Kept for each site. Nothing but LINE UP PICTURE changes it.
     public double CX,CZ,Size,Turn; public bool Mirrored,Checked,Hand;
+    public bool Auto; public string Stamp="";                 // it lined itself up (MapGround.cs), with these two files
     public MapFit Fit(int w,int h) {
         if (!(Size>0) || double.IsInfinity(Size) || Math.Abs(CX)>1e7 || Math.Abs(CZ)>1e7 || double.IsNaN(CX+CZ+Turn) || double.IsInfinity(Turn)) return null;
         var f=new MapFit {Scale=Size,Turn=Turn,Mirrored=Mirrored}; double x,z; f.ToGame(w/2.0,h/2.0,out x,out z); f.X0=CX-x; f.Z0=CZ-z; return f;
@@ -231,7 +232,7 @@ partial class Window {
     }
     void ApplyPins() {
         if (!PinsOkay) return;
-        StopPins(); photo.Ready=true; photo.Lay(pinFit,siteImage.Width,siteImage.Height); photo.Hand=false; photo.Checked=true; LayNow();
+        StopPins(); photo.Ready=true; photo.Lay(pinFit,siteImage.Width,siteImage.Height); photo.Hand=photo.Auto=false; photo.Checked=true; LayNow();
         ShowPicture(); GridDirty();
     }
     // The whole picture, as big as it fits.
@@ -246,15 +247,17 @@ partial class Window {
     void DropPicture() {
         var stamp=GridStampNow(); var was=photo; string site=gmSite;
         Ask("Take this picture off the map?","Your zones and drawings stay. Undo brings it back.","TAKE IT OFF",() => Safe(() => {
-            GridGuard(stamp); gmUndo.Change(site,() => { },() => { gm.Photos[site]=was; GridDirty(); GridSave(); ReadPhoto(); });
-            gm.Photos.Remove(site); GridDirty(); GridSave(); GridCancel(); ClearPhoto();
+            GridGuard(stamp); gmUndo.Change(site,() => { },() => { gm.Photos[site]=was; if (was.Auto) gm.ByHand.Remove(site); GridDirty(); GridSave(); ReadPhoto(); });
+            gm.Photos.Remove(site); if (was.Auto && !gm.ByHand.Contains(site)) gm.ByHand.Add(site); GridDirty(); GridSave(); GridCancel(); ClearPhoto();
         }));
     }
     void UsePictureButtons(float y) {
         Hollow("gm picture","USE YOUR OWN PICTURE",1176,y,357,46,15,ChoosePhoto,!gm.Locked && !imageWaiting && gmSite!="" && !gmBlocked);
         Hollow("gm open file","OPEN A MAP FILE",1176,y+48,photo==null?357:174,46,photo==null?15:13,OpenShared,!gm.Locked && !imageWaiting && !gmBlocked && gmSite!="" && !busy);
         if (photo!=null) Hollow("gm drop","REMOVE PICTURE",1359,y+48,174,46,13,DropPicture,GridAllowed && !busy);
-        if (photo!=null) { if (photo.Checked) Hollow("gm adjust","LINE UP PICTURE",1176,y+96,357,46,15,EditPins,!gm.Locked && !imageWaiting && !gmBlocked); else Solid("gm adjust","LINE UP PICTURE",1176,y+96,357,46,15,EditPins,!gm.Locked && !imageWaiting && !gmBlocked); }
+        bool can=!gm.Locked && !imageWaiting && !gmBlocked;
+        if (photo!=null) { if (photo.Checked) Hollow("gm adjust","LINE UP PICTURE",1176,y+96,174,46,13,EditPins,can); else Solid("gm adjust","LINE UP PICTURE",1176,y+96,174,46,13,EditPins,can); }
+        Hollow("gm itself","LINE UP BY ITSELF",photo==null?1176:1359,y+96,photo==null?357:174,46,photo==null?15:13,SelfAsk,can && gmSite!="" && !selfBusy);
     }
     PointF PinScreen(double px,double py) {
         return new PointF(imageArea.Left+(float)(px/siteImage.Width)*imageArea.Width,imageArea.Top+(float)(py/siteImage.Height)*imageArea.Height);
