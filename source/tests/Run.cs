@@ -50,6 +50,7 @@ static class RunTests
             Own("Patch notes",PatchTests.Run);
             Own("Support",SupportTests.Run);
             Own("Reasons",ReasonTests.Run);
+            Own("Launch button",LaunchTests.Run);
             Own("Find",FinderTests.Run);
             Own("Space used",()=>SpaceUsedTests.Run(temp));
             Own("What players download", () => DownloadTests.Run(repo));

@@ -91,7 +91,7 @@ partial class Window : Form {
         try {
             try { if (Dash.Wanted) Dash.Know(Core.SiteName(), Places.All); } catch { }      // first, so that nothing below can keep the zones off the dashboard
             now_ = Core.Now(); running = now_.Running; build = Core.Game == "" ? "" : Core.Build();
-            string m = running + build + Core.Game;
+            string m = running + build + Core.Game; { string go = launch.Now(running, DateTime.UtcNow); m += go; if (go == LaunchState.Starting) m += DateTime.UtcNow.Second; if (go == LaunchState.Late) { launch.Clear(); Say("Dirt Town has not started yet. Look at Steam, or try again."); } }
             foreach (var x in Core.Book.Mods) { m += "|" + Core.Installed(x.Id); if (x.Switch != "") m += Core.GetIni(x.Id, x.Switch); }
             qNow = Core.GetIni("zz_q_vehicle", "q vehicle") ?? "truck"; m += qNow;
             if (m != qMark) { qMark = m; qList = Core.ForQ(); Dash.Know(qList); if (Dash.Wanted) Dash.Tell(true); }
@@ -223,8 +223,7 @@ partial class Window : Form {
         // the bottom
         Rule(267, 820, 1553, 820, Edge); bool wait = status.StartsWith("Restart") || status.StartsWith("The mods did not") || status.Contains("update") || status.Contains("changed"); Dot(294, 854, Core.Game == "" ? Red : busy || wait ? Orange : Green); { int two = Troubled(); N(status, bold, 18, White, 310, 854, two > 0 ? 540 : 740); if (two > 0) Hollow("troubles", "SEE WHAT CLASHES", 868, 835, 206, 36, 14.5f, Troubles); }
         Box(287, 875, 887, 13, 0, Panel_, Edge, 1.3f); if (progress > 0) { float w = Math.Max(12, 881 * progress / 100f); using (var b = new SolidBrush(Yellow)) g.FillPolygon(b, new[] { new PointF(290, 878), new PointF(290 + w, 878), new PointF(290 + w - 5, 885), new PointF(290, 885) }); }
-        bool can = !busy && Core.Game != ""; Box(1203, 843, 350, 52, 13, !can ? Color.FromArgb(118, 92, 22) : Hot("launch") ? Bright : Yellow, White, 2); using (var b = new SolidBrush(Dark)) g.FillPolygon(b, new[] { new PointF(1230, 859), new PointF(1243, 869), new PointF(1230, 879) }); T("LAUNCH DIRT TOWN", head, 20, Dark, 1390, 869, 1);
-        if (can) Spot_("launch", 1203, 843, 350, 52, Launch); else Explain("launch",1203,843,350,52);
+        LaunchButton("launch", 1203, 843, 350, 52, 20, true);
     }
     void FindPsycho() {                                   // where PSYCHO's app is on this PC
         using (var f = new OpenFileDialog { Title = "Show me DirtTownMorePlayers.exe", Filter = "Dirt Town More Players|DirtTownMorePlayers*.exe", CheckFileExists = true }) {

@@ -139,7 +139,6 @@
 ! Can't it line up by itself? Then it says why, and you line it up yourself as above.
 ! Once it is lined up, nothing else can move it. It is kept for each site and opens by itself.
 ! A picture taken at an angle cannot fit.
-! A Dirt Town save is not a picture. The app cannot draw a map from it yet.
 ! The picture stays on your PC. Your original file is not changed.
 @draw|zones|host_tools
 = Draw on the map
@@ -420,6 +419,7 @@
 #vehicle_whitelist
 1.2|1.0|The first version in this app. It has not changed since.
 #host_tools
+1.13|3.5.17|Zones in any shape, and names that stay up to 30 seconds. Made by Cory Warden.
 1.12|3.5.16|Your map on the game screen: picture, zones, drawings and everybody on it. Off until you switch it on.
 1.11|3.5.11|Only the driver sees the messages about zones and vehicles. The host and passengers no longer get them.
 1.10|3.5.10|The message for a vehicle shows just its number.

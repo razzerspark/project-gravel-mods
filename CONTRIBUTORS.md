@@ -4,7 +4,7 @@ Project Gravel was created by **razzerspark**. These people made it better, name
 
 | Who | What for |
 |---|---|
-| **Cory Warden** | Founder of the Dirt Town Community Hub and lead tester. Ideas, testing and feedback |
+| **Cory Warden** | Founder of the Dirt Town Community Hub and lead tester. Ideas, testing and feedback. Made the map that lines itself up, zones in any shape and longer zone names |
 | **unknown743** | Testing, and the idea of guiding drivers that became Site Paint |
 | **Stephanie "Bandersaur"** | Testing, and telling us about antivirus warnings |
 | **O.L** and **TYtheTITAN** | Testing in real multiplayer sessions |

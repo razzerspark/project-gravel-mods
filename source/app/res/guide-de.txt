@@ -139,7 +139,6 @@
 ! Geht es nicht von selbst? Dann steht da, warum, und du richtest es wie oben selbst aus.
 ! Ist es ausgerichtet, kann es nichts anderes mehr verschieben. Es wird je Ort gemerkt und öffnet sich von selbst.
 ! Ein schräg aufgenommenes Bild kann nicht passen.
-! Ein Spielstand von Dirt Town ist kein Bild. Die App kann daraus noch keine Karte zeichnen.
 ! Das Bild bleibt auf deinem PC. Deine Datei wird nicht verändert.
 @draw|zones|host_tools
 = Auf der Karte zeichnen
@@ -420,6 +419,7 @@
 #vehicle_whitelist
 1.2|1.0|Die erste Version in dieser App. Seitdem unverändert.
 #host_tools
+1.13|3.5.17|Zonen in jeder Form, und Namen, die bis zu 30 Sekunden bleiben. Gemacht von Cory Warden.
 1.12|3.5.16|Deine Karte im Spiel: Bild, Zonen, Zeichnungen und alle darauf. Aus, bis du sie einschaltest.
 1.11|3.5.11|Nur der Fahrer sieht die Hinweise zu Zonen und Fahrzeugen. Host und Mitfahrer bekommen sie nicht mehr.
 1.10|3.5.10|Der Hinweis zu einem Fahrzeug zeigt nur noch seine Nummer.

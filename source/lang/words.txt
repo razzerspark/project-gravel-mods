@@ -1776,3 +1776,6 @@ Name stays|Name bleibt|Nom affiché
 {0} s|{0} s|{0} s
 Update Host Tools for longer names.|Aktualisiere Host Tools für längere Namen.|Mets à jour Host Tools pour un nom plus long.
 It goes when they leave the zone.|Er geht weg, wenn man die Zone verlässt.|Il part quand on quitte la zone.
+STARTING...|STARTET ...|DÉMARRAGE...
+GAME RUNNING|SPIEL LÄUFT|JEU EN COURS
+Dirt Town has not started yet. Look at Steam, or try again.|Dirt Town ist noch nicht gestartet. Sieh in Steam nach oder versuch es noch mal.|Dirt Town n'a pas encore démarré. Regarde dans Steam ou réessaie.

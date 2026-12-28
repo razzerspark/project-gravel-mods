@@ -139,7 +139,6 @@
 ! Ça ne marche pas tout seul ? L’appli dit pourquoi, et tu l’alignes toi-même comme plus haut.
 ! Une fois alignée, rien d’autre ne peut la déplacer. Elle est gardée pour chaque site et s’ouvre toute seule.
 ! Une image prise de biais ne peut pas correspondre.
-! Une sauvegarde de Dirt Town n’est pas une image. L’appli ne peut pas encore en faire une carte.
 ! L’image reste sur ton PC. Ton fichier n’est pas modifié.
 @draw|zones|host_tools
 = Dessiner sur la carte
@@ -420,6 +419,7 @@
 #vehicle_whitelist
 1.2|1.0|La première version dans cette appli. Inchangée depuis.
 #host_tools
+1.13|3.5.17|Des zones de toutes les formes, et des noms affichés jusqu’à 30 secondes. Créé par Cory Warden.
 1.12|3.5.16|Ta carte à l’écran du jeu : image, zones, dessins et tout le monde dessus. Coupée au départ.
 1.11|3.5.11|Seul le conducteur voit les messages des zones et des véhicules. L’hôte et les passagers ne les reçoivent plus.
 1.10|3.5.10|Le message d’un véhicule montre seulement son numéro.

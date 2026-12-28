@@ -63,7 +63,7 @@ class Book {                                              // mods.json: what the
 }
 
 static partial class Core {
-    public const string Version = "3.5.16";
+    public const string Version = "3.5.17";
     public const string GitHub = "https://github.com/razzerspark", Discord = "https://discord.gg/dirttownhub";
     public const string PsychoPage = "https://github.com/blakeorlwnad/DirtTownMorePlayers", PsychoDownload = PsychoPage + "/releases/latest";
     // test versions have a list of mods and updates of their own, in beta/. Anybody can switch over on the Versions page; the setting is
