@@ -59,7 +59,28 @@ static class Vault {
 }
 
 // ---- zones, for each site: what guests may spawn there, and whether the cleanup leaves it alone
-class Place { public string Site = "", Name = ""; public int X, Z, R = 30; public bool On = true, Free, Light, Keep; public string Colour = "yellow"; }      // neither Free nor Light: nothing may be spawned, as in the zones from before
+class Place { public string Site = "", Name = ""; public int X, Z, R = 30; public bool On = true, Free, Light, Keep; public string Colour = "yellow";      // neither Free nor Light: nothing may be spawned, as in the zones from before
+    // A zone with corners. null: a circle, as all zones were. X, Z and R are then a circle around all of it, and only that is what older versions know
+    public const int MostCorners = 60; public List<double[]> Points;
+    public static readonly int[] Stays = { 5, 10, 15, 20, 30 }; public int Seconds;      // how long its name stays on the screen. 0 or 5: as ever
+    public int Stay() { return Stays.LastOrDefault(s => s <= Seconds) == 0 ? 5 : Stays.Last(s => s <= Seconds); }
+    [System.Web.Script.Serialization.ScriptIgnore] public bool Shaped { get { return Points != null; } }
+    public static bool Fine(List<double[]> l) { return l != null && l.Count >= 3 && l.Count <= MostCorners && l.All(p => p != null && p.Length == 2 && Math.Abs(p[0]) < 1e7 && Math.Abs(p[1]) < 1e7); }
+    public void Shape(List<double[]> l) {
+        Points = l.Select(p => new[] { Math.Round(p[0], 1), Math.Round(p[1], 1) }).ToList(); double x0 = Points.Min(p => p[0]), x1 = Points.Max(p => p[0]), z0 = Points.Min(p => p[1]), z1 = Points.Max(p => p[1]);
+        X = (int)Math.Round((x0 + x1) / 2); Z = (int)Math.Round((z0 + z1) / 2); R = Math.Max(5, (int)Math.Ceiling(Points.Max(p => Math.Sqrt((p[0] - X) * (p[0] - X) + (p[1] - Z) * (p[1] - Z)))));
+    }
+    // metres to its edge, less than 0 inside
+    public double Off(double x, double z) {
+        if (!Shaped) return Math.Sqrt((x - X) * (x - X) + (z - Z) * (z - Z)) - R; bool on = false; double near = double.MaxValue;
+        for (int i = 0, j = Points.Count - 1; i < Points.Count; j = i++) {
+            double ax = Points[j][0], az = Points[j][1], bx = Points[i][0] - ax, bz = Points[i][1] - az, n = bx * bx + bz * bz, t = n < 1e-9 ? 0 : Math.Max(0, Math.Min(1, ((x - ax) * bx + (z - az) * bz) / n)); near = Math.Min(near, Math.Sqrt((ax + t * bx - x) * (ax + t * bx - x) + (az + t * bz - z) * (az + t * bz - z)));
+            if (Points[i][1] > z != az > z && x < (ax - Points[i][0]) * (z - Points[i][1]) / (az - Points[i][1]) + Points[i][0]) on = !on;
+        }
+        return on ? -near : near;
+    }
+    public double Ground() { if (!Shaped) return Math.PI * R * R; double sum = 0; for (int i = 0, j = Points.Count - 1; i < Points.Count; j = i++) sum += Points[j][0] * Points[i][1] - Points[i][0] * Points[j][1]; return Math.Abs(sum) / 2; }
+}
 static class Places {
     public static List<Place> All = new List<Place>(); static string sent = "";
     public static bool Damaged, Unreadable;
@@ -80,7 +101,7 @@ static class Places {
         } catch { }
         fromBackup = broken != null && zones != null;
         All = zones ?? new List<Place>();
-        All.RemoveAll(p => p == null || string.IsNullOrWhiteSpace(p.Name) || p.Site == null);
+        All.RemoveAll(p => p == null || string.IsNullOrWhiteSpace(p.Name) || p.Site == null); foreach (var p in All) if (p.Points != null) { if (Place.Fine(p.Points)) p.Shape(p.Points); else p.Points = null; }
         sent = "";
     }
     public static void Save() {
@@ -105,12 +126,15 @@ static class Places {
     public static readonly string[][] Colours = { new[] { "yellow", "Information" }, new[] { "green", "Safe, general" }, new[] { "blue", "Services" }, new[] { "orange", "Caution" }, new[] { "red", "Danger, restricted" } };
     public static string ColourOf(Place p) { return Colours.Any(c => c[0] == p.Colour) ? p.Colour : "yellow"; }
     public static string Tidy(string name) { name = System.Text.RegularExpressions.Regex.Replace(name ?? "", @"\p{C}", " ").Trim(); if (name.Length > NameMost) name = name.Substring(0, char.IsHighSurrogate(name[NameMost - 1]) ? NameMost - 1 : NameMost); return name; }
-    public static string Spares(int x, int z) { var p = All.FirstOrDefault(q => q.On && q.Keep && (q.Site == here || here == "") && (double)(x - q.X) * (x - q.X) + (double)(z - q.Z) * (z - q.Z) <= (double)q.R * q.R); return p == null ? "" : p.Name; }
+    public static string Spares(int x, int z) { var p = All.FirstOrDefault(q => q.On && q.Keep && (q.Site == here || here == "") && q.Off(x, z) <= 0); return p == null ? "" : p.Name; }
+    static string StayLine(Place p) { return p.Stay() > 5 ? "stay\t" + p.Stay() + "\r\n" : ""; }      // about the next line. Older Host Tools pass over it
+    // "shape", what guests may spawn there (0 nothing, 1 light, 2 anything), the corners in tenths of a metre, the name. Older Host Tools pass over it
+    public static string Line(Place p) { return "shape\t" + (p.Free ? "2" : p.Light ? "1" : "0") + "\t" + string.Join(" ", p.Points.Select(q => (long)Math.Round(q[0] * 10) + "," + (long)Math.Round(q[1] * 10)).ToArray()) + "\t" + Tidy(p.Name) + "\r\n"; }
     public static void Push(string run, string site) {    // only those of the site that is loaded
         if (Unreadable && DateTime.UtcNow > lookAgain) { Load(); lookAgain = DateTime.UtcNow.AddSeconds(30); }      // it was only busy: no restart needed
         if (Damaged || Unreadable) return;
         here = site == "Unknown site" ? "" : site ?? ""; bool can = Core.Compare(Core.Installed("host_tools"), "1.6") >= 0, tells = Core.Compare(Core.Installed("host_tools"), "1.7") >= 0; var l = All.Where(p => here != "" && p.On && !p.Free && p.Site == here && (can || !p.Light)).ToList(); var t = new StringBuilder("run\t" + run + "\r\n"); if (l.Any(p => p.Light)) foreach (var v in Small.Take(500)) t.Append("small\t" + v.Id + "\r\n");
-        foreach (var p in l) t.Append((p.Light ? "light" : "zone") + "\t" + p.X + "\t" + p.Z + "\t" + p.R + "\t" + p.Name.Replace('\t', ' ') + "\r\n"); if (tells && here != "") foreach (var p in All.Where(p => p.On && p.Site == here).Take(64)) t.Append("area\t" + p.X + "\t" + p.Z + "\t" + p.R + "\t" + Tidy(p.Name) + "\r\n"); t.Append("end\r\n");
+        foreach (var p in l.Where(p => !p.Shaped)) t.Append((p.Light ? "light" : "zone") + "\t" + p.X + "\t" + p.Z + "\t" + p.R + "\t" + p.Name.Replace('\t', ' ') + "\r\n"); if (tells && here != "") foreach (var p in All.Where(p => p.On && p.Site == here && !p.Shaped).Take(64)) t.Append(StayLine(p) + "area\t" + p.X + "\t" + p.Z + "\t" + p.R + "\t" + Tidy(p.Name) + "\r\n"); if (here != "") foreach (var p in All.Where(p => p.On && p.Site == here && p.Shaped).Take(64)) t.Append(StayLine(p) + Line(p)); t.Append("end\r\n");
         if (t.ToString() == sent) return; Core.PutTools("zones.txt", t.ToString()); sent = t.ToString();
     }
 }

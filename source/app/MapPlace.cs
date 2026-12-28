@@ -11,7 +11,7 @@ partial class Window {
     bool GridAround(out double x0,out double x1,out double z0,out double z1) {
         double a=double.MaxValue,b=double.MinValue,c=a,d=b;
         Action<double,double,double> add=(x,z,r) => { a=Math.Min(a,x-r); b=Math.Max(b,x+r); c=Math.Min(c,z-r); d=Math.Max(d,z+r); };
-        foreach (var p in Places.All.Where(p => p.Site==gmSite)) add(p.X,p.Z,GravelView.Radius(p.R));
+        foreach (var p in Places.All.Where(p => p.Site==gmSite)) add(p.X,p.Z,p.Shaped?p.R:GravelView.Radius(p.R));
         foreach (var m in Marks.Of(gmSite)) foreach (var q in m.Points) add(q[0],q[1],0);
         if (GridHasDots) { foreach (var p in game.Players) add(p.X,p.Z,0); foreach (var m in game.Machines) add(m.X,m.Z,0); }
         x0=a; x1=b; z0=c; z1=d; return b>=a;
@@ -22,7 +22,7 @@ partial class Window {
     }
     void EndHand(bool keep) {
         if (!handing) return; handing=handDown=false;
-        if (keep) { photo.Checked=true; photo.Hand=true; }
+        if (keep) { photo.Checked=true; photo.Hand=true; photo.Auto=false; }
         else { photo.CX=handWas[0]; photo.CZ=handWas[1]; photo.Size=handWas[2]; photo.Turn=handWas[3]; photo.Mirrored=handMirror; photo.Checked=handChecked; photo.Hand=handHand; }
         LayNow(); if (keep) ShowPicture(); GridDirty(); GridSave(); Invalidate();
     }

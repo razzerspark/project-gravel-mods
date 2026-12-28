@@ -114,7 +114,9 @@
 ~ raster ziehen plan live position koordinaten
 - Öffne {Site rules}, dann {Zones}, und klicke auf {MAP}.
 - Ziehe den Boden, um dich umzusehen, und zoome mit dem Mausrad. {FIT} zeigt wieder alles.
-- Klicke auf {NEW ZONE}, dann auf die Stelle, und gib ihr einen Namen. Esc bricht ab.
+- Klicke auf {NEW ZONE}. {ANY SHAPE}: Klicke um den Ort herum, Ecke für Ecke, dann noch einmal auf die letzte, und gib ihr einen Namen. {CIRCLE}: Klicke auf die Stelle. Esc bricht ab.
+- Klicke auf eine Zeichnung und auf {MAKE THIS A ZONE}, um daraus eine Zone zu machen. Bis dahin ist eine Zeichnung nur dein Plan.
+- {Name stays}: wie lange man den Namen einer Zone lesen kann, 5 bis 30 Sekunden. Er geht weg, wenn jemand die Zone verlässt.
 - Klicke eine Zone erst an und ziehe sie dann. Am Rand änderst du die Größe. Die Pfeiltasten schieben sie einen Meter, mit Umschalt zehn.
 - Rechts stehen Name, Farbe, Regel und Größe.
 - {UNDO} nimmt die letzte Änderung zurück.
@@ -126,12 +128,15 @@
 = Ein eigenes Kartenbild
 > Lege ein Bild deiner Karte unter die Zonen.
 ~ foto screenshot luftbild ausrichten kalibrieren drehen größe landmarken hochladen png jpg schwarz
+- Nach dem Speichern liegt das Bild, das das Spiel von deinem Ort macht, von selbst auf der Karte, genau an seinem Platz und nach jedem Speichern neu. Dein Spielstand wird nur gelesen.
+- Hast du dein eigenes Bild ausgerichtet, bleibt es. {LINE UP BY ITSELF} in {MAP OPTIONS} tauscht es gegen das Bild des Spiels, und {UNDO} holt deins zurück.
 - Nimm ein Bild genau von oben. PNG oder JPG, bis 25 MB.
 - Öffne in der Karte {MAP OPTIONS} und klicke auf {USE YOUR OWN PICTURE}. Es liegt sofort auf der Karte, aber noch nicht an der richtigen Stelle.
 - {BY LANDMARKS}: Fahr im Spiel zu etwas, das du auf dem Bild findest, etwa einer Kreuzung. Klicke auf {I AM HERE}, zoome mit dem Mausrad und klicke auf die Stelle. Mach das an drei Orten, weit auseinander und nicht in einer Linie.
 - Prüfe, ob es passt, und klicke auf {USE PICTURE}.
 - {BY HAND}: Geht ohne das Spiel. Zieh das Bild unter deine Zonen und nimm dann die Knöpfe für Größe und Drehung. Klicke auf {DONE, LOCK IT}.
 - Mit {LINE UP PICTURE} in {MAP OPTIONS} kommst du später zurück.
+! Geht es nicht von selbst? Dann steht da, warum, und du richtest es wie oben selbst aus.
 ! Ist es ausgerichtet, kann es nichts anderes mehr verschieben. Es wird je Ort gemerkt und öffnet sich von selbst.
 ! Ein schräg aufgenommenes Bild kann nicht passen.
 ! Ein Spielstand von Dirt Town ist kein Bild. Die App kann daraus noch keine Karte zeichnen.

@@ -677,7 +677,8 @@ static partial class Core {
     // ---- the game that is being hosted: Host Tools writes it to live.txt every two seconds
     public class Player { public int Place; public string Steam, Name; public int Here, X, Z; }
     public class Machine { public int Number, Owner, Driver, Out, Idle, X, Z, Up = 100; public string Id, Name, State, Stays, Serial; public bool Modded; }
-    public class LiveGame { public bool Paused; public string State = "", Run = ""; public int Seconds; public List<Player> Players = new List<Player>(); public List<Machine> Machines = new List<Machine>(); }
+    public class LiveGame { public bool Paused; public string Can = "";      // Can: what this Host Tools knows besides
+        public string State = "", Run = ""; public int Seconds; public List<Player> Players = new List<Player>(); public List<Machine> Machines = new List<Machine>(); }
     static string LiveFile { get { return Path.Combine(ModDir("host_tools"), "live.txt"); } }
     public static LiveGame Live() {                       // null = no game, no mod, or half a file
         try {
@@ -686,6 +687,7 @@ static partial class Core {
             var g = new LiveGame { State = all[0][2], Seconds = Num(all[0][4]), Run = all[0][5] }; if (g.State != "guest" && DateTime.UtcNow - f.LastWriteTimeUtc > TimeSpan.FromSeconds(8)) g.Paused = true;      // the game stands still, as it does when you play alone and click out of it: what was there is still there
             if (f.LastWriteTime < Started()) return null;     // from the last time the game ran
             foreach (var a in all) {
+                if (a[0] == "can" && a.Length > 1) g.Can = " " + string.Join(" ", a.Skip(1).ToArray()) + " ";
                 if (a[0] == "player" && a.Length >= 7) g.Players.Add(new Player { Place = Num(a[1]), Steam = Regex.IsMatch(a[2], "^[0-9]{17}$") ? a[2] : "", Name = Who(a[3]), Here = Num(a[4]), X = Num(a[5]), Z = Num(a[6]) });
                 if (a[0] == "vehicle" && a.Length >= 15) g.Machines.Add(new Machine { Number = Num(a[1]), Id = a[2], Name = Clean(a[3]), Owner = Num(a[4]), Driver = Num(a[5]), State = a[6], Out = Num(a[7]), Idle = Num(a[8]), X = Num(a[9]), Z = Num(a[10]), Modded = a[11] == "mod", Stays = Clean(a[12]), Serial = a[13], Up = a.Length > 15 && a[15] != "" ? Num(a[15]) : 100 });
             }

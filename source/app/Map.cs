@@ -43,13 +43,14 @@ class GravelMaps {
     public bool Zones = true, Players = true, Vehicles = true, Names = true, Drawings = true;
     public int Brightness = 100;
     public Dictionary<string,GravelPhoto> Photos=new Dictionary<string,GravelPhoto>();
+    public List<string> ByHand = new List<string>();      // sites whose map does not line itself up, because somebody took that picture off
     public string Last = "";
     public Dictionary<string,GravelView> Views = new Dictionary<string,GravelView>();
     public static GravelMaps Read() {
         var a = Files.Get<GravelMaps>(Files.In("maps.json"));
         if (a == null || a.Views == null) return new GravelMaps();
         foreach (var key in a.Views.Keys.ToList()) if (a.Views[key] == null || !a.Views[key].Valid()) a.Views.Remove(key);
-        if (a.Photos==null) a.Photos=new Dictionary<string,GravelPhoto>();
+        if (a.Photos==null) a.Photos=new Dictionary<string,GravelPhoto>(); if (a.ByHand==null) a.ByHand=new List<string>();
         a.Brightness = Math.Max(20, Math.Min(100,a.Brightness));
         return a;
     }
@@ -106,7 +107,7 @@ partial class Window {
     DateTime gmSaveAt;
     bool GridActive { get { return page == "zones" && gmOpen; } }
     bool GridIntro { get { return !gm.Used && !gmDrawing && !gmGame && !handing && !gmOptions && gmPicked == null && !gmAdding; } }
-    RectangleF GridRect { get { return new RectangleF(267,286,gmOptions || GridIntro || gmDrawing || gmGame || handing || (gmPicked != null && !gmFold) ? 874 : 1286,644); } }
+    RectangleF GridRect { get { return new RectangleF(267,286,gmOptions || GridIntro || gmDrawing || gmAdding || gmGame || handing || (gmPicked != null && !gmFold) ? 874 : 1286,644); } }
     bool GridAllowed { get { return gmSite != "" && !gmBlocked && !gm.Locked && !lining && !handing && !imageWaiting; } }
     static bool GridKnown(string s) { return !string.IsNullOrWhiteSpace(s) && s != "Unknown site"; }
     List<string> GridSites() {
@@ -159,7 +160,7 @@ partial class Window {
         else if (changed) { EndPreview(); GridCancel(); pendingPin=null; pinDrag=-1; pinPan=false; }
         if (gmPicked != null && !Places.All.Contains(gmPicked)) GridCancel();
         if (gm.Follow && gmDrag == null && !gmAdding && !handing && drawKind=="" && markHeld==null) GridFollow();
-        if (gmDirty && gmDrag==null && !handing && DateTime.UtcNow >= gmSaveAt) GridSave();
+        if (gmDirty && gmDrag==null && !handing && DateTime.UtcNow >= gmSaveAt) GridSave(); MapItself(gmSite,false);
         Invalidate();
     }
     bool GridHasDots { get { return gmLive && !gmBlocked && game != null && game.State != "guest"; } }
@@ -245,7 +246,8 @@ partial class Window {
         Place best = null; double distance = double.MaxValue;
         foreach (var p in Places.All.Where(z => z.Site == gmSite)) {
             double d = GridDistance(q,gv.Screen(GridRect,p.X,p.Z));
-            if (d <= Math.Max(13,GravelView.Radius(p.R)*gv.Scale+4) && d < distance) { best=p; distance=d; }
+            if (p.Shaped) { var l=p.Points.Select(MarkAt).ToArray(); if (!Marks.Holds(l,q) && !l.Where((c,i) => Marks.ToLine(q,l[(i+l.Length-1)%l.Length],c)<8).Any()) continue; } else if (d > Math.Max(13,GravelView.Radius(p.R)*gv.Scale+4)) continue;
+            if (d < distance) { best=p; distance=d; }
         }
         return best;
     }
@@ -259,7 +261,7 @@ partial class Window {
         focus = down = hot = "";
         var p = gmAdding || gmDrawing ? null : GridHit(q);
         var a = new GridGesture { Start=q, Bounds=GridRect, Target=p, Stamp=GridStampNow(), X=gv.X, Z=gv.Z };
-        if (p != null && p == gmPicked && GridAllowed && !gmOptions) {
+        if (p != null && p == gmPicked && !p.Shaped && GridAllowed && !gmOptions) {
             double d = GridDistance(q,gv.Screen(GridRect,p.X,p.Z));
             a.Resize = d > 7 && Math.Abs(d-p.R*gv.Scale) < 9;
             a.Move = !a.Resize; a.NewX=p.X; a.NewZ=p.Z; a.NewR=p.R;
@@ -348,6 +350,7 @@ partial class Window {
         if (lining) return PinKey(key);
         if (handing) return HandKey(k);
         if (gmDrawing && DrawKey(k)) return true;
+        if (!gmDrawing && (markHeld!=null || drawKind==Marks.Zone && (sketch.Count>0 || key!=Keys.Escape)) && DrawKeyZone(k)) return true;
         if (key==Keys.Escape) { if (gmDrag==null && !gmAdding && gmPicked==null && !gmOptions && !GridIntro) return false; GridCancel(); gm.Used=true; GridDirty(); return true; }
         if (k==(Keys.Control|Keys.Z)) { GridBack(); return true; }
         if (gmPicked == null || gmOptions || gmDrag != null || !GridAllowed || (k & (Keys.Alt|Keys.Control))!=0) return false;
@@ -357,6 +360,7 @@ partial class Window {
         if (dx==0 && dz==0) return false;
         var p=gmPicked;
         Safe(() => GridCommit(GridStampNow(),p,() => {
+            if (p.Shaped) { double mx=Math.Round(gv.DX(dx,dz)*gv.Scale),mz=Math.Round(gv.DZ(dx,dz)*gv.Scale); p.Shape(p.Points.Select(c => new[]{c[0]+mx,c[1]+mz}).ToList()); return; }
             p.X=GravelView.Metres((double)p.X+gv.DX(dx,dz)*gv.Scale); p.Z=GravelView.Metres((double)p.Z+gv.DZ(dx,dz)*gv.Scale);
         }));
         return true;
@@ -385,15 +389,15 @@ partial class Window {
         Solid("gm add",gmAdding ? "CANCEL" : "NEW ZONE",1342,230,211,46,16,() => Safe(() => {
             bool begin=!gmAdding;
             GridCancel();
-            if (begin) { GravelUndo.CheckCount(gmSite); gm.Zones=true; gm.Used=true; gmAdding=true; GridDirty(); }
+            if (begin) { GravelUndo.CheckCount(gmSite); gm.Zones=true; gm.Used=true; gmAdding=true; drawKind=Marks.Zone; GridDirty(); }
         }),GridAllowed);
         GridCanvas(r);
-        if (gmGame) GamePanel(); else if (gmDrawing) DrawPanel(); else if (gmOptions || GridIntro || (gmPicked != null && !gmFold)) GridPanel();
+        if (gmGame) GamePanel(); else if (gmDrawing) DrawPanel(); else if (gmAdding) ZonePanel(); else if (gmOptions || GridIntro || (gmPicked != null && !gmFold)) GridPanel();
         if (photo!=null && photo.Ready && FitOkay && !(gmFold && gmPicked!=null && !gmOptions)) Hollow("gm share","SHARE",1258,175,122,46,15,SharePicture,!busy && !imageWaiting && photo.Checked);
         if (!(gmFold && gmPicked!=null && !gmOptions)) { if (gmGame) Solid("gm game","IN GAME",1124,175,124,46,15,GridCancel); else Hollow("gm game","IN GAME",1124,175,124,46,15,() => { GridCancel(); gm.Used=true; gmGame=true; GridDirty(); }); }
         if (gmFold && gmPicked!=null && !gmOptions) Hollow("gm expand","EDIT ZONE",1130,175,240,46,15,() => gmFold=false);
         Box(268,850,844,79,6,Dark,Edge);
-        GridLayer(267,"Zones",gm.Zones,() => { gm.Zones=!gm.Zones; gmPicked=null; gmAdding=false; });
+        GridLayer(267,"Zones",gm.Zones,() => { gm.Zones=!gm.Zones; GridCancel(); });
         GridLayer(425,"Players",gm.Players,() => gm.Players=!gm.Players);
         GridLayer(587,"Vehicles",gm.Vehicles,() => gm.Vehicles=!gm.Vehicles);
         GridLayer(760,"Names",gm.Names,() => gm.Names=!gm.Names);
@@ -402,12 +406,13 @@ partial class Window {
             Box(r.Right-326,792,316,48,6,Dark,Edge);
             T(GridPosition(GravelView.Metres(gv.WX(r,gmPoint)),GravelView.Metres(gv.WZ(r,gmPoint))),bold,16,White,r.Right-20,816,2,296);
         }
-        string help = busy || quiet ? status : imageWaiting ? "Loading picture" : gmWarning!="" ? gmWarning : gmBlocked ? "Host a game or close Dirt Town to edit." :
+        string help = busy || quiet ? status : imageWaiting ? "Loading picture" : gmWarning!="" ? gmWarning : selfBusy && photo==null ? "Placing your map from your save." : SelfTold ? selfSay : gmBlocked ? "Host a game or close Dirt Town to edit." :
             gmSite=="" ? "Load a site once to start." : PictureLoose ? "Your picture is not lined up yet. Do that first in Map Options, or zones end up in the wrong place." : gm.Locked ? "Unlock zones in Map Options to edit." :
-            gmAdding ? "Click the spot, then name your zone. Esc cancels." :
+            gmAdding && drawKind==Marks.Zone ? "Click around the place, corner by corner. Esc cancels." : gmAdding ? "Click the spot, then name your zone. Esc cancels." :
+            gmPicked!=null && gmPicked.Shaped ? ShapeOld ? "Update Host Tools, so that zones with corners work in the game." : "Drag a white corner, or a small grey one to add one. Drag the zone to move it." :
             gmPicked!=null ? "Drag to move. Drag the edge to resize. Arrows move 1 m, Shift moves 10 m." :
             "Select a zone to edit it. Drag the ground to pan. Scroll to zoom.";
-        T(help,text,17,gmAdding || gmWarning!="" || PictureLoose ? Yellow : Grey,280,907,0,820);
+        T(help,text,17,gmAdding || gmWarning!="" || PictureLoose || SelfTold ? Yellow : Grey,280,907,0,820);
     }
     static string GridPosition(int x,int z) { return "X " + x + " m     Z " + z + " m"; }
     void GridLayer(float x,string label,bool on,Action change) {
@@ -443,7 +448,7 @@ partial class Window {
             Step("gm dim",false,1176,620,gm.Brightness>20,() => { gm.Brightness-=10; GridDirty(); });
             T(gm.Brightness+"%",bold,18,White,1350,620,1);
             Step("gm bright",true,1490,620,gm.Brightness<100,() => { gm.Brightness+=10; GridDirty(); });
-            T(photo!=null && photo.Checked ? "The picture is locked in place." : "Sites with the same name share zones.",text,16,Grey,1176,898,0,358);
+            T(photo!=null && photo.Auto ? "This map lines itself up, new after each save." : photo!=null && photo.Checked ? "The picture is locked in place." : "Sites with the same name share zones.",text,16,Grey,1176,898,0,358);
             return;
         }
         var p=gmPicked;
@@ -461,21 +466,44 @@ partial class Window {
             Paint_("gm colour "+colour,colour,x,450,() => set(() => p.Colour=colour));
             if (Places.ColourOf(p)==colour) Box(x-4,446,42,42,6,null,White,2);
         }
-        T("Radius",bold,17,White,1176,526,0,130);
-        Step("gm less",false,1310,526,p.R>5,() => set(() => p.R--));
-        T(p.R+" m",bold,17,White,1419,526,1);
-        Step("gm more",true,1490,526,p.R<300,() => set(() => p.R++));
+        if (p.Shaped) { T("Size",bold,17,White,1176,526,0,130); T(Lang.Fill("{0} m² inside",Metres(p.Ground())),bold,17,White,1533,526,2,240); }
+        else {
+            T("Radius",bold,17,White,1176,526,0,130);
+            Step("gm less",false,1310,526,p.R>5,() => set(() => p.R--));
+            T(p.R+" m",bold,17,White,1419,526,1);
+            Step("gm more",true,1490,526,p.R<300,() => set(() => p.R++));
+        }
         T("Guests may spawn",bold,17,White,1176,578,0,350);
         Tab("gm none","NOTHING",1176,598,109,44,!p.Free && !p.Light,() => set(() => {p.Free=false; p.Light=false;}));
         Tab("gm light","LIGHT ONLY",1290,598,126,44,p.Light && !p.Free,() => { if (gmOldTools) Ask("Hold on","Update Host Tools to use Light Only.","OK",null); else set(() => {p.Light=true; p.Free=false;}); });
         Tab("gm any","ANYTHING",1421,598,112,44,p.Free,() => set(() => {p.Free=true; p.Light=false;}));
         GridSwitch("No cleanup",677,p.Keep,() => set(() => p.Keep=!p.Keep));
         GridSwitch("On",731,p.On,() => set(() => p.On=!p.On));
-        Hollow("gm remove","REMOVE ZONE",1176,772,357,48,16,() => set(() => Places.All.Remove(p)));
+        int stay=p.Stay(),shorter=Place.Stays.LastOrDefault(v => v<stay),longer=Place.Stays.FirstOrDefault(v => v>stay); T("Name stays",bold,17,White,1176,785,0,130);
+        Step("gm shorter",false,1310,785,shorter>0,() => set(() => p.Seconds=shorter==5?0:shorter)); T(Lang.Fill("{0} s",stay),bold,17,White,1419,785,1); Step("gm longer",true,1490,785,longer>0,() => set(() => p.Seconds=longer));
+        Hollow("gm remove","REMOVE ZONE",1176,820,357,48,16,() => set(() => Places.All.Remove(p)));
+        if (stay>5) { bool late=game!=null && game.State!="guest" && !game.Can.Contains(" times "); T(late?"Update Host Tools for longer names.":"It goes when they leave the zone.",text,15.5f,late?Orange:Grey,1176,896,0,357); }
     }
     void GridSwitch(string label,float y,bool value,Action change) {
         T(label,bold,17,White,1176,y,0,280);
         Toggle("gm "+label,value,1478,y-14,() => { change(); GridDirty(); });
+    }
+
+    bool ShapeOld { get { return game!=null && game.State!="guest" && !game.Can.Contains(" shapes "); } }      // this Host Tools passes over zones with corners
+    bool DrawKeyZone(Keys k) {
+        Keys key=k & Keys.KeyCode; if (key==Keys.Escape && markHeld==null) { sketch.Clear(); Invalidate(); return true; }
+        return DrawKey(k);
+    }
+    void DrawZone(RectangleF r,Place p,bool hover,List<GridLabel> labels,List<RectangleF> reserved) {
+        var at=zoneHeld==p && markHeld!=null?markHeld.Points:p.Points; var l=at.Select(MarkAt).ToArray(); if (l.Any(c => Math.Abs(c.X)>1e6 || Math.Abs(c.Y)>1e6)) return; var c1=p.On ? Shade(Places.ColourOf(p)) : Grey; bool picked=p==gmPicked;
+        using (var brush=new SolidBrush(Color.FromArgb(p.On?50:16,c1))) g.FillPolygon(brush,l);
+        using (var pen=new Pen(c1,picked?4:2) { LineJoin=System.Drawing.Drawing2D.LineJoin.Round }) { if (!p.On) pen.DashStyle=System.Drawing.Drawing2D.DashStyle.Dash; g.DrawPolygon(pen,l); }
+        var q=ZoneMiddle(p,at); if (r.Contains(q)) {
+            GridDot(q.X,q.Y,13,picked?White:c1); T(!p.On?"–":p.Free?"+":p.Light?"L":"×",bold,18,Dark,q.X,q.Y,1); reserved.Add(new RectangleF(q.X-14,q.Y-14,28,28));
+            if ((gm.Names && gv.Scale>=.32) || hover) labels.Add(new GridLabel {At=q,Name=p.Name+"  ·  "+Lang.Of(!p.On?"Off":p.Free?"ANYTHING":p.Light?"LIGHT ONLY":"NOTHING"),Hover=hover});
+        }
+        if (!picked || !GridAllowed || gmOptions) return;
+        for (int i=0,j=l.Length-1;i<l.Length;j=i++) if (GridDistance(l[i],l[j])>44 && l.Length<Place.MostCorners) GridDot((l[i].X+l[j].X)/2,(l[i].Y+l[j].Y)/2,4.5f,Grey); foreach (var c in l) GridDot(c.X,c.Y,7,White);
     }
 
     class GridLabel { public PointF At; public string Name; public bool Hover; }
@@ -504,7 +532,7 @@ partial class Window {
             if (gm.Drawings) DrawMarks(r,labels,reserved);
             var hover=gmDrawing || handing ? null : GridHit(gmPoint);
             if (gm.Zones) foreach (var p in Places.All.Where(z => z.Site==gmSite).OrderBy(z => z==gmPicked)) {
-                var a=gmDrag;
+                var a=gmDrag; if (p.Shaped) { DrawZone(r,p,p==hover,labels,reserved); continue; }
                 bool preview=a!=null && a.Travel && (a.Move || a.Resize) && a.Target==p;
                 var q=gv.Screen(r,preview?a.NewX:p.X,preview?a.NewZ:p.Z);
                 float radius=(float)(GravelView.Radius(preview?a.NewR:p.R)*gv.Scale);
@@ -544,6 +572,7 @@ partial class Window {
                     if ((gm.Names && gv.Scale>=.32) || nearPlayer) labels.Add(new GridLabel {At=q,Name=p.Place==0?Lang.Of("You"):p.Name,Hover=nearPlayer});
                 }
             }
+            DrawSketch(r);
             labels.AddRange(vehicleLabels);
             if (!handing) reserved.Add(new RectangleF(267,849,852,81));
             if (gm.Coordinates) reserved.Add(new RectangleF(r.Right-330,790,330,52));

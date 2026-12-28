@@ -112,15 +112,15 @@ static class Dash {
     }
     // ---- where that is: the site, the spot and the zone, by the zones of the Zones page
     class Chart { public string Site = ""; public Place[] Zones = new Place[0]; } static volatile Chart chart = new Chart();
-    public static void Know(string site, IEnumerable<Place> all) { site = site == "Unknown site" ? "" : site ?? ""; chart = new Chart { Site = site, Zones = site == "" ? new Place[0] : all.Where(p => p.On && p.Site == site).Select(p => new Place { Name = p.Name, X = p.X, Z = p.Z, R = p.R, Free = p.Free, Light = p.Light, Colour = Places.ColourOf(p) }).ToArray() }; }
+    public static void Know(string site, IEnumerable<Place> all) { site = site == "Unknown site" ? "" : site ?? ""; chart = new Chart { Site = site, Zones = site == "" ? new Place[0] : all.Where(p => p.On && p.Site == site).Select(p => new Place { Name = p.Name, X = p.X, Z = p.Z, R = p.R, Free = p.Free, Light = p.Light, Colour = Places.ColourOf(p), Points = p.Points }).ToArray() }; }
     static string Cut(string t) { t = Regex.Replace(t, @"\p{C}", " ").Trim(); return t.Length > 60 ? t.Substring(0, 60) : t; }
     static Dictionary<string, string> WhereIs(Block b) {
         var w = new Dictionary<string, string>(); if (b.X == null || b.Z == null) { if (b.Values.ContainsKey("speed")) w["hint"] = "Old Live Dash mod still running. Update it on the Mods page, then restart Dirt Town"; return w; }      // 1.0 sends no spot, all later ones do
         var c = chart; double x = b.X.Value, z = b.Z.Value; if (c.Site != "") w["site"] = Cut(c.Site); w["position"] = x.ToString("0", CultureInfo.InvariantCulture) + ", " + z.ToString("0", CultureInfo.InvariantCulture);
         if (b.Who == "guest") { w["zone"] = ""; w["zoneRule"] = "Zones are on the host's dashboard"; return w; }       // a guest's own zones say nothing about the host's site
         if (c.Site == "" || c.Zones.Length == 0) { w["zone"] = ""; w["zoneRule"] = c.Site == "" ? "Waiting for the site name" : "No zones set on this site"; return w; }
-        Func<Place, double> off = p => Math.Sqrt((x - p.X) * (x - p.X) + (z - p.Z) * (z - p.Z)) - p.R; Func<Place, int> strict = p => p.Free ? 2 : p.Light ? 1 : 0;
-        var here = c.Zones.Where(p => off(p) <= 0).OrderBy(strict).ThenBy(p => p.R).FirstOrDefault();      // where two meet, the closed one counts, as in the game
+        Func<Place, double> off = p => p.Off(x, z); Func<Place, int> strict = p => p.Free ? 2 : p.Light ? 1 : 0;
+        var here = c.Zones.Where(p => off(p) <= 0).OrderBy(strict).ThenBy(p => p.Ground()).FirstOrDefault();      // where two meet, the closed one counts, as in the game
         if (here != null) { w["zone"] = Cut(here.Name); w["zoneColour"] = here.Colour; w["zoneRule"] = here.Free ? "" : here.Light ? "Light vehicles only" : "No guest spawning"; return w; }
         var near = c.Zones.OrderBy(off).FirstOrDefault(); if (near != null) w["nearest"] = Cut(near.Name) + ", " + Math.Max(1, Math.Round(off(near))).ToString("0", CultureInfo.InvariantCulture) + " m"; w["zone"] = ""; return w;
     }
