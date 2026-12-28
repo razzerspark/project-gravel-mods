@@ -125,21 +125,48 @@
 @picture|zones|host_tools
 = Ein eigenes Kartenbild
 > Lege ein Bild deiner Karte unter die Zonen.
-~ foto screenshot luftbild ausrichten punkte landmarken hochladen
+~ foto screenshot luftbild ausrichten kalibrieren drehen größe landmarken hochladen png jpg schwarz
 - Nimm ein Bild genau von oben. PNG oder JPG, bis 25 MB.
-- Öffne in der Karte {MAP OPTIONS} und klicke auf {USE YOUR OWN PICTURE}.
-- Fahr im Spiel zu etwas, das du auf dem Bild findest, etwa einer Kreuzung. Klicke auf {I AM HERE} und dann auf diese Stelle im Bild.
-- Mach das an zwei weiteren Stellen, weit auseinander und nicht in einer Linie.
-- Prüfe, ob es passt. Ist ein Punkt rot, zieh ihn an die richtige Stelle.
-- Klicke auf {USE PICTURE}. Mit {ADJUST PINS} kommst du später zurück.
+- Öffne in der Karte {MAP OPTIONS} und klicke auf {USE YOUR OWN PICTURE}. Es liegt sofort auf der Karte, aber noch nicht an der richtigen Stelle.
+- {BY LANDMARKS}: Fahr im Spiel zu etwas, das du auf dem Bild findest, etwa einer Kreuzung. Klicke auf {I AM HERE}, zoome mit dem Mausrad und klicke auf die Stelle. Mach das an drei Orten, weit auseinander und nicht in einer Linie.
+- Prüfe, ob es passt, und klicke auf {USE PICTURE}.
+- {BY HAND}: Geht ohne das Spiel. Zieh das Bild unter deine Zonen und nimm dann die Knöpfe für Größe und Drehung. Klicke auf {DONE, LOCK IT}.
+- Mit {LINE UP PICTURE} in {MAP OPTIONS} kommst du später zurück.
+! Ist es ausgerichtet, kann es nichts anderes mehr verschieben. Es wird je Ort gemerkt und öffnet sich von selbst.
 ! Ein schräg aufgenommenes Bild kann nicht passen.
-! Mehr als drei Punkte machen es genauer, bis zu acht.
+! Ein Spielstand von Dirt Town ist kein Bild. Die App kann daraus noch keine Karte zeichnen.
 ! Das Bild bleibt auf deinem PC. Deine Datei wird nicht verändert.
+@draw|zones|host_tools
+= Auf der Karte zeichnen
+> Plane deinen Ort: Wege, Bereiche, Grenzen, Linien und Stellen mit Namen.
+~ zeichnung straße fahrweg laden kippen arbeitsbereich sperrbereich grenze linie markierung plan skizze
+- Öffne {Site rules}, dann {Zones}, {MAP}, und klicke auf {DRAW}.
+- Wähle, was du zeichnen willst, etwa {HAUL ROAD} oder {WORK AREA}.
+- Klicke für jede Ecke. Noch ein Klick auf die letzte oder Enter beendet es. Dazwischen kannst du die Karte ziehen und zoomen.
+- Für {MARKER} klicke auf die Stelle und gib ihr einen Namen.
+- Klicke eine Zeichnung an, um sie zu ändern: Zieh einen weißen Punkt oder einen kleinen grauen für einen neuen. Rechts stehen Name, Farbe und Breite.
+- Entf entfernt die gewählte, und {UNDO} bringt sie zurück.
+! Zeichnungen ändern nichts im Spiel. Nur Zonen bestimmen, was Gäste spawnen dürfen.
+! Sie sind in Metern des Spiels gespeichert und bleiben am Platz, egal was du mit Bild oder Zoom machst.
+! Rechts steht, wie lang ein Weg und wie groß ein Bereich ist.
+! Bis zu 200 je Ort. In geteilten Karten sind sie noch nicht dabei.
+@gamemap|zones|host_tools
+= Die Karte im Spiel
+> Eine kleine Karte auf deinem eigenen Bildschirm, während du hostest.
+~ minikarte overlay hud radar im spiel live karte
+- Aktualisiere Host Tools auf der Seite {Mods} auf 1.12.
+- Öffne {Site rules}, dann {Zones}, {MAP}, und klicke auf {IN GAME}.
+- Schalte {Show it while I host} ein und wähle Platz, Größe und wie viele Meter sie zeigt.
+- Gib ihr eine Taste, wenn du sie beim Spielen ausblenden willst.
+! Sie zeigt dein Bild, Zonen und Zeichnungen, Spieler als Punkte und leere Fahrzeuge als Quadrate. Du bist der gelbe Punkt.
+! Nur du siehst sie, und nur beim Hosten.
+! Lass die App offen: Sie zeichnet die Karte. Änderungen erscheinen nach ein paar Sekunden.
+! Bisher nur außerhalb des Spiels getestet. Sag uns, wie sie bei dir aussieht.
 @share|zones|host_tools
 = Eine Karte teilen
 > Gib dein Bild und deine Zonen einem anderen Host.
 ~ export import gravelmap senden datei freund
-- Klicke auf {SHARE MAP} und wähle, ob deine Zonen dabei sind.
+- Klicke auf {SHARE} und wähle, ob deine Zonen dabei sind.
 - Schick die Datei dem anderen Host.
 - Er lädt denselben Ort, öffnet {MAP OPTIONS} und klickt auf {OPEN A MAP FILE}.
 - Er sieht sie zuerst und entscheidet, ob deine Zonen dazukommen oder seine ersetzen.
@@ -388,6 +415,7 @@
 #vehicle_whitelist
 1.2|1.0|Die erste Version in dieser App. Seitdem unverändert.
 #host_tools
+1.12|3.5.16|Deine Karte im Spiel: Bild, Zonen, Zeichnungen und alle darauf. Aus, bis du sie einschaltest.
 1.11|3.5.11|Nur der Fahrer sieht die Hinweise zu Zonen und Fahrzeugen. Host und Mitfahrer bekommen sie nicht mehr.
 1.10|3.5.10|Der Hinweis zu einem Fahrzeug zeigt nur noch seine Nummer.
 1.9|3.5.9|Hinweise zu Fahrzeugen bleiben fünf Sekunden.

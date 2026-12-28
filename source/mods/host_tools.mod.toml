@@ -1,5 +1,5 @@
 name = "Host Tools"
-version = "1.11"
+version = "1.12"
 author = "razzerspark"
 description = "Shows the players and vehicles of the game you host, limits how many are out, protects them, stops single players from spawning, locks spawning down with one key, stands up what has rolled over, and says something to everybody. Only the host needs this."
 loader = "4.0"
@@ -111,3 +111,33 @@ help = "true: whoever comes into one of your zones is told its name, in the game
 name = "tell vehicles"
 default = true
 help = "true: whoever gets in at the wheel is told its fleet number, like CD01, or its name when the mod manager is not open. You too."
+
+[[setting]]
+name = "map"
+default = false
+help = "true: a map of your site on your screen while you host, with your picture, zones and drawings from the mod manager, and everybody on it."
+
+[[setting]]
+name = "map key"
+default = "none"
+help = "Shows and hides that map while you host."
+
+[[setting]]
+name = "map place"
+default = "0 50"
+help = "Where the map is: how far from the left and from the top, 0 to 100. 0 0 is the top left, 100 0 the top right."
+
+[[setting]]
+name = "map size"
+default = "100"
+help = "How big the map is, in percent. 50 to 250."
+
+[[setting]]
+name = "map metres"
+default = "300"
+help = "How many metres of the site it shows from one side to the other. 50 to 5000."
+
+[[setting]]
+name = "map see-through"
+default = "0"
+help = "How much one sees through it, in percent. 0 to 80."

@@ -125,21 +125,48 @@
 @picture|zones|host_tools
 = Ta propre image de carte
 > Mets une image de ton site sous les zones.
-~ photo capture satellite aligner repères punaises importer
+~ photo capture satellite aligner calibrer tourner taille repères importer png jpg noire
 - Prends une image vue exactement d’en haut. PNG ou JPG, 25 Mo au plus.
-- Dans la carte, ouvre {MAP OPTIONS} et clique sur {USE YOUR OWN PICTURE}.
-- Dans le jeu, va à un endroit visible sur l’image, comme un carrefour. Clique sur {I AM HERE}, puis sur cet endroit de l’image.
-- Fais pareil à deux autres endroits, éloignés et pas sur une même ligne.
-- Vérifie que tout correspond. Si un repère est rouge, fais-le glisser au bon endroit.
-- Clique sur {USE PICTURE}. {ADJUST PINS} te ramène ici plus tard.
+- Dans la carte, ouvre {MAP OPTIONS} et clique sur {USE YOUR OWN PICTURE}. Elle est tout de suite sur la carte, mais pas encore au bon endroit.
+- {BY LANDMARKS} : dans le jeu, va à un endroit visible sur l’image, comme un carrefour. Clique sur {I AM HERE}, zoome avec la molette et clique sur cet endroit. Fais-le à trois endroits, éloignés et pas sur une même ligne.
+- Vérifie que tout correspond et clique sur {USE PICTURE}.
+- {BY HAND} : marche sans le jeu. Glisse l’image sous tes zones, puis utilise les boutons de taille et de rotation. Clique sur {DONE, LOCK IT}.
+- {LINE UP PICTURE} dans {MAP OPTIONS} te ramène ici plus tard.
+! Une fois alignée, rien d’autre ne peut la déplacer. Elle est gardée pour chaque site et s’ouvre toute seule.
 ! Une image prise de biais ne peut pas correspondre.
-! Plus de trois repères rendent le résultat plus précis, jusqu’à huit.
+! Une sauvegarde de Dirt Town n’est pas une image. L’appli ne peut pas encore en faire une carte.
 ! L’image reste sur ton PC. Ton fichier n’est pas modifié.
+@draw|zones|host_tools
+= Dessiner sur la carte
+> Planifie ton site : pistes, zones, limites, lignes et endroits nommés.
+~ dessin route piste chargement décharge travaux interdit limite ligne repère plan croquis
+- Ouvre {Site rules}, puis {Zones}, {MAP}, et clique sur {DRAW}.
+- Choisis quoi dessiner, comme {HAUL ROAD} ou {WORK AREA}.
+- Clique pour chaque angle. Reclique sur le dernier ou appuie sur Entrée pour finir. Entre-temps, tu peux glisser et zoomer la carte.
+- Pour {MARKER}, clique à l’endroit voulu et donne-lui un nom.
+- Clique sur un dessin pour le changer : glisse un point blanc, ou un petit gris pour en ajouter un. À droite, il y a le nom, la couleur et la largeur.
+- Suppr retire celui qui est choisi, et {UNDO} le ramène.
+! Les dessins ne changent rien dans le jeu. Seules les zones décident de ce que les invités peuvent faire apparaître.
+! Ils sont gardés en mètres du jeu et restent en place, quoi que tu fasses avec l’image ou le zoom.
+! À droite, tu vois la longueur d’une piste et la surface d’une zone.
+! Jusqu’à 200 par site. Les cartes partagées ne les contiennent pas encore.
+@gamemap|zones|host_tools
+= La carte dans le jeu
+> Une petite carte sur ton propre écran pendant que tu héberges.
+~ minicarte overlay hud radar en jeu carte directe
+- Mets Host Tools à jour en 1.12 sur la page {Mods}.
+- Ouvre {Site rules}, puis {Zones}, {MAP}, et clique sur {IN GAME}.
+- Active {Show it while I host}, puis choisis la place, la taille et combien de mètres elle montre.
+- Donne-lui une touche si tu veux la cacher en jouant.
+! Elle montre ton image, tes zones et tes dessins, les joueurs en points et les véhicules vides en carrés. Tu es le point jaune.
+! Toi seul la vois, et seulement quand tu héberges.
+! Garde l’appli ouverte : c’est elle qui dessine la carte. Les changements arrivent après quelques secondes.
+! Testée seulement hors du jeu pour l’instant. Dis-nous comment elle rend chez toi.
 @share|zones|host_tools
 = Partager une carte
 > Donne ton image et tes zones à un autre hôte.
 ~ exporter importer gravelmap envoyer fichier ami
-- Clique sur {SHARE MAP} et choisis si tes zones sont incluses.
+- Clique sur {SHARE} et choisis si tes zones sont incluses.
 - Envoie le fichier à l’autre hôte.
 - Il charge le même site, ouvre {MAP OPTIONS} et clique sur {OPEN A MAP FILE}.
 - Il la voit d’abord, puis choisit d’ajouter tes zones ou de remplacer les siennes.
@@ -388,6 +415,7 @@
 #vehicle_whitelist
 1.2|1.0|La première version dans cette appli. Inchangée depuis.
 #host_tools
+1.12|3.5.16|Ta carte à l’écran du jeu : image, zones, dessins et tout le monde dessus. Coupée au départ.
 1.11|3.5.11|Seul le conducteur voit les messages des zones et des véhicules. L’hôte et les passagers ne les reçoivent plus.
 1.10|3.5.10|Le message d’un véhicule montre seulement son numéro.
 1.9|3.5.9|Les messages des véhicules restent cinq secondes.

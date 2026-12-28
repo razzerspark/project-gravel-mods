@@ -61,9 +61,10 @@ static class RunTests
                 Own("Map archive", GravelArchiveTests.Run);
                 Own("Map fit", MapFitTests.Run);
                 Own("Practice landmarks", GravelPictureTests.Run);
+                Own("Drawings on the map", MapDrawTests.Run);
                 Own("Zone map", () => GravelGridTests.Run(game));
                 Own("Health",() => HealthTests.Run(game));
-                Own("Tool guide",GuideTests.Run);
+                Own("Tool guide",() => GuideTests.Run(repo));
             }
             Own("More checks",()=>MoreChecks.Run(repo,temp));
         }

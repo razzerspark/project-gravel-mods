@@ -36,19 +36,31 @@ Choose **Map options → Use your own picture** and pick a top-down PNG or JPG. 
 
 ![Picture controls under Map Options](guide/map-options.png)
 
-Go to a landmark in the game, click **I am here**, then click that spot on the picture. Repeat at two more landmarks far apart, forming a triangle. Check a fourth spot before relying on it.
+The picture is on the map at once, but not in the right place yet. There are two ways to line it up.
+
+**By landmarks:** go to a landmark in the game, click **I am here**, zoom in with the wheel and click that spot on the picture. Do the same at two more landmarks far apart, forming a triangle. Click **Use picture**.
+
+**By hand:** drag the picture under your zones, then use the buttons for size and turn. Click **Done, lock it**.
 
 ![Three landmarks on a practice picture](guide/pins.png)
 
-If the fit is wrong, check the red pin and drag it to the correct spot. Wait for a good fit before placing zones. Choose **Use picture**, then compare your dot with your position in the game.
+If the fit is wrong, check the red pin and drag it to the correct spot. Once the picture is lined up, nothing else can move it.
 
 ![Aligned map from the practice game](guide/map-photo.png)
 
 The map keeps your picture straight. Turn that off in **Map options** if you want.
 
+### Draw your plan
+
+Click **Draw** and pick what you want: a haul road, a loading, dumping or work area, a place to keep out of, a boundary, a line or a named marker. Click for each corner and press Enter to finish. Drawings change nothing in the game.
+
+### See the map in the game
+
+Click **In game** and switch it on. It needs Host Tools 1.12 and this app open. Only you see it.
+
 ### Share your map
 
-Click **Share map** and save it with or without your zones. Another host opens it on the same site with **Map options → Open a map file**. They see it first and choose to add your zones or replace theirs. **Undo** brings their old map back.
+Click **Share** and save it with or without your zones. Another host opens it on the same site with **Map options → Open a map file**. They see it first and choose to add your zones or replace theirs. **Undo** brings their old map back.
 
 ## Paint
 
