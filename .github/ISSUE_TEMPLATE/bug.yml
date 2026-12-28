@@ -1,0 +1,33 @@
+name: Something broke
+description: Tell us what went wrong in the app or in Dirt Town.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "Anybody can read this. Leave out names, Steam accounts and webhook addresses. In the app, Help and MAKE A REPORT makes a file that you can drag into the last box."
+  - type: input
+    id: build
+    attributes:
+      label: Which app version and game version?
+      placeholder: "Give what you know, or type unsure"
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did it happen?
+      options:
+        - App only
+        - Hosting
+        - Joining as a guest
+        - Playing alone
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do, what did you expect and what happened?
+      placeholder: "I clicked Undo. I expected my zone back. It came back without its name."
+    validations:
+      required: true

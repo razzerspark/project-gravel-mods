@@ -125,7 +125,7 @@ function render(){
 }
 // ---- a message for a few seconds: got into a vehicle, came into a zone or left it. The colour is the one the host picked
 const shade=v=>v.zone&&['yellow','green','blue','orange','red'].includes(v.zoneColour)?'c-'+v.zoneColour:'c-yellow'
-const news=el('div','','news');news.setAttribute('role','status');document.body.append(news)
+const news=el('div','','news');news.setAttribute('role','status');$('board').before(news)
 let inName='',inSince=0,saidIn,wasZone,nextZone,zoneSince=0
 function tell(cls,small,big,more){
  const c=el('div','','note '+cls);c.append(el('small',small),el('b',big));if(more)c.append(el('em',more))
@@ -271,13 +271,16 @@ addEventListener('pagehide',()=>session?.break())
 addEventListener('pointerdown',()=>{if(!audio&&storage((preview||current.simulation?'preview:':'drive:')+type+':settings')?.sound)enableAudio()},{once:false})
 
 if(preview){
- const root=$('test');root.hidden=false;root.append('Preview · Enter your own test readings ')
- const select=el('select');root.append(select)
+ const root=$('test');root.hidden=false;root.append('Preview ')
+ const select=el('select'),panel=el('details'),inputs=el('div')
+ select.setAttribute('aria-label','Vehicle type')
+ panel.append(el('summary','Enter your own test readings'),inputs)
+ root.append(select,panel)
  for(const k of ['excavator','articulated-dump-truck','wheel-loader','road-roller','bulldozer','pickup-truck','hooklift-truck','generic'])select.add(new Option(k,k))
  let mock={}
  const send=()=>receive({state:'active',vehicle:{type:select.value,name:select.value},timestamp:Date.now(),values:mock,simulation:true})
  for(const k of keys){
-  let e=el('input');e.placeholder=fields[k][0];e.type=fields[k][1]?'number':'text';e.oninput=()=>{if(!e.value)delete mock[k];else mock[k]=e.type==='number'?+e.value:e.value;send()};root.append(e)
+  let e=el('input');e.placeholder=fields[k][0];e.type=fields[k][1]?'number':'text';e.oninput=()=>{if(!e.value)delete mock[k];else mock[k]=e.type==='number'?+e.value:e.value;send()};e.setAttribute("aria-label",e.placeholder);inputs.append(e)
  }
  select.onchange=()=>{mock={};root.querySelectorAll('input').forEach(e=>e.value='');send()};send();setInterval(send,500)
 }else connect(receive)

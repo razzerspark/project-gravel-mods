@@ -47,12 +47,25 @@ static class RunTests
             Part("Activity", () => ProjectGravel.ActivityTests.Run(temp));
             Part("Reports", () => ProjectGravel.ReportsTests.Run(temp));
             Part("Discord messages", () => ProjectGravel.DiscordTests.Run(temp));
+            Own("Patch notes",PatchTests.Run);
+            Own("Support",SupportTests.Run);
+            Own("Reasons",ReasonTests.Run);
+            Own("Find",FinderTests.Run);
+            Own("Space used",()=>SpaceUsedTests.Run(temp));
             Own("What players download", () => DownloadTests.Run(repo));
             using (var game = new PretendGame(repo, temp))
             {
+                Own("Last page",LastPageTests.Run);
                 Own("Settings", () => SettingsTests.Run(game));
                 Own("Updates", () => UpdateTests.Run(game));
+                Own("Map archive", GravelArchiveTests.Run);
+                Own("Map fit", MapFitTests.Run);
+                Own("Practice landmarks", GravelPictureTests.Run);
+                Own("Zone map", () => GravelGridTests.Run(game));
+                Own("Health",() => HealthTests.Run(game));
+                Own("Tool guide",GuideTests.Run);
             }
+            Own("More checks",()=>MoreChecks.Run(repo,temp));
         }
         finally { try { Directory.Delete(temp, true); } catch { } }
         Console.WriteLine();

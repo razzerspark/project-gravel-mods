@@ -1,1 +1,1 @@
-Repaired: version 3.5.13 did not open on Windows. This one does, with the same improvements: your settings can no longer be lost in a crash or a power cut, and a damaged update list is said in plain words.
+Test version. New: a guide to every tool and mod with a search on the Help page, zones on a map with your own picture, Ctrl+K to find anything, a health check, and a button to send us a bug or an idea. Smaller buttons, more on each page. Please try the map and tell us what is unclear.
