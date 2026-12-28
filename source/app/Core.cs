@@ -63,7 +63,7 @@ class Book {                                              // mods.json: what the
 }
 
 static partial class Core {
-    public const string Version = "3.5.16";
+    public const string Version = "3.5.17";
     public const string GitHub = "https://github.com/razzerspark", Discord = "https://discord.gg/dirttownhub";
     public const string PsychoPage = "https://github.com/blakeorlwnad/DirtTownMorePlayers", PsychoDownload = PsychoPage + "/releases/latest";
     // test versions have a list of mods and updates of their own, in beta/. Anybody can switch over on the Versions page; the setting is
@@ -341,10 +341,46 @@ static partial class Core {
         Replace(p, dll);
     }
     static byte[] Bytes(ZipArchiveEntry e) { using (var s = e.Open()) { var m = new MemoryStream(); s.CopyTo(m); return m.ToArray(); } }
-    static void Replace(string path, byte[] what) {       // whole or not at all
-        var t = path + ".new"; File.WriteAllBytes(t, what);
-        if (File.Exists(path)) File.Delete(path);
-        File.Move(t, path);
+    internal static void Replace(string path, byte[] what) {
+        string old = PutFile(path, what);
+        if (old != null) try { File.Delete(old); } catch { }
+    }
+#if TEST
+    internal static Action<string> Staged; // let the checks remove a staged file at the exact point of replacement
+#endif
+    static string PutFile(string path, byte[] what) {
+        string t = path + ".new", old = path + "." + Guid.NewGuid().ToString("N") + ".old";
+        try {
+            File.WriteAllBytes(t, what);
+#if TEST
+            if (Staged != null) Staged(t);
+#endif
+            if (!File.Exists(path)) { File.Move(t, path); return null; }
+            File.Replace(t, path, old);
+            return old;
+        } catch {
+            if (!File.Exists(path) && File.Exists(old)) File.Move(old, path);
+            throw;
+        } finally { try { File.Delete(t); } catch { } }
+    }
+    static void PutMod(string dir, List<KeyValuePair<string, byte[]>> files) {
+        var done = new Stack<KeyValuePair<string, string>>();
+        try {
+            foreach (var f in files.OrderBy(f => f.Key == "mod.toml")) {
+                var path = Path.Combine(dir, f.Key);
+                done.Push(new KeyValuePair<string, string>(path, PutFile(path, f.Value)));
+            }
+        } catch {
+            bool restored = true;
+            foreach (var f in done) try {
+                if (f.Value == null) File.Delete(f.Key);
+                else if (File.Exists(f.Key)) File.Replace(f.Value, f.Key, null);
+                else File.Move(f.Value, f.Key);
+            } catch { restored = false; } // keep any remaining originals for recovery
+            if (!restored) throw new Oops("I couldn't restore every mod file. Check the .old files in the mod folder before starting the game.");
+            throw;
+        }
+        foreach (var f in done) if (f.Value != null) try { File.Delete(f.Value); } catch { }
     }
 
     // ---- install, update, remove
@@ -377,18 +413,25 @@ static partial class Core {
         foreach (var m in list) if (!Fits(m)) throw new Oops(m.Name + " is not ready for this version of Dirt Town yet. Check for updates again later.");
         var got = new List<byte[]>(); int i = 0;
         foreach (var m in list) { var n = i++; say("Getting " + m.Name, n * 60 / list.Count); got.Add(Get(m.File, m.Sha, p => say("Getting " + m.Name, (n * 100 + p) * 60 / list.Count / 100))); }   // all of it first, then change things
+        var ready = new List<List<KeyValuePair<string, byte[]>>>();
+        for (i = 0; i < list.Count; i++) {
+            var m = list[i]; var files = new List<KeyValuePair<string, byte[]>>();
+            var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            using (var z = new ZipArchive(new MemoryStream(got[i]))) foreach (var e in z.Entries) {
+                if (e.FullName != e.Name || !names.Add(e.Name) || !Regex.IsMatch(e.Name, @"^[A-Za-z0-9_][A-Za-z0-9_ ]*\.(dll|toml|txt)\z")) throw new Oops(m.Name + "'s download has a file in it that does not belong there.");
+                files.Add(new KeyValuePair<string, byte[]>(e.Name, Bytes(e)));
+            }
+            if (!files.Any(f => f.Key == "mod.toml")) throw new Oops(m.Name + "'s download is not complete.");
+            ready.Add(files);
+        }
+        Closed();
         say("Backing up your saves", 65); BackUp();
         say("Setting up the mod loader", 75); PutLoader(null);
         for (i = 0; i < list.Count; i++) {
             var m = list[i]; say("Installing " + m.Name, 80 + i * 20 / list.Count);
-            var dir = ModDir(m.Id); var files = new List<KeyValuePair<string, byte[]>>();
-            using (var z = new ZipArchive(new MemoryStream(got[i]))) foreach (var e in z.Entries) {
-                if (e.FullName != e.Name || !Regex.IsMatch(e.Name, @"^[A-Za-z0-9_][A-Za-z0-9_ ]*\.(dll|toml|txt)$")) throw new Oops(m.Name + "'s download has a file in it that does not belong there.");
-                files.Add(new KeyValuePair<string, byte[]>(e.Name, Bytes(e)));
-            }
-            if (!files.Any(f => f.Key == "mod.toml")) throw new Oops(m.Name + "'s download is not complete.");
+            var dir = ModDir(m.Id);
             string was = Installed(m.Id); Directory.CreateDirectory(dir);
-            foreach (var f in files.OrderBy(f => f.Key == "mod.toml")) Replace(Path.Combine(dir, f.Key), f.Value);    // mod.toml, with the version, last
+            PutMod(dir, ready[i]);
             if (m.Id == "zz_q_vehicle" && was == "") foreach (var k in new[] { "q vehicle", "one each" }) { var v = GetIni("no_dirt_bikes", k); if (v != null && GetIni(m.Id, k) == null) PutIni(m.Id, k, v); }   // its choice in No Dirt Bikes 2.0
             foreach (var r in m.Replaces) if (Directory.Exists(ModDir(r))) Directory.Delete(ModDir(r), true);
             PushSettings(m.Id); if (m.Id == "host_tools") People.Push();
@@ -546,8 +589,27 @@ static partial class Core {
     static string WhiteFile { get { return Path.Combine(ListDir, "whitelist.txt"); } }
     static string FirstFile { get { return Path.Combine(ListDir, "block at first.txt"); } }
     public static bool Hosted { get { return File.Exists(WhiteFile); } }
-    static IEnumerable<string[]> Ids(string file) {       // "id   # Name" lines: { id, name }, id with its '#' when it is blocked
-        string[] all; try { all = File.ReadAllLines(file); } catch { yield break; }
+    // Only a missing file means the host has not made a list yet.
+    internal static T ReadOptional<T>(string file, Func<string,T> read) where T : class {
+        var timer = Stopwatch.StartNew();
+        for (;;) {
+            try { return read(file); }
+            catch (FileNotFoundException) { return null; }
+            catch (DirectoryNotFoundException) { return null; }
+            catch (IOException e) {
+                int code = e.HResult & 65535;
+                if ((code != 32 && code != 33) || timer.ElapsedMilliseconds >= 1000) throw;
+                Thread.Sleep(50);
+            }
+        }
+    }
+    static T ReadListFile<T>(string file, Func<string,T> read) where T : class {
+        try { return ReadOptional<T>(file, read); }
+        catch (Exception) { throw new Oops(Lang.Fill("I couldn't read {0}. Close anything using it and try again.", Path.GetFileName(file))); }
+    }
+    static string[] Lines(string file) { return ReadListFile<string[]>(file, File.ReadAllLines); }
+    static IEnumerable<string[]> Ids(string[] all) {
+        if (all == null) yield break;
         foreach (var raw in all) {
             var s = raw.Trim().TrimStart('\uFEFF'); bool off = s.StartsWith("#"); if (off) s = s.TrimStart('#').Trim();
             int i = s.IndexOf('#'); var id = (i < 0 ? s : s.Substring(0, i)).Trim(); var name = i < 0 ? "" : Clean(s.Substring(i + 1));
@@ -557,18 +619,19 @@ static partial class Core {
     }
     public static List<Vehicle> Whitelist() {
         var l = new List<Vehicle>();
-        foreach (var x in Ids(Path.Combine(ListDir, "all vehicles.txt"))) if (!x[0].StartsWith("#")) l.Add(new Vehicle { Id = x[0], Name = x[1] == "" ? x[0] : x[1] });
+        foreach (var x in Ids(Lines(Path.Combine(ListDir, "all vehicles.txt")))) if (!x[0].StartsWith("#")) l.Add(new Vehicle { Id = x[0], Name = x[1] == "" ? x[0] : x[1] });
         l = AddMods(l.Count == 0 ? StockList() : l);
-        if (!Hosted) { var no = new HashSet<string>(Ids(FirstFile).Select(x => x[0]), StringComparer.OrdinalIgnoreCase); foreach (var v in l) v.Allowed = !no.Contains(v.Id); return l; }
+        var saved = Lines(WhiteFile);
+        if (saved == null) { var no = new HashSet<string>(Ids(Lines(FirstFile)).Select(x => x[0]), StringComparer.OrdinalIgnoreCase); foreach (var v in l) v.Allowed = !no.Contains(v.Id); return l; }
         var yes = new HashSet<string>(StringComparer.OrdinalIgnoreCase); var seen = new HashSet<string>(l.SelectMany(v => new[] { v.Id, v.Name }), StringComparer.OrdinalIgnoreCase);
-        foreach (var x in Ids(WhiteFile)) { var id = x[0].TrimStart('#'); if (!x[0].StartsWith("#")) yes.Add(id); if (seen.Add(id)) l.Add(new Vehicle { Id = id, Name = x[1] == "" ? id : x[1] }); }
+        foreach (var x in Ids(saved)) { var id = x[0].TrimStart('#'); if (!x[0].StartsWith("#")) yes.Add(id); if (seen.Add(id)) l.Add(new Vehicle { Id = id, Name = x[1] == "" ? id : x[1] }); }
         foreach (var v in l) v.Allowed = yes.Contains(v.Id) || yes.Contains(v.Name);
         return l;
     }
     public static void SaveWhitelist(List<Vehicle> l) {
         Directory.CreateDirectory(ListDir);
         // before the first game the mod does not know the modded vehicles, so it is only told what to block when it makes the list
-        if (!Hosted) { File.WriteAllLines(FirstFile, l.Where(v => !v.Allowed).Select(v => v.Id).ToArray(), Utf8); return; }
+        if (Lines(WhiteFile) == null) { Lines(FirstFile); File.WriteAllLines(FirstFile, l.Where(v => !v.Allowed).Select(v => v.Id).ToArray(), Utf8); return; }
         var t = new StringBuilder("# VEHICLE WHITELIST for Dirt Town\r\n# Only the vehicles on this list can be spawned in a game you host.\r\n#\r\n# TO BLOCK A VEHICLE: put a # in front of its line, then save.\r\n# TO ALLOW IT AGAIN: take that # away, then save.\r\n#\r\n# It counts a second or two after you save, even while you are hosting.\r\n# A vehicle that is not in here at all is blocked too.\r\n\r\n");
         foreach (var v in l) t.Append(v.Allowed ? "" : "#").Append(v.Id.PadRight(28)).Append(" # ").Append(v.Name).Append("\r\n");
         var f = WhiteFile + ".new"; File.WriteAllText(f, t.ToString(), Utf8); File.Copy(f, WhiteFile, true); File.Delete(f);
@@ -614,7 +677,8 @@ static partial class Core {
     // ---- the game that is being hosted: Host Tools writes it to live.txt every two seconds
     public class Player { public int Place; public string Steam, Name; public int Here, X, Z; }
     public class Machine { public int Number, Owner, Driver, Out, Idle, X, Z, Up = 100; public string Id, Name, State, Stays, Serial; public bool Modded; }
-    public class LiveGame { public bool Paused; public string State = "", Run = ""; public int Seconds; public List<Player> Players = new List<Player>(); public List<Machine> Machines = new List<Machine>(); }
+    public class LiveGame { public bool Paused; public string Can = "";      // Can: what this Host Tools knows besides
+        public string State = "", Run = ""; public int Seconds; public List<Player> Players = new List<Player>(); public List<Machine> Machines = new List<Machine>(); }
     static string LiveFile { get { return Path.Combine(ModDir("host_tools"), "live.txt"); } }
     public static LiveGame Live() {                       // null = no game, no mod, or half a file
         try {
@@ -623,6 +687,7 @@ static partial class Core {
             var g = new LiveGame { State = all[0][2], Seconds = Num(all[0][4]), Run = all[0][5] }; if (g.State != "guest" && DateTime.UtcNow - f.LastWriteTimeUtc > TimeSpan.FromSeconds(8)) g.Paused = true;      // the game stands still, as it does when you play alone and click out of it: what was there is still there
             if (f.LastWriteTime < Started()) return null;     // from the last time the game ran
             foreach (var a in all) {
+                if (a[0] == "can" && a.Length > 1) g.Can = " " + string.Join(" ", a.Skip(1).ToArray()) + " ";
                 if (a[0] == "player" && a.Length >= 7) g.Players.Add(new Player { Place = Num(a[1]), Steam = Regex.IsMatch(a[2], "^[0-9]{17}$") ? a[2] : "", Name = Who(a[3]), Here = Num(a[4]), X = Num(a[5]), Z = Num(a[6]) });
                 if (a[0] == "vehicle" && a.Length >= 15) g.Machines.Add(new Machine { Number = Num(a[1]), Id = a[2], Name = Clean(a[3]), Owner = Num(a[4]), Driver = Num(a[5]), State = a[6], Out = Num(a[7]), Idle = Num(a[8]), X = Num(a[9]), Z = Num(a[10]), Modded = a[11] == "mod", Stays = Clean(a[12]), Serial = a[13], Up = a.Length > 15 && a[15] != "" ? Num(a[15]) : 100 });
             }
@@ -647,24 +712,27 @@ static partial class Core {
     // the most of each kind: "excavator <tab> 2"; one that is not in there has no limit
     static string LimitFile { get { return Path.Combine(ListDir, "limits.txt"); } }
     public static Dictionary<string, int> Limits() {
-        var d = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase); int n; try { foreach (var l in File.ReadAllLines(LimitFile)) { var p = l.Split('\t'); if (p.Length == 2 && !l.StartsWith("#") && int.TryParse(p[1], out n) && n >= 0) d[p[0]] = n; } } catch { } return d;
+        var d = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase); int n; foreach (var l in Lines(LimitFile) ?? new string[0]) { var p = l.Split('\t'); if (p.Length == 2 && !l.StartsWith("#") && int.TryParse(p[1], out n) && n >= 0) d[p[0]] = n; } return d;
     }
     // "=Excavators <tab> 3" is the most of a whole type; which vehicles are one is written behind it, as Host Tools knows only their ids
     public static string TypeOf(Vehicle v) { return ProjectGravel.VehicleCategories.Guess(v.Id, v.Name, !Stock.Any(s => s.StartsWith(v.Id + "|", StringComparison.OrdinalIgnoreCase)), false); }
     public static void SaveLimits(Dictionary<string, int> d) {
         var t = new StringBuilder("# The most of each vehicle that may be out in a game you host. The mod manager writes this.\r\n"); foreach (var p in d.OrderBy(p => p.Key)) t.Append(p.Key + "\t" + p.Value + "\r\n");
         if (d.Keys.Any(k => k.StartsWith("="))) foreach (var v in Whitelist()) { var k = TypeOf(v); if (d.ContainsKey("=" + k)) t.Append(v.Id + "\t@" + k + "\r\n"); }
-        try { if (File.ReadAllText(LimitFile) == t.ToString()) return; } catch { } Directory.CreateDirectory(ListDir); SwapIn(LimitFile, t.ToString());
+        if (ReadListFile<string>(LimitFile, File.ReadAllText) == t.ToString()) return; Directory.CreateDirectory(ListDir); SwapIn(LimitFile, t.ToString());
     }
     // keep.txt: the kinds of vehicle that guests cannot send back. "=Excavators" for a whole type, and behind it the ids, as Host Tools knows only those
-    static string KeepFile { get { return Path.Combine(ListDir, "keep.txt"); } } static string keepMark = ""; static HashSet<string> keepNow = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    static string KeepFile { get { return Path.Combine(ListDir, "keep.txt"); } }
     public static HashSet<string> KeptKinds() {
-        try { var f = new FileInfo(KeepFile); string k = !f.Exists ? "none" : f.FullName + f.Length + "|" + f.LastWriteTimeUtc.Ticks; if (k != keepMark) { var s = new HashSet<string>(StringComparer.OrdinalIgnoreCase); if (f.Exists) foreach (var l in File.ReadAllLines(KeepFile)) if (l != "" && l != "end" && !l.StartsWith("#") && !l.Contains("\t")) s.Add(l); keepNow = s; keepMark = k; } } catch { } return new HashSet<string>(keepNow, StringComparer.OrdinalIgnoreCase);
+        var s = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var l in Lines(KeepFile) ?? new string[0])
+            if (l != "" && l != "end" && !l.StartsWith("#") && !l.Contains("\t")) s.Add(l);
+        return s;
     }
     public static void SaveKeptKinds(HashSet<string> d) {
         var t = new StringBuilder("# The vehicles that guests cannot send back in a game you host. The mod manager writes this.\r\n"); foreach (var k in d.OrderBy(k => k, StringComparer.OrdinalIgnoreCase)) t.Append(k + "\r\n");
         if (d.Any(k => k.StartsWith("="))) foreach (var v in Whitelist()) { var k = TypeOf(v); if (d.Contains("=" + k) && !d.Contains(v.Id)) t.Append(v.Id + "\t@" + k + "\r\n"); } t.Append("end\r\n");
-        keepMark = ""; try { if (File.ReadAllText(KeepFile) == t.ToString()) return; } catch { } Directory.CreateDirectory(ListDir); SwapIn(KeepFile, t.ToString());
+        if (ReadListFile<string>(KeepFile, File.ReadAllText) == t.ToString()) return; Directory.CreateDirectory(ListDir); SwapIn(KeepFile, t.ToString());
     }
     public static void FreshTypes() { try { var k = KeptKinds(); if (k.Any(x => x.StartsWith("="))) SaveKeptKinds(k); } catch { } try { var d = Limits(); if (d.Keys.Any(k => k.StartsWith("="))) SaveLimits(d); } catch { } }      // a new mod may bring another excavator
     public static void PutPlayers(string t) { var f = Path.Combine(ListDir, "players.txt"); try { if (File.ReadAllText(f) == t) return; } catch { } Directory.CreateDirectory(ListDir); SwapIn(f, t); }

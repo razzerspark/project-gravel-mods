@@ -80,7 +80,7 @@ partial class Window : Form {
         Shown += (a, b) => Tour();
 #endif
         DashStart(); tick.Tick += (a, b) => Look(false); tick.Start();
-        Shown += (a, b) => { ThreadPool.QueueUserWorkItem(o => { try { Core.More(); } catch { } try { Core.ScanMods(); Core.FreshTypes(); Core.CountShop(); BeginInvoke((Action)(() => { qMark = ""; Look(true); })); } catch { } }); Look(true); ResumePage(); if (People.Damaged) Ask("Your player list was damaged", "I could not read either player list. Check your backups before editing players or loading a preset. Saving new rules will replace the old ones.", "OK", null); if (Core.Game == "") Ask("Dirt Town was not found", "I looked where Steam keeps its games and could not find Dirt Town. I can search your drives, which takes a few minutes, or you can show me the folder in Settings.", "SEARCH", FindIt); lookAt = DateTime.UtcNow; };
+        Shown += (a, b) => { ThreadPool.QueueUserWorkItem(o => { try { Core.More(); } catch { } try { Core.ScanMods(); Core.FreshTypes(); Core.CountShop(); BeginInvoke((Action)(() => { qMark = ""; Look(true); })); } catch { } }); Look(true); ResumePage(); if (Places.Damaged || Places.Unreadable) MessageBox.Show(this, Lang.Of(Places.Warning), "Project Gravel Mod Manager"); if (People.Damaged) Ask("Your player list was damaged", "I could not read either player list. Check your backups before editing players or loading a preset. Saving new rules will replace the old ones.", "OK", null); if (Core.Game == "") Ask("Dirt Town was not found", "I looked where Steam keeps its games and could not find Dirt Town. I can search your drives, which takes a few minutes, or you can show me the folder in Settings.", "SEARCH", FindIt); lookAt = DateTime.UtcNow; };
         Look(true);
     }
     protected override CreateParams CreateParams { get { var c = base.CreateParams; c.Style |= 0x20000 | 0x80000; c.ClassStyle |= 8; return c; } }    // minimises from the taskbar
@@ -91,12 +91,12 @@ partial class Window : Form {
         try {
             try { if (Dash.Wanted) Dash.Know(Core.SiteName(), Places.All); } catch { }      // first, so that nothing below can keep the zones off the dashboard
             now_ = Core.Now(); running = now_.Running; build = Core.Game == "" ? "" : Core.Build();
-            string m = running + build + Core.Game;
+            string m = running + build + Core.Game; { string go = launch.Now(running, DateTime.UtcNow); m += go; if (go == LaunchState.Starting) m += DateTime.UtcNow.Second; if (go == LaunchState.Late) { launch.Clear(); Say("Dirt Town has not started yet. Look at Steam, or try again."); } }
             foreach (var x in Core.Book.Mods) { m += "|" + Core.Installed(x.Id); if (x.Switch != "") m += Core.GetIni(x.Id, x.Switch); }
             qNow = Core.GetIni("zz_q_vehicle", "q vehicle") ?? "truck"; m += qNow;
             if (m != qMark) { qMark = m; qList = Core.ForQ(); Dash.Know(qList); if (Dash.Wanted) Dash.Tell(true); }
             m += now_.LoaderRan; foreach (var x in Core.Book.Mods) m += now_.Loaded(x) ? "1" : "0";
-            { bool was = locked; locked = Core.Locked; if (was != locked && Journal.Now != null) { Journal.Add("lockdown", "", "", "", "ok", locked ? "on" : "off", "Host"); Hook.Send("lockdown", DateTime.UtcNow.Ticks.ToString(), locked ? "Lockdown on" : "Lockdown off", locked ? "Guests cannot spawn vehicles for now." : "Everybody can spawn vehicles again."); Note.Show("lockdown", locked ? "Lockdown on" : "Lockdown off", locked ? "Guests cannot spawn vehicles for now." : "Everybody can spawn again."); } } if (now || DateTime.Now.Second % 3 == 0) { eight = Core.PsychoRuns(); eightKnown = eight || Core.HasPsycho; } m += locked + "" + eight + eightKnown; game = running && Core.Installed("host_tools") != "" ? Core.Live() : null; People.Look(game, running); { var mine = game == null || game.State == "guest" ? null : game.Machines.FirstOrDefault(x => x.Driver == 0); if (mine == null) Dash.Mine = ""; } if (game != null && game.State != "guest") { Fleet.Look(game); { var mine = game.Machines.FirstOrDefault(x => x.Driver == 0); if (mine != null) Dash.Mine = mine.Id + "\t" + Fleet.No(mine.Serial); } Places.Push(game.Run, Core.SiteName()); if (game.State == "hosting" && !game.Paused) { Fleet.Clean(game); Speech.Push(game.Run); } }      // zones and names are for whoever plays alone as well
+            { bool was = locked; locked = Core.Locked; if (was != locked && Journal.Now != null) { Journal.Add("lockdown", "", "", "", "ok", locked ? "on" : "off", "Host"); Hook.Send("lockdown", DateTime.UtcNow.Ticks.ToString(), locked ? "Lockdown on" : "Lockdown off", locked ? "Guests cannot spawn vehicles for now." : "Everybody can spawn vehicles again."); Note.Show("lockdown", locked ? "Lockdown on" : "Lockdown off", locked ? "Guests cannot spawn vehicles for now." : "Everybody can spawn again."); } } if (now || DateTime.Now.Second % 3 == 0) { eight = Core.PsychoRuns(); eightKnown = eight || Core.HasPsycho; } m += locked + "" + eight + eightKnown; game = running && Core.Installed("host_tools") != "" ? Core.Live() : null; People.Look(game, running); { var mine = game == null || game.State == "guest" ? null : game.Machines.FirstOrDefault(x => x.Driver == 0); if (mine == null) Dash.Mine = ""; } if (game != null && game.State != "guest") { Fleet.Look(game); { var mine = game.Machines.FirstOrDefault(x => x.Driver == 0); if (mine != null) Dash.Mine = mine.Id + "\t" + Fleet.No(mine.Serial); } try { Places.Push(game.Run, Core.SiteName()); } catch (Oops) { } if (game.State == "hosting" && !game.Paused) { try { Fleet.Clean(game); } catch (Oops) { } Speech.Push(game.Run); } }      // zones and names are for whoever plays alone as well
             m += "|" + (game == null ? "" : game.State + game.Paused);
             if (Fleet.Pending.Count > 0) m += "|cleanup" + DateTime.Now.Second;
             if (game != null || !running) Fleet.Push(game); BakeGameMap(); Helping(); Journal.Look(game, running); Watch(); if (page == "notes") m += "|" + Quiet.On + Quiet.Minutes; if (page == "card") m += "|" + Core.Locked; if (page == "history" || page == "backups" || page == "discordset") m += "|" + Journal.Changes + Hook.Problem; if (page == "cleanup" || page == "zones" || page == "say" || page == "game" || page == "people" || page == "person") m += "|" + DateTime.Now.Second / 2;
@@ -188,14 +188,20 @@ partial class Window : Form {
         g.Clear(Dark); g.TranslateTransform(ox, oy); g.ScaleTransform(scale, scale); g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = TextRenderingHint.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.PixelOffsetMode = PixelOffsetMode.HighQuality;
         if (finding) { PaintFind(); return; }
         reasonLine = ""; spots.Clear(); Frame(); first = spots.Count; var flat = g.Transform; if (page != "home") g.TranslateTransform(0, -Up);
+        try {
         if (page == "home") HomePage(); else if (page == "dash") DashPage(); else if (page == "health") HealthPage(); else if (page == "report") ReportPage(); else if (page == "credits") CreditsPage(); else if (page == "mods") ModsPage(); else if (page == "live") LivePage(); else if (page == "game") GamePage(); else if (page == "rules") RulesPage(); else if (page == "people") PeoplePage(); else if (page == "person") PersonPage(); else if (page == "groups") GroupsPage(); else if (page == "history") HistoryPage(); else if (page == "workshop") WorkshopPage(); else if (page == "backups") BackupsPage(); else if (page == "presets") PresetsPage(); else if (page == "cleanup") CleanupPage(); else if (page == "zones") ZonesPage(); else if (page == "paint") SitePaintPage(); else if (page == "say") SayPage(); else if (page == "discordset") DiscordPage(); else if (page == "notes") NotesPage(); else if (page == "card") CardPage(); else if (page == "compare") ComparePage(); else if (page == "sites") SitesPage(); else if (page == "versions") VersionsPage(); else if (page == "settings") SettingsPage(); else if (page == "vehicles") VehiclesPage(); else if (page == "pick") PickPage(); else if (page == "options") OptionsPage(); else HelpPage();
+        } catch (Oops error) {
+            // A protection list can also be read while drawing the fleet or cleanup.
+            spots.Clear(); g.ResetClip(); g.ResetTransform();
+            OpenPage("mods"); Ask("Hold on", error.Message, "OK", null); return;
+        }
         g.Transform = flat; if (page != "home") for (int i = first; i < spots.Count; i++) { var r = spots[i].At; r.Y -= Up; spots[i].At = r; }
         Foot(); ReasonFoot(); if (ask != null) { Asking(); first = 0; } Ring();
         if (IsHandleCreated) BeginInvoke((Action)PlaceBox);
         g.ResetTransform(); using (var p = new Pen(Edge)) g.DrawRectangle(p, 0, 0, ClientSize.Width - 1, ClientSize.Height - 1);
     }
     string qFor = "", listFor = ""; readonly HashSet<string> never = new HashSet<string>(StringComparer.OrdinalIgnoreCase); string fromPage = "groups";
-    void OpenPage(string p) { GridClose(); patchOpen=false; if (page=="backups" || p=="backups") { spaceTurn++; copiesRead=false; } page = p; if (p=="backups") ReadCopies(); focus = ""; if (p=="health") ReadHealth(); if (p=="report") { if (problem=="") problem=Problem.Make(); EndSupport(); } carSession = carNo = ""; shownFor = ""; chosen.Clear(); part = "ALL"; if (p != "options") qFor = ""; listFor = ""; if (p == "workshop") ReadMods(); find = ""; box.Text = ""; scroll[p] = 0; catching = keyNote = ""; draft = p == "settings" ? new Dictionary<string, string>(Core.Set) : null; if (p == "settings") draft["game"] = Core.Game; if (p == "rules") limits = Core.Limits(); if (p == "vehicles" || p == "rules") try { white = Core.Whitelist(); } catch { } if (p == "pick") { choice = Core.ForQ(); from = "ALL"; } if (p == "pick" || p == "vehicles" || p == "rules") Scan(); Look(true); }
+    void OpenPage(string p) { GridClose(); patchOpen=false; if (page=="backups" || p=="backups") { spaceTurn++; copiesRead=false; } page = p; if (p=="backups") ReadCopies(); focus = ""; if (p=="health") ReadHealth(); if (p=="report") { if (problem=="") problem=Problem.Make(); EndSupport(); } carSession = carNo = ""; shownFor = ""; chosen.Clear(); part = "ALL"; if (p != "options") qFor = ""; listFor = ""; if (p == "workshop") ReadMods(); find = ""; box.Text = ""; scroll[p] = 0; catching = keyNote = ""; draft = p == "settings" ? new Dictionary<string, string>(Core.Set) : null; if (p == "settings") draft["game"] = Core.Game; if (p == "vehicles" || p == "rules") { Safe(LoadList); if (page != p) return; } if (p == "pick") { choice = Core.ForQ(); from = "ALL"; } if (p == "pick" || p == "vehicles" || p == "rules") Scan(); Look(true); }
     void Foot() { using (var b = new SolidBrush(Dark)) g.FillRectangle(b, 0, H - 40, W, 40); Rule(0, H - 40, W, H - 40, Edge); T("Made by razzerspark", text, 16, Grey, W / 2, H - 19, 1); { string v = "v" + Core.Version + (Core.Beta ? " BETA" : ""); float w = Wide(v, bold, 15); T(v, bold, 15, Hot("version") ? White : Core.Beta ? Yellow : Grey, 1553, H - 19, 2); Rule(1553 - w, H - 9, 1553, H - 9, Hot("version") ? White : Edge, 1); Spot_("version", 1553 - w - 10, H - 38, w + 20, 36, () => Go("versions")); } }
     void Out(string id, string t, float y, string to) { var c = Hot(id) ? Yellow : White; Icon_("nav_" + id, 44, y, 24, c); T(t, text, 18, c, 72, y); Icon_("out", 203, y - 1, 17, Hot(id) ? Yellow : Grey); Spot_(id, 15, y - 23, 209, 46, () => Safe(() => Core.Open(to))); }
 
@@ -217,8 +223,7 @@ partial class Window : Form {
         // the bottom
         Rule(267, 820, 1553, 820, Edge); bool wait = status.StartsWith("Restart") || status.StartsWith("The mods did not") || status.Contains("update") || status.Contains("changed"); Dot(294, 854, Core.Game == "" ? Red : busy || wait ? Orange : Green); { int two = Troubled(); N(status, bold, 18, White, 310, 854, two > 0 ? 540 : 740); if (two > 0) Hollow("troubles", "SEE WHAT CLASHES", 868, 835, 206, 36, 14.5f, Troubles); }
         Box(287, 875, 887, 13, 0, Panel_, Edge, 1.3f); if (progress > 0) { float w = Math.Max(12, 881 * progress / 100f); using (var b = new SolidBrush(Yellow)) g.FillPolygon(b, new[] { new PointF(290, 878), new PointF(290 + w, 878), new PointF(290 + w - 5, 885), new PointF(290, 885) }); }
-        bool can = !busy && Core.Game != ""; Box(1203, 843, 350, 52, 13, !can ? Color.FromArgb(118, 92, 22) : Hot("launch") ? Bright : Yellow, White, 2); using (var b = new SolidBrush(Dark)) g.FillPolygon(b, new[] { new PointF(1230, 859), new PointF(1243, 869), new PointF(1230, 879) }); T("LAUNCH DIRT TOWN", head, 20, Dark, 1390, 869, 1);
-        if (can) Spot_("launch", 1203, 843, 350, 52, Launch); else Explain("launch",1203,843,350,52);
+        LaunchButton("launch", 1203, 843, 350, 52, 20, true);
     }
     void FindPsycho() {                                   // where PSYCHO's app is on this PC
         using (var f = new OpenFileDialog { Title = "Show me DirtTownMorePlayers.exe", Filter = "Dirt Town More Players|DirtTownMorePlayers*.exe", CheckFileExists = true }) {
@@ -292,7 +297,7 @@ partial class Window : Form {
             try { BeginInvoke((Action)(() => { photos[path] = s; photoAge.Enqueue(path); while (photoAge.Count > 150) { var x = photoAge.Dequeue(); if (photos[x] != null) photos[x].Dispose(); photos.Remove(x); } Invalidate(); })); } catch { } });
         return null;
     }
-    void Scan() { typing = "Reading your mods..."; ThreadPool.QueueUserWorkItem(o => { try { Core.ScanMods(); Core.CountShop(); } catch { } try { BeginInvoke((Action)(() => { typing = ""; qMark = ""; if (page == "pick") choice = Core.ForQ(); Core.FreshTypes(); if (page == "vehicles" && listFor != "") Safe(LoadList); else if (page == "vehicles" || page == "rules") Safe(() => white = Core.Whitelist()); Invalidate(); })); } catch { } }); }
+    void Scan() { typing = "Reading your mods..."; ThreadPool.QueueUserWorkItem(o => { try { Core.ScanMods(); Core.CountShop(); } catch { } try { BeginInvoke((Action)(() => { typing = ""; qMark = ""; if (page == "pick") choice = Core.ForQ(); Core.FreshTypes(); if (page == "vehicles" || page == "rules") Safe(LoadList); Invalidate(); })); } catch { } }); }
     void PickPage() {
         Title("Q VEHICLE", 0); SearchBox(622, 175, 290); float tx = 922; foreach (var t in new[] { "ALL", "MODS", "GAME" }) { string t1 = t; float w = t == "ALL" ? 80 : 92; Tab("from " + t, t, tx, 175, w, 46, from == t, () => { from = t1; scroll["pick"] = 0; Invalidate(); }); tx += w + 8; }
         string his = qFor == "" ? "" : People.OwnQ(qFor), eff = qFor == "" ? qNow : People.Q(qFor); if (qFor == "") Hollow("q options", "OPTIONS", 1214, 175, 164, 46, 16, () => Go("options")); else Hollow("q usual", "AS USUAL", 1214, 175, 164, 46, 16, () => Safe(() => { People.SetQ(qFor, ""); Look(true); }), his != ""); Hollow("pick back", "BACK", 1390, 175, 163, 46, 16, Back);
@@ -361,9 +366,18 @@ partial class Window : Form {
     }
     void White_(bool on) { Safe(() => { foreach (var v in white.Where(z => Has(z, find) && (listFor == "" || !never.Contains(z.Id)))) v.Allowed = on; KeepList(); Look(true); }); }
     void KeepList() { if (listFor == "") Core.SaveWhitelist(white); else People.SetBlocked(listFor, white.Where(v => !v.Allowed && !never.Contains(v.Id)).Select(v => v.Id)); }
-    void LoadList() { var no = People.Blocked(listFor); never.Clear(); bool rule = Core.Installed("vehicle_whitelist") != "" && Core.On(Core.GetIni("vehicle_whitelist", "whitelist on") ?? "true"); foreach (var v in white = Core.Whitelist()) { if (rule && !v.Allowed) never.Add(v.Id); v.Allowed = !never.Contains(v.Id) && !no.Contains(v.Id); } }
+    void LoadList() {
+        if (page != "vehicles" && page != "rules") return;
+        try {
+            white = Core.Whitelist();
+            if (page == "rules") limits = Core.Limits();
+        } catch {
+            spots.Clear(); OpenPage("mods"); throw;
+        }
+        if (listFor == "") return;
+        var no = People.Blocked(listFor); never.Clear(); bool rule = Core.Installed("vehicle_whitelist") != "" && Core.On(Core.GetIni("vehicle_whitelist", "whitelist on") ?? "true"); foreach (var v in white) { if (rule && !v.Allowed) never.Add(v.Id); v.Allowed = !never.Contains(v.Id) && !no.Contains(v.Id); } }
     void QFor(string who) { fromPage = page; Go("pick"); qFor = who; Look(true); }
-    void ListFor(string who) { fromPage = page; Go("vehicles"); listFor = who; Safe(LoadList); Look(true); }
+    void ListFor(string who) { fromPage = page; Go("vehicles"); if (page != "vehicles") return; listFor = who; Safe(LoadList); Look(true); }
     string QName(string id) { var v = qList.FirstOrDefault(z => string.Equals(z.Id, id, StringComparison.OrdinalIgnoreCase)); return v != null ? v.Name : id; }
     // the two buttons for a group or a player
     void Own(string who, float x, float y, float w, bool side) {
@@ -422,7 +436,7 @@ partial class Window : Form {
         var all = l.Machines.Where(m => chosen.Contains(m.Serial)).ToList(); int go = all.Count(m => m.Stays == "" && !kept(m)); bool own = Core.On(Core.GetIni("host_tools", "protect my vehicles") ?? "false"), every = all.All(kept); float y = 858; Box(267, y, 1286, 62, 0, Dark, Yellow, 2);
         T(all.Count == 1 ? "1 vehicle picked" : all.Count + " vehicles picked", bold, 19, White, 288, y + 31); if (go < all.Count) T(go == 0 ? "None of them can go back now" : all.Count - go == 1 ? "1 of them cannot go back now" : all.Count - go + " of them cannot go back now", text, 16.5f, Orange, 510, y + 31);
         Hollow("picked none", "CLEAR", 1024, y + 9, 110, 44, 15, () => { chosen.Clear(); Look(true); }); Hollow("picked keep", every ? "UNPROTECT" : "PROTECT", 1146, y + 9, 160, 44, 15, () => Safe(() => {
-            var some_ = all.Where(m => kept(m) == every && !(own && m.Owner == 0) && !Fleet.ByKind(m, Core.KeptKinds())).ToList(); if (some_.Count == 0) throw new Oops("These are protected by what you set under LIMITS AND RULES: all of your own, or all of their type. Change it there."); Core.Keep(l, some_.Select(m => m.Serial), !every); foreach (var m in some_) Journal.Add("protection", name(m.Owner), m.Name, Fleet.No(m.Serial), "ok", every ? "off" : "on", "Host"); Say((every ? "Not protected any more: " : "Protected: ") + (some_.Count == 1 ? some_[0].Name : some_.Count + " vehicles")); }));
+            var protectedKinds = Core.KeptKinds(); var some_ = all.Where(m => kept(m) == every && !(own && m.Owner == 0) && !Fleet.ByKind(m, protectedKinds)).ToList(); if (some_.Count == 0) throw new Oops("These are protected by what you set under LIMITS AND RULES: all of your own, or all of their type. Change it there."); Core.Keep(l, some_.Select(m => m.Serial), !every); foreach (var m in some_) Journal.Add("protection", name(m.Owner), m.Name, Fleet.No(m.Serial), "ok", every ? "off" : "on", "Host"); Say((every ? "Not protected any more: " : "Protected: ") + (some_.Count == 1 ? some_[0].Name : some_.Count + " vehicles")); }));
         Solid("picked back", go == 0 ? "SEND BACK" : "SEND BACK " + go, 1318, y + 9, 213, 44, 17, () => {
             var names = all.Where(m => m.Stays == "" && !kept(m)).Select(m => (Fleet.No(m.Serial) + " " + m.Name).Trim()).ToList(); string which = string.Join(", ", names.Take(6).ToArray()) + (names.Count > 6 ? " and " + (names.Count - 6) + " more" : "");
             Ask(go == 1 ? "Send 1 vehicle back?" : "Send " + go + " vehicles back?", which + (go == 1 ? " goes" : " go") + " back to the yard. Anything they carry may be lost." + (go < all.Count ? " The others stay, as they are in use or protected, or the game will not let them go." : ""), "SEND BACK", () => Safe(() => SendPicked(l, all.Where(m => m.Stays == "" && !kept(m)).Select(m => m.Serial).ToList())));
@@ -542,7 +556,7 @@ partial class Window : Form {
         if (l.Count == 0) T("Nothing matches your search.", text, 18, Grey, 267, 570);
         for (int i = 0; i < l.Count; i++) {
             float x = 267 + i % 3 * 422, y = top + 4 + i / 3 * step - Off("rules"); if (y + step < top || y > top + view) continue; var c = l[i]; if (keepTab) { KeepTile(c, held_, x, y); continue; } int n; if (!limits.TryGetValue(c.Id, out n)) n = -1;
-            Box(x, y, 408, 50, 10, Panel_, n < 0 ? Edge : Yellow); N(c.Id == "=Rollers and compactors" ? "Rollers" : c.Name, bold, 17.5f, White, x + 18, y + (byType ? 16 : 25), 195); if (byType) T(types[c.Name] == 1 ? "1 vehicle" : types[c.Name] + " vehicles", text, 14.5f, Grey, x + 18, y + 36); Steps("kind " + c.Id, n, 0, x + 222, y + 25, z => Safe(() => { if (z < 0) limits.Remove(c.Id); else limits[c.Id] = z; Core.SaveLimits(limits); Look(true); }));
+            Box(x, y, 408, 50, 10, Panel_, n < 0 ? Edge : Yellow); N(c.Id == "=Rollers and compactors" ? "Rollers" : c.Name, bold, 17.5f, White, x + 18, y + (byType ? 16 : 25), 195); if (byType) T(types[c.Name] == 1 ? "1 vehicle" : types[c.Name] + " vehicles", text, 14.5f, Grey, x + 18, y + 36); Steps("kind " + c.Id, n, 0, x + 222, y + 25, z => Safe(() => { var next = Core.Limits(); if (z < 0) next.Remove(c.Id); else next[c.Id] = z; Core.SaveLimits(next); limits = next; Look(true); }));
         }
         Keep(before, inside); g.Clip = clip;
     }
@@ -550,7 +564,7 @@ partial class Window : Form {
     void KeepTile(Core.Vehicle c, HashSet<string> held, float x, float y) {      // a whole type, or one kind of vehicle
         bool type = c.Id.StartsWith("="), by = !type && held.Contains("=" + Core.TypeOf(c)), on = by || held.Contains(c.Id); Box(x, y, 408, 50, 10, Panel_, on ? Yellow : Edge); N(c.Name, bold, 17.5f, White, x + 18, y + 16, 300);
         T(type ? types[c.Name] == 1 ? "The type, 1 vehicle" : "The whole type, " + types[c.Name] + " vehicles" : by ? "With its whole type" : c.Modded ? "Modded" : "One of the game's own", text, 14.5f, by ? Yellow : Grey, x + 18, y + 36); if (Older("1.6")) return;
-        Toggle("hold " + c.Id, on, x + 338, y + 12, () => Safe(() => { if (by) throw new Oops(c.Name + " is protected with its whole type. Switch off " + Core.TypeOf(c) + " instead."); if (!held.Remove(c.Id)) held.Add(c.Id); Core.SaveKeptKinds(held); Journal.Add("protection", "", c.Name, "", "ok", (type ? "whole type " : "all of these ") + (on ? "off" : "on"), "Host"); Look(true); }));
+        Toggle("hold " + c.Id, on, x + 338, y + 12, () => Safe(() => { if (by) throw new Oops(c.Name + " is protected with its whole type. Switch off " + Core.TypeOf(c) + " instead."); var current = Core.KeptKinds(); if (on) current.Remove(c.Id); else current.Add(c.Id); Core.SaveKeptKinds(current); Journal.Add("protection", "", c.Name, "", "ok", (type ? "whole type " : "all of these ") + (on ? "off" : "on"), "Host"); Look(true); }));
     }
     void Rule_(string name, string value) { Safe(() => { Core.PutIni("host_tools", name, value); Look(true); }); }
 
@@ -677,7 +691,7 @@ partial class Window : Form {
     }
     void Do(IEnumerable<Mod> mods, Action after = null) {   // what has to be settled first, then the work
         var l = mods.ToList(); if (running && after != null && Core.AppOld) { after(); return; } if (running) { Ask("Close Dirt Town first", "Save your game and close Dirt Town, then try again. Nothing was changed.", "OK", null); return; }
-        if (!Core.CanWrite()) { Ask("Windows needs your permission", "Your Dirt Town folder is protected. I can start again as administrator, and Windows will ask you to click Yes.", "RESTART", () => Safe(() => { try { Process.Start(new ProcessStartInfo(Application.ExecutablePath) { Verb = "runas", UseShellExecute = true }); } catch { throw new Oops("Permission was not given, so nothing was changed."); } Close(); })); return; }
+        if (!Core.CanWrite()) { Ask("Windows needs your permission", "Your Dirt Town folder is protected. I can start again as administrator, and Windows will ask you to click Yes.", "RESTART", () => Safe(() => { try { Process.Start(new ProcessStartInfo(Application.ExecutablePath, "--after-update") { Verb = "runas", UseShellExecute = true }); } catch { throw new Oops("Permission was not given, so nothing was changed."); } Close(); })); return; }
         Action go = () => Run("Starting", say => Core.Install(l, say), after ?? (() => Say(l.Count == 1 ? l[0].Name + " is ready" : "Everything is ready")));
         if (Core.LoaderVersion() == "?") Ask("Another mod is in the way", "There is a version.dll in your Dirt Town folder that is not the loader these mods need. Another mod may have put it there. If you replace it, that mod may stop working. A copy goes in your Backup folder.", "REPLACE", go); else go();
     }
@@ -741,6 +755,13 @@ static class Program {
     [STAThread] static void Main() {
         try { SetProcessDPIAware(); } catch { }
         Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
+        FileStream held;
+        if (!OneCopy.Take(out held, OneCopy.Patience(Environment.GetCommandLineArgs()))) {
+            Lang.Use("");
+            MessageBox.Show(Lang.Of("Project Gravel is already open."), "Project Gravel Mod Manager");
+            return;
+        }
+        using (held)
         try { Core.Start(); Application.Run(new Window()); } catch (Exception e) { Problem.Note(e);
 #if TEST
             Console.WriteLine(e);

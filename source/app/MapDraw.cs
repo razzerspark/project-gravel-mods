@@ -17,14 +17,14 @@ class MapMark {
     }
 }
 static class Marks {
-    public const int Most=200, MostPoints=300;
+    public const int Most=200, MostPoints=300; public const string Zone="zone";      // not a drawing: a zone whose corners are being clicked or dragged
     // what it is, how the button says it, its colour, what a new one is called
     public static readonly string[][] Kinds={ new[]{"road","HAUL ROAD","#D9B36C","Haul road"}, new[]{"line","LINE","#FFFFFF","Line"}, new[]{"loading","LOADING","#57C46A","Loading area"}, new[]{"dumping","DUMPING","#F08A3C","Dumping area"},
         new[]{"work","WORK AREA","#4DA3FF","Work area"}, new[]{"keepout","KEEP OUT","#E8553E","Keep out"}, new[]{"boundary","BOUNDARY","#C77DFF","Boundary"}, new[]{"marker","MARKER","#FFBA00","Marker"} };
     public static readonly string[] Colours={"#FFBA00","#57C46A","#4DA3FF","#F08A3C","#E8553E","#C77DFF","#FFFFFF"};
     public static Dictionary<string,List<MapMark>> All=new Dictionary<string,List<MapMark>>(); public static bool Damaged;
     static string Store { get { return Files.In("map-drawings.json"); } }
-    public static bool IsArea(string k) { return k=="loading" || k=="dumping" || k=="work" || k=="keepout" || k=="boundary"; }
+    public static bool IsArea(string k) { return k=="loading" || k=="dumping" || k=="work" || k=="keepout" || k=="boundary" || k==Zone; }
     public static int Least(string k) { return k=="marker"?1:IsArea(k)?3:2; }
     public static string[] Row(string k) { return Kinds.First(x => x[0]==k); }
     public static List<MapMark> Of(string site) { List<MapMark> l; return All.TryGetValue(site??"",out l) ? l : new List<MapMark>(); }
@@ -59,11 +59,12 @@ static class Marks {
 }
 
 partial class Window {
+    Place zoneHeld; int MostHere { get { return drawKind==Marks.Zone || zoneHeld!=null?Place.MostCorners:Marks.MostPoints; } }
     bool gmDrawing; string drawKind=""; readonly List<double[]> sketch=new List<double[]>(); MapMark markPicked;
     // what the mouse holds: a point of the picked drawing, a new point in it, or all of it
     MapMark markHeld; int markPoint=-1; bool markNew; List<double[]> markBefore; PointF markFrom; bool markMoved,sketchDown;
     Color MarkInk(MapMark m) { return ColorTranslator.FromHtml(m.Colour!=""?m.Colour:Marks.Row(m.Kind)[2]); }
-    void DrawStop() { drawKind=""; sketch.Clear(); markPicked=markHeld=null; markPoint=-1; sketchDown=false; }
+    void DrawStop() { drawKind=""; sketch.Clear(); markPicked=markHeld=null; zoneHeld=null; markPoint=-1; sketchDown=false; }
     void MarkCommit(string was) {      // was: all drawings of the site before this change, for undo
         string site=gmSite; if (was==Marks.Copy(site)) return;
         try { Marks.Save(); } catch { Marks.All[site]=Files.Json().Deserialize<List<MapMark>>(was); markPicked=null; throw; }
@@ -85,15 +86,46 @@ partial class Window {
             var last=gv.Screen(GridRect,sketch[sketch.Count-1][0],sketch[sketch.Count-1][1]); var first=gv.Screen(GridRect,sketch[0][0],sketch[0][1]);
             if (GridDistance(last,q)<7 || Marks.IsArea(drawKind) && sketch.Count>2 && GridDistance(first,q)<12) { DrawFinish(); return; }
         }
-        if (sketch.Count<Marks.MostPoints) sketch.Add(new[]{x,z}); Invalidate();
+        if (sketch.Count<MostHere) sketch.Add(new[]{x,z}); Invalidate();
     }
     void MarkAdd(MapMark m) { if (!Marks.All.ContainsKey(gmSite)) Marks.All[gmSite]=new List<MapMark>(); Marks.All[gmSite].Add(m); }
     void DrawFinish() {
-        if (drawKind=="" || sketch.Count<Marks.Least(drawKind)) return; string kind=drawKind;
+        if (drawKind=="" || sketch.Count<Marks.Least(drawKind)) return; string kind=drawKind; if (kind==Marks.Zone) { ZoneNew(); return; }
         MarkEdit(() => {
             string name=Lang.Of(Marks.Row(kind)[3]); int n=1; while (Marks.Of(gmSite).Any(o => o.Name==name+" "+n)) n++;
             var m=new MapMark {Kind=kind,Name=name+" "+n,Width=kind=="road"?12:2,Points=sketch.Select(p => p.ToArray()).ToList()}; MarkAdd(m); DrawStop(); markPicked=m;
         });
+    }
+    // ---- zones with corners
+    GridStamp zoneStamp;
+    PointF ZoneMiddle(Place p,List<double[]> l) {      // where its name goes: in the middle, or in the widest part when the middle is outside
+        if (l==null) return gv.Screen(GridRect,p.X,p.Z); var q=l.Select(MarkAt).ToArray(); var at=new PointF(q.Average(c => c.X),q.Average(c => c.Y)); if (Marks.Holds(q,at)) return at; float wide=0,y=(q.Min(c => c.Y)+q.Max(c => c.Y))/2;
+        var cut=new List<float>(); for (int i=0,j=q.Length-1;i<q.Length;j=i++) if (q[i].Y>y!=q[j].Y>y) cut.Add((q[j].X-q[i].X)*(y-q[i].Y)/(q[j].Y-q[i].Y)+q[i].X); cut.Sort(); for (int i=0;i+1<cut.Count;i+=2) if (cut[i+1]-cut[i]>wide) { wide=cut[i+1]-cut[i]; at=new PointF((cut[i]+cut[i+1])/2,y); } return at;
+    }
+    void ZoneSketch(bool shape) { drawKind=shape?Marks.Zone:""; sketch.Clear(); Invalidate(); }
+    void ZoneNew() {
+        var stamp=GridStampNow(); var corners=sketch.Select(p => p.ToArray()).ToList();
+        AskLine("Name this place","Whoever comes into it reads this name in the game, exactly as you type it.","","ADD",s => {
+            string name=Places.Tidy(s); if (name=="") throw new Oops("Give it a name, so that players know where they are.");
+            GridCommit(stamp,null,() => { GravelUndo.CheckCount(stamp.Site); var p=new Place { Site=stamp.Site,Name=name,Free=true }; p.Shape(corners); Places.All.Add(p); DrawStop(); gmAdding=false; gmPicked=p; });
+        },false,Places.NameMost);
+    }
+    // A drawing stays a plan until somebody asks for this. Then the zone takes its place, and Undo brings the drawing back.
+    static string ZoneInk(string ink) { return ink=="#57C46A"?"green":ink=="#4DA3FF"?"blue":ink=="#F08A3C"?"orange":ink=="#E8553E"?"red":"yellow"; }
+    void ZoneFrom(MapMark m) {
+        Safe(() => {
+            GridGuard(GridStampNow()); GravelUndo.CheckCount(gmSite); if (m.Points.Count>Place.MostCorners) throw new Oops("A zone can have up to 60 corners. This drawing has more, so draw it anew with NEW ZONE."); string site=gmSite,was=Marks.Copy(site); var p=new Place { Site=site,Name=m.Name==""?Lang.Of(Marks.Row(m.Kind)[3]):m.Name,Free=true,Colour=ZoneInk(m.Colour!=""?m.Colour:Marks.Row(m.Kind)[2]) }; p.Shape(m.Points);
+            gmUndo.Change(site,() => { Places.All.Add(p); Marks.All[site].Remove(m); Marks.Save(); },() => Marks.Put(site,was)); DrawStop(); gmDrawing=false; gmPicked=p; gm.Zones=true; GridDirty(); Look(true); Invalidate();
+        });
+    }
+    void ZonePanel() {
+        Box(1157,286,396,644,16,Panel_,Edge); T("NEW ZONE",head,21,White,1176,318,0,225); bool shape=drawKind==Marks.Zone;
+        Tab("zone shape","ANY SHAPE",1176,350,175,46,shape,() => { if (!shape) ZoneSketch(true); }); Tab("zone circle","CIRCLE",1358,350,175,46,!shape,() => { if (shape) ZoneSketch(false); });
+        if (!shape) { Words("Click the spot, then name your zone. Drag its edge later to change the size.",text,16.5f,White,1176,424,357); return; }
+        T(sketch.Count==0?"Click where it starts.":Lang.Fill("{0} points",sketch.Count),bold,18,Yellow,1176,430,0,357);
+        Words("Click for each corner. Click the last one again to finish, or press Enter. Backspace takes the last point away. You can still drag and scroll the map.",text,16.5f,White,1176,450,357);
+        Solid("draw finish","FINISH",1176,570,175,46,16,DrawFinish,sketch.Count>=3); Hollow("draw back","LAST POINT AWAY",1358,570,175,46,13,() => { sketch.RemoveAt(sketch.Count-1); Invalidate(); },sketch.Count>0);
+        Words("Whoever comes into it reads its name in the game. A zone never stops or slows down a driver.",text,16.5f,Grey,1176,640,357);
     }
     PointF MarkAt(double[] p) { return gv.Screen(GridRect,p[0],p[1]); }
     MapMark MarkHit(PointF q) {
@@ -103,12 +135,13 @@ partial class Window {
         return l.Where(m => m.Area && Marks.Holds(m.Points.Select(MarkAt).ToArray(),q)).OrderBy(Marks.Ground).FirstOrDefault();      // the smallest around the mouse
     }
     bool MarkDown(PointF q) {
-        if (!gmDrawing || drawKind!="" || markPicked==null || !GridAllowed || !gm.Drawings) return false; var m=markPicked; markPoint=-1; markNew=false;
+        bool zone=!gmDrawing && !gmAdding && !gmOptions && !gmGame && gm.Zones && gmPicked!=null && gmPicked.Shaped && GridAllowed && GridRect.Contains(q) && !GridBar(q); zoneHeld=null;
+        if (!zone && (!gmDrawing || markPicked==null || !gm.Drawings) || drawKind!="" || !GridAllowed) return false; var m=zone?new MapMark {Kind=Marks.Zone,Points=gmPicked.Points.Select(p => p.ToArray()).ToList()}:markPicked; markPoint=-1; markNew=false; int most=zone?Place.MostCorners:Marks.MostPoints;
         for (int i=0;i<m.Points.Count;i++) if (GridDistance(MarkAt(m.Points[i]),q)<11) { markPoint=i; break; }
-        if (markPoint<0 && m.Kind!="marker" && m.Points.Count<Marks.MostPoints) for (int i=1;i<m.Points.Count+(m.Area?1:0);i++) {
+        if (markPoint<0 && m.Kind!="marker" && m.Points.Count<most) for (int i=1;i<m.Points.Count+(m.Area?1:0);i++) {
             var a=MarkAt(m.Points[i-1]); var b=MarkAt(m.Points[i%m.Points.Count]); if (GridDistance(a,b)>44 && GridDistance(new PointF((a.X+b.X)/2,(a.Y+b.Y)/2),q)<9) { markPoint=i; markNew=true; break; }
         }
-        if (markPoint<0 && MarkHit(q)!=m) return false;
+        if (markPoint<0 && (zone?GridHit(q)!=gmPicked:MarkHit(q)!=m)) return false; if (zone) { zoneHeld=gmPicked; zoneStamp=GridStampNow(); }
         markHeld=m; markBefore=m.Points.Select(p => p.ToArray()).ToList(); markFrom=q; markMoved=false; down=focus=hot=""; Capture=true; return true;
     }
     void MarkDrag(PointF q) {
@@ -120,13 +153,14 @@ partial class Window {
         markHeld.Points=now; Invalidate();
     }
     void MarkUp() {
-        var m=markHeld; markHeld=null; Capture=false; if (m==null || !markMoved) { Invalidate(); return; }
+        var m=markHeld; markHeld=null; Capture=false; var place=zoneHeld; zoneHeld=null; if (m==null || !markMoved) { Invalidate(); return; }
+        if (place!=null) { var corners=m.Points; Safe(() => GridCommit(zoneStamp,place,() => place.Shape(corners))); return; }
         var now=m.Points; m.Points=markBefore; MarkEdit(() => m.Points=now); if (!Marks.Of(gmSite).Contains(m)) markPicked=null; Invalidate();
     }
     void MarkRemove() { var m=markPicked; if (m==null || !GridAllowed) return; MarkEdit(() => { Marks.All[gmSite].Remove(m); markPicked=null; }); }
     bool DrawKey(Keys k) {
         Keys key=k & Keys.KeyCode;
-        if (key==Keys.Escape) { if (markHeld!=null) { markHeld.Points=markBefore; markHeld=null; } else if (drawKind!="") { drawKind=""; sketch.Clear(); } else if (markPicked!=null) markPicked=null; else gmDrawing=false; Invalidate(); return true; }
+        if (key==Keys.Escape) { if (markHeld!=null) { markHeld.Points=markBefore; markHeld=null; zoneHeld=null; } else if (drawKind!="") { drawKind=""; sketch.Clear(); } else if (markPicked!=null) markPicked=null; else gmDrawing=false; Invalidate(); return true; }
         if (drawKind!="" && (key==Keys.Back || k==(Keys.Control|Keys.Z))) { if (sketch.Count>0) sketch.RemoveAt(sketch.Count-1); Invalidate(); return true; }
         if (drawKind!="" && key==Keys.Enter) { DrawFinish(); return true; }
         if (key==Keys.Delete && markPicked!=null && markHeld==null) { MarkRemove(); return true; }
@@ -145,12 +179,14 @@ partial class Window {
             if (markPicked.Kind!="marker") for (int i=1;i<p.Length+(markPicked.Area?1:0);i++) { var a=p[i-1]; var b=p[i%p.Length]; if (GridDistance(a,b)>44) GridDot((a.X+b.X)/2,(a.Y+b.Y)/2,4.5f,Grey); }
             foreach (var q in p) GridDot(q.X,q.Y,7,White);
         }
+    }
+    void DrawSketch(RectangleF r) {
         if (drawKind!="" && sketch.Count>0) {
-            var ink=ColorTranslator.FromHtml(Marks.Row(drawKind)[2]); var l=sketch.Select(MarkAt).ToList(); if (r.Contains(gmPoint) && !GridBar(gmPoint)) l.Add(gmPoint);
+            var ink=drawKind==Marks.Zone?Yellow:ColorTranslator.FromHtml(Marks.Row(drawKind)[2]); var l=sketch.Select(MarkAt).ToList(); if (r.Contains(gmPoint) && !GridBar(gmPoint)) l.Add(gmPoint);
             if (l.Count>1) using (var p=new Pen(ink,3) { DashPattern=new[]{3f,2f} }) { g.DrawLines(p,l.ToArray()); if (Marks.IsArea(drawKind) && l.Count>2) using (var thin=new Pen(Color.FromArgb(120,ink),2)) g.DrawLine(thin,l[l.Count-1],l[0]); }
             foreach (var s in sketch) { var q=MarkAt(s); GridDot(q.X,q.Y,6,White); }
         }
-    }
+        }
     void Flag(PointF at,Color ink,bool big) {
         using (var b=new SolidBrush(ink)) using (var p=new Pen(big?White:Dark,big?2.5f:1.5f)) { Rule(at.X,at.Y,at.X,at.Y-24,Dark,4); Rule(at.X,at.Y,at.X,at.Y-24,White,2); var f=new[]{new PointF(at.X,at.Y-26),new PointF(at.X+18,at.Y-20),new PointF(at.X,at.Y-13)}; g.FillPolygon(b,f); g.DrawPolygon(p,f); }
         GridDot(at.X,at.Y,4,ink);
@@ -166,7 +202,8 @@ partial class Window {
             for (int i=0;i<Marks.Colours.Length;i++) { string c=Marks.Colours[i]; float x=1178+52*i; string ink="draw ink "+i; Box(x,484,34,34,6,ColorTranslator.FromHtml(c),Hot(ink)?White:Edge,Hot(ink)?2.6f:1.5f); Spot_(ink,x,484,34,34,() => { if (GridAllowed) MarkEdit(() => m.Colour=c); }); if ((m.Colour!=""?m.Colour:Marks.Row(m.Kind)[2])==c) Box(x-4,480,42,42,6,null,White,2); }
             if (m.Kind=="road" || m.Kind=="line") { T("Width",bold,17,White,1176,560,0,130); Step("draw less",false,1310,560,m.Width>1 && GridAllowed,() => MarkEdit(() => m.Width--)); T(m.Width+" m",bold,17,White,1419,560,1); Step("draw more",true,1490,560,m.Width<60 && GridAllowed,() => MarkEdit(() => m.Width++)); }
             Words(m.Kind=="marker"?"Drag it to move it.":"Drag a white point to move it, or a small grey one to add a point there. Drag the drawing to move all of it.",text,16.5f,Grey,1176,596,357);
-            Hollow("draw remove","REMOVE",1176,694,357,46,15,MarkRemove,GridAllowed); Hollow("draw another","DRAW ANOTHER",1176,752,357,46,15,() => { markPicked=null; Invalidate(); }); return;
+            Hollow("draw remove","REMOVE",1176,694,357,46,15,MarkRemove,GridAllowed); Hollow("draw another","DRAW ANOTHER",1176,752,357,46,15,() => { markPicked=null; Invalidate(); });
+            if (m.Area) Solid("draw zone","MAKE THIS A ZONE",1176,820,357,48,16,() => ZoneFrom(m),GridAllowed); return;
         }
         for (int i=0;i<Marks.Kinds.Length;i++) {
             var k=Marks.Kinds[i]; float x=1176+182*(i%2),y=350+54*(i/2); Tab("draw "+k[0],k[1],x,y,175,46,drawKind==k[0],() => { if (drawKind==k[0]) { drawKind=""; sketch.Clear(); Invalidate(); } else DrawBegin(k[0]); }); using (var b=new SolidBrush(ColorTranslator.FromHtml(k[2]))) g.FillRectangle(b,x+4,y+8,5,30);

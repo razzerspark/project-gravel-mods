@@ -1744,3 +1744,38 @@ Line up a picture by hand: move, size and turn it, then lock it.|Richte ein Bild
 Draw haul roads, areas, boundaries, lines and named markers on the map.|Zeichne Fahrwege, Bereiche, Grenzen, Linien und Markierungen mit Namen auf die Karte.|Dessine des pistes, zones, limites, lignes et repères nommés sur la carte.
 Your map on the game screen, with everybody on it. Needs Host Tools 1.12, and is off until you switch it on.|Deine Karte im Spiel, mit allen darauf. Braucht Host Tools 1.12 und ist aus, bis du sie einschaltest.|Ta carte à l’écran du jeu, avec tout le monde dessus. Il faut Host Tools 1.12, et elle est coupée au départ.
 The map stayed black after choosing a picture, and the wheel did nothing there.|Die Karte blieb schwarz, nachdem man ein Bild gewählt hatte, und das Mausrad tat dort nichts.|La carte restait noire après le choix d’une image, et la molette n’y faisait rien.
+Project Gravel is already open.|Project Gravel ist schon geöffnet.|Project Gravel est déjà ouvert.
+I couldn't read {0}. Close anything using it and try again.|Ich konnte {0} nicht lesen. Schließ alle Programme, die die Datei nutzen, und versuch es noch mal.|Impossible de lire {0}. Ferme les programmes qui utilisent ce fichier et réessaie.
+I couldn't read your zones. Close anything using them. I keep trying, and zone changes and cleanup wait until then.|Ich konnte deine Zonen nicht lesen. Schließ alle Programme, die sie nutzen. Ich versuche es weiter, und bis dahin warten Änderungen an Zonen und das Aufräumen.|Impossible de lire tes zones. Ferme les programmes qui les utilisent. Je continue d'essayer, et d'ici là les modifications de zones et le nettoyage attendent.
+Your zones file is damaged. I kept a copy of it in the app's folder. You can make new zones. Cleanup waits until you do.|Deine Zonen-Datei ist beschädigt. Eine Kopie liegt im Ordner der App. Du kannst neue Zonen anlegen. Bis dahin wartet das Aufräumen.|Ton fichier de zones est endommagé. J'en ai gardé une copie dans le dossier de l'appli. Tu peux créer de nouvelles zones. Le nettoyage attend jusque-là.
+Your zones file is damaged, and I couldn't keep a copy of it. Zone changes and cleanup are paused.|Deine Zonen-Datei ist beschädigt, und ich konnte keine Kopie davon anlegen. Änderungen an Zonen und das Aufräumen sind pausiert.|Ton fichier de zones est endommagé et je n'ai pas pu en garder une copie. Les modifications de zones et le nettoyage sont suspendus.
+I couldn't restore every mod file. Check the .old files in the mod folder before starting the game.|Ich konnte nicht alle Mod-Dateien wiederherstellen. Prüfe vor dem Spielstart die .old-Dateien im Mod-Ordner.|Je n’ai pas pu restaurer tous les fichiers du mod. Vérifie les fichiers .old dans le dossier du mod avant de lancer le jeu.
+LINE UP BY ITSELF|SELBST AUSRICHTEN|ALIGNER TOUT SEUL
+No save of this site yet. Save your game once, then the map lines itself up.|Von diesem Gelände gibt es noch keinen Spielstand. Speichere einmal, dann richtet sich die Karte selbst aus.|Pas encore de sauvegarde de ce site. Sauvegarde une fois, puis la carte s’aligne toute seule.
+A game update changed the save, so the map can't line itself up. Line it up by hand.|Ein Update des Spiels hat den Spielstand verändert, darum kann sich die Karte nicht selbst ausrichten. Richte sie von Hand aus.|Une mise à jour du jeu a changé la sauvegarde, la carte ne peut donc pas s’aligner toute seule. Aligne-la à la main.
+Your save could not be read completely. Line it up by hand.|Dein Spielstand ließ sich nicht ganz lesen. Richte die Karte von Hand aus.|Ta sauvegarde n’a pas pu être lue en entier. Aligne la carte à la main.
+Your save and the picture don't match well enough. Line it up by hand.|Dein Spielstand und das Bild passen nicht gut genug zusammen. Richte die Karte von Hand aus.|Ta sauvegarde et l’image ne correspondent pas assez. Aligne la carte à la main.
+The game is saving right now. I'll try again in a moment.|Das Spiel speichert gerade. Ich versuche es gleich noch einmal.|Le jeu est en train de sauvegarder. Je réessaie dans un instant.
+There is no picture beside this save yet. Save your game once more.|Neben diesem Spielstand liegt noch kein Bild. Speichere noch einmal.|Il n’y a pas encore d’image à côté de cette sauvegarde. Sauvegarde encore une fois.
+Placing your map from your save.|Deine Karte wird mit deinem Spielstand ausgerichtet.|Ta carte se place grâce à ta sauvegarde.
+This map lines itself up, new after each save.|Diese Karte richtet sich selbst aus, neu nach jedem Speichern.|Cette carte s’aligne toute seule, à chaque sauvegarde.
+The map can't line itself up|Die Karte kann sich nicht selbst ausrichten|La carte ne peut pas s’aligner toute seule
+Line this map up by itself?|Diese Karte selbst ausrichten lassen?|Laisser cette carte s’aligner toute seule ?
+This swaps your picture for the one the game made with your save, at its exact place. Zones and drawings stay. Undo brings yours back.|Dein Bild wird durch das ersetzt, das das Spiel beim Speichern gemacht hat, genau an seinem Platz. Zonen und Zeichnungen bleiben. Rückgängig holt deins zurück.|Ton image est remplacée par celle que le jeu a faite avec ta sauvegarde, exactement à sa place. Zones et dessins restent. Annuler ramène la tienne.
+DO IT|MACH DAS|FAIS-LE
+ANY SHAPE|JEDE FORM|FORME LIBRE
+CIRCLE|KREIS|CERCLE
+MAKE THIS A ZONE|DARAUS EINE ZONE MACHEN|EN FAIRE UNE ZONE
+Click the spot, then name your zone. Drag its edge later to change the size.|Klicke auf die Stelle und gib der Zone einen Namen. Zieh später an ihrem Rand, um die Größe zu ändern.|Clique sur l’endroit, puis nomme ta zone. Glisse son bord plus tard pour changer la taille.
+Whoever comes into it reads its name in the game. A zone never stops or slows down a driver.|Wer hineinkommt, liest ihren Namen im Spiel. Eine Zone hält nie einen Fahrer an und bremst keinen.|Qui y entre lit son nom dans le jeu. Une zone n’arrête ni ne ralentit jamais un conducteur.
+Click around the place, corner by corner. Esc cancels.|Klicke um den Ort herum, Ecke für Ecke. Esc bricht ab.|Clique autour de l’endroit, coin par coin. Échap annule.
+Update Host Tools, so that zones with corners work in the game.|Aktualisiere Host Tools, damit Zonen mit Ecken im Spiel funktionieren.|Mets à jour Host Tools pour que les zones à coins marchent dans le jeu.
+Drag a white corner, or a small grey one to add one. Drag the zone to move it.|Zieh eine weiße Ecke, oder eine kleine graue für eine neue. Zieh die Zone, um sie zu verschieben.|Glisse un coin blanc, ou un petit gris pour en ajouter un. Glisse la zone pour la déplacer.
+A zone can have up to 60 corners. This drawing has more, so draw it anew with NEW ZONE.|Eine Zone kann bis zu 60 Ecken haben. Diese Zeichnung hat mehr, zeichne sie also mit NEUE ZONE neu.|Une zone peut avoir jusqu’à 60 coins. Ce dessin en a plus, redessine-le avec NOUVELLE ZONE.
+Name stays|Name bleibt|Nom affiché
+{0} s|{0} s|{0} s
+Update Host Tools for longer names.|Aktualisiere Host Tools für längere Namen.|Mets à jour Host Tools pour un nom plus long.
+It goes when they leave the zone.|Er geht weg, wenn man die Zone verlässt.|Il part quand on quitte la zone.
+STARTING...|STARTET ...|DÉMARRAGE...
+GAME RUNNING|SPIEL LÄUFT|JEU EN COURS
+Dirt Town has not started yet. Look at Steam, or try again.|Dirt Town ist noch nicht gestartet. Sieh in Steam nach oder versuch es noch mal.|Dirt Town n'a pas encore démarré. Regarde dans Steam ou réessaie.

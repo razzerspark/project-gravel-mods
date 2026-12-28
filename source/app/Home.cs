@@ -8,6 +8,17 @@ using System.Linq;
 using System.Windows.Forms;
 using ProjectGravel;
 
+// What the launch button says: click it, it is on its way, or the game is open
+class LaunchState {
+    public const string Ready = "ready", Starting = "starting", Late = "late", Open = "open"; public const int Patience = 60;      // seconds: Steam may have to wake up first
+    DateTime pressed; bool waiting;
+    public void Press(DateTime now) { pressed = now; waiting = true; }
+    public void Clear() { waiting = false; }
+    public string Now(bool running, DateTime now) {
+        if (running) { waiting = false; return Open; } if (!waiting) return Ready;
+        return now >= pressed && now - pressed < TimeSpan.FromSeconds(Patience) ? Starting : Late;
+    }
+}
 partial class Window {
     string homeKey = ""; int homeBlocked, homeLimits; DateTime homeLog = DateTime.MinValue; int homeNo; SessionInfo homeOf; SessionReport homeReport; List<ActivityEvent> homeEvents = new List<ActivityEvent>();
 
@@ -22,7 +33,20 @@ partial class Window {
         try { if (Core.Installed("vehicle_whitelist") != "") homeBlocked = Core.Whitelist().Count(v => !v.Allowed); } catch { }
         try { if (Core.Installed("host_tools") != "") homeLimits = Core.Limits().Count; } catch { }
     }
-    void Launch() { Safe(() => { if (running) throw new Oops("Dirt Town is already running."); if (Core.More()) Scan(); Core.Open("steam://rungameid/5275590"); }); }
+    readonly LaunchState launch = new LaunchState();
+    void Launch() { Safe(() => { if (running) throw new Oops("Dirt Town is already running."); if (launch.Now(false, DateTime.UtcNow) == LaunchState.Starting) return; if (Core.More()) Scan(); Core.Open("steam://rungameid/5275590"); launch.Press(DateTime.UtcNow); Look(true); }); }
+    // yellow: click it. A green line that breathes: it was clicked, Steam is at work. Green: the game is open
+    void LaunchButton(string id, float x, float y, float w, float h, float px, bool arrow) {
+        if (!arrow) Less(ref y, ref h, ref px); string now = launch.Now(running, DateTime.UtcNow); bool can = !busy && Core.Game != ""; float middle = arrow ? x + w / 2 + 12 : x + w / 2;
+        if (now == LaunchState.Ready || now == LaunchState.Late) {
+            Box(x, y, w, h, arrow ? 13 : 9, !can ? Color.FromArgb(118, 92, 22) : Hot(id) ? Bright : Yellow, arrow ? White : (Color?)null, 2);
+            if (arrow) using (var b = new SolidBrush(Dark)) g.FillPolygon(b, new[] { new PointF(x + 27, y + h / 2 - 10), new PointF(x + 40, y + h / 2), new PointF(x + 27, y + h / 2 + 10) });
+            T("LAUNCH DIRT TOWN", head, px, Dark, middle, y + h / 2, 1, w - 40); if (can) Spot_(id, x, y, w, h, Launch); else Explain(id, x, y, w, h); return;
+        }
+        bool open = now == LaunchState.Open, bright = open || DateTime.UtcNow.Second % 2 == 0;
+        Box(x, y, w, h, arrow ? 13 : 9, Color.FromArgb(20, 46, 26), bright ? Green : Color.FromArgb(120, Green), open ? 2 : bright ? 4 : 2.5f); Dot(x + (arrow ? 33 : 18), y + h / 2, Green);
+        T(open ? "GAME RUNNING" : "STARTING...", head, px, White, middle, y + h / 2, 1, w - 40);
+    }
 
     // ---- the window opens where and as big as it was left
     void Placed() {

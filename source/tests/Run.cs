@@ -50,9 +50,11 @@ static class RunTests
             Own("Patch notes",PatchTests.Run);
             Own("Support",SupportTests.Run);
             Own("Reasons",ReasonTests.Run);
+            Own("Launch button",LaunchTests.Run);
             Own("Find",FinderTests.Run);
             Own("Space used",()=>SpaceUsedTests.Run(temp));
             Own("What players download", () => DownloadTests.Run(repo));
+            Own("Safe files", () => SafeFiles.Run(repo, temp));
             using (var game = new PretendGame(repo, temp))
             {
                 Own("Last page",LastPageTests.Run);
@@ -61,8 +63,10 @@ static class RunTests
                 Own("Map archive", GravelArchiveTests.Run);
                 Own("Map fit", MapFitTests.Run);
                 Own("Practice landmarks", GravelPictureTests.Run);
+                Own("Map lines itself up", () => MapGroundTests.Run(temp));
                 Own("Drawings on the map", MapDrawTests.Run);
                 Own("Zone map", () => GravelGridTests.Run(game));
+                Own("Zones with corners", () => ZoneShapeTests.Run(game));
                 Own("Health",() => HealthTests.Run(game));
                 Own("Tool guide",() => GuideTests.Run(repo));
             }

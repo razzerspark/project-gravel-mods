@@ -31,7 +31,7 @@ static class GreyReason {
         new string[] { "less,more,home less","This is the limit for this setting.","" },
         new string[] { "gm undo","There is nothing to undo on this map.","" },
         new string[] { "gm add,gm site,gm share,gm picture,gm adjust,gm open","Host a game or close Dirt Town, then unlock zones in Map Options.","" },
-        new string[] { "gm less,gm more,gm dim,gm bright,gm in,gm out","This is the limit for this setting.","" },
+        new string[] { "gm less,gm more,gm shorter,gm longer,gm dim,gm bright,gm in,gm out","This is the limit for this setting.","" },
         new string[] { "pin here","Host a game with your character on the site first.","" },
         new string[] { "preview add,preview replace","Open the site from the file first. A site holds up to 60 zones.","" },
         new string[] { "wait,health refresh","Wait for the current task to finish.","" },
