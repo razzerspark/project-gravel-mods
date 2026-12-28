@@ -46,6 +46,7 @@ static const MLApi* ml;
 static CheckFn g_order;
 static MayGoFn g_mayGo;
 #include "host_card.h"
+#include "game_map.h"
 template <class F> static F Game(uint32_t rva) { return (F)((uintptr_t)ml->game + rva); }
 static bool On(const char* name) {
     char v[16] = "";
@@ -220,7 +221,7 @@ static bool g_numbered;                                   // the mod manager gav
 static uint32_t g_wheel[8];                               // the vehicle that each player was told about last, while still in it
 static struct { uint32_t serial; ULONGLONG since, gone; } g_got[8];
 static struct { char text[176]; ULONGLONG until; } g_ride[8];
-static wchar_t g_fleetFile[MAX_PATH];
+static wchar_t g_fleetFile[MAX_PATH], g_mapFile[MAX_PATH];
 static char g_welcome[176];
 static bool Changed(const wchar_t* path, uint64_t& stamp) {
     WIN32_FILE_ATTRIBUTE_DATA a = {};
@@ -918,7 +919,64 @@ static void Areas(uintptr_t site, ULONGLONG now) {
     }
     if (g_spot[me & 7].until) { g_spot[me & 7].until = 0; Note(g_spot[me & 7].text); }
 }
+// The map on the host's screen: how it should look, and where everybody is, five times a second. Where the host is, the frame asks itself.
+static void Map(uintptr_t site, ULONGLONG now) {
+    static ULONGLONG next, file;
+    static uint64_t stamp;
+    static bool want;
+    if (now < next) return;
+    next = now + 200;
+    int me = 0;
+    const bool on = On("map") && ml->Session(&me) && me == 0 && site;
+    if (!on) { gamemap::Hide(); want = false; stamp = 0; return; }
+    if (!want || now >= file) {
+        file = now + 1000;
+        if (!want) stamp = 1;                             // looked for anew each time it is switched on
+        want = true;
+        if (Changed(g_mapFile, stamp) && gamemap::Read(g_mapFile, g_run) < 0) stamp = 1;
+    }
+    gamemap::Dot dot[160];
+    int n = 0;
+    bool sits[8] = {};
+    const uint64_t count = *(const uint64_t*)(site + kMachineCount), walkers = *(const uint64_t*)(site + kWalkers);
+    for (int i = 0; i < (int)count && i < kMost && n < 150; i++) {
+        if (walkers != ~0ull && (uint64_t)i >= walkers && (uint64_t)i < walkers + 8) continue;      // their own figures come below
+        const uintptr_t m = MachineAt(site, i);
+        if (!m || !Game<InUseFn>(kInUse)(site, (uint64_t)i)) continue;
+        const int d = AtWheel(site, i);
+        if (d >= 0 && d < 8) sits[d] = true;
+        if (d == me) continue;
+        double w[3];
+        Where(m, w);
+        dot[n].x = (float)w[0]; dot[n].z = (float)w[2]; dot[n++].man = d >= 0;
+    }
+    for (int p = 0; p < 8; p++) {
+        if (p == me || sits[p] || !g_joined[p] || now - g_joined[p] < 15000) continue;
+        const uintptr_t m = MachineAt(site, (int64_t)(walkers + (uint64_t)p));
+        if (!m) continue;
+        double w[3];
+        Where(m, w);
+        dot[n].x = (float)w[0]; dot[n].z = (float)w[2]; dot[n++].man = true;
+    }
+    char place[24] = {};
+    ml->Setting(kMod, "map place", place, sizeof place);
+    const char* q = place;
+    const uint64_t x = Digits(q, place + strlen(place));
+    while (*q >= '0' && *q <= '9') q++;
+    while (*q == ' ' || *q == ',') q++;
+    const uint64_t y = Digits(q, place + strlen(place));
+    const int size = Num("map size", 250), clear = Num("map see-through", 80), wide = Num("map metres", 5000);
+    AcquireSRWLockExclusive(&gamemap::g_lock);
+    memcpy(gamemap::g_dot, dot, sizeof dot);
+    gamemap::g_dots = n;
+    auto& h = gamemap::g_how;
+    h.on = true; h.at = now; h.x = (x > 100 ? 100 : (float)x) / 100; h.y = (y > 100 ? 100 : (float)y) / 100;
+    h.size = (size < 50 ? 50 : (float)size) / 100; h.clear = (float)clear / 100; h.metres = wide < 50 ? 50 : (float)wide;
+    ReleaseSRWLockExclusive(&gamemap::g_lock);
+}
+static void Frame(uintptr_t site) { gamemap::Frame(site); card::Frame(site); }
 static void Tick(uintptr_t site) {
+    if (ml->KeyPressed(kMod, "map key") && !Guest()) ml->SetSetting(kMod, "map", On("map") ? "false" : "true");
     if (ml->KeyPressed(kMod, "display key")) ml->SetSetting(kMod, "host display", On("host display") ? "false" : "true");
     if (ml->KeyPressed(kMod, "lockdown key") && !Guest()) {
         const bool on = !On("lockdown");
@@ -930,6 +988,7 @@ static void Tick(uintptr_t site) {
     }
     const ULONGLONG now = GetTickCount64();
     Card(now);
+    Map(site, now);
     static ULONGLONG sent;
     if (g_orders && now >= sent) { sent = now + 700; if (Guest()) g_orders = 0; else Send(site); }
     for (int i = 0; i < 8; i++) {
@@ -976,6 +1035,7 @@ extern "C" __attribute__((externally_visible)) BOOL WINAPI DllMain(HINSTANCE h, 
     while (n && g_live[n - 1] != L'\\' && g_live[n - 1] != L'/') n--;
     g_live[n] = 0;
     lstrcpyW(g_new, g_live); lstrcpyW(g_keepFile, g_live); lstrcpyW(g_limitFile, g_live); lstrcpyW(g_playerFile, g_live); lstrcpyW(g_orderFile, g_live); lstrcpyW(g_zoneFile, g_live); lstrcpyW(g_welcomeFile, g_live); lstrcpyW(g_kindFile, g_live); lstrcpyW(g_fleetFile, g_live);
+    lstrcpyW(g_mapFile, g_live); lstrcatW(g_mapFile, L"map.bin");
     lstrcatW(g_live, L"live.txt"); lstrcatW(g_new, L"live.new"); lstrcatW(g_keepFile, L"protected.txt"); lstrcatW(g_limitFile, L"..\\whitelist\\limits.txt"); lstrcatW(g_playerFile, L"..\\whitelist\\players.txt"); lstrcatW(g_orderFile, L"orders.txt"); lstrcatW(g_zoneFile, L"zones.txt"); lstrcatW(g_welcomeFile, L"welcome.txt"); lstrcatW(g_fleetFile, L"fleet.txt"); lstrcatW(g_kindFile, L"..\\whitelist\\keep.txt");
     SYSTEMTIME st;
     GetLocalTime(&st);
@@ -986,7 +1046,7 @@ extern "C" __attribute__((externally_visible)) BOOL WINAPI DllMain(HINSTANCE h, 
         Starts(kCatalog, "\x41\x57\x41\x56\x41\x55\x41\x54\x55\x57\x56\x53\x48\x81\xEC\x68", 16) && Starts(kMayMove, "\x53\x48\x83\xEC\x20\x49\x89\xC8\x80\xB9\xBA\x63\x01\x00\x00\x75", 16) && Starts(kSize, "\x41\x57\x41\x56\x41\x55\x41\x54\x55\x57\x56\x53\x48\x81\xEC\x58", 16) && Starts(kSearch, "\x41\x54\x55\x57\x56\x53\x48\x81\xEC\xB0\x00\x00\x00\xC5\xF8\x11", 16) && Starts(kPut, "\x57\x56\x53\x48\x81\xEC\x90\x00\x00\x00\xC5\xF8\x11\xB4\x24\x80", 16) && Starts(kStation, "\x41\x56\x55\x57\x56\x53\x48\x81\xEC\x10\x01\x00\x00\xC5\xF8\x11", 16) && Starts(kPose, "\x53\x48\x83\xEC\x20\x48\x8B\x42\x28\x48\x8B\x50\x38\x44\x89\x44", 16) && Starts(kFree, "\xE9\xAB\x58\xCD\xFF\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90", 16) && Starts(kAnswer, "\x41\x57\x41\x56\x41\x55\x41\x54\x55\x57\x56\x53\x48\x81\xEC\x48", 16) &&
         ml->HookCall(kMod, kAtOrder, kCheck, (void*)&Order, (void**)&g_order) && ml->HookCall(kMod, kAtMayGo, kMayGo, (void*)&MayGo, (void**)&g_mayGo) &&
         ml->Subscribe(kMod, ML_TICK, (void*)&Tick);
-    if (ok) ml->Subscribe(kMod, ML_FRAME, (void*)&card::Frame);      // without it the loader's card is used
+    if (ok) ml->Subscribe(kMod, ML_FRAME, (void*)&Frame);      // without it the loader's card is used
     ml->Log(kMod, ok ? "ON: watching the game you host, limits and lockdown ready" : "OFF: this game is not as expected");
     return TRUE;
 }

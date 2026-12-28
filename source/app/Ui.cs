@@ -31,7 +31,7 @@ class Face {                                              // a font and where it
         uint n; try { AddFontMemResourceEx(p, (uint)b.Length, IntPtr.Zero, out n); } catch { }
         family = all.Families.FirstOrDefault(f => f.Name == name) ?? FontFamily.GenericSansSerif;
 #if TEST
-        family = new FontFamily(name);
+        try { family = new FontFamily(name); } catch { }
 #endif
         cap = capital; up = ascent;
     }
@@ -99,7 +99,7 @@ partial class Window : Form {
             { bool was = locked; locked = Core.Locked; if (was != locked && Journal.Now != null) { Journal.Add("lockdown", "", "", "", "ok", locked ? "on" : "off", "Host"); Hook.Send("lockdown", DateTime.UtcNow.Ticks.ToString(), locked ? "Lockdown on" : "Lockdown off", locked ? "Guests cannot spawn vehicles for now." : "Everybody can spawn vehicles again."); Note.Show("lockdown", locked ? "Lockdown on" : "Lockdown off", locked ? "Guests cannot spawn vehicles for now." : "Everybody can spawn again."); } } if (now || DateTime.Now.Second % 3 == 0) { eight = Core.PsychoRuns(); eightKnown = eight || Core.HasPsycho; } m += locked + "" + eight + eightKnown; game = running && Core.Installed("host_tools") != "" ? Core.Live() : null; People.Look(game, running); { var mine = game == null || game.State == "guest" ? null : game.Machines.FirstOrDefault(x => x.Driver == 0); if (mine == null) Dash.Mine = ""; } if (game != null && game.State != "guest") { Fleet.Look(game); { var mine = game.Machines.FirstOrDefault(x => x.Driver == 0); if (mine != null) Dash.Mine = mine.Id + "\t" + Fleet.No(mine.Serial); } Places.Push(game.Run, Core.SiteName()); if (game.State == "hosting" && !game.Paused) { Fleet.Clean(game); Speech.Push(game.Run); } }      // zones and names are for whoever plays alone as well
             m += "|" + (game == null ? "" : game.State + game.Paused);
             if (Fleet.Pending.Count > 0) m += "|cleanup" + DateTime.Now.Second;
-            if (game != null || !running) Fleet.Push(game); Helping(); Journal.Look(game, running); Watch(); if (page == "notes") m += "|" + Quiet.On + Quiet.Minutes; if (page == "card") m += "|" + Core.Locked; if (page == "history" || page == "backups" || page == "discordset") m += "|" + Journal.Changes + Hook.Problem; if (page == "cleanup" || page == "zones" || page == "say" || page == "game" || page == "people" || page == "person") m += "|" + DateTime.Now.Second / 2;
+            if (game != null || !running) Fleet.Push(game); BakeGameMap(); Helping(); Journal.Look(game, running); Watch(); if (page == "notes") m += "|" + Quiet.On + Quiet.Minutes; if (page == "card") m += "|" + Core.Locked; if (page == "history" || page == "backups" || page == "discordset") m += "|" + Journal.Changes + Hook.Problem; if (page == "cleanup" || page == "zones" || page == "say" || page == "game" || page == "people" || page == "person") m += "|" + DateTime.Now.Second / 2;
             if (GridActive) GridRefresh(false); else if (gmDirty && DateTime.UtcNow >= gmSaveAt) GridSave();
             if (page == "paint") m += "|" + DateTime.UtcNow.Second; if (page == "live") { tries = allTime ? Core.AllTime() : Core.ThisGame(); m += "|" + allTime + tries.Count; }
             if (page == "home") { HomeRead(now); m += "|" + homeKey + homeNo + progress + (game == null ? 0 : DateTime.Now.Second / 2 + 1); }
@@ -622,8 +622,8 @@ partial class Window : Form {
         if (catching == "") return base.ProcessCmdKey(ref m, k);
         if (c == Keys.ControlKey || c == Keys.ShiftKey || c == Keys.Menu) return true;
         if (c == Keys.Escape) { catching = keyNote = ""; Invalidate(); return true; }
-        var n = KeyName(k); if (catching == "display key") { Took(n); Invalidate(); return true; } string[] all = { "key q", "key whitelist", "key show", "key reload", "key despawn", "key lockdown", "key stamp", "key paint" };
-        if (n == "") keyNote = "That key can't be used. Try an F key, a letter or a number."; else if (n == "F10") keyNote = "F10 opens the mod loader's own menu. Pick another."; else if (string.Equals(Core.GetIni("host_tools", "display key") ?? "", n, StringComparison.OrdinalIgnoreCase)) keyNote = n + " already shows and hides your card in the game."; else if (n == "Q") keyNote = "Q is the game's own key for the vehicle. Pick another."; else if (all.Any(a => a != catching && string.Equals(draft[a], n, StringComparison.OrdinalIgnoreCase))) keyNote = n + " is already used for something else here."; else { draft[catching] = n; catching = keyNote = ""; }
+        var n = KeyName(k); if (catching == "display key" || catching == "map key") { Took(n); Invalidate(); return true; } string[] all = { "key q", "key whitelist", "key show", "key reload", "key despawn", "key lockdown", "key stamp", "key paint" };
+        if (n == "") keyNote = "That key can't be used. Try an F key, a letter or a number."; else if (n == "F10") keyNote = "F10 opens the mod loader's own menu. Pick another."; else if (string.Equals(Core.GetIni("host_tools", "display key") ?? "", n, StringComparison.OrdinalIgnoreCase)) keyNote = n + " already shows and hides your card in the game."; else if (string.Equals(Core.GetIni("host_tools", "map key") ?? "", n, StringComparison.OrdinalIgnoreCase)) keyNote = n + " already shows and hides your map in the game."; else if (n == "Q") keyNote = "Q is the game's own key for the vehicle. Pick another."; else if (all.Any(a => a != catching && string.Equals(draft[a], n, StringComparison.OrdinalIgnoreCase))) keyNote = n + " is already used for something else here."; else { draft[catching] = n; catching = keyNote = ""; }
         Invalidate(); return true;
     }
 

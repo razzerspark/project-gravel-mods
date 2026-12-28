@@ -1,11 +1,11 @@
 {
-  "number": 35,
+  "number": 36,
   "app": {
-    "version": "3.5.15",
+    "version": "3.5.16",
     "day": "28 December 2026",
-    "news": "Test version. New: a guide to every tool and mod with a search on the Help page, zones on a map with your own picture, Ctrl+K to find anything, a health check, and a button to send us a bug or an idea. Smaller buttons, more on each page. Please try the map and tell us what is unclear.",
-    "file": "files/app-3.5.15.exe",
-    "sha256": "c597dfcc0615d61d446a19606fa6a46c8262874ed556dd44ab5f885113355043"
+    "news": "Test version. The map works with your own picture now: open a PNG or JPG, it shows at once, zoom with the wheel and drag. Line it up by landmarks or by hand, then draw roads, areas and markers. New: the map on your game screen, with Host Tools 1.12. That part was not tried in the real game yet, so please tell us how it looks.",
+    "file": "files/app-3.5.16.exe",
+    "sha256": "8417d041f2a6b987d79b21ace77526a8d1f9ecd561fa7be6a67afbe680774d4c"
   },
   "loader": {
     "version": "4.0.12",
@@ -64,9 +64,9 @@
       "games": [
         "8bc760ee0dcf"
       ],
-      "version": "1.11",
-      "file": "files/host_tools-1.11.zip",
-      "sha256": "d3fcd77c98cc28691cf4231647d5ca2e98208b7d8da150fcb4a1144ecbc9b4a3"
+      "version": "1.12",
+      "file": "files/host_tools-1.12.zip",
+      "sha256": "115dcabf5e253a0813c287af1f2b27a4f21109490ae0ee474c1f6fdafadd8385"
     },
     {
       "id": "force_despawn",
@@ -117,6 +117,50 @@
     }
   ],
   "older": [
+    {
+      "version": "3.5.15",
+      "day": "28 December 2026",
+      "news": "Test version. New: a guide to every tool and mod with a search on the Help page, zones on a map with your own picture, Ctrl+K to find anything, a health check, and a button to send us a bug or an idea. Smaller buttons, more on each page. Please try the map and tell us what is unclear.",
+      "file": "files/app-3.5.15.exe",
+      "sha256": "c597dfcc0615d61d446a19606fa6a46c8262874ed556dd44ab5f885113355043",
+      "mods": {
+        "zz_q_vehicle": {
+          "version": "3.5",
+          "file": "files/zz_q_vehicle-3.5.zip",
+          "sha256": "cd58b0ef65a4f270008e0fbff48e4481f37c0e93f2dbe631e0e2f26c9938b887"
+        },
+        "vehicle_whitelist": {
+          "version": "1.2",
+          "file": "files/vehicle_whitelist-1.2.zip",
+          "sha256": "360d95a8eeff4792e77ca5c02a3d8cf278e3bfbda72252508c64c23e3b09115a"
+        },
+        "host_tools": {
+          "version": "1.11",
+          "file": "files/host_tools-1.11.zip",
+          "sha256": "d3fcd77c98cc28691cf4231647d5ca2e98208b7d8da150fcb4a1144ecbc9b4a3"
+        },
+        "force_despawn": {
+          "version": "1.0",
+          "file": "files/force_despawn-1.0.zip",
+          "sha256": "0339e95a8f26d1d66b8737cbaf5dc408ae4100d096643cef9af4e47a08191fe8"
+        },
+        "live_dash": {
+          "version": "1.3",
+          "file": "files/live_dash-1.3.zip",
+          "sha256": "44502c99424eb7aa4700daaaef10ed549a7f54a504afa106ca0686ff28c8ba4a"
+        },
+        "blocked_attempts_log": {
+          "version": "1.2",
+          "file": "files/blocked_attempts_log-1.2.zip",
+          "sha256": "c9ab6ae2adc417b79b8e0d4f74a6f18dc01fa45ba9edefa6a6a365eaecc8bd54"
+        },
+        "site_paint": {
+          "version": "0.1",
+          "file": "files/site_paint-0.1.zip",
+          "sha256": "78deac049eb9926397dc2f452195afb1695f1842dd5adb2a6e288911ff526d5b"
+        }
+      }
+    },
     {
       "version": "3.5.14",
       "day": "27 December 2026",

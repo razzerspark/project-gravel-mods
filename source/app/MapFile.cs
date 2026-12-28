@@ -99,10 +99,10 @@ class GravelPackage : IDisposable {
         return Encoding.UTF8.GetBytes(Files.Json().Serialize(new object[]{1,Label(site),pins,list}));
     }
     public static void Export(string path,byte[] json,string source) {
-        using (var picture=GravelPhoto.Decode(GravelPhoto.Bytes(source)))
+        using (var picture=GravelPhoto.Decode(GravelPhoto.Bytes(source),true,GravelPhoto.Shared))      // no bigger than older versions of the app can read
         using (var data=new MemoryStream()) {
             using (var zip=new ZipArchive(data,ZipArchiveMode.Create,true)) {
-                Put(zip,"map.json",json); Put(zip,"picture.png",GravelPhoto.Clean(picture));
+                Put(zip,"map.json",json); byte[] clean=GravelPhoto.Clean(picture); Put(zip,clean[0]==137?"picture.png":"picture.jpg",clean);
             }
             data.Position=0;
             using (var check=Read(data)) { }
@@ -122,11 +122,18 @@ partial class Window {
         if (previewMap!=null) previewMap.Dispose();
         previewMap=null; previewStamp=null; Invalidate();
     }
-    void OpenShared() {
-        if (busy || imageWaiting || gmBlocked || gm.Locked || gmSite=="") return;
-        using (var dlg=new OpenFileDialog {Filter="Project Gravel|*.gravelmap"}) {
-            if (dlg.ShowDialog(this)!=DialogResult.OK) return;
-            string file=dlg.FileName; var stamp=GridStampNow(); int epoch=photoEpoch;
+    // Older versions know a picture by its landmarks only, so one that was lined up by hand gets four: near its corners.
+    GravelPhoto ForShare() {
+        int w=siteImage.Width,h=siteImage.Height; double k=Math.Min(1,Math.Min(GravelPhoto.Shared/(double)Math.Max(w,h),Math.Sqrt(40000000.0/((double)w*h)))); var one=new GravelPhoto { Id=photo.Id,Ready=true };
+        foreach (var c in new[]{new[]{.02,.02},new[]{.98,.02},new[]{.02,.98},new[]{.98,.98}}) {      // whole metres, and the exact pixel that lies there
+            double x,z,px,py; alignment.ToGame(c[0]*w,c[1]*h,out x,out z); x=Math.Round(x); z=Math.Round(z); alignment.ToPicture(x,z,out px,out py);
+            one.Pins.Add(new MapPin { PX=Math.Max(0,Math.Min(w-1,px))*k,PY=Math.Max(0,Math.Min(h-1,py))*k,X=x,Z=z });
+        }
+        return one;
+    }
+    void ReadShared(string file) {
+        {
+            var stamp=GridStampNow(); int epoch=photoEpoch;
             imageWaiting=true;
             System.Threading.ThreadPool.QueueUserWorkItem(delegate {
                 GravelPackage parsed=null;
@@ -156,7 +163,7 @@ partial class Window {
             if (dlg.ShowDialog(this)!=DialogResult.OK) return;
             string path=dlg.FileName, source=photo.FileName();
             Safe(() => {
-                var meta=GravelPackage.Manifest(gmSite,photo,zones?Places.All.Where(p => p.Site==gmSite):null);
+                var meta=GravelPackage.Manifest(gmSite,ForShare(),zones?Places.All.Where(p => p.Site==gmSite):null);
                 Run("Saving map",report => {
                     try { GravelPackage.Export(path,meta,source); }
                     catch { throw new Oops("Could not save the map. Check the names, picture and folder."); }
@@ -206,6 +213,7 @@ partial class Window {
             GridGuard(stamp);
             if (!replace && Places.All.Count(p => p.Site==gmSite)+data.Zones.Count>60)
                 throw new Oops("Adding would exceed 60 zones.");
+            data.Photo.Lay(data.Fit,data.Picture.Width,data.Picture.Height); data.Photo.Checked=true;
             // The worker receives its own image. Leaving the preview may dispose the original.
             var copy=new Bitmap(data.Picture);
             Run("Saving map",progress => {
@@ -237,7 +245,7 @@ partial class Window {
                 } catch { recover(); throw; }
                 ClearPhoto();
                 photo=data.Photo; siteImage=data.Picture; data.Picture=null; gm.Used=true;
-                EndPreview(); GridCancel(); FramePins(); FitPins(); ApplyPins(); GridSave(); Look(true);
+                EndPreview(); GridCancel(); MakeSmaller(); FramePins(); FitPins(); ApplyPins(); GridSave(); Look(true);
             }));
         });
     }

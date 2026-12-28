@@ -1655,3 +1655,92 @@ A health check says why something does not work.|Eine Prüfung sagt, warum etwas
 Send a bug, an idea or a translation from the Help page.|Sende einen Fehler, eine Idee oder eine Übersetzung von der Hilfe-Seite.|Envoie un bug, une idée ou une traduction depuis l’aide.
 Smaller buttons, more on each page, and the app reopens where you left it.|Kleinere Knöpfe, mehr auf jeder Seite, und die App öffnet sich dort, wo du aufgehört hast.|Des boutons plus petits, plus de contenu par page, et l’appli rouvre là où tu étais.
 Grey buttons say why they are grey. Live Dash is easier to read on small windows.|Graue Knöpfe sagen, warum sie grau sind. Live Dash ist in kleinen Fenstern besser lesbar.|Les boutons gris disent pourquoi. Live Dash est plus lisible dans une petite fenêtre.
+Choose a picture of your site, taken from above|Wähle ein Bild deiner Karte, von oben aufgenommen|Choisis une image de ton site, vue d’en haut
+Open a picture of your site or a shared map|Öffne ein Bild deiner Karte oder eine geteilte Karte|Ouvre une image de ton site ou une carte partagée
+This is a Dirt Town save|Das ist ein Spielstand von Dirt Town|C’est une sauvegarde de Dirt Town
+A save holds the ground itself, not a picture, and the app cannot draw a map from it yet. Take a picture of your site from straight above and open that as PNG or JPG.|Ein Spielstand enthält den Boden selbst, kein Bild, und die App kann daraus noch keine Karte zeichnen. Nimm ein Bild deiner Karte genau von oben und öffne es als PNG oder JPG.|Une sauvegarde contient le sol lui-même, pas une image, et l’appli ne peut pas encore en faire une carte. Prends une image de ton site vue exactement d’en haut et ouvre-la en PNG ou JPG.
+This is not a PNG, a JPG or a shared map. Save your picture as PNG or JPG and try again.|Das ist kein PNG, kein JPG und keine geteilte Karte. Speichere dein Bild als PNG oder JPG und versuch es noch einmal.|Ce n’est ni un PNG, ni un JPG, ni une carte partagée. Enregistre ton image en PNG ou JPG et réessaie.
+Take this picture off the map?|Dieses Bild von der Karte nehmen?|Retirer cette image de la carte ?
+Your zones and drawings stay. Undo brings it back.|Deine Zonen und Zeichnungen bleiben. Rückgängig bringt es zurück.|Tes zones et dessins restent. Annuler la ramène.
+TAKE IT OFF|ENTFERNEN|RETIRER
+REMOVE PICTURE|BILD ENTFERNEN|RETIRER L’IMAGE
+LINE UP PICTURE|BILD AUSRICHTEN|ALIGNER L’IMAGE
+Three landmarks are needed.|Es braucht drei Landmarken.|Il faut trois repères.
+Scroll to zoom in, drag to move around, then click the exact spot.|Mit dem Mausrad zoomen, mit Ziehen bewegen, dann genau auf die Stelle klicken.|Molette pour zoomer, glisser pour bouger, puis clique exactement au bon endroit.
+BY LANDMARKS|LANDMARKEN|REPÈRES
+BY HAND|VON HAND|À LA MAIN
+Scroll to zoom, drag to move.|Mausrad zoomt, Ziehen bewegt.|Molette pour zoomer, glisser pour bouger.
+MOUSE DRAGS|MAUS BEWEGT|LA SOURIS BOUGE
+THE PICTURE|DAS BILD|L’IMAGE
+THE MAP|DIE KARTE|LA CARTE
+{0} m wide|{0} m breit|{0} m de large
+Turn|Drehung|Rotation
+TURN 90°|90° DREHEN|TOURNER 90°
+MIRROR|SPIEGELN|MIROIR
+Drag a landmark on the picture to the yellow cross. Size and turn work around the cross, so that landmark stays put. The arrow keys move it 1 m, with Shift 10 m.|Zieh eine Landmarke im Bild auf das gelbe Kreuz. Größe und Drehung wirken um das Kreuz, die Landmarke bleibt also dort. Die Pfeiltasten schieben 1 m, mit Umschalt 10 m.|Glisse un repère de l’image sur la croix jaune. Taille et rotation agissent autour de la croix, ce repère ne bouge donc plus. Les flèches déplacent de 1 m, avec Maj de 10 m.
+Your zones and vehicles are drawn on top. When they lie where they belong, you are done.|Deine Zonen und Fahrzeuge liegen darüber. Wenn sie an der richtigen Stelle sind, bist du fertig.|Tes zones et véhicules sont dessinés dessus. Quand ils sont au bon endroit, c’est fini.
+DONE, LOCK IT|FERTIG, FESTSTELLEN|FINI, VERROUILLER
+HAUL ROAD|FAHRWEG|PISTE
+Haul road|Fahrweg|Piste
+LINE|LINIE|LIGNE
+Line|Linie|Ligne
+LOADING|LADEN|CHARGEMENT
+Loading area|Ladebereich|Zone de chargement
+DUMPING|KIPPEN|DÉCHARGE
+Dumping area|Kippstelle|Zone de décharge
+WORK AREA|ARBEITSBEREICH|TRAVAUX
+Work area|Arbeitsbereich|Zone de travail
+KEEP OUT|SPERRBEREICH|INTERDIT
+Keep out|Sperrbereich|Zone interdite
+BOUNDARY|GRENZE|LIMITE
+Boundary|Grenze|Limite
+MARKER|MARKIERUNG|REPÈRE
+Marker|Markierung|Repère
+There are 200 drawings on this site already.|An diesem Ort gibt es schon 200 Zeichnungen.|Il y a déjà 200 dessins sur ce site.
+Name this marker|Gib der Markierung einen Namen|Nomme ce repère
+For example: Fuel, Crusher, Gate 2.|Zum Beispiel: Tankstelle, Brecher, Tor 2.|Par exemple : Carburant, Concasseur, Porte 2.
+Give it a name, so that you know what it is.|Gib ihr einen Namen, damit du weißt, was es ist.|Donne-lui un nom, pour savoir ce que c’est.
+DRAW|ZEICHNEN|DESSINER
+{0} m² inside|{0} m² groß|{0} m²
+{0} m long|{0} m lang|{0} m de long
+Rename this drawing|Diese Zeichnung umbenennen|Renommer ce dessin
+Only you see it, on this map.|Nur du siehst ihn, auf dieser Karte.|Toi seul le vois, sur cette carte.
+Width|Breite|Largeur
+Drag it to move it.|Zieh sie, um sie zu verschieben.|Glisse-le pour le déplacer.
+Drag a white point to move it, or a small grey one to add a point there. Drag the drawing to move all of it.|Zieh einen weißen Punkt, um ihn zu verschieben, oder einen kleinen grauen für einen neuen Punkt. Zieh die Zeichnung, um alles zu verschieben.|Glisse un point blanc pour le déplacer, ou un petit point gris pour en ajouter un. Glisse le dessin pour tout déplacer.
+DRAW ANOTHER|NOCH EINE ZEICHNEN|EN DESSINER UN AUTRE
+Click the spot.|Klicke auf die Stelle.|Clique à l’endroit voulu.
+Click where it starts.|Klicke, wo sie beginnt.|Clique où il commence.
+{0} points|{0} Punkte|{0} points
+Then give it a name. Esc calls it off.|Gib ihr dann einen Namen. Esc bricht ab.|Donne-lui ensuite un nom. Échap annule.
+Click for each corner. Click the last one again to finish, or press Enter. Backspace takes the last point away. You can still drag and scroll the map.|Klicke für jede Ecke. Noch ein Klick auf die letzte beendet es, oder drücke Enter. Rücktaste nimmt den letzten Punkt weg. Ziehen und Zoomen geht weiterhin.|Clique pour chaque angle. Reclique sur le dernier pour finir, ou appuie sur Entrée. Retour arrière enlève le dernier point. Tu peux toujours glisser et zoomer.
+FINISH|FERTIG|TERMINER
+LAST POINT AWAY|PUNKT ZURÜCK|POINT EN MOINS
+Pick what to draw, or click a drawing on the map to change it.|Wähle, was du zeichnen willst, oder klicke eine Zeichnung an, um sie zu ändern.|Choisis quoi dessiner, ou clique sur un dessin de la carte pour le changer.
+{0} drawings on this site|{0} Zeichnungen an diesem Ort|{0} dessins sur ce site
+Drawings are your plan. They change nothing in the game. Only zones decide what guests may spawn.|Zeichnungen sind dein Plan. Sie ändern nichts im Spiel. Nur Zonen bestimmen, was Gäste spawnen dürfen.|Les dessins sont ton plan. Ils ne changent rien dans le jeu. Seules les zones décident de ce que les invités peuvent faire apparaître.
+The file with your drawings was damaged. A copy of it was kept.|Die Datei mit deinen Zeichnungen war beschädigt. Eine Kopie wurde behalten.|Le fichier de tes dessins était abîmé. Une copie a été gardée.
+TOP LEFT|OBEN LINKS|HAUT GAUCHE
+TOP RIGHT|OBEN RECHTS|HAUT DROITE
+LEFT|LINKS|GAUCHE
+RIGHT|RECHTS|DROITE
+BOTTOM LEFT|UNTEN LINKS|BAS GAUCHE
+BOTTOM RIGHT|UNTEN RECHTS|BAS DROITE
+The picture could not be read, so the map in the game shows only zones and drawings.|Das Bild konnte nicht gelesen werden, die Karte im Spiel zeigt also nur Zonen und Zeichnungen.|L’image n’a pas pu être lue, la carte du jeu montre donc seulement les zones et dessins.
+MAP IN THE GAME|KARTE IM SPIEL|CARTE EN JEU
+This needs Host Tools 1.12. Install or update it on the Mods page, with Dirt Town closed.|Das braucht Host Tools 1.12. Installiere oder aktualisiere es auf der Seite Mods, wenn Dirt Town zu ist.|Il faut Host Tools 1.12. Installe-le ou mets-le à jour sur la page Mods, avec Dirt Town fermé.
+OPEN MODS|MODS ÖFFNEN|OUVRIR MODS
+Shows|Zeigt|Montre
+Line up your picture first. Until then the game shows only zones and drawings.|Richte zuerst dein Bild aus. Bis dahin zeigt das Spiel nur Zonen und Zeichnungen.|Aligne d’abord ton image. D’ici là, le jeu montre seulement les zones et dessins.
+Only you see it. It moves with you and does not turn. It follows your zones, drawings and picture within a few seconds, as long as this app is open.|Nur du siehst sie. Sie bewegt sich mit dir und dreht sich nicht. Änderungen an Zonen, Zeichnungen und Bild erscheinen nach ein paar Sekunden, solange diese App offen ist.|Toi seul la vois. Elle bouge avec toi et ne tourne pas. Tes zones, dessins et image suivent en quelques secondes, tant que cette appli est ouverte.
+IN GAME|IM SPIEL|EN JEU
+SHARE|TEILEN|PARTAGER
+Drawings|Zeichnungen|Dessins
+Your picture is not lined up yet. Do that first in Map Options, or zones end up in the wrong place.|Dein Bild ist noch nicht ausgerichtet. Mach das zuerst in den Kartenoptionen, sonst liegen Zonen falsch.|Ton image n’est pas encore alignée. Fais-le d’abord dans les options, sinon les zones seront mal placées.
+The picture is locked in place.|Das Bild ist festgestellt.|L’image est verrouillée.
+Your picture is on the map at once. Zoom with the wheel where the mouse is, and drag to move.|Dein Bild liegt sofort auf der Karte. Das Mausrad zoomt dort, wo die Maus ist, Ziehen bewegt.|Ton image est tout de suite sur la carte. La molette zoome là où est la souris, glisser la déplace.
+Open a map file takes PNG, JPG and shared maps.|Kartendatei öffnen nimmt PNG, JPG und geteilte Karten.|Ouvrir une carte accepte PNG, JPG et cartes partagées.
+Line up a picture by hand: move, size and turn it, then lock it.|Richte ein Bild von Hand aus: verschieben, Größe, drehen und dann feststellen.|Aligne une image à la main : déplace, agrandis, tourne, puis verrouille.
+Draw haul roads, areas, boundaries, lines and named markers on the map.|Zeichne Fahrwege, Bereiche, Grenzen, Linien und Markierungen mit Namen auf die Karte.|Dessine des pistes, zones, limites, lignes et repères nommés sur la carte.
+Your map on the game screen, with everybody on it. Needs Host Tools 1.12, and is off until you switch it on.|Deine Karte im Spiel, mit allen darauf. Braucht Host Tools 1.12 und ist aus, bis du sie einschaltest.|Ta carte à l’écran du jeu, avec tout le monde dessus. Il faut Host Tools 1.12, et elle est coupée au départ.
+The map stayed black after choosing a picture, and the wheel did nothing there.|Die Karte blieb schwarz, nachdem man ein Bild gewählt hatte, und das Mausrad tat dort nichts.|La carte restait noire après le choix d’une image, et la molette n’y faisait rien.

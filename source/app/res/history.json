@@ -1,5 +1,38 @@
 [
  {
+  "Id": "3.5.16",
+  "Day": "2026-12-28",
+  "Beta": true,
+  "Withdrawn": false,
+  "Gap": false,
+  "Details": [
+   {
+    "Label": "Better",
+    "Body": "Your picture is on the map at once. Zoom with the wheel where the mouse is, and drag to move."
+   },
+   {
+    "Label": "Better",
+    "Body": "Open a map file takes PNG, JPG and shared maps."
+   },
+   {
+    "Label": "New",
+    "Body": "Line up a picture by hand: move, size and turn it, then lock it."
+   },
+   {
+    "Label": "New",
+    "Body": "Draw haul roads, areas, boundaries, lines and named markers on the map."
+   },
+   {
+    "Label": "New",
+    "Body": "Your map on the game screen, with everybody on it. Needs Host Tools 1.12, and is off until you switch it on."
+   },
+   {
+    "Label": "Fixed",
+    "Body": "The map stayed black after choosing a picture, and the wheel did nothing there."
+   }
+  ]
+ },
+ {
   "Id": "3.5.15",
   "Day": "2026-12-28",
   "Beta": true,
