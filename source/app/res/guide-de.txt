@@ -359,7 +359,7 @@
 ! Testversionen sind weniger geprüft. Sag uns bitte, was du findest.
 ! Nach einem Update zeigt die App einmal, was neu ist.
 @health|health|
-= Prüfung
+= Systemcheck
 > Findet heraus, warum etwas nicht geht.
 ~ kaputt geht nicht problem diagnose reparieren mods laden nicht
 - Öffne {Help} und klicke auf {HEALTH CHECK}.

@@ -7,8 +7,9 @@ For razzerspark, or somebody he asked. **Nothing goes out without his yes.**
 1. All that belongs in it is in `dev`, and the check on GitHub is green.
 2. Somebody tried it in Dirt Town. What concerns guests needs a host and a guest.
 3. Raise the version in `source/app/Core.cs`, in small steps: 3.5.12, 3.5.13. A mod that changed gets a new version in its `.mod.toml`.
-4. Write `source/NEWS.txt`: what is new, for players, in one to three sentences.
-5. In `README.md`, add a part `## New in 3.5.13`, and thank by name whoever made or tested something.
+4. Write `source/NEWS.txt`: what is new, for players, in one to three sentences, up to 400 letters.
+5. Say what changed in the app at the top of `source/app/res/history.json`. A mod that changed gets a line in all three `source/app/res/guide-*.txt`, under its `#name`. The checks stop you when it is missing.
+6. In `README.md`, add a part `## New in 3.5.13`, and thank by name whoever made or tested something.
 
 ## Get it ready
 

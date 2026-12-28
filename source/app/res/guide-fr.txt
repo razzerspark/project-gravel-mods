@@ -359,7 +359,7 @@
 ! Les versions de test sont moins essayées. Dis-nous ce que tu trouves.
 ! Après une mise à jour, l’appli montre une fois ce qui est nouveau.
 @health|health|
-= Vérification
+= Diagnostic
 > Trouve pourquoi quelque chose ne marche pas.
 ~ cassé marche pas problème diagnostic réparer mods ne chargent pas
 - Ouvre {Help} et clique sur {HEALTH CHECK}.
