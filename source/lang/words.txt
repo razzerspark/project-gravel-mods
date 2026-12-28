@@ -1763,3 +1763,12 @@ The map can't line itself up|Die Karte kann sich nicht selbst ausrichten|La cart
 Line this map up by itself?|Diese Karte selbst ausrichten lassen?|Laisser cette carte s’aligner toute seule ?
 This swaps your picture for the one the game made with your save, at its exact place. Zones and drawings stay. Undo brings yours back.|Dein Bild wird durch das ersetzt, das das Spiel beim Speichern gemacht hat, genau an seinem Platz. Zonen und Zeichnungen bleiben. Rückgängig holt deins zurück.|Ton image est remplacée par celle que le jeu a faite avec ta sauvegarde, exactement à sa place. Zones et dessins restent. Annuler ramène la tienne.
 DO IT|MACH DAS|FAIS-LE
+ANY SHAPE|JEDE FORM|FORME LIBRE
+CIRCLE|KREIS|CERCLE
+MAKE THIS A ZONE|DARAUS EINE ZONE MACHEN|EN FAIRE UNE ZONE
+Click the spot, then name your zone. Drag its edge later to change the size.|Klicke auf die Stelle und gib der Zone einen Namen. Zieh später an ihrem Rand, um die Größe zu ändern.|Clique sur l’endroit, puis nomme ta zone. Glisse son bord plus tard pour changer la taille.
+Whoever comes into it reads its name in the game. A zone never stops or slows down a driver.|Wer hineinkommt, liest ihren Namen im Spiel. Eine Zone hält nie einen Fahrer an und bremst keinen.|Qui y entre lit son nom dans le jeu. Une zone n’arrête ni ne ralentit jamais un conducteur.
+Click around the place, corner by corner. Esc cancels.|Klicke um den Ort herum, Ecke für Ecke. Esc bricht ab.|Clique autour de l’endroit, coin par coin. Échap annule.
+Update Host Tools, so that zones with corners work in the game.|Aktualisiere Host Tools, damit Zonen mit Ecken im Spiel funktionieren.|Mets à jour Host Tools pour que les zones à coins marchent dans le jeu.
+Drag a white corner, or a small grey one to add one. Drag the zone to move it.|Zieh eine weiße Ecke, oder eine kleine graue für eine neue. Zieh die Zone, um sie zu verschieben.|Glisse un coin blanc, ou un petit gris pour en ajouter un. Glisse la zone pour la déplacer.
+A zone can have up to 60 corners. This drawing has more, so draw it anew with NEW ZONE.|Eine Zone kann bis zu 60 Ecken haben. Diese Zeichnung hat mehr, zeichne sie also mit NEUE ZONE neu.|Une zone peut avoir jusqu’à 60 coins. Ce dessin en a plus, redessine-le avec NOUVELLE ZONE.

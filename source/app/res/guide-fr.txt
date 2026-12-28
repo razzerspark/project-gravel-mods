@@ -114,7 +114,8 @@
 ~ grille glisser plan position coordonnées
 - Ouvre {Site rules}, puis {Zones}, et clique sur {MAP}.
 - Fais glisser le sol pour te déplacer et zoome avec la molette. {FIT} montre à nouveau tout.
-- Clique sur {NEW ZONE}, puis sur l’endroit, et donne-lui un nom. Échap annule.
+- Clique sur {NEW ZONE}. {ANY SHAPE} : clique autour de l’endroit, coin par coin, puis encore sur le dernier, et donne-lui un nom. {CIRCLE} : clique sur l’endroit. Échap annule.
+- Clique sur un dessin puis sur {MAKE THIS A ZONE} pour en faire une zone. Avant cela, un dessin n’est que ton plan.
 - Clique d’abord sur une zone, puis fais-la glisser. Tire son bord pour changer la taille. Les flèches la déplacent d’un mètre, avec Maj de dix.
 - À droite, il y a le nom, la couleur, la règle et la taille.
 - {UNDO} annule ton dernier changement.

@@ -49,7 +49,7 @@ static class GameMap {
                 }
                 foreach (var m in marks.Where(m => m.Area)) Marks.Paint(g,m,on,1/s.Step,ColorTranslator.FromHtml(m.Colour!=""?m.Colour:Marks.Row(m.Kind)[2]),false);
                 foreach (var m in marks.Where(m => !m.Area)) Marks.Paint(g,m,on,1/s.Step,ColorTranslator.FromHtml(m.Colour!=""?m.Colour:Marks.Row(m.Kind)[2]),false);
-                foreach (var z in zones) { var q=on(z.X,z.Z); float r=(float)(z.R/s.Step); var c=Ink(Places.ColourOf(z)); using (var f=new SolidBrush(Color.FromArgb(55,c))) g.FillEllipse(f,q.X-r,q.Y-r,2*r,2*r); using (var p=new Pen(c,2)) g.DrawEllipse(p,q.X-r,q.Y-r,2*r,2*r); }
+                foreach (var z in zones) { if (z.Shaped) { var l=z.Points.Select(p => on(p[0],p[1])).ToArray(); var k=Ink(Places.ColourOf(z)); using (var f=new SolidBrush(Color.FromArgb(55,k))) g.FillPolygon(f,l); using (var p=new Pen(k,2) { LineJoin=LineJoin.Round }) g.DrawPolygon(p,l); continue; } var q=on(z.X,z.Z); float r=(float)(z.R/s.Step); var c=Ink(Places.ColourOf(z)); using (var f=new SolidBrush(Color.FromArgb(55,c))) g.FillEllipse(f,q.X-r,q.Y-r,2*r,2*r); using (var p=new Pen(c,2)) g.DrawEllipse(p,q.X-r,q.Y-r,2*r,2*r); }
                 foreach (var m in marks.Where(m => m.Kind=="marker")) { var q=on(m.Points[0][0],m.Points[0][1]); using (var p=new Pen(Color.FromArgb(16,17,20),2)) using (var f=new SolidBrush(ColorTranslator.FromHtml(m.Colour!=""?m.Colour:"#FFBA00"))) { var l=new[]{new PointF(q.X,q.Y-6),new PointF(q.X+6,q.Y),new PointF(q.X,q.Y+6),new PointF(q.X-6,q.Y)}; g.FillPolygon(f,l); g.DrawPolygon(p,l); } }
             }
             return b;

@@ -47,6 +47,7 @@ static CheckFn g_order;
 static MayGoFn g_mayGo;
 #include "host_card.h"
 #include "game_map.h"
+#include "zone_shape.h"
 template <class F> static F Game(uint32_t rva) { return (F)((uintptr_t)ml->game + rva); }
 static bool On(const char* name) {
     char v[16] = "";
@@ -195,7 +196,8 @@ static int g_players;
 // "station <tab> number" to put it beside the station; done one by one, with the game's own checks.
 // zones.txt: the same first line, then "zone <tab> x <tab> z <tab> metres <tab> name": no spawning for guests who stand in there. "end" last.
 // "light <tab> x <tab> z <tab> metres <tab> name": only light vehicles there, and "small <tab> vehicle" for each that is one.
-struct Zone { double x, z, r; bool light; char name[41]; };
+static shape::Points g_corners;                           // of all zones with corners; "from" and "n" in a zone say which are its own, n = 0: a circle
+struct Zone { double x, z, r; int from, n; bool light; char name[41]; };
 static Zone g_zone[64];
 static uint64_t g_small[512];
 static int g_zones, g_smalls, g_lights, g_orders;
@@ -207,9 +209,14 @@ struct Say { char text[176]; ULONGLONG next; int left; };
 static Say g_say[8];
 // zones.txt also has "area <tab> x <tab> z <tab> metres <tab> name" for every zone, whatever may be spawned there: whoever comes into one
 // is told its name, exactly as the host wrote it. A guest needs nothing installed for that: it is the game's own line of text.
-struct Area { double x, z, r; uint64_t id; char name[151]; };
+struct Area { double x, z, r; int from, n; uint64_t id; char name[151]; };
 static Area g_area[64];
 static int g_areas;
+template <class T> static bool Inside(const T& a, double x, double z, double slack) {
+    if (a.n) return shape::In(g_corners.at + a.from, a.n, x, z, slack);
+    x -= a.x; z -= a.z;
+    return x * x + z * z <= (a.r + slack) * (a.r + slack);
+}
 static uint64_t g_inside[8];                              // one bit for each area that a player is in
 static ULONGLONG g_lookAt;
 static struct { char text[176]; ULONGLONG until; } g_spot[8];
@@ -315,11 +322,29 @@ static void Files() {
             static Area old[64];
             const int olds = g_areas;
             memcpy(old, g_area, sizeof old);
-            mine = false; g_zones = g_smalls = g_lights = g_areas = 0;
+            mine = false; g_zones = g_smalls = g_lights = g_areas = g_corners.used = 0;
             Lines(n, [](const char* a, const char* tab, const char* end) {
                 if (tab - a == 3 && !memcmp(a, "run", 3)) { mine = Digits(tab + 1, end) == g_run; return; }
                 if (!mine) return;
                 const bool light = tab - a == 5 && !memcmp(a, "light", 5);
+                if (tab - a == 5 && !memcmp(a, "shape", 5)) {
+                    const char* f[3] = {};
+                    int j = 0;
+                    for (const char* p = tab; p < end && j < 3; p++) if (*p == '\t') f[j++] = p + 1;
+                    if (j < 3 || f[2] >= end || *f[0] < '0' || *f[0] > '2' || f[1] != f[0] + 2 || g_areas >= 64) return;
+                    const int from = g_corners.used, n = shape::Read(f[1], f[2] - 1, g_corners);
+                    if (!n) return;
+                    Area& r = g_area[g_areas++];
+                    r.x = r.z = 0; r.from = from; r.n = n; r.r = shape::Radius(g_corners.at + from, n);
+                    AddCut(r.name, sizeof r.name, 0, f[2], (size_t)(end - f[2]), 150);
+                    r.id = Hash(f[1], (size_t)(end - f[1]));
+                    for (const char* c = r.name; *c; c++) r.id = (r.id ^ (unsigned char)*c) * 1099511628211ull;
+                    if (*f[0] == '2' || g_zones >= 64) return;
+                    Zone& z = g_zone[g_zones++];
+                    z.x = z.z = 0; z.r = r.r; z.from = from; z.n = n; z.light = *f[0] == '1'; g_lights += z.light;
+                    AddCut(z.name, sizeof z.name, 0, f[2], (size_t)(end - f[2]), 40);
+                    return;
+                }
                 if (tab - a == 4 && !memcmp(a, "area", 4) && g_areas < 64) {
                     const char* f[4] = {};
                     int j = 0;
@@ -330,6 +355,7 @@ static void Files() {
                     AddCut(r.name, sizeof r.name, 0, f[3], (size_t)(end - f[3]), 150);
                     r.id = Hash(f[0], (size_t)(f[2] - f[0]));
                     for (const char* c = r.name; *c; c++) r.id = (r.id ^ (unsigned char)*c) * 1099511628211ull;      // here letter case counts: another name is news
+                    r.from = r.n = 0;
                     if (r.r > 0) g_areas++;
                     return;
                 }
@@ -342,7 +368,7 @@ static void Files() {
                 Zone& z = g_zone[g_zones];
                 z.x = (double)Signed(at[0], end); z.z = (double)Signed(at[1], end); z.r = (double)Digits(at[2], end);
                 AddCut(z.name, sizeof z.name, 0, at[3], (size_t)(end - at[3]), 40);
-                z.light = light;
+                z.light = light; z.from = z.n = 0;
                 if (z.r > 0) { g_zones++; g_lights += light; }
             });
             for (int i = 0; i < 8; i++) {                 // who is in one that was there before is not told again
@@ -494,7 +520,7 @@ static void Live(uintptr_t site, ULONGLONG now) {
     if (site != g_site) { g_site = site; g_since = now; memset(g_seen, 0, sizeof g_seen); memset(g_joined, 0, sizeof g_joined); memset(g_who, 0, sizeof g_who); }
     size_t at = Head(online ? "hosting" : "alone", On("lockdown"));
     at = No(at, (int64_t)((now - g_since) / 1000));
-    at = Add(g_text, sizeof g_text, AddNo(g_text, sizeof g_text, Tab(at), g_run), "\r\n");
+    at = Add(g_text, sizeof g_text, AddNo(g_text, sizeof g_text, Tab(at), g_run), "\r\ncan\tshapes\r\n");      // what the mod manager may ask of this Host Tools besides
 
     int people = 0, fleet = 0;
 
@@ -663,8 +689,7 @@ static const Zone* Zoned(uintptr_t site, int player, uint64_t id) {      // stan
     for (int i = 0; i < g_smalls && !small; i++) small = g_small[i] == id;
     const Zone* light = nullptr;
     for (int i = 0; i < g_zones; i++) {                   // where two of them meet, a closed one counts first
-        const double x = p[0] - g_zone[i].x, z = p[2] - g_zone[i].z;
-        if (x * x + z * z > g_zone[i].r * g_zone[i].r) continue;
+        if (!Inside(g_zone[i], p[0], p[2], 0)) continue;
         if (!g_zone[i].light) return &g_zone[i];
         if (!light && !small) light = &g_zone[i];
     }
@@ -906,8 +931,7 @@ static void Areas(uintptr_t site, ULONGLONG now) {
         uint64_t in = 0;
         const Area* told = nullptr;
         for (int k = 0; k < g_areas; k++) {
-            const double x = w[0] - g_area[k].x, z = w[2] - g_area[k].z, r = g_area[k].r + (g_inside[p] >> k & 1 ? 3 : 0);      // out only 3 m past the line: no coming and going along it
-            if (!(x * x + z * z <= r * r)) continue;
+            if (!Inside(g_area[k], w[0], w[2], g_inside[p] >> k & 1 ? 3 : 0)) continue;      // out only 3 m past the line: no coming and going along it
             in |= 1ull << k;
             if (!(g_inside[p] >> k & 1) && (!told || g_area[k].r < told->r)) told = &g_area[k];      // into several at once: the smallest
         }

@@ -114,7 +114,8 @@
 ~ raster ziehen plan live position koordinaten
 - Öffne {Site rules}, dann {Zones}, und klicke auf {MAP}.
 - Ziehe den Boden, um dich umzusehen, und zoome mit dem Mausrad. {FIT} zeigt wieder alles.
-- Klicke auf {NEW ZONE}, dann auf die Stelle, und gib ihr einen Namen. Esc bricht ab.
+- Klicke auf {NEW ZONE}. {ANY SHAPE}: Klicke um den Ort herum, Ecke für Ecke, dann noch einmal auf die letzte, und gib ihr einen Namen. {CIRCLE}: Klicke auf die Stelle. Esc bricht ab.
+- Klicke auf eine Zeichnung und auf {MAKE THIS A ZONE}, um daraus eine Zone zu machen. Bis dahin ist eine Zeichnung nur dein Plan.
 - Klicke eine Zone erst an und ziehe sie dann. Am Rand änderst du die Größe. Die Pfeiltasten schieben sie einen Meter, mit Umschalt zehn.
 - Rechts stehen Name, Farbe, Regel und Größe.
 - {UNDO} nimmt die letzte Änderung zurück.
