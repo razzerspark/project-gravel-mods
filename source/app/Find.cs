@@ -7,6 +7,7 @@ using System.Windows.Forms;
 class GravelHit {
     public string Target,Caption,Group,Keywords,Filter;
     public int Question=-1;
+    public string Topic="";
     public string Terms="";
     public static string Aliases(string id) {
         switch (id) {
@@ -50,7 +51,7 @@ class GravelHit {
     public static List<GravelHit> Match(IEnumerable<GravelHit> entries,string value) {
         var query=value.Trim(); var parts=query.Split(new[]{' '},StringSplitOptions.RemoveEmptyEntries);
         return entries.Where(e => parts.All(p => e.Keywords.IndexOf(p,StringComparison.CurrentCultureIgnoreCase)>=0))
-            .OrderBy(e => e.Caption.Equals(query,StringComparison.CurrentCultureIgnoreCase)?0:e.Caption.StartsWith(query,StringComparison.CurrentCultureIgnoreCase)?1:(" "+e.Terms+" ").IndexOf(" "+query+" ",StringComparison.OrdinalIgnoreCase)>=0?2:3)
+            .OrderBy(e => e.Caption.Equals(query,StringComparison.CurrentCultureIgnoreCase)?0:e.Caption.StartsWith(query,StringComparison.CurrentCultureIgnoreCase)?1:(" "+e.Terms+" ").IndexOf(" "+query+" ",StringComparison.OrdinalIgnoreCase)>=0?2:e.Topic!=""?4:3)
             .Take(8).ToList();
     }
 }
@@ -75,6 +76,8 @@ partial class Window {
             string alias=Faq[i][0]=="How do I stop one player from spawning?" ? " ban unban timeout block player sperren bannen bannir bloquer" : "";
             result.Add(new GravelHit("help",Faq[i][0],"Help",Lang.Of(Faq[i][1])+alias) {Question=i});
         }
+        var book=GuideBook.Read(Lang.Now);
+        foreach (var t in book.Topics) result.Add(new GravelHit("help",t.Title,"Tool guide",t.Words,true) {Topic=t.Id});
         return result;
     }
     void StartFind() {
@@ -112,7 +115,8 @@ partial class Window {
         if (h.Target=="report") OpenReport();
         else {
             Go(h.Target);
-            if (h.Question>=0) opened=h.Question;
+            if (h.Question>=0) { HelpTab(0); opened=h.Question; }
+            if (h.Topic!="") ShowTopic(h.Topic);
             if (h.Target=="person") who=h.Filter;
             if (h.Target=="fleet" && h.Filter!=null) { part="ALL"; box.Text=h.Filter; }
             if (h.Target=="people") { some="ALL"; box.Text=""; }

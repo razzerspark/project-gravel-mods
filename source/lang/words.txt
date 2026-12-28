@@ -1621,3 +1621,37 @@ Counting…|Berechne…|Calcul…
 Incomplete|Unvollständig|Incomplet
 No folder|Kein Ordner|Dossier absent
 Folder unavailable.|Ordner nicht verfügbar.|Dossier indisponible.
+QUESTIONS|FRAGEN|QUESTIONS
+TOOL GUIDE|ANLEITUNG|GUIDE
+Tool guide|Anleitung|Guide
+MOD UPDATES|MOD-UPDATES|MISES À JOUR
+SEND FEEDBACK|RÜCKMELDUNG SENDEN|ENVOYER UN AVIS
+Opens a form on GitHub. Posts there are public, and you need a free account.|Öffnet ein Formular auf GitHub. Dort kann jeder mitlesen, und du brauchst ein kostenloses Konto.|Ouvre un formulaire sur GitHub. Tout y est public et il faut un compte gratuit.
+BUG|FEHLER|BUG
+IDEA|IDEE|IDÉE
+TRANSLATION|ÜBERSETZUNG|TRADUCTION
+SOMETHING BROKE?|ETWAS KAPUTT?|UN PROBLÈME ?
+Pick a tool, or search for anything.|Wähle ein Werkzeug oder suche.|Choisis un outil ou cherche.
+1 topic found|1 Thema gefunden|1 sujet trouvé
+# topics found|# Themen gefunden|# sujets trouvés
+Nothing found. Try another word, or ask on Discord.|Nichts gefunden. Versuch ein anderes Wort oder frag auf Discord.|Rien trouvé. Essaie un autre mot ou demande sur Discord.
+OPEN IT|ÖFFNEN|OUVRIR
+ITS UPDATES|ÄNDERUNGEN|NOUVEAUTÉS
+Needs the mod|Braucht den Mod|Il faut le mod
+You have it.|Du hast ihn.|Tu l’as.
+Install it on the Mods page.|Installiere ihn auf der Seite Mods.|Installe-le sur la page Mods.
+GOOD TO KNOW|GUT ZU WISSEN|BON À SAVOIR
+What changed in each mod. Newest first.|Was sich je Mod geändert hat. Neuestes zuerst.|Ce qui a changé dans chaque mod. Le plus récent d’abord.
+WHAT CHANGED IN THE APP|ÄNDERUNGEN DER APP|NOUVEAUTÉS DE L’APPLI
+HOW IT WORKS|SO GEHT ES|COMMENT FAIRE
+Not installed. The newest is {0}.|Nicht installiert. Die neueste ist {0}.|Pas installé. La plus récente est {0}.
+You have {0}, the newest.|Du hast {0}, die neueste.|Tu as la {0}, la plus récente.
+You have {0}. The newest is {1}.|Du hast {0}. Die neueste ist {1}.|Tu as la {0}. La plus récente est {1}.
+App {0}|App {0}|Appli {0}
+Help has a searchable guide to every tool and mod, and what changed in each mod.|Die Hilfe hat eine Anleitung zu jedem Werkzeug und Mod mit Suche und zeigt, was sich an jedem Mod geändert hat.|L’aide a un guide de chaque outil et mod avec recherche, et montre ce qui a changé dans chaque mod.
+Put zones on a map with the mouse, on your own picture if you like, and share it as a file.|Setze Zonen mit der Maus auf eine Karte, auch auf dein eigenes Bild, und teile sie als Datei.|Place des zones à la souris sur une carte, même sur ta propre image, et partage-la en fichier.
+Ctrl+K finds any page, setting, player or help topic.|Strg+K findet jede Seite, Einstellung, jeden Spieler und jedes Hilfethema.|Ctrl+K trouve une page, un réglage, un joueur ou un sujet d’aide.
+A health check says why something does not work.|Eine Prüfung sagt, warum etwas nicht geht.|Une vérification dit pourquoi quelque chose ne marche pas.
+Send a bug, an idea or a translation from the Help page.|Sende einen Fehler, eine Idee oder eine Übersetzung von der Hilfe-Seite.|Envoie un bug, une idée ou une traduction depuis l’aide.
+Smaller buttons, more on each page, and the app reopens where you left it.|Kleinere Knöpfe, mehr auf jeder Seite, und die App öffnet sich dort, wo du aufgehört hast.|Des boutons plus petits, plus de contenu par page, et l’appli rouvre là où tu étais.
+Grey buttons say why they are grey. Live Dash is easier to read on small windows.|Graue Knöpfe sagen, warum sie grau sind. Live Dash ist in kleinen Fenstern besser lesbar.|Les boutons gris disent pourquoi. Live Dash est plus lisible dans une petite fenêtre.

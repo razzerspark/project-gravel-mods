@@ -121,7 +121,7 @@ partial class Window {
             return;
         }
         Hollow("report zip","SAVE AS ONE FILE",1259,864,294,50,15,() => Safe(BeginSupport));
-        Solid("report github", "SEND ON GITHUB", 267, 864, 250, 50, 17, () => Safe(() => { ShowReport(); Core.Open(Core.NewReport()); }));
+        Solid("report github", "SEND ON GITHUB", 267, 864, 250, 50, 17, () => Safe(() => { ShowReport(); Core.Open(Core.Feedback("bug")); }));
         Solid("report discord", "SEND ON DISCORD", 530, 864, 250, 50, 17, () => Safe(() => { ShowReport(); Core.Open(Core.Discord); }));
         Hollow("report file", "SHOW THE FILE", 793, 864, 220, 50, 16, () => Safe(ShowReport)); Hollow("report copy", "COPY THE TEXT", 1026, 864, 220, 50, 16, () => Safe(() => { Clipboard.SetText(problem); Say("Copied. Paste it into your message."); })); if (quiet) N(status, text, 16.5f, Yellow, 1262, 836, 290);
     }

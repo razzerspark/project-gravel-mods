@@ -1,0 +1,411 @@
+@start|mods|
+= Your first session
+> From nothing to hosting with your own rules in a few minutes.
+~ begin install setup first new tutorial getting started beginner
+- Close Dirt Town. Installing, updating and removing mods only works while the game is closed.
+- Open {Mods} and click {INSTALL} on the mods you want. Host Tools is the one most of the other tools need.
+- Click {LAUNCH DIRT TOWN} and host a game as you always do.
+- Open {Dashboard}. Your site name and the players show up there.
+- Set your rules under {Site rules}. They count within a few seconds, so you never have to restart for them.
+! Only the host needs the app. Your friends install nothing.
+! In somebody else's game your mods do nothing. Live Dash is the exception: it works for guests too.
+! Keep the app open while you host. Cleanup, session reports and presets by site only work while it runs.
+@dashboard|home|host_tools
+= Dashboard
+> Everything about the game you host on one page.
+~ overview home quick buttons
+- The four boxes at the top show players, vehicles out, blocked attempts and running mods.
+- The bar below changes the limit for each player and the vehicle on Q. The buttons beside it open messages, zones, presets, paint and cleanup.
+- Who is here lists everybody in your game. {MANAGE} opens their page.
+- Vehicles out lists every vehicle with its number, owner, driver and status. Scroll down for the rest.
+- {HELP IT} is for a vehicle that rolled over or got stuck. {SEND BACK} returns an empty one to the yard.
+! Without Host Tools the app cannot see your game, so most of this page stays empty.
+! A site must be loaded. In the main menu there is nothing to show.
+@players|people|host_tools
+= Players and spawn bans
+> See everybody who joined your games, and stop one player from spawning.
+~ ban kick timeout trust unban griefer block steam account note
+- Open {Players}. {Here now} shows who is in your game, {All players} shows everybody who ever joined while the app was open.
+- Click {MANAGE} beside a name.
+- Pick a group on the left. It decides what they may do.
+- To stop them spawning, pick a time on the right: ten minutes, an hour, a day, a week, your own time, until the game is closed, or until you let them.
+- To end it early, open the same page and let them spawn again.
+- Write a note at the bottom if you want to remember something about them. Only you see it.
+! A ban follows their Steam account, so a new name does not help them.
+! They stay in your game and can drive what is already out. This is not a kick: the app cannot remove somebody from your game.
+! They are told why and for how long. A timed ban also runs out while the app is closed.
+! The list stays on your PC and is not sent anywhere.
+@groups|groups|host_tools
+= Groups
+> Give trusted friends more rights and strangers fewer.
+~ permissions rights roles trusted restricted moderator crew
+- Open {Players}, then {Groups}. There are three to begin with: {Trusted}, {Everyone else} and {Restricted}.
+- Click a group and switch what it may do: spawn vehicles, use Q, spawn modded vehicles, spawn in a lockdown, go over the limits, spawn in closed zones.
+- Set how many vehicles each member may have at a time. Without a number the general limit counts.
+- The two buttons at the bottom give the group its own Q vehicle and its own list of allowed vehicles.
+- {NEW GROUP} makes one of your own, with a name and a colour. Up to 12.
+- Put players in a group with {MANAGE} beside their name.
+! Whoever is new lands in {Everyone else}.
+! Want only certain people to spawn? Switch spawning off for {Everyone else} and put your people in another group.
+@lockdown||host_tools
+= Lockdown
+> One click and no guest can spawn anything.
+~ emergency stop panic freeze F11
+- Click {LOCKDOWN} at the top of any page while you host, or press F11 in the game.
+- Click {END LOCKDOWN} or press F11 again to allow spawning.
+! You and groups that may spawn in a lockdown still can. {Trusted} may, to begin with.
+! Vehicles that are out stay out, and everybody can keep driving.
+! The game reminds you every five minutes that it is on, unless quiet mode is on.
+! The key can be changed under {Settings}.
+@fleet|fleet|host_tools
+= Vehicles on site
+> Find, fix, protect or send back any vehicle that is out.
+~ rolled flipped stuck rescue protect send back number AH01 EX01 fleet
+- Open {Vehicles}, then {Fleet}. Each vehicle has a number made from its name, like AH01 for the first articulated hauler.
+- Use the filters for unused, rolled, protected, or vehicles whose owner has left. The search finds a number, a vehicle or a player.
+- {HELP IT}: stand an empty vehicle up on clear, level ground nearby, or have it put beside the station.
+- {SEND BACK}: an empty vehicle goes back to the yard, the way the game does it itself.
+- {PROTECT}: guests cannot send it back, and the cleanup leaves it alone.
+- Tick several boxes to do the same for all of them at once.
+- Click a number to see that vehicle's story and to write a note about it.
+! Whatever a vehicle carries may be lost when it is sent back.
+! A vehicle with somebody in it is never sent back. The page says why a vehicle has to stay.
+@cleanup|cleanup|host_tools
+= Cleanup
+> Sends back vehicles that nobody uses, so the site does not fill up.
+~ tidy abandoned idle automatic lag remove unused
+- Open {Vehicles}, then {Cleanup}. It is off until you switch it on.
+- Look at the right side first: it lists what would go now, and why everything else stays.
+- Set how long a vehicle must be unused, and how many are always left on site.
+- Choose whether only vehicles of players who left may go, and whether everything that may be loaded stays.
+- Leave the warning on if guests should read a minute before which vehicles go.
+- Switch on {Clean up by itself}, or use {SEND THESE BACK NOW} once.
+! Never touched: vehicles with somebody in them, moving ones, protected ones, and those in a zone marked {No cleanup}.
+! It works only while the app is open.
+@limits|rules|host_tools
+= Limits and rules
+> How many vehicles may be out at the same time.
+~ maximum cap per player modded restrict amount
+- Open {Site rules}, then {Limits and rules}.
+- Set the most for each player, for modded vehicles and for the whole site.
+- {EACH VEHICLE} sets a number for one vehicle, for example two excavators.
+- {BY TYPE} sets a number for a whole kind, whichever model it is.
+- {PROTECTED} keeps your own vehicles, or a whole type, from being sent back.
+! Nothing that is already out is taken away. A limit only stops the next one.
+! The limits do not count for you unless you switch that on.
+! A group can have its own number, and groups that may go over the limits ignore them.
+@zones|zones|host_tools
+= Zones
+> Circles on your site with a name and their own spawn rule.
+~ area region circle no spawn parking crusher radius
+- Go to the spot in the game. Open {Site rules}, then {Zones}, and click {NEW ZONE HERE}. Give it a name.
+- Set the size with minus and plus, from 5 to 300 metres around the middle.
+- Choose what guests may spawn there: {NOTHING}, {LIGHT ONLY} or {ANYTHING}.
+- Switch on {No cleanup} if parked vehicles should be left alone.
+- Click a name to change it, and the colour for the next one.
+! A zone never stops anybody from driving in.
+! Whoever drives in reads its name in the game. Only the driver sees it, not the passengers.
+! Light vehicles are the pickup truck, the dirt bike and the snowmobile.
+! Zones belong to one site, with at most 60 for each. Sites with the same name share theirs.
+! Trusted players and you can spawn in closed zones.
+@map|zones|host_tools
+= Zone map
+> Place and move zones with the mouse, and see who is where.
+~ grid drag plan live position coordinates
+- Open {Site rules}, then {Zones}, and click {MAP}.
+- Drag the ground to look around, use the wheel to zoom. {FIT} shows everything again.
+- Click {NEW ZONE}, click the spot and give it a name. Esc calls it off.
+- Click a zone first, then drag it. Drag its edge to change the size. The arrow keys move it one metre, with Shift ten.
+- The panel on the right has its name, colour, rule and size.
+- {UNDO} takes back your last change.
+- {MAP OPTIONS} has: follow me, lock the zones, show coordinates.
+! Yellow is you, white dots are players, squares are vehicles.
+! It works without a picture. You can also edit with the game closed, for a site you loaded once.
+! Undo is empty after you change site or close the app.
+@picture|zones|host_tools
+= Your own map picture
+> Put a picture of your site under the zones.
+~ image screenshot satellite align pins landmarks upload photo
+- Take a picture from straight above. PNG or JPG, up to 25 MB.
+- In the map, open {MAP OPTIONS} and click {USE YOUR OWN PICTURE}.
+- In the game, go to something you can find on the picture, like a crossing. Click {I AM HERE}, then click that spot on the picture.
+- Do the same at two more places, far apart and not in one line.
+- Check the fit. If a pin is red, drag it to the right spot.
+- Click {USE PICTURE}. {ADJUST PINS} brings you back later.
+! A picture taken at an angle cannot fit.
+! More than three pins make it more exact, up to eight.
+! The picture stays on your PC. Your original file is not changed.
+@share|zones|host_tools
+= Share a map
+> Give your picture and zones to another host.
+~ export import gravelmap send file friend
+- Click {SHARE MAP} and choose whether your zones go with it.
+- Send the file to the other host.
+- They load the same site, open {MAP OPTIONS} and click {OPEN A MAP FILE}.
+- They see it first, and choose to add your zones or to replace theirs.
+! Check the picture and the names for anything private before you send it.
+! {UNDO} brings the old map back.
+! A zone that is already there is not added twice.
+@paint|paint|site_paint
+= Site Paint
+> Paint arrows, signs, words and pictures on the ground.
+~ stamp arrow sign marking road stencil logo text F3 F4 draw
+- Host a game with Site Paint installed. Open {Site rules}, then {Site Paint}.
+- Pick a stamp. The arrows below the list show more of them.
+- Choose size and colour, and paint it once or repeat it every 10, 20 or 30 metres.
+- Click {USE STAMP}.
+- In the game, get out and stand on foot. Look the way the arrow should point.
+- Press the paint key, F4 to begin with, then stand still and press it again within six seconds.
+- {OWN WORDS} makes a text of your own, {OWN PICTURE} turns a simple picture like a logo into paint.
+! The mark starts three metres in front of you. F3 takes the next stamp without the app.
+! {UNDO LAST} removes ALL paint on the site, also what players sprayed by hand, and paints the earlier stamps on the list again.
+! Not confirmed yet: that guests always see it. Tell us if they do not.
+! This is an early version.
+@messages|say|host_tools
+= Messages
+> Write to your guests, on their screens in the game.
+~ chat announce broadcast welcome text whisper
+- Open {Site rules}, then {Messages}.
+- {WRITE A MESSAGE} goes to everybody. For one player, open their page with {MANAGE} and send it there.
+- {ADD ONE} keeps a text for later, so that you can send it with one click.
+- Switch on the welcome message for whoever joins, and change its text.
+! It shows for about 13 seconds. Your guests need no mods for it.
+! Wait a few seconds between two messages, so that they can read the first.
+! They cannot answer. This is not a chat.
+@qvehicle|pick|zz_q_vehicle
+= Q Vehicle
+> Everybody who presses Q gets the vehicle you picked instead of a dirt bike.
+~ default spawn key dirt bike excavator get in distance wait F6
+- Open {Site rules}, then {Default Q}, and click a vehicle. Modded ones are in the list too.
+- Click {OPTIONS} for the details: get in by itself, one vehicle for each player, how long to wait between presses, and how near it may be put.
+- Groups and single players can have another vehicle: use the button on their page.
+- F6 turns it on and off while you play.
+! It only appears on clear, flat, dry ground. Is there no room? Then the game says so and nothing comes.
+! The dirt bike must be unlocked on that map, because the game checks that first.
+! Dirt bikes cannot be spawned from the menu either, and parked ones go back to the yard.
+! On maps with a sled, Q still calls the sled.
+! Guests who keep pressing Q wait longer each time, up to two minutes.
+@allowed|vehicles|vehicle_whitelist
+= Vehicle Whitelist
+> Decide which vehicles can be spawned at all.
+~ allow block forbidden list blacklist modded F7
+- Open {Site rules}, then {Allowed vehicles}.
+- Click a vehicle to block it, click again to allow it.
+- Use the search with {ALLOW ALL} or {BLOCK ALL} to change only what it shows.
+- Groups and players can have a list of their own: use the button on their page.
+- F7 turns the list on and off while you play.
+! It counts within two seconds, for the menu and for Q.
+! You can let yourself spawn anything: {Settings}, {Let the host spawn anything}.
+! Vehicles that are already out stay out.
+@despawn|mods|force_despawn
+= Force Despawn
+> Clear away any empty vehicle without asking its owner.
+~ delete remove vehicle in the way
+- Install it on the {Mods} page.
+- In the game, stand beside the vehicle and press Delete. The game shows which one it is and whose.
+- Press Delete again within six seconds to remove it.
+- With it installed, sending a vehicle back in the game's own list also goes through at once.
+! Only the host can do this.
+! A vehicle with somebody in it stays.
+! What it carries may be lost.
+@presets|presets|host_tools
+= Presets
+> Keep a set of rules for each kind of session.
+~ profile save rules load switch public private handover next host
+- Set everything the way you like it. Open {Site rules}, then {Presets}, and click {SAVE CURRENT}.
+- {LOAD} brings a set back. Your current settings are backed up first.
+- {COMPARE} shows what is different between two sets.
+- {BY SITE} loads a preset by itself when you start hosting that site.
+- {TO A FILE} and {FROM A FILE} share a preset with somebody.
+- {MAKE HANDOVER} makes a file for the next host with your rules, the vehicles on site and a note.
+! Players, spawn bans, key binds and the versions of your mods are not in a preset.
+! A handover does not hold the save itself. The next host needs that too.
+@log|live|blocked_attempts_log
+= Spawn log
+> Who tried to spawn what, as it happens.
+~ blocked attempts refused list F8 history
+- Open {Activity}, then {Spawn log}.
+- The left side counts who was blocked, the right side shows the latest vehicles.
+- Switch between this game and all time.
+- {OPEN LOG FILE} opens the whole list as a text file.
+- F8 shows blocked attempts inside the game.
+! It needs the mod Blocked Attempts Log.
+! The file begins the first time somebody is blocked.
+@sessions|history|host_tools
+= Sessions and events
+> A report of every game you hosted.
+~ history report yesterday statistics export who was there
+- Open {Activity}, then {Sessions}, and click one: how long, how many players, what was used and blocked.
+- {Events} shows everything that happened. Pick a day, or search for a player or a vehicle.
+- {SAVE AS WEB PAGE} or {SAVE AS TABLE} keeps a report as a file.
+! It is written only while you host and the app is open.
+! It stays on this PC. A saved report has the names of players in it, so think before you share it.
+@livedash|dash|live_dash
+= Live Dash
+> The vehicle you drive, on your second screen.
+~ telemetry speed rpm gear payload second monitor browser tacho gauges port
+- Close Dirt Town and install Live Dash on the {Mods} page.
+- Start the game, then open {Vehicles}, {Live Dash}, and click {OPEN LIVE DASHBOARD}.
+- Drag the browser to your second screen and use its fullscreen button.
+- {PREVIEW} shows every design with made-up numbers, without the game.
+- In the browser, the layout button picks what is shown.
+! It shows engine, gear, speed, payload, arm angles, slope and the zone you are in. What a vehicle does not have stays blank.
+! The game has no fuel, temperature or oil pressure, so no mod can show them.
+! It opens only on this PC, not on a phone.
+! Does another program use the same port? Change the number on the page.
+! After an update of the mod, restart Dirt Town. Otherwise the old one keeps running.
+@mods|mods|
+= Installing and updating mods
+> Get, update, switch and remove the seven mods.
+~ install uninstall loader version.dll update remove switch antivirus
+- Close Dirt Town and open {Mods}.
+- {INSTALL} or {UPDATE} on a mod. The first one also installs the mod loader they all need.
+- The switch on a mod turns it on and off without removing it.
+- {Remove} takes a mod out. Your settings and lists are kept.
+- {CHECK FOR UPDATES} at the top looks for newer versions.
+- What changed in a mod is here in Help, under {MOD UPDATES}.
+! Your saves are backed up before each of these, unless you switched that off.
+! Has the game been updated? Then the mods may switch themselves off until there is a new version for it.
+! Did your antivirus remove a file? Do not force it and do not switch it off. Tell us which file it was.
+! To remove the loader too, delete version.dll in the Dirt Town folder. Leave it if other mods use it.
+@workshop|workshop|
+= Workshop mods
+> Switch your Steam Workshop mods on and off without unsubscribing.
+~ steam subscribe disable enable vehicles addons
+- Close Dirt Town. The game reads its list only when it starts.
+- Open {Mods}, then {Workshop}. Click a mod to switch it.
+- The switch at the top of the {Mods} page does all of them at once.
+! Nothing is deleted. It uses the game's own list of mods that are off.
+! Vehicles from a mod that is off are missing from your sites until you switch it on again.
+@eight|mods|
+= The 8 player mod
+> Open PSYCHO's Dirt Town More Players from here.
+~ more players eight psycho slots
+- Get it from his page with the download button on the {Mods} page, and unzip it.
+- Click {I HAVE IT} and pick DirtTownMorePlayers.exe.
+- Open it from here before you host, and keep it open.
+! A green dot means that it is open.
+! It is his own separate mod. Ask him if something about it does not work.
+@settings|settings|
+= Settings
+> Folders, language and how the app behaves.
+~ language german french folder path contrast simple mode animation
+- Open {Settings}. The button at the top changes the language.
+- Is the game not found? Click {FIND MY GAME}, or pick the folder with dirttown.exe in it.
+- Simple mode hides everything but the basics. {SHOW ALL TOOLS} brings it back.
+- High contrast makes the texts easier to read.
+- Click {SAVE} when you are done.
+! In Steam: right-click Dirt Town, Manage, Browse local files. That is the folder.
+@keys|settings|
+= Keys
+> All keys in the game and in the app.
+~ hotkeys shortcuts keyboard bind F3 F4 F6 F7 F8 F9 F11 Delete Ctrl
+- In the game: F6 Q Vehicle on or off, F7 whitelist on or off, F8 blocked attempts, F9 read the settings again, F11 lockdown.
+- In the game: F3 next stamp, F4 paint, Delete to remove a vehicle.
+- In the app: Ctrl+K finds anything, Ctrl and a number opens a menu, Ctrl+F searches the page, Esc goes back.
+- Change the keys for the game under {Settings}: click the button beside one and press the new key.
+! These are the first settings. Yours may be different.
+! Q belongs to the game and F10 to the mod loader, so those two cannot be used.
+! The app warns you when two mods use the same key.
+@card|card|host_tools
+= In-game card
+> A small box in the game with your players and vehicles.
+~ overlay hud box transparency position
+- Open {Settings}, then {In-game card}, and switch it on.
+- Drag it on the small picture to where you want it.
+- Choose the size, how see-through it is and what it shows.
+- Give it a key if you want to hide it while you play.
+! Only you see it, and only while you host.
+! In a lockdown it always shows that, in red.
+@notes|notes|host_tools
+= Notifications
+> Choose what tells you that something happened.
+~ alerts sound mute quiet windows toast
+- Open {Settings}, then {Notifications}.
+- Choose for each thing whether you read it in the game, as a Windows note, or both.
+- {Quiet mode} stops them for an hour, or until you switch it off.
+! Windows notes are off until you switch them on, and need the app open.
+! Is there no Windows note? Check Do Not Disturb in Windows.
+@discord|discordset|host_tools
+= Discord messages
+> Post what happens to a channel of your own Discord server.
+~ webhook channel bot post
+- In Discord: Server Settings, Integrations, Webhooks, New Webhook, Copy Webhook URL.
+- In the app: {Settings}, {Discord messages}, {ADD ADDRESS}. Paste it with Ctrl+V.
+- Click {SEND A TEST}, then switch on what should be sent.
+! Treat the address like a password. Whoever has it can post in that channel.
+! The names of your guests are never sent, unless you write them in a handover note.
+! It is locked to your Windows account on this PC.
+@backups|backups|
+= Backups
+> Copies of your saves and settings, and how to put them back.
+~ restore save lost recover copy world
+- Open {Settings}, then {Backups}. One is made before every install, update and removal.
+- {BACK UP NOW} makes one of your own with a name.
+- {CHECK} tests that a backup is complete.
+- Close Dirt Town. {RESTORE SAVES} puts back only your saves and player files, {RESTORE ALL} also the settings and lists.
+! What you have now is backed up first, so you can go back.
+! The last 20 automatic ones are kept, and all of your own.
+! Saves made since then stay, unless they have the same name.
+@versions|versions|
+= Versions and updates
+> Update the app, read what changed, or go back.
+~ beta test rollback patch notes downgrade release news
+- The app looks for updates by itself. {CHECK FOR UPDATES} does it now.
+- Open {Settings}, then {Versions}. {PATCH NOTES} shows what changed in every version.
+- Does the newest one give trouble? Go back to an earlier one, or use {ONLY ITS MODS}.
+- {Get test versions} brings you new things first. You can switch it off at any time.
+! Your saves are never touched.
+! Test versions are less tested. Please tell us what you find.
+! After an update the app shows once what is new.
+@health|health|
+= Health check
+> Finds out why something does not work.
+~ broken not working problem diagnose repair mods not loading
+- Open {Help} and click {HEALTH CHECK}.
+- Green is fine. Anything else says what is wrong and what you can do.
+- Mend it, then check again.
+! It looks at the game folder, the loader, your mods, keys, settings, disk space, backups and the update list.
+! It changes nothing by itself.
+@feedback|help|
+= Reports and feedback
+> Tell us about a bug, an idea or a wrong word.
+~ bug report github issue suggestion contact support help translation
+- Something broke? Click {MAKE A REPORT} on the Help page, read it, then send it or save it as a file.
+- Under {SEND FEEDBACK}, choose {BUG}, {IDEA} or {TRANSLATION}. Your browser opens a short form on GitHub.
+- For a bug, the versions are filled in already. Drag your saved file into the form if you have one.
+- No GitHub account? Ask on Discord.
+! Everybody can read what is on GitHub. Leave out names, Steam accounts and webhook addresses.
+! Nothing is sent before you press the button on GitHub yourself.
+! A free GitHub account is needed for the forms.
+#zz_q_vehicle
+3.5|3.5|Groups and players can have a Q vehicle of their own. Guests who keep pressing Q wait longer.
+3.4|2.5|Works together with groups and spawn bans.
+3.3|2.4|Follows the limits. Getting in by itself can be switched off.
+3.2|2.0|Options, and a wait between presses.
+3.1|1.2|Q puts you in the driver's seat, on clear ground beside you.
+3.0|1.1|No dirt bikes and the host's vehicle on Q, now in one mod.
+#vehicle_whitelist
+1.2|1.0|The first version in this app. It has not changed since.
+#host_tools
+1.11|3.5.11|Only the driver sees the messages about zones and vehicles. The host and passengers no longer get them.
+1.10|3.5.10|The message for a vehicle shows just its number.
+1.9|3.5.9|Vehicle messages stay for five seconds.
+1.8|3.5.8|Zone names also when you play alone. A paused game keeps the list in the app.
+1.7|3.5.7|The game says which zone or vehicle you enter. Vehicles get numbers made from their name.
+1.6|3.5.1|Groups of your own, zones for light vehicles only, protection by type, and a card you can move.
+1.5|3.5|Help for rolled vehicles, messages to guests, a welcome, and limits by type.
+1.3|3.0|Vehicle numbers, sending back from the app, cleanup and zones.
+1.2|2.5|Groups and spawn bans.
+1.1|2.4|The first version for everybody: your game in the app, lockdown, limits and protection.
+#force_despawn
+1.0|1.3|The first version. It has not changed since.
+#live_dash
+1.3|3.5.7|Payload, tip, boom, blade and bucket angles, and vehicles that move on the screen.
+1.2|3.5.4|Slope and lean, and messages when you get in or cross a zone.
+1.1|3.5.3|RPM, gear, engine load, pedal, brake, the vehicle's name, your site and the zone.
+1.0|3.5|The first version: speed on a second screen.
+#blocked_attempts_log
+1.2|1.0|The first version in this app. It has not changed since.
+#site_paint
+0.1|3.5.7|The first version: arrows, signs, your own words and pictures.

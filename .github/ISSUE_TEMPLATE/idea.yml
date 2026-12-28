@@ -1,0 +1,21 @@
+name: Suggest an idea
+description: A small change that would help you play or host.
+title: "[Idea] "
+body:
+  - type: markdown
+    attributes:
+      value: "Anyone can read this. Keep player names and private details out."
+  - type: input
+    id: problem
+    attributes:
+      label: What gets in your way?
+      placeholder: "I lose sight of my pickup when the yard fills up."
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What would make that easier?
+      placeholder: "Show my pickup in a different colour."
+    validations:
+      required: true

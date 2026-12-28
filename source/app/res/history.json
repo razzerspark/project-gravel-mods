@@ -1,5 +1,42 @@
 [
  {
+  "Id": "3.5.15",
+  "Day": "2026-12-28",
+  "Beta": true,
+  "Withdrawn": false,
+  "Gap": false,
+  "Details": [
+   {
+    "Label": "New",
+    "Body": "Help has a searchable guide to every tool and mod, and what changed in each mod."
+   },
+   {
+    "Label": "New",
+    "Body": "Put zones on a map with the mouse, on your own picture if you like, and share it as a file."
+   },
+   {
+    "Label": "New",
+    "Body": "Ctrl+K finds any page, setting, player or help topic."
+   },
+   {
+    "Label": "New",
+    "Body": "A health check says why something does not work."
+   },
+   {
+    "Label": "New",
+    "Body": "Send a bug, an idea or a translation from the Help page."
+   },
+   {
+    "Label": "Better",
+    "Body": "Smaller buttons, more on each page, and the app reopens where you left it."
+   },
+   {
+    "Label": "Better",
+    "Body": "Grey buttons say why they are grey. Live Dash is easier to read on small windows."
+   }
+  ]
+ },
+ {
   "Id": "3.5.14",
   "Day": "2026-12-27",
   "Beta": false,

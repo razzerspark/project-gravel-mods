@@ -272,7 +272,7 @@ partial class Window : Form {
     }
     float boxPx;
     void PlaceBox() {
-        bool show = !finding && (page == "versions" && patchOpen || page == "pick" || page == "vehicles" || page == "rules" || page == "people" || page == "workshop" || page == "history" && events || page == "game" && fleetFind) && ask == null && boxAt.Width > 0;
+        bool show = !finding && (page == "versions" && patchOpen || page == "help" && helpTab > 0 || page == "pick" || page == "vehicles" || page == "rules" || page == "people" || page == "workshop" || page == "history" && events || page == "game" && fleetFind) && ask == null && boxAt.Width > 0;
         if (show) {
             float px = Math.Max(8, 17.5f * scale); if (Math.Abs(px - boxPx) > .3f) { boxPx = px; box.Font = new Font(sys.Family, px, FontStyle.Regular, GraphicsUnit.Pixel); }
             int w = (int)(boxAt.Width * scale), y = (int)(oy + (boxAt.Y - Up + boxAt.Height / 2) * scale - box.Height / 2f); var at = new Rectangle((int)(ox + boxAt.X * scale), y, w, box.Height); if (box.Bounds != at) box.Bounds = at;
@@ -618,7 +618,7 @@ partial class Window : Form {
             else Back();
             return true;
         }
-        if (c == Keys.PageDown || c == Keys.PageUp || c == Keys.Down || c == Keys.Up) { string id = page == "live" ? "latest" : page == "person" ? "persongroups" : page == "groups" ? "grouplist" : page; float most; if (catching == "" && longest.TryGetValue(id, out most) && most > 0) { scroll[id] = Math.Max(0, Math.Min(most, Off(id) + (c == Keys.PageDown ? 500 : c == Keys.PageUp ? -500 : c == Keys.Down ? 80 : -80))); Invalidate(); return true; } }
+        if (c == Keys.PageDown || c == Keys.PageUp || c == Keys.Down || c == Keys.Up) { string id = page == "live" ? "latest" : page == "help" ? "guide" : page == "person" ? "persongroups" : page == "groups" ? "grouplist" : page; float most; if (catching == "" && longest.TryGetValue(id, out most) && most > 0) { scroll[id] = Math.Max(0, Math.Min(most, Off(id) + (c == Keys.PageDown ? 500 : c == Keys.PageUp ? -500 : c == Keys.Down ? 80 : -80))); Invalidate(); return true; } }
         if (catching == "") return base.ProcessCmdKey(ref m, k);
         if (c == Keys.ControlKey || c == Keys.ShiftKey || c == Keys.Menu) return true;
         if (c == Keys.Escape) { catching = keyNote = ""; Invalidate(); return true; }
@@ -645,15 +645,17 @@ partial class Window : Form {
         new[] { "How do I remove everything?", "Click Remove on each mod. The mod loader stays, as other mods may use it. To take that out too, delete version.dll in the Dirt Town folder." } };
     int opened = 0;                                       // the question whose answer shows, -1 = none
     void HelpPage() {
-        Title("HELP",1210); Hollow("health","HEALTH CHECK",1230,175,323,46,16,() => Go("health")); float y = 238; const float w = 711; g.DrawImage(Pic("badge"), 1008, 300, 536, 357.5f);
+        HelpHead(); if (helpTab == 1) { GuidePage(); return; } if (helpTab == 2) { ChangesPage(); return; }
+        float y = 238; const float w = 711; g.DrawImage(Pic("badge"), 1080, 284, 400, 266.8f);
         for (int i = 0; i < Faq.Length; i++) {
             int n = i; bool on = opened == i; string id = "faq " + i; float h = 37 + (on ? Tall(Faq[i][1], text, 17.5f, 660) + 12 : 0); Box(267, y, w, h, 12, Hot(id) ? Faint : Panel_, on || Hot(id) ? Yellow : Edge); T(Faq[i][0], bold, 19, Yellow, 289, y + 18.5f);
             using (var p = new Pen(Yellow, 2.2f)) { float d = on ? -3 : 3; g.DrawLines(p, new[] { new PointF(939, y + 18.5f - d), new PointF(946, y + 18.5f + d), new PointF(953, y + 18.5f - d) }); } if (on) Words(Faq[i][1], text, 17.5f, White, 289, y + 35, 660);
             Spot_(id, 267, y, w, h, () => { opened = opened == n ? -1 : n; Invalidate(); }); y += h + 5;
         }
-        Box(1008, 672, 545, 186, 16, Panel_, Edge); T("FOUND A BUG?", head, 23, White, 1030, 702); Words("A problem report shows what went wrong. Names and accounts are taken out, and you see all of it before you send it.", text, 17, White, 1030, 724, 500); Solid("report", "MAKE A REPORT", 1030, 800, 230, 44, 16, OpenReport); Hollow("ideas", "OPEN GITHUB", 1274, 800, 200, 44, 16, () => Safe(() => Core.Open(Core.NewReport())));
+        Box(1008, 562, 545, 166, 16, Panel_, Edge); T("SOMETHING BROKE?", head, 22, White, 1030, 591); Words("A problem report shows what went wrong. Names and accounts are taken out, and you see all of it before you send it.", text, 16.5f, White, 1030, 611, 500); Solid("report", "MAKE A REPORT", 1030, 670, 230, 44, 16, OpenReport); Hollow("guide help", "TOOL GUIDE", 1274, 670, 200, 44, 16, () => HelpTab(1));
+        FeedbackBox(738);
         T("Still stuck? Ask on Discord.", bold, 18, White, 1009, 254); Solid("ask", "OPEN DISCORD", 1310, 231, 243, 46, 16, () => Safe(() => Core.Open(Core.Discord)));
-        Hollow("credits", "CREDITS", 1393, 872, 160, 44, 16, () => Go("credits"));
+        Hollow("credits", "CREDITS", 1393, 908, 160, 40, 16, () => Go("credits"));
     }
 
     // ---- questions and work
@@ -712,7 +714,7 @@ partial class Window : Form {
     }
     protected override void OnMouseWheel(MouseEventArgs e) {
         if (finding || GridWheel(e)) return;
-        var q = Sheet(e.Location); string id = page == "live" ? q.X < 683 ? "who" : "latest" : page == "person" ? "persongroups" : page == "groups" ? "grouplist" : page; float most; if (ask != null || !longest.TryGetValue(id, out most)) return;
+        var q = Sheet(e.Location); string id = page == "live" ? q.X < 683 ? "who" : "latest" : page == "help" ? q.X < 688 ? "guidelist" : "guide" : page == "person" ? "persongroups" : page == "groups" ? "grouplist" : page; float most; if (ask != null || !longest.TryGetValue(id, out most)) return;
         scroll[id] = Math.Max(0, Math.Min(most, Off(id) - e.Delta / 120f * 80)); Invalidate();
     }
     protected override void OnFormClosing(FormClosingEventArgs e) { if (busy && e.CloseReason == CloseReason.UserClosing && status.StartsWith("Installing")) { e.Cancel = true; return; } if (finding) StopFind(); RememberPage(); GridSave(); EndPreview(); ClearPhoto(); KeepPlace(); People.Flush(); Journal.Close(); Hook.Close(); Dash.Stop(); if (Dash.Wanted) Dash.Tell(false); if (tray != null) tray.Dispose(); base.OnFormClosing(e); }
