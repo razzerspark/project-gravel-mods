@@ -53,6 +53,7 @@ static class RunTests
             Own("Find",FinderTests.Run);
             Own("Space used",()=>SpaceUsedTests.Run(temp));
             Own("What players download", () => DownloadTests.Run(repo));
+            Own("Safe files", () => SafeFiles.Run(repo, temp));
             using (var game = new PretendGame(repo, temp))
             {
                 Own("Last page",LastPageTests.Run);

@@ -18,7 +18,22 @@ static class Files {
     public static void Put(string path, string text) {    // whole or not at all, and the one before is kept beside it
         Directory.CreateDirectory(Path.GetDirectoryName(path)); File.WriteAllText(path + ".new", text, Plain); if (File.Exists(path)) { File.Copy(path, path + ".bak", true); File.Delete(path); } File.Move(path + ".new", path);
     }
-    public static T Get<T>(string path) where T : class { foreach (var f in new[] { path, path + ".bak" }) try { if (File.Exists(f)) { var x = Json().Deserialize<T>(File.ReadAllText(f)); if (x != null) return x; } } catch { } return null; }
+    public static T Get<T>(string path) where T : class {
+        bool unreadable; string broken;
+        return Get<T>(path, out unreadable, out broken);
+    }
+    public static T Get<T>(string path, out bool unreadable, out string broken) where T : class {
+        unreadable = false; broken = null;
+        foreach (var f in new[] { path, path + ".bak" }) {
+            string text;
+            try { text = Core.ReadOptional<string>(f, File.ReadAllText); }
+            catch { unreadable = true; continue; }
+            if (text == null) continue;
+            try { var x = Json().Deserialize<T>(text); if (x != null) return x; } catch { }
+            if (broken == null) broken = f;
+        }
+        return null;
+    }
     public static JavaScriptSerializer Json() { return new JavaScriptSerializer { MaxJsonLength = int.MaxValue }; }
 }
 
@@ -47,14 +62,43 @@ static class Vault {
 class Place { public string Site = "", Name = ""; public int X, Z, R = 30; public bool On = true, Free, Light, Keep; public string Colour = "yellow"; }      // neither Free nor Light: nothing may be spawned, as in the zones from before
 static class Places {
     public static List<Place> All = new List<Place>(); static string sent = "";
-    public static void Load() { All = Files.Get<List<Place>>(Files.In("zones.json")) ?? new List<Place>(); All.RemoveAll(p => p == null || string.IsNullOrWhiteSpace(p.Name) || p.Site == null); }
+    public static bool Damaged, Unreadable;
+    static bool fromBackup, copied; static DateTime lookAgain;
+    public const string Busy = "I couldn't read your zones. Close anything using them. I keep trying, and zone changes and cleanup wait until then.";
+    public const string Broken = "Your zones file is damaged. I kept a copy of it in the app's folder. You can make new zones. Cleanup waits until you do.";
+    public const string NoCopy = "Your zones file is damaged, and I couldn't keep a copy of it. Zone changes and cleanup are paused.";
+    public static string Warning { get { return Unreadable ? Busy : copied ? Broken : NoCopy; } }
+    public static void Load() {
+        string broken;
+        var zones = Files.Get<List<Place>>(Files.In("zones.json"), out Unreadable, out broken);
+        Damaged = !Unreadable && zones == null && broken != null;
+        copied = false;
+        if (Damaged) try {                                // one copy of the same damage is enough, however often the app starts
+            var bytes = File.ReadAllBytes(broken); Directory.CreateDirectory(Core.Home);
+            if (!Directory.GetFiles(Core.Home, "zones damaged *.json").Any(f => File.ReadAllBytes(f).SequenceEqual(bytes))) File.WriteAllBytes(Files.In("zones damaged " + DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss-fffffff") + ".json"), bytes);
+            copied = true;
+        } catch { }
+        fromBackup = broken != null && zones != null;
+        All = zones ?? new List<Place>();
+        All.RemoveAll(p => p == null || string.IsNullOrWhiteSpace(p.Name) || p.Site == null);
+        sent = "";
+    }
     public static void Save() {
-        try { Files.Put(Files.In("zones.json"), Files.Json().Serialize(All)); }
-        catch { Load(); throw; }
+        // Discard any edit made against an old backup, even if the file is free now.
+        // A damaged file may be replaced once a copy of it is safe: else the host could never have zones again.
+        if (Unreadable || Damaged && !copied) { string why = Warning; Load(); throw new Oops(why); }
+        try {
+            string path = Files.In("zones.json");
+            Directory.CreateDirectory(Core.Home);
+            File.WriteAllText(path + ".new", Files.Json().Serialize(All), new UTF8Encoding(false));
+            if (File.Exists(path)) File.Replace(path + ".new", path, fromBackup || Damaged ? null : path + ".bak");
+            else File.Move(path + ".new", path);
+            fromBackup = Damaged = false;
+        } catch { Load(); throw; }
         sent = "";
     }
     static string here = ""; static List<Core.Vehicle> small = new List<Core.Vehicle>(); static DateTime smallAt;
-    public static List<Core.Vehicle> Small { get { if (DateTime.UtcNow - smallAt > TimeSpan.FromSeconds(30)) { try { small = Core.Whitelist().Where(v => Core.TypeOf(v) == "Light vehicles").ToList(); } catch { } smallAt = DateTime.UtcNow; } return small; } }
+    public static List<Core.Vehicle> Small { get { if (DateTime.UtcNow - smallAt > TimeSpan.FromSeconds(30)) { small = Core.Whitelist().Where(v => Core.TypeOf(v) == "Light vehicles").ToList(); smallAt = DateTime.UtcNow; } return small; } }
     // the zone that keeps the cleanup away from this spot, or "". While the site is not known yet, those of every site count
     public const int NameMost = 60;
     // a colour says what kind of place it is; what is said is the name itself, exactly as it was typed
@@ -63,6 +107,8 @@ static class Places {
     public static string Tidy(string name) { name = System.Text.RegularExpressions.Regex.Replace(name ?? "", @"\p{C}", " ").Trim(); if (name.Length > NameMost) name = name.Substring(0, char.IsHighSurrogate(name[NameMost - 1]) ? NameMost - 1 : NameMost); return name; }
     public static string Spares(int x, int z) { var p = All.FirstOrDefault(q => q.On && q.Keep && (q.Site == here || here == "") && (double)(x - q.X) * (x - q.X) + (double)(z - q.Z) * (z - q.Z) <= (double)q.R * q.R); return p == null ? "" : p.Name; }
     public static void Push(string run, string site) {    // only those of the site that is loaded
+        if (Unreadable && DateTime.UtcNow > lookAgain) { Load(); lookAgain = DateTime.UtcNow.AddSeconds(30); }      // it was only busy: no restart needed
+        if (Damaged || Unreadable) return;
         here = site == "Unknown site" ? "" : site ?? ""; bool can = Core.Compare(Core.Installed("host_tools"), "1.6") >= 0, tells = Core.Compare(Core.Installed("host_tools"), "1.7") >= 0; var l = All.Where(p => here != "" && p.On && !p.Free && p.Site == here && (can || !p.Light)).ToList(); var t = new StringBuilder("run\t" + run + "\r\n"); if (l.Any(p => p.Light)) foreach (var v in Small.Take(500)) t.Append("small\t" + v.Id + "\r\n");
         foreach (var p in l) t.Append((p.Light ? "light" : "zone") + "\t" + p.X + "\t" + p.Z + "\t" + p.R + "\t" + p.Name.Replace('\t', ' ') + "\r\n"); if (tells && here != "") foreach (var p in All.Where(p => p.On && p.Site == here).Take(64)) t.Append("area\t" + p.X + "\t" + p.Z + "\t" + p.R + "\t" + Tidy(p.Name) + "\r\n"); t.Append("end\r\n");
         if (t.ToString() == sent) return; Core.PutTools("zones.txt", t.ToString()); sent = t.ToString();
@@ -156,6 +202,7 @@ static class Fleet {
     public static int Number(string set, int normal) { int n; return int.TryParse(Core.Set[set], out n) && n >= 0 ? n : normal; }
     static readonly HashSet<string> Beds = new HashSet<string> { "Haul trucks", "Trailers", "Crushers", "Screeners", "Feeders", "Custom vehicles", "Uncategorised" };      // may carry something that the game does not tell us
     public static List<CleanupChoice> Choose(Core.LiveGame g, bool asIfOn) {
+        if (Places.Damaged || Places.Unreadable) return new List<CleanupChoice>();
         var here = new HashSet<int>(g.Players.Select(p => p.Place)); var kept = Core.Kept(g); { var by = Core.KeptKinds(); foreach (var m in g.Machines) if (ByKind(m, by)) kept.Add(m.Serial); } bool mine = Core.On(Core.GetIni("host_tools", "protect my vehicles") ?? "false"); var kinds = g.Machines.GroupBy(m => m.Id).ToDictionary(x => x.Key, x => Kind(x.First()));
         var s = new CleanupSettings { Enabled = asIfOn || On, OnlyOffline = Core.On(Core.Set["cleanup left"]), OnlyQVehicles = false, MinimumIdleMinutes = Number("cleanup minutes", 60), KeepAtLeast = Number("cleanup keep", 3) }; bool beds = Core.On(Core.Set["cleanup careful"]);
         var l = g.Machines.Select(m => new VehicleInfo { Number = m.Number, VehicleId = m.Id, Name = m.Name, OwnerKey = m.Serial, Occupied = m.State == "used", Moving = m.State == "moving", Attached = m.Stays != "", Loaded = beds && Beds.Contains(kinds[m.Id]), Protected = kept.Contains(m.Serial) || Places.Spares(m.X, m.Z) != "" || mine && m.Owner == 0 || Spared.Contains(m.Serial), OwnerOnline = m.Owner >= 0 && here.Contains(m.Owner), FromMod = m.Modded, LastUsedUtc = DateTime.UtcNow.AddSeconds(-m.Idle) }).ToList();
@@ -254,7 +301,7 @@ static class Sets {
     public static SitePreset Capture(string name) {
         var p = new SitePreset { Id = "", Name = name, Notes = "", ChangedUtc = DateTime.UtcNow };
         foreach (var m in Core.Book.Mods) { var v = Core.Installed(m.Id); if (v == "") continue; p.ModVersions[m.Id] = v; var d = Core.AllIni(m.Id).Where(x => !Own(x.Key)).ToDictionary(x => x.Key, x => x.Value); if (d.Count > 0) p.ModSettings[m.Id] = d; }
-        p.Parts["limits"] = Js(Core.Limits()); p.Parts["protected kinds"] = Js(Core.KeptKinds().OrderBy(k => k, StringComparer.OrdinalIgnoreCase).ToList()); try { p.Parts["blocked vehicles"] = Js(Core.Whitelist().Where(v => !v.Allowed).Select(v => v.Id).ToList()); } catch { }
+        p.Parts["limits"] = Js(Core.Limits()); p.Parts["protected kinds"] = Js(Core.KeptKinds().OrderBy(k => k, StringComparer.OrdinalIgnoreCase).ToList()); p.Parts["blocked vehicles"] = Js(Core.Whitelist().Where(v => !v.Allowed).Select(v => v.Id).ToList());
         p.Parts["groups"] = Js(People.Every.ToDictionary(g => g, g => new Dictionary<string, object> { { "name", People.Groups.Contains(g) ? "" : People.Title(g) }, { "colour", People.Colour(g) }, { "may", People.Rights.Where(r => People.May(g, r[0])).Select(r => r[0]).ToList() }, { "zones", People.May(g, People.Zones) }, { "most", People.Group(g).Rules.MaxVehicles ?? 0 }, { "q", People.OwnQ(g) }, { "not", People.Group(g).Rules.DenyVehicles } })); p.Parts["cleanup"] = Js(Cleaning.ToDictionary(c => c, c => Core.Set[c])); return p;
     }
     // the group that a part of a preset is meant for: the same one, one of that name, or a new one. The host's other groups stay as they are
