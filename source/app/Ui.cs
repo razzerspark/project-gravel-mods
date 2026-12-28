@@ -1,4 +1,5 @@
-// Project Gravel Mod Manager, the window. Everything is drawn here on a 1585 x 992 sheet and scaled to the window.
+// Project Gravel Mod Manager, the window. Everything is drawn here on a 1585 x 910 sheet and scaled to the window.
+// The pages count from 82 above it: their first line is at 165, right below the bar at the top (see OnPage).
 // Made by razzerspark.
 using System;
 using System.Collections.Generic;
@@ -41,7 +42,7 @@ class Face {                                              // a font and where it
 }
 
 partial class Window : Form {
-    const float W = 1585, H = 992;
+    const float W = 1585, H = 910, Up = 82;
     static Color Dark = Color.FromArgb(11, 12, 15), Panel_ = Color.FromArgb(38, 40, 45), Edge = Color.FromArgb(67, 70, 77), Yellow = Color.FromArgb(255, 186, 0), Bright = Color.FromArgb(255, 208, 77), White = Color.FromArgb(255, 248, 230), Grey = Color.FromArgb(160, 164, 171), Faint = Color.FromArgb(52, 55, 62), Green = Color.FromArgb(77, 184, 92), Red = Color.FromArgb(232, 85, 62), Orange = Color.FromArgb(245, 154, 27), GreenLine = Color.FromArgb(47, 122, 58), RedLine = Color.FromArgb(148, 54, 38), OrangeLine = Color.FromArgb(154, 92, 8);
     Face head, text, bold, sys;
     readonly Dictionary<string, Image> pics = new Dictionary<string, Image>();
@@ -62,7 +63,7 @@ partial class Window : Form {
     readonly System.Windows.Forms.Timer tick = new System.Windows.Forms.Timer { Interval = 1000 };
 
     public Window() {
-        Text = "Project Gravel Mod Manager"; FormBorderStyle = FormBorderStyle.None; DoubleBuffered = true; BackColor = Dark; KeyPreview = true; StartPosition = FormStartPosition.CenterScreen; MinimumSize = new Size(900, 563);
+        Text = "Project Gravel Mod Manager"; FormBorderStyle = FormBorderStyle.None; DoubleBuffered = true; BackColor = Dark; KeyPreview = true; StartPosition = FormStartPosition.CenterScreen; MinimumSize = new Size(900, 517);
         SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
         using (var s = new MemoryStream(Core.Resource("app.ico"))) Icon = new Icon(s);
         head = new Face("head.ttf", "PG Slant2", .7f, .968f); text = new Face("text.ttf", "PG Text2", .7275f, .96875f); bold = new Face("bold.ttf", "PG Bold2", .7275f, .96875f);
@@ -74,12 +75,12 @@ partial class Window : Form {
         float dpi = 1; using (var x = CreateGraphics()) dpi = x.DpiX / 96f;
         var area = Screen.PrimaryScreen.WorkingArea; float w = Math.Min(1320 * dpi, Math.Min(area.Width * .94f, area.Height * .94f * W / H)); ClientSize = new Size((int)w, (int)(w * H / W));
         Contrast(Core.On(Core.Set["contrast"])); BackColor = Dark; Placed(); MakeBox(); MakeInk(); MakeNotes(); if (Core.Game != "" && Core.Book.Mods.Any(m => Core.Installed(m.Id) != "")) page = "home";      // with nothing installed yet, the mods come first
-        Lang.Use(Core.Set["language"]); StartIntro();
+        Lang.Use(Core.Set["language"]); PatchStart(); StartIntro();
 #if TEST
         Shown += (a, b) => Tour();
 #endif
         DashStart(); tick.Tick += (a, b) => Look(false); tick.Start();
-        Shown += (a, b) => { ThreadPool.QueueUserWorkItem(o => { try { Core.More(); } catch { } try { Core.ScanMods(); Core.FreshTypes(); Core.CountShop(); BeginInvoke((Action)(() => { qMark = ""; Look(true); })); } catch { } }); Look(true); if (People.Damaged) Ask("Your player list was damaged", "I could not read either player list. Check your backups before editing players or loading a preset. Saving new rules will replace the old ones.", "OK", null); if (Core.Game == "") Ask("Dirt Town was not found", "I looked where Steam keeps its games and could not find Dirt Town. I can search your drives, which takes a few minutes, or you can show me the folder in Settings.", "SEARCH", FindIt); lookAt = DateTime.UtcNow; };
+        Shown += (a, b) => { ThreadPool.QueueUserWorkItem(o => { try { Core.More(); } catch { } try { Core.ScanMods(); Core.FreshTypes(); Core.CountShop(); BeginInvoke((Action)(() => { qMark = ""; Look(true); })); } catch { } }); Look(true); ResumePage(); if (People.Damaged) Ask("Your player list was damaged", "I could not read either player list. Check your backups before editing players or loading a preset. Saving new rules will replace the old ones.", "OK", null); if (Core.Game == "") Ask("Dirt Town was not found", "I looked where Steam keeps its games and could not find Dirt Town. I can search your drives, which takes a few minutes, or you can show me the folder in Settings.", "SEARCH", FindIt); lookAt = DateTime.UtcNow; };
         Look(true);
     }
     protected override CreateParams CreateParams { get { var c = base.CreateParams; c.Style |= 0x20000 | 0x80000; c.ClassStyle |= 8; return c; } }    // minimises from the taskbar
@@ -99,11 +100,12 @@ partial class Window : Form {
             m += "|" + (game == null ? "" : game.State + game.Paused);
             if (Fleet.Pending.Count > 0) m += "|cleanup" + DateTime.Now.Second;
             if (game != null || !running) Fleet.Push(game); Helping(); Journal.Look(game, running); Watch(); if (page == "notes") m += "|" + Quiet.On + Quiet.Minutes; if (page == "card") m += "|" + Core.Locked; if (page == "history" || page == "backups" || page == "discordset") m += "|" + Journal.Changes + Hook.Problem; if (page == "cleanup" || page == "zones" || page == "say" || page == "game" || page == "people" || page == "person") m += "|" + DateTime.Now.Second / 2;
+            if (GridActive) GridRefresh(false); else if (gmDirty && DateTime.UtcNow >= gmSaveAt) GridSave();
             if (page == "paint") m += "|" + DateTime.UtcNow.Second; if (page == "live") { tries = allTime ? Core.AllTime() : Core.ThisGame(); m += "|" + allTime + tries.Count; }
             if (page == "home") { HomeRead(now); m += "|" + homeKey + homeNo + progress + (game == null ? 0 : DateTime.Now.Second / 2 + 1); }
             DashAgain(); if (page == "dash" || page == "home") m += "|" + DashMark();
             if (!busy && !quiet) { status = Resting(); progress = 100; }
-            m += status; if (m != mark || now) { mark = m; Invalidate(); }
+            PatchWelcome(); m += status; if (m != mark || now) { mark = m; Invalidate(); }
         } catch { }
     }
     int troubles; DateTime troubledAt;                     // looked up every ten seconds, not at each drawing
@@ -158,17 +160,19 @@ partial class Window : Form {
     void Slashes(float x, float y) { using (var b = new SolidBrush(Yellow)) for (int i = 0; i < 3; i++) g.FillPolygon(b, new[] { new PointF(x + 13 + i * 15, y), new PointF(x + 23.5f + i * 15, y), new PointF(x + 10.5f + i * 15, y + 30), new PointF(x + i * 15, y + 30) }); }
     bool Hot(string id) { return (hot == id || focus == id) && ask == null; }
     void Spot_(string id, float x, float y, float w, float h, Action a) { spots.Add(new Spot { Id = id, At = new RectangleF(x, y, w, h), Do = a }); }
-    void Solid(string id, string t, float x, float y, float w, float h, float px, Action a, bool on = true) { Box(x, y, w, h, 12, !on ? Color.FromArgb(118, 92, 22) : Hot(id) ? Bright : Yellow, null); T(t, head, px, Dark, x + w / 2, y + h / 2, 1, w - 18); if (on) Spot_(id, x, y, w, h, a); }
-    void Hollow(string id, string t, float x, float y, float w, float h, float px, Action a, bool on = true) { Box(x, y, w, h, 12, Hot(id) && on ? Faint : Dark, !on ? Edge : Hot(id) ? Yellow : White, 1.5f); T(t, head, px, on ? White : Grey, x + w / 2, y + h / 2, 1, w - 18); if (on) Spot_(id, x, y, w, h, a); }
+    static void Less(ref float y, ref float h, ref float px) { if (h < 34) return; float n = (float)Math.Round(h * .74f); y += (h - n) / 2; h = n; px = Math.Max(13, px * .88f); }      // buttons are a quarter lower than the place kept for them
+    void Solid(string id, string t, float x, float y, float w, float h, float px, Action a, bool on = true) { Less(ref y, ref h, ref px); Box(x, y, w, h, 9, !on ? Color.FromArgb(118, 92, 22) : Hot(id) ? Bright : Yellow, null); T(t, head, px, Dark, x + w / 2, y + h / 2, 1, w - 18); if (on) Spot_(id, x, y, w, h, a); else Explain(id,x,y,w,h); }
+    void Hollow(string id, string t, float x, float y, float w, float h, float px, Action a, bool on = true) { Less(ref y, ref h, ref px); Box(x, y, w, h, 9, Hot(id) && on ? Faint : Dark, !on ? Edge : Hot(id) ? Yellow : White, 1.5f); T(t, head, px, on ? White : Grey, x + w / 2, y + h / 2, 1, w - 18); if (on) Spot_(id, x, y, w, h, a); else Explain(id,x,y,w,h); }
     void Link(string id, string t, float px, float x, float middle, Action a) { float w = Wide(t, text, px); var c = Hot(id) ? White : Grey; T(t, text, px, c, x, middle); Rule(x, middle + px * .62f, x + w, middle + px * .62f, c, 1); Spot_(id, x - 8, middle - 16, w + 16, 32, a); }
     void Toggle(string id, bool on, float x, float y, Action a) { Box(x, y, 52, 27, 8, on ? Hot(id) ? Bright : Yellow : Hot(id) ? Grey : Edge, null); using (var b = new SolidBrush(Dark)) g.FillRectangle(b, on ? x + 28 : x + 5, y + 4, 19, 19); Spot_(id, x - 6, y - 6, 64, 39, a); }
     float Chip(string t, float x, float middle, Color c, Color line) { float w = Wide(t, bold, 14) + 30; Box(x, middle - 14, w, 28, 0, Dark, line, 1.3f); T(t, bold, 14, c, x + 15, middle); return x + w; }
     void State(string t, float x, float middle, float w, Color c) { Box(x, middle - 14, w, 28, 0, Dark, Color.FromArgb(170, c), 1.3f); T(t, bold, 14, c, x + w / 2, middle, 1); }
-    void Title(string t, float end = 1553, bool sprayed = false) { Slashes(265, 184); float x = sprayed ? Sprayed(t, head, 42, 325, 199) : T(t, head, 42, White, 325, 199); if (end > x + 40) Rule(x + 32, 199, end, 199, Edge, 2); }
-    void Tab(string id, string t, float x, float y, float w, float h, bool on, Action a) { Box(x, y, w, h, 10, on ? Yellow : Hot(id) ? Faint : Panel_, on ? (Color?)null : Edge); T(t, head, 15, on ? Dark : White, x + w / 2, y + h / 2, 1, w - 14); Spot_(id, x, y, w, h, a); }
+    void Title(string t, float end = 1553, bool sprayed = false) { var was = g.Transform; g.TranslateTransform(266, 188); g.ScaleTransform(.7f, .7f); Slashes(0, 0); g.Transform = was; float x = sprayed ? Sprayed(t, head, 29, 311, 199) : T(t, head, 29, White, 311, 199); if (end > x + 40) Rule(x + 28, 199, end, 199, Edge, 1.5f); }
+    void Tab(string id, string t, float x, float y, float w, float h, bool on, Action a) { float px = 15; Less(ref y, ref h, ref px); Box(x, y, w, h, 8, on ? Yellow : Hot(id) ? Faint : Panel_, on ? (Color?)null : Edge); T(t, head, px, on ? Dark : White, x + w / 2, y + h / 2, 1, w - 14); Spot_(id, x, y, w, h, a); }
     void Bar(string id, float x, float y, float h, float total, float view) {      // a scroll bar, and how far one can go
-        longest[id] = Math.Max(0, total - view); scroll[id] = Math.Min(Off(id), longest[id]); if (total <= view) return;
-        float k = Math.Max(60, h * view / total); bool on = pulling == id || Hot("bar " + id); Box(x, y, 15, h, 0, Panel_, Edge, 1); Box(x, y + (h - k) * scroll[id] / longest[id], 15, k, 0, on ? Bright : Yellow, null);
+        if ((id=="workshop" && !shopRead) || (id=="backups" && copiesLoading)) return;
+        longest[id] = Math.Max(0, total - view); if (Off(id)>longest[id]) { scroll[id]=longest[id]; Invalidate(); } if (total <= view) return;
+        float k = Math.Max(60, h * view / total); bool on = pulling == id || Hot("bar " + id); Box(x, y, 15, h, 0, Panel_, Edge, 1); Box(x, y + (h - k) * Off(id) / longest[id], 15, k, 0, on ? Bright : Yellow, null);
         spots.Add(new Spot { Id = "bar " + id, At = new RectangleF(x - 4, y, 23, h), Bar = id, Knob = k });
     }
     string pulling = ""; float pullTop, pullRoom, pullAt;       // the bar in hand: its top, how far its knob can go, where the hand holds it
@@ -182,52 +186,39 @@ partial class Window : Form {
     void PaintPage(Graphics surface) {
         g = surface; scale = Math.Min(ClientSize.Width / W, ClientSize.Height / H); if (scale <= 0) return; ox = (ClientSize.Width - W * scale) / 2; oy = (ClientSize.Height - H * scale) / 2;
         g.Clear(Dark); g.TranslateTransform(ox, oy); g.ScaleTransform(scale, scale); g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = TextRenderingHint.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.PixelOffsetMode = PixelOffsetMode.HighQuality;
-        spots.Clear(); Frame(); first = spots.Count;
-        if (page == "home") HomePage(); else if (page == "dash") DashPage(); else if (page == "report") ReportPage(); else if (page == "credits") CreditsPage(); else if (page == "mods") ModsPage(); else if (page == "live") LivePage(); else if (page == "game") GamePage(); else if (page == "rules") RulesPage(); else if (page == "people") PeoplePage(); else if (page == "person") PersonPage(); else if (page == "groups") GroupsPage(); else if (page == "history") HistoryPage(); else if (page == "workshop") WorkshopPage(); else if (page == "backups") BackupsPage(); else if (page == "presets") PresetsPage(); else if (page == "cleanup") CleanupPage(); else if (page == "zones") ZonesPage(); else if (page == "paint") SitePaintPage(); else if (page == "say") SayPage(); else if (page == "discordset") DiscordPage(); else if (page == "notes") NotesPage(); else if (page == "card") CardPage(); else if (page == "compare") ComparePage(); else if (page == "sites") SitesPage(); else if (page == "versions") VersionsPage(); else if (page == "settings") SettingsPage(); else if (page == "vehicles") VehiclesPage(); else if (page == "pick") PickPage(); else if (page == "options") OptionsPage(); else HelpPage();
-        Foot(); if (ask != null) { Asking(); first = 0; } Ring();
+        if (finding) { PaintFind(); return; }
+        reasonLine = ""; spots.Clear(); Frame(); first = spots.Count; var flat = g.Transform; if (page != "home") g.TranslateTransform(0, -Up);
+        if (page == "home") HomePage(); else if (page == "dash") DashPage(); else if (page == "health") HealthPage(); else if (page == "report") ReportPage(); else if (page == "credits") CreditsPage(); else if (page == "mods") ModsPage(); else if (page == "live") LivePage(); else if (page == "game") GamePage(); else if (page == "rules") RulesPage(); else if (page == "people") PeoplePage(); else if (page == "person") PersonPage(); else if (page == "groups") GroupsPage(); else if (page == "history") HistoryPage(); else if (page == "workshop") WorkshopPage(); else if (page == "backups") BackupsPage(); else if (page == "presets") PresetsPage(); else if (page == "cleanup") CleanupPage(); else if (page == "zones") ZonesPage(); else if (page == "paint") SitePaintPage(); else if (page == "say") SayPage(); else if (page == "discordset") DiscordPage(); else if (page == "notes") NotesPage(); else if (page == "card") CardPage(); else if (page == "compare") ComparePage(); else if (page == "sites") SitesPage(); else if (page == "versions") VersionsPage(); else if (page == "settings") SettingsPage(); else if (page == "vehicles") VehiclesPage(); else if (page == "pick") PickPage(); else if (page == "options") OptionsPage(); else HelpPage();
+        g.Transform = flat; if (page != "home") for (int i = first; i < spots.Count; i++) { var r = spots[i].At; r.Y -= Up; spots[i].At = r; }
+        Foot(); ReasonFoot(); if (ask != null) { Asking(); first = 0; } Ring();
         if (IsHandleCreated) BeginInvoke((Action)PlaceBox);
         g.ResetTransform(); using (var p = new Pen(Edge)) g.DrawRectangle(p, 0, 0, ClientSize.Width - 1, ClientSize.Height - 1);
     }
     string qFor = "", listFor = ""; readonly HashSet<string> never = new HashSet<string>(StringComparer.OrdinalIgnoreCase); string fromPage = "groups";
-    void OpenPage(string p) { page = p; focus = ""; carSession = carNo = ""; shownFor = ""; chosen.Clear(); part = "ALL"; if (p != "options") qFor = ""; listFor = ""; if (p == "workshop") ReadMods(); find = ""; box.Text = ""; scroll[p] = 0; catching = keyNote = ""; draft = p == "settings" ? new Dictionary<string, string>(Core.Set) : null; if (p == "settings") draft["game"] = Core.Game; if (p == "rules") limits = Core.Limits(); if (p == "vehicles" || p == "rules") try { white = Core.Whitelist(); } catch { } if (p == "pick") { choice = Core.ForQ(); from = "ALL"; } if (p == "pick" || p == "vehicles" || p == "rules") Scan(); Look(true); }
-    void Frame() {
-        if (!Core.On(Core.Set["contrast"])) g.DrawImage(Pic("header"), 790, -24, 402, 175); if (intro == null) g.DrawImage(Pic("logo"), 25, 17.5f, 348, 116);
-        spots.Add(new Spot { Id = "drag", At = new RectangleF(0, 0, W, 152), Drag = true });
-        // window buttons
-        for (int i = 0; i < 2; i++) { string id = new[] { "min", "close" }[i]; float x = 1484 + i * 50, cx = x + 25; Box(x, 0, 50, 41, 0, Hot(id) ? id == "close" ? Red : Faint : Dark, Edge, 1.3f); var c = Hot(id) ? White : Grey; if (i == 0) Rule(cx - 6, 21, cx + 6, 21, c, 1.8f); else { Rule(cx - 5, 16, cx + 5, 26, c, 1.8f); Rule(cx + 5, 16, cx - 5, 26, c, 1.8f); } Spot_(id, x, 0, 50, 41, i == 0 ? (Action)(() => WindowState = FormWindowState.Minimized) : Close); }
-        // is the game there
-        Dot(414, 76, Core.Game == "" ? Red : running ? Yellow : Green); T(Core.Game == "" ? "Dirt Town not found" : running ? "Dirt Town is running" : "Dirt Town found", bold, 18, White, 431, 76);
-        if (eightKnown) { Dot(414, 106, eight ? Green : Red); T(eight ? "8 player mod is open" : "8 player mod is closed", text, 17, White, 431, 106); }      // only for those who have it
-        HeaderTools();
-        if (Core.Beta) { Box(1186, 88, 78, 32, 8, Yellow, null); T("BETA", head, 16, Dark, 1225, 104, 1); }
-        if (ready == "") Hollow("check", "CHECK FOR UPDATES", 1278, 81, 278, 47, 17, CheckAll, !busy); else { Solid("check", ready, 1278, 81, 278, 47, 17, CheckAll, !busy); Dot(1553, 82, Red); }      // bright only when there is something to get
-        // the side
-        using (var b = new SolidBrush(Panel_)) g.FillRectangle(b, 0, 153, 239, 791); Rule(0, 152, W, 152, Edge, 2); Rule(239, 153, 239, 944, Edge, 2);
-        SideMenu();
-    }
-    void Foot() { using (var b = new SolidBrush(Dark)) g.FillRectangle(b, 0, 944, W, 48); Rule(0, 944, W, 944, Edge); T("Made by razzerspark", text, 16, Grey, W / 2, 969, 1); { string v = "v" + Core.Version + (Core.Beta ? " BETA" : ""); float w = Wide(v, bold, 15); T(v, bold, 15, Hot("version") ? White : Core.Beta ? Yellow : Grey, 1553, 969, 2); Rule(1553 - w, 979, 1553, 979, Hot("version") ? White : Edge, 1); Spot_("version", 1553 - w - 10, 950, w + 20, 38, () => Go("versions")); } }
+    void OpenPage(string p) { GridClose(); patchOpen=false; if (page=="backups" || p=="backups") { spaceTurn++; copiesRead=false; } page = p; if (p=="backups") ReadCopies(); focus = ""; if (p=="health") ReadHealth(); if (p=="report") { if (problem=="") problem=Problem.Make(); EndSupport(); } carSession = carNo = ""; shownFor = ""; chosen.Clear(); part = "ALL"; if (p != "options") qFor = ""; listFor = ""; if (p == "workshop") ReadMods(); find = ""; box.Text = ""; scroll[p] = 0; catching = keyNote = ""; draft = p == "settings" ? new Dictionary<string, string>(Core.Set) : null; if (p == "settings") draft["game"] = Core.Game; if (p == "rules") limits = Core.Limits(); if (p == "vehicles" || p == "rules") try { white = Core.Whitelist(); } catch { } if (p == "pick") { choice = Core.ForQ(); from = "ALL"; } if (p == "pick" || p == "vehicles" || p == "rules") Scan(); Look(true); }
+    void Foot() { using (var b = new SolidBrush(Dark)) g.FillRectangle(b, 0, H - 40, W, 40); Rule(0, H - 40, W, H - 40, Edge); T("Made by razzerspark", text, 16, Grey, W / 2, H - 19, 1); { string v = "v" + Core.Version + (Core.Beta ? " BETA" : ""); float w = Wide(v, bold, 15); T(v, bold, 15, Hot("version") ? White : Core.Beta ? Yellow : Grey, 1553, H - 19, 2); Rule(1553 - w, H - 9, 1553, H - 9, Hot("version") ? White : Edge, 1); Spot_("version", 1553 - w - 10, H - 38, w + 20, 36, () => Go("versions")); } }
     void Out(string id, string t, float y, string to) { var c = Hot(id) ? Yellow : White; Icon_("nav_" + id, 44, y, 24, c); T(t, text, 18, c, 72, y); Icon_("out", 203, y - 1, 17, Hot(id) ? Yellow : Grey); Spot_(id, 15, y - 23, 209, 46, () => Safe(() => Core.Open(to))); }
 
     // ---- Mods
     void ModsPage() {
         bool shop = Core.ShopAll > 0 || Core.ShopOff; Title("PROJECT GRAVEL MODS", shop ? 1130 : 1553); var l = Core.Book.Mods;
-        if (shop) { bool off = Core.ShopOn == 0; T("Workshop mods", bold, 19, White, 1478, 188, 2); T(off ? "Off. Nothing was deleted" : Core.ShopOn == Core.ShopAll ? "All " + Core.ShopAll + " are on" : Core.ShopOn + " of " + Core.ShopAll + " are on", text, 16, off ? Orange : Grey, 1478, 212, 2); Toggle("shop", !off, 1498, 184, () => { if (!busy) Shop(off); }); } const float top = 236, view = 400, step = 206; float all = (l.Count + 1) / 2 * step - 13;
+        if (shop) { bool off = Core.ShopOn == 0; T("Workshop mods", bold, 19, White, 1478, 188, 2); T(off ? "Off. Nothing was deleted" : Core.ShopOn == Core.ShopAll ? "All " + Core.ShopAll + " are on" : Core.ShopOn + " of " + Core.ShopAll + " are on", text, 16, off ? Orange : Grey, 1478, 212, 2); Toggle("shop", !off, 1498, 184, () => { if (!busy) Shop(off); }); } const float top = 236, view = 456, step = 168; float all = (l.Count + 1) / 2 * step - 13;
         var old = g.Clip; var inside = new RectangleF(262, top, 1296, view); g.SetClip(inside); int before = spots.Count;
         for (int i = 0; i < l.Count; i++) { float y = top + 1 + i / 2 * step - Off("mods"); if (y > top + view || y + step < top) continue; Card(l[i], i % 2 == 0 ? 267 : 920, y); }
-        if (l.Count % 2 == 1) { float y = top + 1 + l.Count / 2 * step - Off("mods"); using (var q = Shape(920, y, 633, 191, 16)) using (var e = new Pen(Edge, 2) { DashStyle = DashStyle.Dash }) g.DrawPath(e, q); T("MORE MODS ON THE WAY", head, 22, Grey, 1236, y + 80, 1); T("They show up here by themselves.", text, 17, Grey, 1236, y + 112, 1); }
+        if (l.Count % 2 == 1) { float y = top + 1 + l.Count / 2 * step - Off("mods"); using (var q = Shape(920, y, 633, 156, 14)) using (var e = new Pen(Edge, 2) { DashStyle = DashStyle.Dash }) g.DrawPath(e, q); T("MORE MODS ON THE WAY", head, 22, Grey, 1236, y + 62, 1); T("They show up here by themselves.", text, 17, Grey, 1236, y + 92, 1); }
         Keep(before, inside); g.Clip = old; Bar("mods", 1562, top, view, all, view);
         // somebody else's mod
-        Box(267, 651, 1286, 148, 18, Panel_, Yellow, 2); using (var b = new SolidBrush(Yellow)) g.FillPolygon(b, new[] { new PointF(267, 651), new PointF(547, 651), new PointF(527, 682), new PointF(267, 682) }); T("COMMUNITY SPOTLIGHT", head, 15, Dark, 286, 667);
-        T("Dirt Town More Players", bold, 25, White, 288, 708); T("Lets the host allow up to 8 players.", text, 17, White, 288, 738); T("Created by PSYCHO. Separate mod, installed on its own.", text, 15.5f, Grey, 288, 765);
+        Box(267, 706, 1286, 98, 14, Panel_, Yellow, 1.6f); using (var b = new SolidBrush(Yellow)) g.FillPolygon(b, new[] { new PointF(267, 706), new PointF(497, 706), new PointF(480, 730), new PointF(267, 730) }); T("COMMUNITY SPOTLIGHT", head, 13, Dark, 284, 718.5f);
+        T("Dirt Town More Players", bold, 21, White, 288, 750); { float to = T("Lets the host allow up to 8 players.", text, 16, White, 288, 778); T("Created by PSYCHO. Separate mod, installed on its own.", text, 15, Grey, to + 12, 778); }
         if (eightKnown) {                                 // it is on this PC: open it from here
-            State(eight ? "Open" : "Closed", 288 + Wide("Dirt Town More Players", bold, 25) + 18, 708, 92, eight ? Green : Red);
-            Link("psycho page", "His page", 15.5f, 902, 750, () => Safe(() => Core.Open(Core.PsychoPage))); Hollow("psycho find", "CHANGE", 1010, 727, 138, 46, 16, FindPsycho); Solid("psycho open", eight ? "IT IS OPEN" : "OPEN 8 PLAYER MOD", 1160, 727, 372, 46, 16, () => Safe(() => { Core.OpenPsycho(); Say("Opening the 8 player mod"); }), !eight);
-        } else { Hollow("psycho find", "I HAVE IT", 975, 727, 160, 46, 16, FindPsycho); Hollow("psycho page", "VIEW ON GITHUB", 1148, 727, 223, 46, 16, () => Safe(() => Core.Open(Core.PsychoPage))); Solid("psycho get", "DOWNLOAD", 1384, 727, 148, 46, 16, () => Safe(() => Core.Open(Core.PsychoDownload))); }
+            State(eight ? "Open" : "Closed", 288 + Wide("Dirt Town More Players", bold, 21) + 18, 750, 92, eight ? Green : Red);
+            Link("psycho page", "His page", 15.5f, 902, 755, () => Safe(() => Core.Open(Core.PsychoPage))); Hollow("psycho find", "CHANGE", 1010, 732, 138, 46, 16, FindPsycho); Solid("psycho open", eight ? "IT IS OPEN" : "OPEN 8 PLAYER MOD", 1160, 732, 372, 46, 16, () => Safe(() => { Core.OpenPsycho(); Say("Opening the 8 player mod"); }), !eight);
+        } else { Hollow("psycho find", "I HAVE IT", 975, 732, 160, 46, 16, FindPsycho); Hollow("psycho page", "VIEW ON GITHUB", 1148, 732, 223, 46, 16, () => Safe(() => Core.Open(Core.PsychoPage))); Solid("psycho get", "DOWNLOAD", 1384, 732, 148, 46, 16, () => Safe(() => Core.Open(Core.PsychoDownload))); }
         // the bottom
         Rule(267, 820, 1553, 820, Edge); bool wait = status.StartsWith("Restart") || status.StartsWith("The mods did not") || status.Contains("update") || status.Contains("changed"); Dot(294, 854, Core.Game == "" ? Red : busy || wait ? Orange : Green); { int two = Troubled(); N(status, bold, 18, White, 310, 854, two > 0 ? 540 : 740); if (two > 0) Hollow("troubles", "SEE WHAT CLASHES", 868, 835, 206, 36, 14.5f, Troubles); }
-        Box(287, 875, 787, 13, 0, Panel_, Edge, 1.3f); if (progress > 0) { float w = Math.Max(12, 781 * progress / 100f); using (var b = new SolidBrush(Yellow)) g.FillPolygon(b, new[] { new PointF(290, 878), new PointF(290 + w, 878), new PointF(290 + w - 5, 885), new PointF(290, 885) }); }
-        bool can = !busy && Core.Game != ""; Box(1103, 837, 450, 72, 18, !can ? Color.FromArgb(118, 92, 22) : Hot("launch") ? Bright : Yellow, White, 2); using (var b = new SolidBrush(Dark)) g.FillPolygon(b, new[] { new PointF(1133, 859), new PointF(1151, 873), new PointF(1133, 887) }); T("LAUNCH DIRT TOWN", head, 27, Dark, 1340, 873, 1);
-        if (can) Spot_("launch", 1103, 837, 450, 72, Launch);
+        Box(287, 875, 887, 13, 0, Panel_, Edge, 1.3f); if (progress > 0) { float w = Math.Max(12, 881 * progress / 100f); using (var b = new SolidBrush(Yellow)) g.FillPolygon(b, new[] { new PointF(290, 878), new PointF(290 + w, 878), new PointF(290 + w - 5, 885), new PointF(290, 885) }); }
+        bool can = !busy && Core.Game != ""; Box(1203, 843, 350, 52, 13, !can ? Color.FromArgb(118, 92, 22) : Hot("launch") ? Bright : Yellow, White, 2); using (var b = new SolidBrush(Dark)) g.FillPolygon(b, new[] { new PointF(1230, 859), new PointF(1243, 869), new PointF(1230, 879) }); T("LAUNCH DIRT TOWN", head, 20, Dark, 1390, 869, 1);
+        if (can) Spot_("launch", 1203, 843, 350, 52, Launch); else Explain("launch",1203,843,350,52);
     }
     void FindPsycho() {                                   // where PSYCHO's app is on this PC
         using (var f = new OpenFileDialog { Title = "Show me DirtTownMorePlayers.exe", Filter = "Dirt Town More Players|DirtTownMorePlayers*.exe", CheckFileExists = true }) {
@@ -240,25 +231,25 @@ partial class Window : Form {
         if (running) { Ask("Close Dirt Town first", "The game reads which mods are off when it starts. Save your game and close Dirt Town, then try again. Nothing was changed.", "OK", null); return; }
         Action go = () => Run(on ? "Switching your Workshop mods on" : "Switching your Workshop mods off", say => { say("Backing up your saves", 30); Core.SwitchShop(on); }, () => { Scan(); Say(on ? "Your Workshop mods are on again" : "Your Workshop mods are off"); });
         if (on) { go(); return; }
-        var q = Core.ForQ().FirstOrDefault(v => v.Id == qNow); Ask("Switch off your Workshop mods?", "Dirt Town then starts with its own vehicles only. Nothing is deleted, and your saves are backed up first. Vehicles from these mods are missing from your sites until you switch the mods on again." + (q != null && q.Modded && Core.Installed("zz_q_vehicle") != "" ? " Q is set to one of them (" + q.Name + "), so pick another vehicle for Q too." : " Your Project Gravel mods keep working."), "SWITCH OFF", go);
+        var q = Core.ForQ().FirstOrDefault(v => v.Id == qNow); Ask("Switch off your Workshop mods?", Lang.Of("Dirt Town then starts with its own vehicles only. Nothing is deleted, and your saves are backed up first. Vehicles from these mods are missing from your sites until you switch the mods on again.") + (q != null && q.Modded && Core.Installed("zz_q_vehicle") != "" ? " " + Lang.Fill("Q uses {0}. Choose another vehicle for Q.", q.Name) : " " + Lang.Of("Your Project Gravel mods keep working.")), "SWITCH OFF", go);
     }
     void Card(Mod m, float x, float y) {
-        const float w = 633, h = 191; Box(x, y, w, h, 16, Panel_, Edge); var v = Core.Installed(m.Id); bool have = v != "", old = Core.Outdated(m), fits = Core.Game == "" || Core.Fits(m), pick = m.Pick != "" && have;
-        Box(x + 20, y + 21, 70, 70, 10, Dark, Edge); var i = Pic(pick ? "stock_" + qNow.ToLowerInvariant() : m.Icon) ?? Pic(m.Icon); if (i == null && m.IconPng != "") try { if (!pics.TryGetValue("mod " + m.Id, out i)) pics["mod " + m.Id] = i = Image.FromStream(new MemoryStream(Convert.FromBase64String(m.IconPng))); } catch { }
-        i = i ?? Pic("nav_mods"); Pic(i, x + 55, y + 56, Math.Min(54f / i.Width, 42f / i.Height), have ? Yellow : Grey);
-        if (m.Id == "site_paint") Sprayed(m.Name, bold, 24, x + 108, y + 33, 430); else N(m.Name, bold, 24, White, x + 108, y + 33, 430); N(m.Line, text, 17, White, x + 108, y + 65, 505);
-        string was = have ? "" : Core.Before(m); float e = Chip("v" + (have ? v : was != "" ? was : m.Version), x + 108, y + 97, White, Edge) + 9;
-        if (!fits) Chip(have ? "Waiting for an update" : "Not ready for this game version", e, y + 97, Red, RedLine);
-        else if (old) Chip("Update available", e, y + 97, Orange, OrangeLine); else if (have && now_.Refused(m)) Chip("Not working with this game", e, y + 97, Red, RedLine); else if (have && running && !now_.Starting && !now_.Loaded(m)) Chip("Restart the game", e, y + 97, Orange, OrangeLine); else if (have) Chip(running ? "Running" : "Installed", e, y + 97, Green, GreenLine); else Chip("Not installed", e, y + 97, Grey, Edge);
+        const float w = 633, h = 156; Box(x, y, w, h, 16, Panel_, Edge); var v = Core.Installed(m.Id); bool have = v != "", old = Core.Outdated(m), fits = Core.Game == "" || Core.Fits(m), pick = m.Pick != "" && have;
+        Box(x + 18, y + 18, 64, 64, 9, Dark, Edge); var i = Pic(pick ? "stock_" + qNow.ToLowerInvariant() : m.Icon) ?? Pic(m.Icon); if (i == null && m.IconPng != "") try { if (!pics.TryGetValue("mod " + m.Id, out i)) pics["mod " + m.Id] = i = Image.FromStream(new MemoryStream(Convert.FromBase64String(m.IconPng))); } catch { }
+        i = i ?? Pic("nav_mods"); Pic(i, x + 50, y + 50, Math.Min(50f / i.Width, 42f / i.Height), have ? Yellow : Grey);
+        if (m.Id == "site_paint") Sprayed(m.Name, bold, 21, x + 98, y + 30, 430); else N(m.Name, bold, 21, White, x + 98, y + 30, 430); N(m.Line, text, 16, White, x + 98, y + 57, 505);
+        string was = have ? "" : Core.Before(m); float e = Chip("v" + (have ? v : was != "" ? was : m.Version), x + 98, y + 87, White, Edge) + 9;
+        if (!fits) Chip(have ? "Waiting for an update" : "Not ready for this game version", e, y + 87, Red, RedLine);
+        else if (old) Chip("Update available", e, y + 87, Orange, OrangeLine); else if (have && now_.Refused(m)) Chip("Not working with this game", e, y + 87, Red, RedLine); else if (have && running && !now_.Starting && !now_.Loaded(m)) Chip("Restart the game", e, y + 87, Orange, OrangeLine); else if (have) Chip(running ? "Running" : "Installed", e, y + 87, Green, GreenLine); else Chip("Not installed", e, y + 87, Grey, Edge);
         if (have && m.Switch != "") { bool on = Core.On(Core.GetIni(m.Id, m.Switch) ?? "true"); Toggle("on " + m.Id, on, x + 561, y + 22, () => Safe(() => { Core.PutIni(m.Id, m.Switch, on ? "false" : "true"); Look(true); })); }
-        Rule(x + 20, y + 128, x + w - 20, y + 128, Edge); float b = y + 140, r = x + w - 20; const float bw = 152;
+        Rule(x + 20, y + 110, x + w - 20, y + 110, Edge); float b = y + 114, r = x + w - 20; const float bw = 130;
         if (!have) { if (fits) Solid("get " + m.Id, was != "" ? "UPDATE" : "INSTALL", r - bw, b, bw, 38, 16, () => Do(new[] { m }), !busy); return; }
-        Link("rm " + m.Id, "Remove", 15.5f, x + 20, b + 19, () => { if (busy) return; Ask("Remove " + m.Name + "?", "Your settings and lists are kept, in case you install it again.", "REMOVE", () => Run("Removing " + m.Name, say => Core.Remove(m), null)); });
+        Link("rm " + m.Id, "Remove", 15.5f, x + 20, b + 19, () => { if (busy) return; Ask(Lang.Fill("Remove {0}?", m.Name), "Your settings and lists are kept, in case you install it again.", "REMOVE", () => Run(Lang.Fill("Removing {0}", m.Name), say => Core.Remove(m), null)); });
         bool up = old && fits; if (up) { Solid("up " + m.Id, "UPDATE", r - bw, b, bw, 38, 16, () => Do(new[] { m }), !busy); r -= bw + 12; }
         if (m.Button == "vehicles") Hollow("open " + m.Id, "VEHICLES", r - bw, b, bw, 38, 16, () => Go("vehicles")); else if (m.Button == "log") Hollow("open " + m.Id, "SPAWN LOG", r - bw, b, bw, 38, 16, () => Go("live")); else if (m.Button == "game") Hollow("open " + m.Id, "OPEN", r - bw, b, bw, 38, 16, () => Go("here")); else if (m.Button == "paint") Hollow("open " + m.Id, "OPEN", r - bw, b, bw, 38, 16, () => Go("paint")); else if (m.Button == "dash") Hollow("open " + m.Id, "OPEN", r - bw, b, bw, 38, 16, () => Go("dash"));
         if (pick) {
             var q = qList.FirstOrDefault(z => string.Equals(z.Id, qNow, StringComparison.OrdinalIgnoreCase) || string.Equals(z.Name, qNow, StringComparison.OrdinalIgnoreCase)); string id = "pick " + m.Id; float px = x + 125, pw = r - px;
-            Box(px, b, pw, 38, 0, Hot(id) ? Faint : Dark, Hot(id) ? Yellow : Edge); N(q == null ? qNow == "" || qNow == "none" ? "Choose a vehicle" : qNow : q.Name, bold, 16, White, px + 14, b + 19, pw - 50); using (var p = new Pen(White, 2)) g.DrawLines(p, new[] { new PointF(r - 23, b + 17), new PointF(r - 18, b + 22), new PointF(r - 13, b + 17) });
+            Box(px, b + 5, pw, 28, 0, Hot(id) ? Faint : Dark, Hot(id) ? Yellow : Edge); N(q == null ? qNow == "" || qNow == "none" ? "Choose a vehicle" : qNow : q.Name, bold, 16, White, px + 14, b + 19, pw - 50); using (var p = new Pen(White, 2)) g.DrawLines(p, new[] { new PointF(r - 23, b + 17), new PointF(r - 18, b + 22), new PointF(r - 13, b + 17) });
             Spot_(id, px, b, pw, 38, () => Go("pick"));
         }
     }
@@ -267,8 +258,8 @@ partial class Window : Form {
     List<Core.Vehicle> choice = new List<Core.Vehicle>(); string find = "", from = "ALL", typing = "";
     static bool Has(Core.Vehicle v, string s) { foreach (var w in s.Split(' ')) if (w != "" && (v.Name + " " + v.From + " " + v.Id).IndexOf(w, StringComparison.CurrentCultureIgnoreCase) < 0) return false; return true; }
     void SearchBox(float x, float y, float w) {
-        Spot_("search", x, y, w - 40, 46, () => box.Focus()); Box(x, y, w, 46, 0, Dark, find != "" ? Yellow : Edge, 2); Icon_("search", x + 25, y + 23, 21, Grey); boxAt = new RectangleF(x + 45, y + 7, w - 90, 32);
-        if (find != "") { var c = Hot("clear") ? White : Grey; Rule(x + w - 28, y + 17, x + w - 16, y + 29, c, 2.2f); Rule(x + w - 16, y + 17, x + w - 28, y + 29, c, 2.2f); Spot_("clear", x + w - 40, y, 40, 46, () => { box.Text = ""; box.Focus(); }); }
+        y += 6; Spot_("search", x, y, w - 40, 34, () => box.Focus()); Box(x, y, w, 34, 0, Dark, find != "" ? Yellow : Edge, 2); Icon_("search", x + 22, y + 17, 17, Grey); boxAt = new RectangleF(x + 40, y + 1, w - 85, 32);
+        if (find != "") { var c = Hot("clear") ? White : Grey; Rule(x + w - 28, y + 11, x + w - 16, y + 23, c, 2.2f); Rule(x + w - 16, y + 11, x + w - 28, y + 23, c, 2.2f); Spot_("clear", x + w - 40, y, 40, 34, () => { box.Text = ""; box.Focus(); }); }
     }
     // the place to type in: Windows' own text box, laid over the drawn one
     readonly TextBox box = new TextBox { BorderStyle = BorderStyle.None, Visible = false, MaxLength = 40, TabStop = false }; RectangleF boxAt;
@@ -281,10 +272,10 @@ partial class Window : Form {
     }
     float boxPx;
     void PlaceBox() {
-        bool show = (page == "pick" || page == "vehicles" || page == "rules" || page == "people" || page == "workshop" || page == "history" && events || page == "game" && fleetFind) && ask == null && boxAt.Width > 0;
+        bool show = !finding && (page == "versions" && patchOpen || page == "help" && helpTab > 0 || page == "pick" || page == "vehicles" || page == "rules" || page == "people" || page == "workshop" || page == "history" && events || page == "game" && fleetFind) && ask == null && boxAt.Width > 0;
         if (show) {
             float px = Math.Max(8, 17.5f * scale); if (Math.Abs(px - boxPx) > .3f) { boxPx = px; box.Font = new Font(sys.Family, px, FontStyle.Regular, GraphicsUnit.Pixel); }
-            int w = (int)(boxAt.Width * scale), y = (int)(oy + (boxAt.Y + boxAt.Height / 2) * scale - box.Height / 2f); var at = new Rectangle((int)(ox + boxAt.X * scale), y, w, box.Height); if (box.Bounds != at) box.Bounds = at;
+            int w = (int)(boxAt.Width * scale), y = (int)(oy + (boxAt.Y - Up + boxAt.Height / 2) * scale - box.Height / 2f); var at = new Rectangle((int)(ox + boxAt.X * scale), y, w, box.Height); if (box.Bounds != at) box.Bounds = at;
         }
         PlaceInk();
         if (show != box.Visible) { box.Visible = show; if (show && !focus.StartsWith("nav ")) box.Focus(); else if (!ink.Visible) { ActiveControl = null; Focus(); } }
@@ -307,10 +298,10 @@ partial class Window : Form {
         string his = qFor == "" ? "" : People.OwnQ(qFor), eff = qFor == "" ? qNow : People.Q(qFor); if (qFor == "") Hollow("q options", "OPTIONS", 1214, 175, 164, 46, 16, () => Go("options")); else Hollow("q usual", "AS USUAL", 1214, 175, 164, 46, 16, () => Safe(() => { People.SetQ(qFor, ""); Look(true); }), his != ""); Hollow("pick back", "BACK", 1390, 175, 163, 46, 16, Back);
         var l = choice.Where(v => (from == "ALL" || v.Modded == (from == "MODS")) && Has(v, find)).OrderByDescending(v => v.Modded).ToList(); var now = choice.FirstOrDefault(v => string.Equals(v.Id, eff, StringComparison.OrdinalIgnoreCase) || string.Equals(v.Name, eff, StringComparison.OrdinalIgnoreCase));
         float e = T(qFor == "" ? "Q brings:" : "Q for " + Cut(People.Name(qFor), bold, 19, 300) + ":", For(qFor == "" ? "" : People.Name(qFor), bold), 19, White, 267, 248) + 16; N(now == null ? qFor == "" ? "nothing chosen yet" : eff == "" ? "the usual one" : eff : now.Name + (qFor != "" && his == "" ? ", as their group" : "") + (qFor != "" && People.Blocked(qFor).Contains(now.Id) ? ". Their vehicle list blocks it!" : ""), bold, 19, Yellow, e, 248, 700); T(typing != "" ? typing : l.Count == 1 ? "1 vehicle" : l.Count + " vehicles", text, 17, Grey, 1519, 249, 2);
-        const float top = 275, view = 669, cw = 303, ch = 282; var inside = new RectangleF(262, top, 1262, view); Bar("pick", 1538, 278, 649, (l.Count + 3) / 4 * ch + 6, view); var old = g.Clip; int before = spots.Count; g.SetClip(inside);
+        const float top = 275, view = 669, cw = 303, ch = 226, k5 = .795f; var inside = new RectangleF(262, top, 1262, view); Bar("pick", 1538, 278, 649, (l.Count + 4) / 5 * ch + 6, view); var old = g.Clip; int before = spots.Count; g.SetClip(inside);
         if (l.Count == 0 && typing == "") T(find != "" ? "Nothing matches your search." : "No vehicle mods found. Get some from the Workshop, on the game's MODS page.", text, 18, Grey, 267, 300);
         for (int i = 0; i < l.Count; i++) {
-            float x = 267 + i % 4 * 316, y = top + 3 + i / 4 * ch - Off("pick"); if (y + ch < top || y > top + view) continue; var v = l[i]; string id = "q " + v.Id; bool on = v == now;
+            float x = 267 + i % 5 * 253, y = top + 3 + i / 5 * ch - Off("pick"); if (y + ch < top || y > top + view) continue; var v = l[i]; string id = "q " + v.Id; bool on = v == now; var plain = g.Transform; g.TranslateTransform(x, y); g.ScaleTransform(k5, k5); g.TranslateTransform(-x, -y);      // drawn as before, a fifth smaller
             Box(x, y, cw, 265, 16, Hot(id) ? Faint : Panel_, on || Hot(id) ? Yellow : Edge, on ? 4 : 1.5f); var pic = Photo(v.Picture);
             using (var q = Shape(x + 11, y + 11, cw - 22, 183, 10)) {
                 using (var b = new SolidBrush(Dark)) g.FillPath(b, q);
@@ -319,8 +310,8 @@ partial class Window : Form {
                 using (var p = new Pen(Edge, 1.5f)) g.DrawPath(p, q);
             }
             if (on) { using (var b = new SolidBrush(Yellow)) g.FillPolygon(b, new[] { new PointF(x + 194, y), new PointF(x + cw - 16, y), new PointF(x + cw, y + 16), new PointF(x + cw, y + 37), new PointF(x + 183, y + 37) }); T("Q KEY", head, 15, Dark, x + 244, y + 20, 1); }
-            N(v.Name, bold, 19, White, x + 18, y + 217, cw - 34); N(!v.Modded ? "Dirt Town" : v.From == "" ? "From a mod" : v.From, text, 15.5f, Grey, x + 18, y + 243, cw - 34);
-            Spot_(id, x, y, cw, 265, () => Safe(() => { if (qFor != "") People.SetQ(qFor, v.Id); else Core.PutIni("zz_q_vehicle", "q vehicle", v.Id); Look(true); }));
+            N(v.Name, bold, 21, White, x + 18, y + 217, cw - 34); N(!v.Modded ? "Dirt Town" : v.From == "" ? "From a mod" : v.From, text, 18, Grey, x + 18, y + 244, cw - 34); g.Transform = plain;
+            Spot_(id, x, y, cw * k5, 265 * k5, () => Safe(() => { if (qFor != "") People.SetQ(qFor, v.Id); else Core.PutIni("zz_q_vehicle", "q vehicle", v.Id); Look(true); }));
         }
         Keep(before, inside); g.Clip = old;
     }
@@ -342,13 +333,13 @@ partial class Window : Form {
             var o = QHow[i]; float y = 319 + i * 77; string s = Core.GetIni(id, o[0]) ?? o[3]; T(o[1], bold, 20, White, 290, y - 12); T(o[2], text, 17, Grey, 290, y + 17); if (i > 0) Rule(290, y - 38.5f, 1530, y - 38.5f, Edge);
             if (o[5] == "") { bool on = Core.On(s); Toggle("how " + i, on, 1478, y - 13, () => Put_(o[0], on ? "false" : "true")); continue; }
             int n; if (!int.TryParse(s, out n)) n = int.Parse(o[3]); var steps = o[5].Split(' ').Select(int.Parse).ToArray(); int less = steps.LastOrDefault(z => z < n), more = steps.FirstOrDefault(z => z > n); bool any = steps.Any(z => z < n);
-            Step("less " + i, false, 1270, y, any, () => Put_(o[0], less.ToString())); Box(1318, y - 20, 164, 40, 0, Dark, Edge); T(n + " " + (n == 1 ? o[4].TrimEnd('s') : o[4]), bold, 17, White, 1400, y, 1); Step("more " + i, true, 1490, y, more != 0, () => Put_(o[0], more.ToString()));
+            Step("less " + i, false, 1270, y, any, () => Put_(o[0], less.ToString())); Box(1318, y - 16, 164, 32, 0, Dark, Edge); T(n + " " + (n == 1 ? o[4].TrimEnd('s') : o[4]), bold, 17, White, 1400, y, 1); Step("more " + i, true, 1490, y, more != 0, () => Put_(o[0], more.ToString()));
         }
         Hollow("how reset", "RESET TO DEFAULTS", 1310, 845, 243, 46, 16, () => Safe(() => { foreach (var o in QHow) Core.PutIni(id, o[0], o[3]); Look(true); }));
         T("Always on: it only goes on clear, flat, dry ground. With no room, the player is told so and nothing is spawned.", text, 17, Grey, 267, 868);
     }
     void Put_(string name, string value) { Safe(() => { Core.PutIni("zz_q_vehicle", name, value); Look(true); }); }
-    void Step(string id, bool plus, float x, float y, bool on, Action a) { Box(x, y - 20, 40, 40, 8, Hot(id) && on ? Faint : Dark, !on ? Edge : Hot(id) ? Yellow : White); var c = on ? White : Edge; Rule(x + 13, y, x + 27, y, c, 2.4f); if (plus) Rule(x + 20, y - 7, x + 20, y + 7, c, 2.4f); if (on) Spot_(id, x, y - 20, 40, 40, a); }
+    void Step(string id, bool plus, float x, float y, bool on, Action a) { Box(x + 4, y - 16, 32, 32, 7, Hot(id) && on ? Faint : Dark, !on ? Edge : Hot(id) ? Yellow : White); var c = on ? White : Edge; Rule(x + 13, y, x + 27, y, c, 2.4f); if (plus) Rule(x + 20, y - 7, x + 20, y + 7, c, 2.4f); if (on) Spot_(id, x, y - 20, 40, 40, a); else Explain(id,x,y-20,40,40); }
     void OpenLog() { Safe(() => { if (!File.Exists(Core.LogFile)) throw new Oops("There is no log yet. It begins the first time somebody is blocked."); Core.Open(Core.LogFile); }); }
 
     // ---- Vehicles (the whitelist)
@@ -356,14 +347,14 @@ partial class Window : Form {
         bool mine = listFor != ""; Title("ALLOWED", 0); if (mine) Hollow("list drop", People.Find(listFor) != null ? "AS THEIR GROUP" : "CLEAR THIS LIST", 1240, 281 - 53, 313, 44, 15, () => Safe(() => { People.DropList(listFor); LoadList(); Look(true); }), People.OwnList(listFor)); SearchBox(640, 175, 332); Hollow("white all", "ALLOW ALL", 986, 175, 175, 46, 16, () => White_(true)); Hollow("white none", "BLOCK ALL", 1174, 175, 175, 46, 16, () => White_(false)); Hollow("white back", "BACK", 1362, 175, 191, 46, 16, Back);
         if (mine) { string n0 = People.Name(listFor); N("For " + n0 + ": " + white.Count(v => v.Allowed) + " allowed, " + white.Count(v => !v.Allowed) + " blocked. " + (People.OwnList(listFor) ? "" : People.Find(listFor) != null ? "The same as their group." : ""), bold, 18, Yellow, 267, 252, 940); } else T(find != "" ? "ALLOW ALL and BLOCK ALL change only what your search shows." : "Click a vehicle to allow or block it. It counts within two seconds, even while you host.", text, 18, White, 267, 252);
         if (!mine) T(white.Count(v => v.Allowed) + " allowed, " + white.Count(v => !v.Allowed) + " blocked", bold, 18, Yellow, 1553, 252, 2);
-        const float top = 281, view = 663, step = 88; var old = g.Clip; var inside = new RectangleF(262, top, 1262, view);
+        const float top = 281, view = 663, step = 62; var old = g.Clip; var inside = new RectangleF(262, top, 1262, view);
         var l = white.Where(v => Has(v, find)).ToList(); Bar("vehicles", 1538, 285, 642, (l.Count + 2) / 3 * step + 6, view); int before = spots.Count; g.SetClip(inside);
         if (l.Count == 0) T("Nothing matches your search.", text, 18, Grey, 267, 306);
         for (int i = 0; i < l.Count; i++) {
-            float x = 267 + i % 3 * 422, y = top + 4 + i / 3 * step - Off("vehicles"); if (y + step < top || y > top + view) continue; var v = l[i]; string id = "v " + v.Id; const float w = 408, h = 74;
-            Box(x, y, w, h, 12, Hot(id) ? Faint : Panel_, Hot(id) ? Yellow : Edge); Box(x + 18, y + 17, 40, 40, 6, v.Allowed ? Yellow : Red, null);
-            using (var p = new Pen(Dark, 2.6f)) if (v.Allowed) g.DrawLines(p, new[] { new PointF(x + 29, y + 37), new PointF(x + 35, y + 44), new PointF(x + 48, y + 31) }); else { g.DrawLine(p, x + 31, y + 30, x + 45, y + 44); g.DrawLine(p, x + 45, y + 30, x + 31, y + 44); }
-            N(v.Name, bold, 18.5f, v.Allowed ? White : Grey, x + 75, y + 37, v.Allowed ? 316 : 230); if (!v.Allowed) T(mine && never.Contains(v.Id) ? "For all" : "Blocked", bold, 15.5f, Red, x + w - 20, y + 37, 2); if (mine && never.Contains(v.Id)) continue;
+            float x = 267 + i % 3 * 422, y = top + 4 + i / 3 * step - Off("vehicles"); if (y + step < top || y > top + view) continue; var v = l[i]; string id = "v " + v.Id; const float w = 408, h = 52;
+            Box(x, y, w, h, 12, Hot(id) ? Faint : Panel_, Hot(id) ? Yellow : Edge); Box(x + 14, y + 11, 30, 30, 5, v.Allowed ? Yellow : Red, null);
+            using (var p = new Pen(Dark, 2.6f)) if (v.Allowed) g.DrawLines(p, new[] { new PointF(x + 22, y + 26), new PointF(x + 27, y + 32), new PointF(x + 37, y + 21) }); else { g.DrawLine(p, x + 23, y + 20, x + 35, y + 32); g.DrawLine(p, x + 35, y + 20, x + 23, y + 32); }
+            N(v.Name, bold, 17, v.Allowed ? White : Grey, x + 58, y + 26, v.Allowed ? 316 : 230); if (!v.Allowed) T(mine && never.Contains(v.Id) ? "For all" : "Blocked", bold, 15.5f, Red, x + w - 20, y + 26, 2); if (mine && never.Contains(v.Id)) continue;
             Spot_(id, x, y, w, h, () => Safe(() => { v.Allowed = !v.Allowed; KeepList(); Look(true); }));
         }
         Keep(before, inside); g.Clip = old;
@@ -394,7 +385,7 @@ partial class Window : Form {
         Func<int, string> name = p => { if (p < 0) return "Nobody"; var q = l.Players.FirstOrDefault(z => z.Place == p); return q != null ? q.Name : p == 0 ? "You" : "Player " + p; };
         Box(267, 355, 1286, 565, 16, Panel_, Edge); var keep = Core.Kept(l); var kinds_ = Core.KeptKinds(); bool allMine = Core.On(Core.GetIni("host_tools", "protect my vehicles") ?? "false"); Func<Core.Machine, bool> safe_ = z => keep.Contains(z.Serial) || allMine && z.Owner == 0 || Fleet.ByKind(z, kinds_);
         chosen.IntersectWith(l.Machines.Select(z => z.Serial)); if (!fleet) chosen.Clear(); var cars = l.Machines; fleetFind = fleet && nv > 0; if (fleetFind) cars = Parts(l, safe_, name);
-        float head_ = fleetFind ? 437 : 385, top = fleetFind ? 462 : 410, view = (fleetFind ? 446 : 498) - (chosen.Count > 0 ? 62 : 0); const float row = 56; int n = fleet ? cars.Count : np;
+        float head_ = fleetFind ? 437 : 385, top = fleetFind ? 462 : 410, view = (fleetFind ? 446 : 498) - (chosen.Count > 0 ? 62 : 0); const float row = 44; int n = fleet ? cars.Count : np;
         string[] heads = fleet ? new[] { "", "No.", "Vehicle", "Owner", "Driver", "Status", "Out for", "Send it back", "" } : new[] { "Player", "In your game", "Driving", "Vehicles owned", "Steam account", "" }; float[] at = fleet ? new[] { 288f, 332, 404, 602, 744, 885, 990, 1085, 1395 } : new[] { 288f, 590, 740, 1020, 1175, 1385 };
         for (int i = 0; i < heads.Length; i++) T(heads[i], bold, 16, Grey, at[i], head_); Rule(288, head_ + 23, 1531, head_ + 23, Edge);
         if (fleetFind && n > 0) { bool all = cars.All(z => chosen.Contains(z.Serial)); Tick("pick all", all, at[0], head_, () => { if (all) chosen.ExceptWith(cars.Select(z => z.Serial)); else chosen.UnionWith(cars.Select(z => z.Serial)); Look(true); }); }
@@ -405,11 +396,11 @@ partial class Window : Form {
             if (fleet) {
                 var v = cars[i]; bool sel = chosen.Contains(v.Serial); if (sel) using (var b = new SolidBrush(Color.FromArgb(28, Yellow))) g.FillRectangle(b, 270, y - row / 2, 1262, row); Tick("pick " + v.Serial, sel, at[0], y, () => { if (!chosen.Remove(v.Serial)) chosen.Add(v.Serial); Look(true); }); string no = Fleet.No(v.Serial), nid = "no " + v.Serial; T(no == "" ? "-" : no, bold, 16, Hot(nid) ? White : Yellow, at[1], y); if (no != "") Spot_(nid, at[1] - 8, y - 18, 72, 36, () => AskLine("Change its number", v.Name + ". Up to 7 letters and digits. No two vehicles can have the same one. It counts until this vehicle is gone.", no, "SAVE", s => Fleet.Rename(v.Serial, s.Trim())));
                 { string note = Fleet.NoteOf(v.Serial), vid = "note " + v.Serial; bool over = Hot(vid), two = note != "" || over; N(v.Name, bold, 17.5f, over ? Yellow : White, at[2], two ? y - 10 : y, 188); if (two) N(note != "" ? note : "Write a note", text, 15, Grey, at[2], y + 13, 188); Spot_(vid, at[2] - 6, y - 24, 198, 48, () => AskLine("A note about this vehicle", (no == "" ? "" : no + ", ") + v.Name + ". For example \"leave this at the crusher\". Up to 120 letters, empty removes it. It is also in the handover you make, and it goes when the vehicle does.", note, "SAVE", s => Fleet.SetNote(v.Serial, s), false, 120)); } { string oid = "owner " + v.Serial, on = name(v.Owner); N(on, text, 17, Hot(oid) ? Yellow : v.Owner < 0 ? Grey : White, at[3], y, 134); Spot_(oid, at[3] - 4, y - 18, 138, 36, () => { box.Text = find == on ? "" : on; Look(true); }); } N(v.Driver < 0 ? "-" : name(v.Driver), text, 17, v.Driver < 0 ? Grey : White, at[4], y, 134);
-                bool lies = Lies(v); T(lies ? v.Up < -50 ? "On its roof" : "On its side" : v.State == "used" ? "In use" : v.State == "moving" ? "Moving" : "Idle " + (v.Idle >= 3600 ? v.Idle / 3600 + " h" : For_(v.Idle)), bold, 16, lies ? Red : v.State == "used" ? Green : v.State == "moving" ? Orange : White, at[5], y); { string hid = "past " + v.Serial; bool over = Hot(hid); T(over ? "History" : For_(v.Out), text, 17, over ? Yellow : White, at[6], y); if (no != "" && Journal.Now != null) Spot_(hid, at[6] - 6, y - 18, 96, 36, () => { string name_ = v.Name, ses = Journal.Now.Id; Go("events"); OfCar(ses, no, name_); }); }
+                bool lies = Lies(v); T(lies ? v.Up < -50 ? "On its roof" : "On its side" : v.State == "used" ? "In use" : v.State == "moving" ? "Moving" : "Idle " + (v.Idle >= 3600 ? v.Idle / 3600 + " h" : For_(v.Idle)), bold, 16, lies ? Red : v.State == "used" ? Green : v.State == "moving" ? Orange : White, at[5], y, 0, 100); { string hid = "past " + v.Serial; bool over = Hot(hid); T(over ? "History" : For_(v.Out), text, 17, over ? Yellow : White, at[6], y, 0, 90); if (no != "" && Journal.Now != null) Spot_(hid, at[6] - 6, y - 18, 96, 36, () => { string name_ = v.Name, ses = Journal.Now.Id; Go("events"); OfCar(ses, no, name_); }); }
                 bool kind = Fleet.ByKind(v, kinds_), mine = kind || v.Owner == 0 && allMine, kept = mine || keep.Contains(v.Serial); string id = "keep " + v.Serial;
-                if (v.Stays != "" || kept) N("No, " + (kept ? "you protected it" : v.Stays), text, 16.5f, Grey, at[7], y, 300); else if (Older("1.3")) T("Yes, in the game", text, 16.5f, White, at[7], y); else { string bid = "back " + v.Serial; Box(at[7], y - 18, 130, 36, 8, Hot(bid) ? Faint : Dark, Hot(bid) ? Yellow : Edge); T("SEND BACK", head, 14, White, at[7] + 65, y, 1); Spot_(bid, at[7], y - 18, 130, 36, () => Ask("Send it back?", (no == "" ? "" : no + ", ") + v.Name + " goes back to the yard. If it carries dirt or anything else, that may be lost.", "SEND BACK", () => Safe(() => { Fleet.SendBack(l, new[] { v.Serial }); Say("Sending back " + v.Name); }))); }
-                if (v.State != "used" && (v.Stays == "" || kept) && !Older("1.5")) { string hid = "help " + v.Serial; Box(1250, y - 18, 130, 36, 8, Hot(hid) ? Faint : Dark, Hot(hid) ? Yellow : lies ? Red : Edge); T("HELP IT", head, 14, White, 1315, y, 1); Spot_(hid, 1250, y - 18, 130, 36, () => Help(v, no)); }
-                Box(at[8], y - 18, 126, 36, 8, kept ? Yellow : Hot(id) ? Faint : Dark, kept ? (Color?)null : Hot(id) ? Yellow : Edge); T(kind ? "ALL OF THESE" : kept ? "PROTECTED" : "PROTECT", head, 14, kept ? Dark : White, at[8] + 63, y, 1); if (kind) Spot_(id, at[8], y - 18, 126, 36, () => { Go("rules"); rulesTab = "keep"; box.Text = v.Name; });
+                if (v.Stays != "" || kept) N(kept ? Lang.Of("No, you protected it") : v.Stays=="someone is in it" ? Lang.Of("No, someone is in it") : Lang.Fill("No, {0}",v.Stays), text, 16.5f, Grey, at[7], y, 300); else if (Older("1.3")) T("Yes, in the game", text, 16.5f, White, at[7], y); else { string bid = "back " + v.Serial; Box(at[7], y - 14, 130, 28, 7, Hot(bid) ? Faint : Dark, Hot(bid) ? Yellow : Edge); T("SEND BACK", head, 14, White, at[7] + 65, y, 1); Spot_(bid, at[7], y - 18, 130, 36, () => Ask("Send it back?", Lang.Fill("{0} goes back to the yard. Its load may be lost.", (no == "" ? "" : no + ", ") + v.Name), "SEND BACK", () => Safe(() => { Fleet.SendBack(l, new[] { v.Serial }); Say(Lang.Fill("Sending back {0}", v.Name)); }))); }
+                if (v.State != "used" && (v.Stays == "" || kept) && !Older("1.5")) { string hid = "help " + v.Serial; Box(1250, y - 14, 130, 28, 7, Hot(hid) ? Faint : Dark, Hot(hid) ? Yellow : lies ? Red : Edge); T("HELP IT", head, 14, White, 1315, y, 1); Spot_(hid, 1250, y - 18, 130, 36, () => Help(v, no)); }
+                Box(at[8], y - 14, 126, 28, 7, kept ? Yellow : Hot(id) ? Faint : Dark, kept ? (Color?)null : Hot(id) ? Yellow : Edge); T(kind ? "ALL OF THESE" : kept ? "PROTECTED" : "PROTECT", head, 14, kept ? Dark : White, at[8] + 63, y, 1); if (kind) Spot_(id, at[8], y - 18, 126, 36, () => { Go("rules"); rulesTab = "keep"; box.Text = v.Name; });
                 if (!mine) Spot_(id, at[8], y - 18, 126, 36, () => Safe(() => { Core.Keep(l, v.Serial, !kept); Journal.Add("protection", name(v.Owner), v.Name, no, "ok", kept ? "off" : "on", "Host"); Look(true); }));
             } else {
                 var p = l.Players[i]; var d = l.Machines.FirstOrDefault(z => z.Driver == p.Place); { string note = p.Steam == "" ? "" : People.Note(p.Steam); N(p.Name, bold, 18, White, at[0], note != "" ? y - 10 : y, 280); if (note != "") N(note, text, 15, Grey, at[0], y + 13, 285); } T(p.Place == 0 ? "Host" : For_(p.Here), text, 17, p.Place == 0 ? Yellow : White, at[1], y); N(d == null ? "On foot" : d.Name, text, 17, d == null ? Grey : White, at[2], y, 265); T(l.Machines.Count(z => z.Owner == p.Place).ToString(), text, 17, White, at[3], y);
@@ -439,14 +430,14 @@ partial class Window : Form {
     }
     void SendPicked(Core.LiveGame original, List<string> meant) {                 // looked at once more: somebody may have got in while the question was open
         var l = Fleet.Current(original); var keep = Core.Kept(l); bool own = Core.On(Core.GetIni("host_tools", "protect my vehicles") ?? "false"); var by = Core.KeptKinds(); var go = l.Machines.Where(m => meant.Contains(m.Serial) && m.Stays == "" && !Fleet.ByKind(m, by) && !keep.Contains(m.Serial) && !(own && m.Owner == 0)).ToList();
-        if (go.Count == 0) throw new Oops("Something changed in the meantime, so nothing was sent back."); Fleet.SendBack(original, go.Select(m => m.Serial)); foreach (var m in go) chosen.Remove(m.Serial); Say("Sending back " + (go.Count == 1 ? go[0].Name : go.Count + " vehicles"));
+        if (go.Count == 0) throw new Oops("Something changed in the meantime, so nothing was sent back."); Fleet.SendBack(original, go.Select(m => m.Serial)); foreach (var m in go) chosen.Remove(m.Serial); Say(go.Count == 1 ? Lang.Fill("Sending back {0}", go[0].Name) : "Sending back " + go.Count + " vehicles");
     }
 
     static bool Lies(Core.Machine v) { return v.State != "used" && v.Up < 50; }
     // ---- Players: everybody who was here, by Steam account, and what they may do
     string who = "", some = "ALL";
     void Mine(string id, string key, float x, float y) {   // the button to a player's own page; red while they are stopped
-        bool no = People.Ban(key) != null; Box(x, y - 18, 136, 36, 8, no ? Red : Hot(id) ? Faint : Dark, no ? (Color?)null : Hot(id) ? Yellow : Edge); T(no ? "STOPPED" : "MANAGE", head, 14, no ? Dark : White, x + 68, y, 1);
+        bool no = People.Ban(key) != null; Box(x, y - 14, 136, 28, 7, no ? Red : Hot(id) ? Faint : Dark, no ? (Color?)null : Hot(id) ? Yellow : Edge); T(no ? "STOPPED" : "MANAGE", head, 14, no ? Dark : White, x + 68, y, 1);
         Spot_(id, x, y - 18, 136, 36, () => { Go("person"); who = key; });
     }
     bool OldTools() { return Older("1.4") || Core.Installed("zz_q_vehicle") != "" && Core.Compare(Core.Installed("zz_q_vehicle"), "3.5") < 0; }
@@ -461,7 +452,7 @@ partial class Window : Form {
         var sets = new Dictionary<string, List<ProjectGravel.PlayerRecord>> { { "ALL", all }, { "HERE NOW", all.Where(p => here.Contains(p.Key)).ToList() }, { "TRUSTED", all.Where(p => p.GroupId == People.Groups[0]).ToList() }, { "STOPPED", all.Where(p => People.Ban(p.Key) != null).ToList() } };
         float tx = 267; foreach (var s in sets) { string k = s.Key; Tab("some " + k, k + " " + s.Value.Count, tx, 279, 160, 46, some == k, () => { some = k; scroll["people"] = 0; Invalidate(); }); tx += 168; } SearchBox(1246, 279, 307);
         var l = sets[some].Where(p => find.Split(' ').All(w => (p.Name + " " + p.Key + " " + People.Title(p.GroupId) + " " + p.Note).IndexOf(w, StringComparison.CurrentCultureIgnoreCase) >= 0)).OrderByDescending(p => here.Contains(p.Key)).ThenByDescending(p => here.Contains(p.Key) ? DateTime.MaxValue : p.Seen ?? DateTime.MinValue).ThenBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(p => p.Key, StringComparer.Ordinal).ToList();      // those who are here keep their places, or one would click on somebody else
-        Box(267, 337, 1286, 583, 16, Panel_, Edge); const float top = 392, view = 516, row = 56; float[] at = { 311, 660, 860, 1200, 1385 }; string[] heads = { "Player", "Group", "Spawning", "Last here" }; for (int i = 0; i < heads.Length; i++) T(heads[i], bold, 16, Grey, at[i], 367); Rule(288, 390, 1531, 390, Edge);
+        Box(267, 337, 1286, 583, 16, Panel_, Edge); const float top = 392, view = 516, row = 44; float[] at = { 311, 660, 860, 1200, 1385 }; string[] heads = { "Player", "Group", "Spawning", "Last here" }; for (int i = 0; i < heads.Length; i++) T(heads[i], bold, 16, Grey, at[i], 367); Rule(288, 390, 1531, 390, Edge);
         if (l.Count == 0) T(all.Count == 0 ? "Nobody yet. Players show up here once they join a game you host, while this app is open." : find != "" ? "Nobody matches your search." : some == "HERE NOW" ? "Nobody is in your game right now." : some == "TRUSTED" ? "You have not trusted anybody yet. Click MANAGE on a player." : "Nobody is stopped.", text, 17, Grey, 288, 420);
         var old = g.Clip; var inside = new RectangleF(270, top, 1262, view); int before = spots.Count; g.SetClip(inside);
         for (int i = 0; i < l.Count; i++) {
@@ -495,8 +486,8 @@ partial class Window : Form {
         Hollow("stop run", "UNTIL THE GAME IS CLOSED", 942, 581, 289.5f, 50, 15, () => Safe(() => { People.Stop(key, null, run); Look(true); }), run != ""); Hollow("stop good", "UNTIL I LET THEM", 1241, 581, 289.5f, 50, 15, () => Safe(() => { People.Stop(key, null, ""); Look(true); }));
         if (b != null) Solid("lift", "LET THEM SPAWN AGAIN", 942, 645, 588.5f, 52, 17, () => Safe(() => { People.Lift(key); Look(true); }));
         Words("They are told why and for how long. It counts within a few seconds and runs out by itself, also while this app is closed.", text, 16, Grey, 942, 724, 580);
-        { string note = People.Note(key); Box(267, 821, 1286, 58, 12, Panel_, Edge); T("Your note", bold, 17, note == "" ? Grey : Yellow, 288, 850); N(note == "" ? "Nothing yet. Only you see it, and it stays on this PC." : note, text, 17, note == "" ? Grey : White, 390, 850, 960); Hollow("person note", note == "" ? "WRITE" : "CHANGE", 1411, 829, 120, 42, 14, () => AskLine("A note about " + p.Name, "For example \"warned twice\". Up to 120 letters. Leave it empty to remove it.", note, "SAVE", s => People.SetNote(key, s), false, 120)); }
-        Link("forget", "Forget this player", 16.5f, 275, 911, () => Ask("Forget this player", "This removes " + p.Name + " from your list, with their group" + (People.Note(key) != "" ? ", your note" : "") + (b != null ? " and their ban, so they can spawn again" : "") + ". They come back on the list when they join your game again.", "FORGET", () => Safe(() => { People.Forget(key); Back(); })));
+        { string note = People.Note(key); Box(267, 821, 1286, 58, 12, Panel_, Edge); T("Your note", bold, 17, note == "" ? Grey : Yellow, 288, 850); N(note == "" ? "Nothing yet. Only you see it, and it stays on this PC." : note, text, 17, note == "" ? Grey : White, 390, 850, 960); Hollow("person note", note == "" ? "WRITE" : "CHANGE", 1411, 829, 120, 42, 14, () => AskLine(Lang.Fill("A note about {0}", p.Name), "For example \"warned twice\". Up to 120 letters. Leave it empty to remove it.", note, "SAVE", s => People.SetNote(key, s), false, 120)); }
+        Link("forget", "Forget this player", 16.5f, 275, 911, () => Ask("Forget this player", Lang.Fill("Forget {0} and their group assignment? They reappear when they rejoin.", p.Name) + (People.Note(key)!="" ? " "+Lang.Of("Your note will be deleted.") : "") + (b!=null ? " "+Lang.Of("Their ban ends and they can spawn again.") : ""), "FORGET", () => Safe(() => { People.Forget(key); Back(); })));
         T("This list stays on your PC. Nothing of it is sent anywhere.", text, 16, Grey, 1553, 911, 2);
     }
     string groupAt = "guest";
@@ -510,10 +501,10 @@ partial class Window : Form {
             string gid = ids[i], gi = "gr " + gid; bool on = gid == id; float y = gt + 4 + i * gs - Off("grouplist"); if (y + gs < gt || y > gt + gv) continue; int n = People.Book.Players.Count(p => p.GroupId == gid); Box(284, y, 366, 58, 12, on ? Yellow : Hot(gi) ? Faint : Dark, on ? Yellow : Edge);
             if (on) Box(296, y + 17, 23, 24, 4, Dark, null); Swatch(gid, 301, y + 29); N(People.Title(gid), bold, 18.5f, on ? Dark : White, 330, y + 21, 305); T(gid == "guest" ? "And anybody new" : n == 0 ? "Nobody" : n == 1 ? "1 player" : n + " players", text, 15.5f, on ? Dark : Grey, 330, y + 43); Spot_(gi, 284, y, 366, 58, () => { groupAt = gid; Look(true); });
         }
-        Keep(before, inside); g.Clip = clip; Bar("grouplist", 662, gt + 4, gv - 8, ids.Count * gs, gv); Solid("group new", "NEW GROUP", 284, 780, 386, 48, 17, () => AskLine("Name the new group", "It begins with the rules of " + People.Title(id) + ", which you can change afterwards. Players see nothing of it.", "", "ADD", s => { groupAt = People.AddGroup(s, id); scroll["grouplist"] = 9999; }, false, 24), People.Mine.Count < People.MostGroups);
+        Keep(before, inside); g.Clip = clip; Bar("grouplist", 662, gt + 4, gv - 8, ids.Count * gs, gv); Solid("group new", "NEW GROUP", 284, 780, 386, 48, 17, () => AskLine("Name the new group", Lang.Fill("Start with the rules of {0}. You can edit them later. Players cannot see them.", People.Title(id)), "", "ADD", s => { groupAt = People.AddGroup(s, id); scroll["grouplist"] = 9999; }, false, 24), People.Mine.Count < People.MostGroups);
         // the one that is picked
         const float x = 707; Box(x, top, 846, tall, 16, Panel_, Edge); Swatch(id, x + 21, 317); N(People.Title(id), bold, 25, White, x + 44, 317, 400);
-        if (own) { Hollow("group name", "RENAME", x + 494, 295, 110, 42, 14, () => AskLine("Rename the group", "Up to 24 letters.", People.Title(id), "SAVE", s => People.Rename(id, s), false, 24)); Hollow("group copy", "COPY", x + 616, 295, 90, 42, 14, () => AskLine("Name the copy", "It begins with the rules of " + People.Title(id) + ".", "", "ADD", s => { groupAt = People.AddGroup(s, id); scroll["grouplist"] = 9999; }, false, 24)); Hollow("group del", "DELETE", x + 718, 295, 107, 42, 14, () => { int n = People.Book.Players.Count(p => p.GroupId == id); Ask("Delete this group?", People.Title(id) + " goes, with its rules." + (n == 0 ? " Nobody is in it." : (n == 1 ? " The 1 player" : " The " + n + " players") + " in it will be in Everyone else."), "DELETE", () => Safe(() => { People.Delete(id); groupAt = "guest"; Look(true); })); }); }
+        if (own) { Hollow("group name", "RENAME", x + 494, 295, 110, 42, 14, () => AskLine("Rename the group", "Up to 24 letters.", People.Title(id), "SAVE", s => People.Rename(id, s), false, 24)); Hollow("group copy", "COPY", x + 616, 295, 90, 42, 14, () => AskLine("Name the copy", Lang.Fill("Start with the rules of {0}.", People.Title(id)), "", "ADD", s => { groupAt = People.AddGroup(s, id); scroll["grouplist"] = 9999; }, false, 24)); Hollow("group del", "DELETE", x + 718, 295, 107, 42, 14, () => { int n = People.Book.Players.Count(p => p.GroupId == id); Ask("Delete this group?", Lang.Fill("Delete {0} and its rules?", People.Title(id)) + " " + Lang.Of(n==0?"This group is empty.":n==1?"1 player moves to Everyone else.":n+" players move to Everyone else."), "DELETE", () => Safe(() => { People.Delete(id); groupAt = "guest"; Look(true); })); }); }
         else Hollow("group reset", "RESET TO DEFAULTS", x + 611, 295, 214, 42, 14, () => Ask("Reset this group", People.Title(id) + " goes back to how it was at first, with no Q vehicle or list of its own. Its players stay in it, and bans stay too.", "RESET", () => Safe(() => { People.Reset(id); Look(true); })));
         Rule(x + 21, 349, x + 825, 349, Edge);
         for (int k = 0; k < People.Rights.Length; k++) { string right = People.Rights[k][0]; bool on = People.May(id, right); bool cannot = right == People.Zones && Older("1.6"); float y = 372 + k * 46; T(People.Rights[k][1] + (cannot ? " (needs Host Tools 1.6)" : ""), text, 18, cannot || k > 0 && !People.May(id, "spawn") ? Grey : White, x + 21, y); Toggle("right " + id + " " + right, on, x + 773, y - 14, () => Safe(() => { People.Set(id, right, !on); Look(true); })); Rule(x + 21, y + 23, x + 825, y + 23, Edge); }
@@ -545,21 +536,21 @@ partial class Window : Form {
         Box(267, 279, 1286, 196, 16, Panel_, Edge); T("THE MOST THAT MAY BE OUT", head, 19, White, 290, 306); T("ALSO", head, 19, White, 930, 306); Rule(905, 296, 905, 458, Edge);
         for (int i = 0; i < 3; i++) { var o = Most[i]; int n; if (!int.TryParse(Core.GetIni(h, o[0]) ?? "0", out n) || n <= 0) n = -1; float y = 344 + i * 46; T(o[1], text, 18, White, 290, y); if (i == 0) PlayerLimit("most 0", 700, y); else Steps("most " + i, n, 1, 700, y, z => Rule_(o[0], Math.Max(0, z).ToString())); }
         for (int i = 0; i < 2; i++) { string s = i == 0 ? "protect my vehicles" : "limits for the host too"; bool on = Core.On(Core.GetIni(h, s) ?? "false"); float y = 344 + i * 46; T(i == 0 ? "Guests cannot send my vehicles back" : "The limits count for me too", text, 18, White, 930, y); Toggle("rule " + i, on, 1478, y - 14, () => Rule_(s, on ? "false" : "true")); }
-        { bool card = Core.On(Core.GetIni(h, "host display") ?? "false"); T("Show a small card while I host", text, 18, Older("1.3") ? Grey : White, 930, 436); if (!Older("1.6")) Link("card look", "Place and look", 16, 1330, 436, () => { Go("card"); }); if (!Older("1.3")) Toggle("display", card, 1478, 422, () => Rule_("host display", card ? "false" : "true")); }
+        { bool card = Core.On(Core.GetIni(h, "host display") ?? "false"); T("Show a small card while I host", text, 18, Older("1.3") ? Grey : White, 930, 436); if (!Older("1.6")) Link("card look", "Place and look", 16, 1330, 436, () => { Go("card"); }); if (Older("1.3")) Explain("display",930,417,600,38); else Toggle("display", card, 1478, 422, () => Rule_("host display", card ? "false" : "true")); }
         bool byType = rulesTab == "type", keepTab = rulesTab == "keep"; Action<string> tab = z => { rulesTab = z; scroll["rules"] = 0; Invalidate(); }; Tab("each kind", "EACH VEHICLE", 267, 489, 170, 46, rulesTab == "each", () => tab("each")); Tab("each type", "BY TYPE", 445, 489, 116, 46, byType, () => tab("type")); Tab("each keep", "PROTECTED", 569, 489, 140, 46, keepTab, () => tab("keep")); if (keepTab) T(Older("1.6") ? "This needs Host Tools 1.6." : "Guests cannot send these back. The cleanup leaves them too.", text, 17, Older("1.6") ? Orange : Grey, 727, 512); if (byType) T(Older("1.4") ? "This needs Host Tools 1.4." : "For example 3 excavators in all, whichever they are.", text, 17, Older("1.4") ? Orange : Grey, 727, 512); SearchBox(1316, 489, 237);
-        const float top = 545, view = 399, step = 74; if ((byType || keepTab) && typeFor != white) { typeFor = white; types = white.GroupBy(z => Core.TypeOf(z)).ToDictionary(z => z.Key, z => z.Count()); } var l = byType || keepTab ? ProjectGravel.VehicleCategories.All.Where(z => types.ContainsKey(z)).Select(z => new Core.Vehicle { Id = "=" + z, Name = z }).Where(z => Has(z, find) || keepTab && find != "" && white.Any(q => Core.TypeOf(q) == z.Name && Has(q, find))).ToList() : white.Where(z => Has(z, find)).ToList(); var held_ = keepTab ? Core.KeptKinds() : null; if (keepTab) l.AddRange(white.Where(z => Has(z, find))); var clip = g.Clip; var inside = new RectangleF(262, top, 1262, view); Bar("rules", 1538, 549, 380, (l.Count + 2) / 3 * step + 6, view); int before = spots.Count; g.SetClip(inside);
+        const float top = 545, view = 399, step = 60; if ((byType || keepTab) && typeFor != white) { typeFor = white; types = white.GroupBy(z => Core.TypeOf(z)).ToDictionary(z => z.Key, z => z.Count()); } var l = byType || keepTab ? ProjectGravel.VehicleCategories.All.Where(z => types.ContainsKey(z)).Select(z => new Core.Vehicle { Id = "=" + z, Name = z }).Where(z => Has(z, find) || keepTab && find != "" && white.Any(q => Core.TypeOf(q) == z.Name && Has(q, find))).ToList() : white.Where(z => Has(z, find)).ToList(); var held_ = keepTab ? Core.KeptKinds() : null; if (keepTab) l.AddRange(white.Where(z => Has(z, find))); var clip = g.Clip; var inside = new RectangleF(262, top, 1262, view); Bar("rules", 1538, 549, 380, (l.Count + 2) / 3 * step + 6, view); int before = spots.Count; g.SetClip(inside);
         if (l.Count == 0) T("Nothing matches your search.", text, 18, Grey, 267, 570);
         for (int i = 0; i < l.Count; i++) {
             float x = 267 + i % 3 * 422, y = top + 4 + i / 3 * step - Off("rules"); if (y + step < top || y > top + view) continue; var c = l[i]; if (keepTab) { KeepTile(c, held_, x, y); continue; } int n; if (!limits.TryGetValue(c.Id, out n)) n = -1;
-            Box(x, y, 408, 62, 12, Panel_, n < 0 ? Edge : Yellow); N(c.Id == "=Rollers and compactors" ? "Rollers" : c.Name, bold, 17.5f, White, x + 18, y + (byType ? 21 : 31), 195); if (byType) T(types[c.Name] == 1 ? "1 vehicle" : types[c.Name] + " vehicles", text, 14.5f, Grey, x + 18, y + 43); Steps("kind " + c.Id, n, 0, x + 222, y + 31, z => Safe(() => { if (z < 0) limits.Remove(c.Id); else limits[c.Id] = z; Core.SaveLimits(limits); Look(true); }));
+            Box(x, y, 408, 50, 10, Panel_, n < 0 ? Edge : Yellow); N(c.Id == "=Rollers and compactors" ? "Rollers" : c.Name, bold, 17.5f, White, x + 18, y + (byType ? 16 : 25), 195); if (byType) T(types[c.Name] == 1 ? "1 vehicle" : types[c.Name] + " vehicles", text, 14.5f, Grey, x + 18, y + 36); Steps("kind " + c.Id, n, 0, x + 222, y + 25, z => Safe(() => { if (z < 0) limits.Remove(c.Id); else limits[c.Id] = z; Core.SaveLimits(limits); Look(true); }));
         }
         Keep(before, inside); g.Clip = clip;
     }
     string rulesTab = "each";
     void KeepTile(Core.Vehicle c, HashSet<string> held, float x, float y) {      // a whole type, or one kind of vehicle
-        bool type = c.Id.StartsWith("="), by = !type && held.Contains("=" + Core.TypeOf(c)), on = by || held.Contains(c.Id); Box(x, y, 408, 62, 12, Panel_, on ? Yellow : Edge); N(c.Name, bold, 17.5f, White, x + 18, y + 21, 300);
-        T(type ? types[c.Name] == 1 ? "The type, 1 vehicle" : "The whole type, " + types[c.Name] + " vehicles" : by ? "With its whole type" : c.Modded ? "Modded" : "One of the game's own", text, 14.5f, by ? Yellow : Grey, x + 18, y + 43); if (Older("1.6")) return;
-        Toggle("hold " + c.Id, on, x + 338, y + 18, () => Safe(() => { if (by) throw new Oops(c.Name + " is protected with its whole type. Switch off " + Core.TypeOf(c) + " instead."); if (!held.Remove(c.Id)) held.Add(c.Id); Core.SaveKeptKinds(held); Journal.Add("protection", "", c.Name, "", "ok", (type ? "whole type " : "all of these ") + (on ? "off" : "on"), "Host"); Look(true); }));
+        bool type = c.Id.StartsWith("="), by = !type && held.Contains("=" + Core.TypeOf(c)), on = by || held.Contains(c.Id); Box(x, y, 408, 50, 10, Panel_, on ? Yellow : Edge); N(c.Name, bold, 17.5f, White, x + 18, y + 16, 300);
+        T(type ? types[c.Name] == 1 ? "The type, 1 vehicle" : "The whole type, " + types[c.Name] + " vehicles" : by ? "With its whole type" : c.Modded ? "Modded" : "One of the game's own", text, 14.5f, by ? Yellow : Grey, x + 18, y + 36); if (Older("1.6")) return;
+        Toggle("hold " + c.Id, on, x + 338, y + 12, () => Safe(() => { if (by) throw new Oops(c.Name + " is protected with its whole type. Switch off " + Core.TypeOf(c) + " instead."); if (!held.Remove(c.Id)) held.Add(c.Id); Core.SaveKeptKinds(held); Journal.Add("protection", "", c.Name, "", "ok", (type ? "whole type " : "all of these ") + (on ? "off" : "on"), "Host"); Look(true); }));
     }
     void Rule_(string name, string value) { Safe(() => { Core.PutIni("host_tools", name, value); Look(true); }); }
 
@@ -573,8 +564,8 @@ partial class Window : Form {
         var no = tries.Where(t => !t.Got).ToList();
         Box(267, 297, 407, 612, 16, Panel_, Edge); Box(691, 297, 862, 612, 16, Panel_, Edge); T("WHO WAS BLOCKED", head, 23, White, 288, 333); T(no.Count == 1 ? "1 time" : no.Count + " times", bold, 18, Yellow, 652, 334, 2); T("LATEST", head, 23, White, 713, 333);
         T("Player", bold, 16, Grey, 288, 385); T("Times", bold, 16, Grey, 652, 385, 2); T("When", bold, 16, Grey, 713, 385); T("Player", bold, 16, Grey, 830, 385); T("Vehicle", bold, 16, Grey, 1062, 385); Rule(288, 405, 652, 405, Edge); Rule(712, 405, 1531, 405, Edge);
-        const float top = 406, view = 488, row = 56; var old = g.Clip;
-        if (no.Count == 0) T("Nobody yet.", text, 17, Grey, 288, 434);
+        const float top = 406, view = 488, row = 40; var old = g.Clip;
+        if (no.Count == 0) T("Nobody yet.", text, 17, Grey, 288, 428);
         if (tries.Count == 0) { T(allTime ? Core.Installed("blocked_attempts_log") == "" ? "Install Blocked Attempts Log to keep a history of every game." : "Nobody has been blocked yet." : "Blocked vehicles and Q vehicles show up here as they happen.", text, 17, Grey, 713, 434); longest["who"] = longest["latest"] = 0; return; }
         var who = no.GroupBy(t => t.Who).OrderByDescending(x => x.Count()).ToList(); g.SetClip(new RectangleF(270, top, 385, view));
         for (int i = 0; i < who.Count; i++) { float y = top + row / 2 + i * row - Off("who"); if (y < top - row || y > top + view + row) continue; N(who[i].Key, bold, 18, White, 288, y, 290); T(who[i].Count().ToString(), bold, 19, Yellow, 652, y, 2); Rule(288, y + row / 2, 652, y + row / 2, Edge); }
@@ -617,15 +608,17 @@ partial class Window : Form {
         if (n == "") return ""; return ((k & Keys.Control) != 0 ? "Ctrl+" : "") + ((k & Keys.Alt) != 0 ? "Alt+" : "") + ((k & Keys.Shift) != 0 ? "Shift+" : "") + n;
     }
     protected override bool ProcessCmdKey(ref Message m, Keys k) {
+        if (FindKeys(k)) return true; if (finding) return base.ProcessCmdKey(ref m,k);
         var c = k & Keys.KeyCode; if (RoadKeys(k) || ByKeys(k)) return true;
         if (ask != null) { if (c == Keys.Escape) { ask = null; Invalidate(); } else if (c == Keys.Enter) { var q = ask; ask = null; Invalidate(); Answer(q); } else if (ask.Take != null) return base.ProcessCmdKey(ref m, k); return true; }
+        if (GridKey(k)) return true;
         if (c == Keys.Escape && page == "game" && fleet && (chosen.Count > 0 || find != "")) { if (chosen.Count > 0) chosen.Clear(); else box.Text = ""; Look(true); return true; }
         if (c == Keys.Escape && catching == "") {
             if (find != "") box.Text = "";
             else Back();
             return true;
         }
-        if (c == Keys.PageDown || c == Keys.PageUp || c == Keys.Down || c == Keys.Up) { string id = page == "live" ? "latest" : page == "person" ? "persongroups" : page == "groups" ? "grouplist" : page; float most; if (catching == "" && longest.TryGetValue(id, out most) && most > 0) { scroll[id] = Math.Max(0, Math.Min(most, Off(id) + (c == Keys.PageDown ? 500 : c == Keys.PageUp ? -500 : c == Keys.Down ? 80 : -80))); Invalidate(); return true; } }
+        if (c == Keys.PageDown || c == Keys.PageUp || c == Keys.Down || c == Keys.Up) { string id = page == "live" ? "latest" : page == "help" ? "guide" : page == "person" ? "persongroups" : page == "groups" ? "grouplist" : page; float most; if (catching == "" && longest.TryGetValue(id, out most) && most > 0) { scroll[id] = Math.Max(0, Math.Min(most, Off(id) + (c == Keys.PageDown ? 500 : c == Keys.PageUp ? -500 : c == Keys.Down ? 80 : -80))); Invalidate(); return true; } }
         if (catching == "") return base.ProcessCmdKey(ref m, k);
         if (c == Keys.ControlKey || c == Keys.ShiftKey || c == Keys.Menu) return true;
         if (c == Keys.Escape) { catching = keyNote = ""; Invalidate(); return true; }
@@ -652,19 +645,21 @@ partial class Window : Form {
         new[] { "How do I remove everything?", "Click Remove on each mod. The mod loader stays, as other mods may use it. To take that out too, delete version.dll in the Dirt Town folder." } };
     int opened = 0;                                       // the question whose answer shows, -1 = none
     void HelpPage() {
-        Title("HELP"); float y = 238; const float w = 711; g.DrawImage(Pic("badge"), 1008, 300, 536, 357.5f);
+        HelpHead(); if (helpTab == 1) { GuidePage(); return; } if (helpTab == 2) { ChangesPage(); return; }
+        float y = 238; const float w = 711; g.DrawImage(Pic("badge"), 1080, 284, 400, 266.8f);
         for (int i = 0; i < Faq.Length; i++) {
             int n = i; bool on = opened == i; string id = "faq " + i; float h = 37 + (on ? Tall(Faq[i][1], text, 17.5f, 660) + 12 : 0); Box(267, y, w, h, 12, Hot(id) ? Faint : Panel_, on || Hot(id) ? Yellow : Edge); T(Faq[i][0], bold, 19, Yellow, 289, y + 18.5f);
             using (var p = new Pen(Yellow, 2.2f)) { float d = on ? -3 : 3; g.DrawLines(p, new[] { new PointF(939, y + 18.5f - d), new PointF(946, y + 18.5f + d), new PointF(953, y + 18.5f - d) }); } if (on) Words(Faq[i][1], text, 17.5f, White, 289, y + 35, 660);
             Spot_(id, 267, y, w, h, () => { opened = opened == n ? -1 : n; Invalidate(); }); y += h + 5;
         }
-        Box(1008, 672, 545, 186, 16, Panel_, Edge); T("FOUND A BUG?", head, 23, White, 1030, 702); Words("A problem report shows what went wrong. Names and accounts are taken out, and you see all of it before you send it.", text, 17, White, 1030, 724, 500); Solid("report", "MAKE A REPORT", 1030, 800, 230, 44, 16, OpenReport); Hollow("ideas", "OPEN GITHUB", 1274, 800, 200, 44, 16, () => Safe(() => Core.Open(Core.NewReport())));
+        Box(1008, 562, 545, 166, 16, Panel_, Edge); T("SOMETHING BROKE?", head, 22, White, 1030, 591); Words("A problem report shows what went wrong. Names and accounts are taken out, and you see all of it before you send it.", text, 16.5f, White, 1030, 611, 500); Solid("report", "MAKE A REPORT", 1030, 670, 230, 44, 16, OpenReport); Hollow("guide help", "TOOL GUIDE", 1274, 670, 200, 44, 16, () => HelpTab(1));
+        FeedbackBox(738);
         T("Still stuck? Ask on Discord.", bold, 18, White, 1009, 254); Solid("ask", "OPEN DISCORD", 1310, 231, 243, 46, 16, () => Safe(() => Core.Open(Core.Discord)));
-        Hollow("credits", "CREDITS", 1393, 872, 160, 44, 16, () => Go("credits"));
+        Hollow("credits", "CREDITS", 1393, 908, 160, 40, 16, () => Go("credits"));
     }
 
     // ---- questions and work
-    void Ask(string title, string t, string yes, Action a, string no = "CANCEL") { ask = new Question { Title = title, Text = t, Yes = yes, No = a == null ? null : no, Do = a }; Invalidate(); }
+    void Ask(string title, string t, string yes, Action a, string no = "CANCEL") { if (finding) StopFind(); ask = new Question { Title = title, Text = t, Yes = yes, No = a == null ? null : no, Do = a }; Invalidate(); }
     void Asking() {
         using (var b = new SolidBrush(Color.FromArgb(178, 11, 12, 15))) g.FillRectangle(b, -2000, -2000, W + 4000, H + 4000); spots.Clear();
         float line = ask.Take != null ? 62 : 0, h = Tall(ask.Text, text, 19, 660) + 176 + line, x = W / 2 - 361, y = H / 2 - h / 2; Box(x, y, 722, h, 20, Panel_, White, 2.4f); T(ask.Title.ToUpperInvariant(), head, 28, White, x + 28, y + 29); Rule(x + 1, y + 54, x + 721, y + 54, Yellow, 2); { float end = Words(ask.Text, text, 19, White, x + 28, y + 78, 660); if (ask.Take != null) { Box(x + 28, end + 12, 666, 46, 0, Dark, Yellow, 2); inkAt = new RectangleF(x + 42, end + 19, 638, 32); } }
@@ -700,12 +695,13 @@ partial class Window : Form {
     }
 
     // ---- mouse and window
+    PointF OnPage(Point p) { var q = Sheet(p); return new PointF(q.X, q.Y + Up); }
     PointF Sheet(Point p) { return new PointF((p.X - ox) / scale, (p.Y - oy) / scale); }
     Spot At(Point p) { var q = Sheet(p); for (int i = spots.Count - 1; i >= 0; i--) if (spots[i].At.Contains(q)) return spots[i]; return null; }
-    protected override void OnMouseMove(MouseEventArgs e) { if (holding) { if ((e.Button & MouseButtons.Left) != 0) { Carry(Sheet(e.Location)); return; } Drop_(); } if (pulling != "") { if ((e.Button & MouseButtons.Left) != 0) { Pull(Sheet(e.Location).Y); return; } pulling = ""; } var s = At(e.Location); string n = s == null || s.Drag ? "" : s.Id; if (n != hot) { hot = n; Cursor = n == "" ? Cursors.Default : Cursors.Hand; Invalidate(); } }
-    protected override void OnMouseLeave(EventArgs e) { if (hot != "") { hot = ""; Invalidate(); } }
+    protected override void OnMouseMove(MouseEventArgs e) { if (!finding && GridMouse(e)) return; if (holding) { if ((e.Button & MouseButtons.Left) != 0) { Carry(OnPage(e.Location)); return; } Drop_(); } if (pulling != "") { if ((e.Button & MouseButtons.Left) != 0) { Pull(Sheet(e.Location).Y); return; } pulling = ""; } var s = At(e.Location); string n = s == null || s.Drag ? "" : s.Id; if (n != hot) { hot = n; Cursor = n == "" ? Cursors.Default : Cursors.Hand; Invalidate(); } }
+    protected override void OnMouseLeave(EventArgs e) { if (GridActive) { gmPoint = new PointF(-1,-1); Invalidate(); } if (hot != "") { hot = ""; Invalidate(); } }
     protected override void OnMouseDown(MouseEventArgs e) {
-        if (e.Button != MouseButtons.Left) return; if (ask == null && Take(Sheet(e.Location))) return; var s = At(e.Location); down = s == null ? "" : s.Id;
+        if (e.Button != MouseButtons.Left) return; if (!finding && GridDown(OnPage(e.Location))) return; if (!finding && ask == null && Take(OnPage(e.Location))) return; var s = At(e.Location); down = s == null ? "" : s.Id;
         // Removing a row puts the next Remove button under the same pointer.
         if (e.Clicks > 1 && (down.StartsWith("say del ") || down.StartsWith("del z"))) { down = ""; return; }
         if (focus != "") { focus = ""; Invalidate(); } if (s == null || s.Id != "search" && s.Id != "clear") if (box.Visible && box.Focused) { ActiveControl = null; Focus(); }
@@ -713,14 +709,15 @@ partial class Window : Form {
         if (s != null && s.Drag) { try { ReleaseCapture(); SendMessage(Handle, 0xA1, (IntPtr)2, IntPtr.Zero); } catch { } }
     }
     protected override void OnMouseUp(MouseEventArgs e) {
-        if (e.Button != MouseButtons.Left) return; if (holding) { Drop_(); return; } if (pulling != "") { pulling = ""; Invalidate(); OnMouseMove(e); return; } var s = At(e.Location); if (s == null || s.Drag || s.Id != down || s.Do == null) return;
+        if (e.Button != MouseButtons.Left) return; if (!finding && GridUp(OnPage(e.Location))) return; if (holding) { Drop_(); return; } if (pulling != "") { pulling = ""; Invalidate(); OnMouseMove(e); return; } var s = At(e.Location); if (s == null || s.Drag || s.Id != down || s.Do == null) return;
         if (ask != null) ask = null; else if (catching != "" && s.Id != "key " + catching) catching = keyNote = ""; Invalidate(); s.Do(); if (!IsDisposed) OnMouseMove(e);
     }
     protected override void OnMouseWheel(MouseEventArgs e) {
-        var q = Sheet(e.Location); string id = page == "live" ? q.X < 683 ? "who" : "latest" : page == "person" ? "persongroups" : page == "groups" ? "grouplist" : page; float most; if (ask != null || !longest.TryGetValue(id, out most)) return;
+        if (finding || GridWheel(e)) return;
+        var q = Sheet(e.Location); string id = page == "live" ? q.X < 683 ? "who" : "latest" : page == "help" ? q.X < 688 ? "guidelist" : "guide" : page == "person" ? "persongroups" : page == "groups" ? "grouplist" : page; float most; if (ask != null || !longest.TryGetValue(id, out most)) return;
         scroll[id] = Math.Max(0, Math.Min(most, Off(id) - e.Delta / 120f * 80)); Invalidate();
     }
-    protected override void OnFormClosing(FormClosingEventArgs e) { if (busy && e.CloseReason == CloseReason.UserClosing && status.StartsWith("Installing")) { e.Cancel = true; return; } KeepPlace(); People.Flush(); Journal.Close(); Hook.Close(); Dash.Stop(); if (Dash.Wanted) Dash.Tell(false); if (tray != null) tray.Dispose(); base.OnFormClosing(e); }
+    protected override void OnFormClosing(FormClosingEventArgs e) { if (busy && e.CloseReason == CloseReason.UserClosing && status.StartsWith("Installing")) { e.Cancel = true; return; } if (finding) StopFind(); RememberPage(); GridSave(); EndPreview(); ClearPhoto(); KeepPlace(); People.Flush(); Journal.Close(); Hook.Close(); Dash.Stop(); if (Dash.Wanted) Dash.Tell(false); if (tray != null) tray.Dispose(); base.OnFormClosing(e); }
     protected override void WndProc(ref Message m) {
         if (m.Msg == 0x84 && WindowState == FormWindowState.Normal) {      // the edges: resize
             base.WndProc(ref m); long v = m.LParam.ToInt64(); var p = PointToClient(new Point((short)(v & 0xFFFF), (short)(v >> 16 & 0xFFFF))); int b = 4; bool l = p.X < b, r = p.X >= ClientSize.Width - b, t = p.Y < b, d = p.Y >= ClientSize.Height - b;

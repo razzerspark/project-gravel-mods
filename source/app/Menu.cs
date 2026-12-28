@@ -44,7 +44,7 @@ partial class Window {
         if (qFor != "" || listFor != "") return fromPage == "groups" ? "groups" : "people";
         switch (page) {
             case "person": return "people";
-            case "options": return "pick"; case "report": case "credits": return "help";
+            case "options": return "pick"; case "health": case "report": case "credits": return "help";
             case "sites": case "compare": return "presets";
             default: return Route;
         }
@@ -55,37 +55,25 @@ partial class Window {
         if (tool == "home" || tool == "help") return sections[0];
         return sections.Skip(1).FirstOrDefault(s => s.Children.Contains(tool)) ?? sections[0];
     }
-    void HeaderTools() {
-        bool host = game != null && game.State == "hosting";
-        if (host || locked) {
-            const string id = "lockdown";
-            Box(908, 55, 266, 73, 13, locked ? Red : Hot(id) ? Faint : Panel_, Red, 2);
-            Icon_("lock", 940, 91, 27, locked ? Dark : Red);
-            T(locked ? "END LOCKDOWN" : "LOCKDOWN", head, 19, locked ? Dark : White, 967, 79);
-            T(locked ? "Allow guest spawns" : "Stop guest spawns", text, 15, locked ? Dark : White, 967, 105);
-            Spot_(id, 908, 55, 266, 73, () => Safe(() => { Core.Locked = !locked; Look(true); }));
-        }
-        if (host && Fleet.Pending.Count > 0)
-            Solid("pending cleanup", "CLEANUP " + Math.Max(0, (int)Math.Ceiling((Fleet.Due-DateTime.UtcNow).TotalSeconds)) + " S",
-                680, 66, 205, 50, 16, () => Go("cleanup"));
-    }
-    void SideMenu() {
+    void SideMenu() { SideMenu(true); SideMenu(false); }
+    void SideMenu(bool upper) {                           // the sections, or the way back and out below them
+        if (!upper) { SideFoot(); return; }
         Section active = ActiveSection();
         string tool = SelectedTool();
         int i=0;
         foreach (Section item in VisibleSections()) {
-            float y=186+49*i++;
+            float y=184+44*i++;
             bool on = item == active && tool != "help";
             string id = "nav " + item.Id;
-            if (on || Hot(id)) Box(15,y-22,209,44,13,on ? Yellow : Faint,null);
+            if (on || Hot(id)) Box(15,y-20,209,40,12,on ? Yellow : Faint,null);
             var colour = on ? Dark : White;
             Icon_(item.Icon,42,y,25,colour);
             T(item.Label,bold,18.5f,colour,67,y,0,132);
             T(i.ToString(),text,14,on ? Dark : Grey,206,y,2);
-            Spot_(id,15,y-22,209,44,() => Root(item.Id));
+            Spot_(id,15,y-20,209,40,() => Root(item.Id));
         }
-        if (SimpleMenu) Hollow("show tools","SHOW ALL TOOLS",16,420,207,41,15,ShowTools);
-        float top=SimpleMenu ? 482 : 512;
+        if (SimpleMenu) Hollow("show tools","SHOW ALL TOOLS",16,398,207,41,15,ShowTools);
+        float top=SimpleMenu ? 452 : 480;
         Rule(24,top,215,top,Edge);
         if (tool != "help") {
             float y=top+24, step=active.Children.Length>12 ? 32 : 37, tall=step-3;
@@ -101,6 +89,9 @@ partial class Window {
                 y+=step;
             }
         }
+    }
+    void SideFoot() {
+        string tool = SelectedTool();
         if (trail.Count>0) Hollow("nav back","BACK",16,746,207,38,15,Back);
         Rule(24,796,215,796,Edge);
         bool help=tool=="help";

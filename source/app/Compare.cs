@@ -74,7 +74,7 @@ partial class Window {
         if (rightOf != "" && leftOf == "" && n > 0) { var p = sets.First(q => q.Id == rightOf); Solid("compare load", "LOAD THIS ONE", 1363, 888, 190, 44, 16, () => Ask("Load this preset?", Differs(p) + " Your settings are backed up first. It counts within a few seconds, also while you host.", "LOAD", () => LoadSet(p)), !busy); }
     }
 
-    void Arrow(string id, bool right, float x, float y, bool on, Action a) { Box(x, y - 20, 40, 40, 8, Hot(id) && on ? Faint : Dark, !on ? Edge : Hot(id) ? Yellow : White); float d = right ? 4 : -4; using (var p = new Pen(on ? White : Edge, 2.4f)) g.DrawLines(p, new[] { new PointF(x + 20 - d, y - 8), new PointF(x + 20 + d, y), new PointF(x + 20 - d, y + 8) }); if (on) Spot_(id, x, y - 20, 40, 40, a); }
+    void Arrow(string id, bool right, float x, float y, bool on, Action a) { Box(x + 4, y - 16, 32, 32, 7, Hot(id) && on ? Faint : Dark, !on ? Edge : Hot(id) ? Yellow : White); float d = right ? 4 : -4; using (var p = new Pen(on ? White : Edge, 2.4f)) g.DrawLines(p, new[] { new PointF(x + 20 - d, y - 8), new PointF(x + 20 + d, y), new PointF(x + 20 - d, y + 8) }); if (on) Spot_(id, x, y - 20, 40, 40, a); else Explain(id,x,y-20,40,40); }
 
     // ---- a preset for each site
     void SitesPage() {
@@ -85,7 +85,7 @@ partial class Window {
         for (int i = 0; i < l.Count; i++) {
             float y = top + row / 2 + i * row - Off("sites"); if (y < top - row || y > top + view + row) continue; string s = l[i], now = BySites.Of(s); int at = ids.IndexOf(now); bool gone = at < 0; if (gone) at = 0; float x = T(Cut(s, bold, 19, 520), bold, 19, White, 288, y); if (s == here) T("You are here", text, 16, Green, x + 16, y);
             Action<int> put = z => Safe(() => { BySites.Set(s, ids[(z + ids.Count) % ids.Count]); if (s == here && game != null) { Core.Set["site done"] = game.Run + "|" + s; Core.SaveSettings(); } Look(true); });      // from the next start on, not in the middle of this one
-            Arrow("less site " + s, false, 900, y, ids.Count > 1, () => put(at - 1)); Box(948, y - 20, 420, 40, 0, Dark, at > 0 ? Yellow : Edge); N(at > 0 ? sets.First(p => p.Id == ids[at]).Name : gone ? "None, the preset was deleted" : "None", bold, 17, at > 0 ? White : Grey, 964, y, 390); Arrow("more site " + s, true, 1376, y, ids.Count > 1, () => put(at + 1)); Rule(288, y + row / 2, 1531, y + row / 2, Edge);
+            Arrow("less site " + s, false, 900, y, ids.Count > 1, () => put(at - 1)); Box(948, y - 16, 420, 32, 0, Dark, at > 0 ? Yellow : Edge); N(at > 0 ? sets.First(p => p.Id == ids[at]).Name : gone ? "None, the preset was deleted" : "None", bold, 17, at > 0 ? White : Grey, 964, y, 390); Arrow("more site " + s, true, 1376, y, ids.Count > 1, () => put(at + 1)); Rule(288, y + row / 2, 1531, y + row / 2, Edge);
         }
         Keep(before, inside); g.Clip = clip; Bar("sites", 1534, top, view, l.Count * row, view); T("It happens once each time you start a site. What you change afterwards stays. On the Presets page you can go back to how it was before.", text, 16.5f, Grey, 267, 909);
     }
@@ -96,6 +96,6 @@ partial class Window {
         string key = game.Run + "|" + site; if (key == Core.Set["site done"]) return; if (siteFor != key) { siteFor = key; siteSeen = DateTime.UtcNow; } if (DateTime.UtcNow - siteSeen < TimeSpan.FromSeconds(3)) return;      // the same answer for three seconds
         Core.Set["site done"] = key; Safe(Core.SaveSettings); if (game.Seconds > 180) return;      // the app was opened later on: no change in the middle of a game
         string id = BySites.Of(site); if (id == "") return; if (sets == null) ReadSets(); var p = sets.FirstOrDefault(q => q.Id == id); if (p == null) return; try { if (Diffs.Of(Sets.Capture("now"), p).All(d => !d.Counts)) { Say(p.Name + " is set already"); return; } } catch { }
-        List<string> no = null; Run("Loading " + p.Name, say => { say("Loading " + p.Name + " for " + site, 40); no = Sets.Apply(p, false); }, () => { Look(true); string left = no.Count == 0 ? "" : " Not all of it: " + string.Join(". ", no.ToArray()) + "."; Say("Loaded " + p.Name + " for " + site + "." + left); Note.Show("preset", p.Name + " is loaded", "It is the preset of " + site + "." + left); });
+        List<string> no = null; Run("Loading " + p.Name, say => { say("Loading " + p.Name + " for " + site, 40); no = Sets.Apply(p, false); }, () => { Look(true); string left = no.Count == 0 ? "" : " " + Lang.Fill("Some changes were skipped. {0}.", string.Join(". ", no.ToArray())); Say(Lang.Fill("Loaded {0} for {1}.", p.Name, site) + left); Note.Show("preset", Lang.Fill("{0} is loaded", p.Name), Lang.Fill("This is the preset for {0}.", site) + left); });
     }
 }

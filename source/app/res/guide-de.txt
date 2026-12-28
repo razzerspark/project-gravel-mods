@@ -1,0 +1,411 @@
+@start|mods|
+= Deine erste Runde
+> In ein paar Minuten vom Einrichten zum Hosten mit eigenen Regeln.
+~ anfang installieren einrichten erste neu anleitung start
+- Schließe Dirt Town. Mods lassen sich nur installieren, aktualisieren und entfernen, wenn das Spiel zu ist.
+- Öffne {Mods} und klicke bei den gewünschten Mods auf {INSTALL}. Host Tools wird von den meisten anderen Werkzeugen gebraucht.
+- Klicke auf {LAUNCH DIRT TOWN} und hoste ein Spiel wie immer.
+- Öffne {Dashboard}. Dort erscheinen der Name deiner Karte und die Spieler.
+- Stelle deine Regeln unter {Site rules} ein. Sie gelten nach wenigen Sekunden, ein Neustart ist nicht nötig.
+! Nur der Host braucht die App. Deine Freunde installieren nichts.
+! In fremden Spielen machen deine Mods nichts. Ausnahme ist Live Dash: Das geht auch für Gäste.
+! Lass die App beim Hosten offen. Aufräumen, Berichte und Presets je Ort laufen nur, solange sie offen ist.
+@dashboard|home|host_tools
+= Dashboard
+> Alles über dein laufendes Spiel auf einer Seite.
+~ übersicht start schnell knöpfe
+- Die vier Felder oben zeigen Spieler, Fahrzeuge, blockierte Versuche und laufende Mods.
+- In der Leiste darunter änderst du das Limit je Spieler und das Fahrzeug auf Q. Daneben öffnest du Nachrichten, Zonen, Presets, Bodenmarkierungen und Aufräumen.
+- Darunter stehen alle Spieler in deinem Spiel. {MANAGE} öffnet ihre Seite.
+- Die Liste der Fahrzeuge zeigt Nummer, Besitzer, Fahrer und Zustand. Scrolle für den Rest nach unten.
+- {HELP IT} hilft einem Fahrzeug, das umgekippt ist oder feststeckt. {SEND BACK} schickt ein leeres auf den Hof zurück.
+! Ohne Host Tools sieht die App dein Spiel nicht, dann bleibt diese Seite fast leer.
+! Es muss eine Karte geladen sein. Im Hauptmenü gibt es nichts zu zeigen.
+@players|people|host_tools
+= Spieler und Spawnsperren
+> Sieh, wer in deinen Spielen war, und sperre einzelne Spieler für das Spawnen.
+~ bann sperre rauswurf zeit vertrauen entsperren störer steam konto notiz
+- Öffne {Players}. {Here now} zeigt, wer in deinem Spiel ist, {All players} alle, die je dabei waren, während die App offen war.
+- Klicke neben einem Namen auf {MANAGE}.
+- Wähle links eine Gruppe. Sie bestimmt, was der Spieler darf.
+- Um das Spawnen zu sperren, wähle rechts eine Dauer: zehn Minuten, eine Stunde, einen Tag, eine Woche, eine eigene Zeit, bis das Spiel zu ist oder bis du es wieder erlaubst.
+- Früher beenden: Öffne dieselbe Seite und erlaube das Spawnen wieder.
+- Unten kannst du dir eine Notiz machen. Nur du siehst sie.
+! Eine Sperre gilt für das Steam-Konto, ein neuer Name hilft also nicht.
+! Die Person bleibt im Spiel und kann fahren, was schon draußen ist. Das ist kein Rauswurf: Die App kann niemanden aus deinem Spiel entfernen.
+! Sie erfährt, warum und wie lange. Eine Sperre auf Zeit läuft auch ab, wenn die App zu ist.
+! Die Liste bleibt auf deinem PC und wird nirgendwohin gesendet.
+@groups|groups|host_tools
+= Gruppen
+> Gib Freunden mehr Rechte und Fremden weniger.
+~ rechte rollen erlaubnis vertraut eingeschränkt moderator team
+- Öffne {Players}, dann {Groups}. Am Anfang gibt es drei: {Trusted}, {Everyone else} und {Restricted}.
+- Klicke eine Gruppe an und schalte um, was sie darf: Fahrzeuge spawnen, Q benutzen, Mod-Fahrzeuge spawnen, im Lockdown spawnen, Limits überschreiten, in gesperrten Zonen spawnen.
+- Stelle ein, wie viele Fahrzeuge jedes Mitglied zugleich haben darf. Ohne eigene Zahl gilt das allgemeine Limit.
+- Die zwei Knöpfe unten geben der Gruppe ein eigenes Q-Fahrzeug und eine eigene Liste erlaubter Fahrzeuge.
+- {NEW GROUP} macht eine eigene Gruppe mit Namen und Farbe. Bis zu 12 sind möglich.
+- Spieler kommen mit {MANAGE} neben ihrem Namen in eine Gruppe.
+! Neue Spieler landen in {Everyone else}.
+! Sollen nur bestimmte Leute spawnen? Schalte das Spawnen für {Everyone else} aus und steck deine Leute in eine andere Gruppe.
+@lockdown||host_tools
+= Lockdown
+> Ein Klick, und kein Gast kann mehr etwas spawnen.
+~ notfall stopp panik sperre F11
+- Klicke beim Hosten oben auf jeder Seite auf {LOCKDOWN} oder drücke im Spiel F11.
+- Klicke auf {END LOCKDOWN} oder drücke noch einmal F11, um das Spawnen wieder zu erlauben.
+! Du kannst weiter spawnen, ebenso Gruppen, die das im Lockdown dürfen. Am Anfang ist das {Trusted}.
+! Fahrzeuge, die draußen sind, bleiben dort, und alle können weiterfahren.
+! Das Spiel erinnert dich alle fünf Minuten daran, außer im Ruhemodus.
+! Die Taste lässt sich unter {Settings} ändern.
+@fleet|fleet|host_tools
+= Fahrzeuge auf der Karte
+> Finde, rette, schütze oder schicke jedes Fahrzeug zurück.
+~ umgekippt fest retten schützen zurück nummer AH01 EX01 flotte
+- Öffne {Vehicles}, dann {Fleet}. Jedes Fahrzeug hat eine Nummer aus seinem Namen, etwa AH01 für den ersten Articulated hauler.
+- Die Filter zeigen unbenutzte, umgekippte und geschützte Fahrzeuge oder solche, deren Besitzer weg ist. Die Suche findet Nummern, Fahrzeuge und Spieler.
+- {HELP IT}: stellt ein leeres Fahrzeug in der Nähe auf freiem, ebenem Boden auf oder bringt es zur Station.
+- {SEND BACK}: Ein leeres Fahrzeug kommt zurück auf den Hof, so wie das Spiel es selbst macht.
+- {PROTECT}: Gäste können es nicht zurückschicken, und das Aufräumen lässt es stehen.
+- Hake mehrere an, um es für alle auf einmal zu tun.
+- Klicke auf eine Nummer für die Geschichte des Fahrzeugs und eine Notiz dazu.
+! Beim Zurückschicken kann die Ladung verloren gehen.
+! Ein Fahrzeug mit jemandem darin wird nie zurückgeschickt. Die Seite sagt, warum eines bleiben muss.
+@cleanup|cleanup|host_tools
+= Aufräumen
+> Schickt unbenutzte Fahrzeuge zurück, damit die Karte nicht vollläuft.
+~ verlassen untätig automatisch ruckeln entfernen unbenutzt
+- Öffne {Vehicles}, dann {Cleanup}. Es ist aus, bis du es einschaltest.
+- Schau zuerst nach rechts: Dort steht, was jetzt gehen würde und warum der Rest bleibt.
+- Stelle ein, wie lange ein Fahrzeug unbenutzt sein muss und wie viele immer stehen bleiben.
+- Wähle, ob nur Fahrzeuge von Spielern gehen, die weg sind, und ob alles bleibt, was beladen sein könnte.
+- Lass die Warnung an, wenn Gäste eine Minute vorher lesen sollen, welche Fahrzeuge gehen.
+- Schalte {Clean up by itself} ein oder nimm einmalig {SEND THESE BACK NOW}.
+! Nie angerührt werden: besetzte, fahrende und geschützte Fahrzeuge und solche in einer Zone mit {No cleanup}.
+! Es läuft nur, solange die App offen ist.
+@limits|rules|host_tools
+= Limits und Regeln
+> Wie viele Fahrzeuge zugleich draußen sein dürfen.
+~ höchstens maximum pro spieler mod begrenzen anzahl
+- Öffne {Site rules}, dann {Limits and rules}.
+- Stelle das Höchste ein: je Spieler, für Mod-Fahrzeuge und für die ganze Karte.
+- {EACH VEHICLE} setzt eine Zahl für ein Fahrzeug, zum Beispiel zwei Bagger.
+- {BY TYPE} setzt eine Zahl für eine ganze Art, egal welches Modell.
+- {PROTECTED} schützt deine eigenen Fahrzeuge oder eine ganze Art vor dem Zurückschicken.
+! Was schon draußen ist, wird nicht weggenommen. Ein Limit stoppt nur das nächste.
+! Für dich gelten die Limits nur, wenn du das einschaltest.
+! Eine Gruppe kann eine eigene Zahl haben. Gruppen, die Limits überschreiten dürfen, beachten sie nicht.
+@zones|zones|host_tools
+= Zonen
+> Kreise auf der Karte mit einem Namen und einer eigenen Spawnregel.
+~ bereich kreis kein spawn parkplatz brecher radius
+- Fahr im Spiel zur Stelle. Öffne {Site rules}, dann {Zones}, und klicke auf {NEW ZONE HERE}. Gib ihr einen Namen.
+- Stelle die Größe mit Minus und Plus ein, von 5 bis 300 Metern um die Mitte.
+- Wähle, was Gäste dort spawnen dürfen: {NOTHING}, {LIGHT ONLY} oder {ANYTHING}.
+- Schalte {No cleanup} ein, wenn geparkte Fahrzeuge stehen bleiben sollen.
+- Klicke auf einen Namen, um ihn zu ändern, und auf die Farbe für die nächste.
+! Eine Zone hält niemanden vom Hineinfahren ab.
+! Wer hineinfährt, liest im Spiel ihren Namen. Nur der Fahrer sieht ihn, nicht die Mitfahrer.
+! Leichte Fahrzeuge sind Pickup truck, Dirt bike und Snowmobile.
+! Zonen gehören zu einem Ort, höchstens 60 je Ort. Gleichnamige Orte teilen sie sich.
+! Du und vertraute Spieler können auch in gesperrten Zonen spawnen.
+@map|zones|host_tools
+= Zonenkarte
+> Setze und verschiebe Zonen mit der Maus und sieh, wer wo ist.
+~ raster ziehen plan live position koordinaten
+- Öffne {Site rules}, dann {Zones}, und klicke auf {MAP}.
+- Ziehe den Boden, um dich umzusehen, und zoome mit dem Mausrad. {FIT} zeigt wieder alles.
+- Klicke auf {NEW ZONE}, dann auf die Stelle, und gib ihr einen Namen. Esc bricht ab.
+- Klicke eine Zone erst an und ziehe sie dann. Am Rand änderst du die Größe. Die Pfeiltasten schieben sie einen Meter, mit Umschalt zehn.
+- Rechts stehen Name, Farbe, Regel und Größe.
+- {UNDO} nimmt die letzte Änderung zurück.
+- In {MAP OPTIONS} gibt es: mir folgen, Zonen sperren, Koordinaten zeigen.
+! Gelb bist du, weiße Punkte sind Spieler, Quadrate sind Fahrzeuge.
+! Es geht auch ohne Bild. Bei geschlossenem Spiel kannst du Orte bearbeiten, die du schon einmal geladen hast.
+! Nach einem Ortswechsel oder dem Schließen der App gibt es nichts mehr rückgängig zu machen.
+@picture|zones|host_tools
+= Ein eigenes Kartenbild
+> Lege ein Bild deiner Karte unter die Zonen.
+~ foto screenshot luftbild ausrichten punkte landmarken hochladen
+- Nimm ein Bild genau von oben. PNG oder JPG, bis 25 MB.
+- Öffne in der Karte {MAP OPTIONS} und klicke auf {USE YOUR OWN PICTURE}.
+- Fahr im Spiel zu etwas, das du auf dem Bild findest, etwa einer Kreuzung. Klicke auf {I AM HERE} und dann auf diese Stelle im Bild.
+- Mach das an zwei weiteren Stellen, weit auseinander und nicht in einer Linie.
+- Prüfe, ob es passt. Ist ein Punkt rot, zieh ihn an die richtige Stelle.
+- Klicke auf {USE PICTURE}. Mit {ADJUST PINS} kommst du später zurück.
+! Ein schräg aufgenommenes Bild kann nicht passen.
+! Mehr als drei Punkte machen es genauer, bis zu acht.
+! Das Bild bleibt auf deinem PC. Deine Datei wird nicht verändert.
+@share|zones|host_tools
+= Eine Karte teilen
+> Gib dein Bild und deine Zonen einem anderen Host.
+~ export import gravelmap senden datei freund
+- Klicke auf {SHARE MAP} und wähle, ob deine Zonen dabei sind.
+- Schick die Datei dem anderen Host.
+- Er lädt denselben Ort, öffnet {MAP OPTIONS} und klickt auf {OPEN A MAP FILE}.
+- Er sieht sie zuerst und entscheidet, ob deine Zonen dazukommen oder seine ersetzen.
+! Prüfe Bild und Namen vor dem Senden auf Privates.
+! {UNDO} bringt die alte Karte zurück.
+! Eine Zone, die schon da ist, kommt nicht doppelt.
+@paint|paint|site_paint
+= Bodenmarkierungen
+> Male Pfeile, Schilder, Wörter und Bilder auf den Boden.
+~ stempel pfeil schild markierung straße schablone logo text F3 F4 farbe
+- Hoste ein Spiel mit Site Paint. Öffne {Site rules}, dann {Site Paint}.
+- Wähle einen Stempel. Die Pfeile unter der Liste zeigen weitere.
+- Wähle Größe und Farbe und ob er einmal oder alle 10, 20 oder 30 Meter gemalt wird.
+- Klicke auf {USE STAMP}.
+- Steig im Spiel aus und stell dich hin. Schau in die Richtung, in die der Pfeil zeigen soll.
+- Drücke die Maltaste, am Anfang F4, bleib stehen und drücke sie innerhalb von sechs Sekunden noch einmal.
+- {OWN WORDS} macht einen eigenen Text, {OWN PICTURE} macht aus einem einfachen Bild wie einem Logo eine Markierung.
+! Sie beginnt drei Meter vor dir. F3 nimmt den nächsten Stempel ohne die App.
+! {UNDO LAST} entfernt ALLE Farbe auf der Karte, auch von Hand Gesprühtes, und malt die früheren Stempel der Liste neu.
+! Noch nicht bestätigt: ob Gäste sie immer sehen. Sag uns, wenn nicht.
+! Das ist eine frühe Version.
+@messages|say|host_tools
+= Nachrichten
+> Schreib deinen Gästen auf ihren Bildschirm im Spiel.
+~ chat ansage rundruf willkommen text flüstern
+- Öffne {Site rules}, dann {Messages}.
+- {WRITE A MESSAGE} geht an alle. Für einen Spieler öffne seine Seite mit {MANAGE} und schreib ihm dort.
+- {ADD ONE} merkt sich einen Text, den du später mit einem Klick sendest.
+- Schalte die Begrüßung für neue Spieler ein und ändere ihren Text.
+! Sie steht etwa 13 Sekunden da. Deine Gäste brauchen dafür keine Mods.
+! Warte zwischen zwei Nachrichten ein paar Sekunden, damit die erste gelesen werden kann.
+! Sie können nicht antworten. Das ist kein Chat.
+@qvehicle|pick|zz_q_vehicle
+= Q Vehicle
+> Wer Q drückt, bekommt dein gewähltes Fahrzeug statt eines Dirt Bikes.
+~ standard spawn taste dirt bike bagger einsteigen abstand warten F6
+- Öffne {Site rules}, dann {Default Q}, und klicke ein Fahrzeug an. Auch Mod-Fahrzeuge stehen in der Liste.
+- Klicke auf {OPTIONS} für die Einzelheiten: von selbst einsteigen, ein Fahrzeug je Spieler, Wartezeit zwischen zwei Drücken und wie nah es stehen darf.
+- Gruppen und einzelne Spieler können ein anderes haben: Nimm den Knopf auf ihrer Seite.
+- F6 schaltet es beim Spielen ein und aus.
+! Es erscheint nur auf freiem, ebenem, trockenem Boden. Ist kein Platz, sagt das Spiel es, und nichts kommt.
+! Das Dirt Bike muss auf der Karte freigeschaltet sein, denn das prüft das Spiel zuerst.
+! Dirt Bikes gibt es auch nicht aus dem Menü, und geparkte gehen auf den Hof zurück.
+! Auf Karten mit Schlitten ruft Q weiter den Schlitten.
+! Wer oft hintereinander Q drückt, wartet jedes Mal länger, bis zu zwei Minuten.
+@allowed|vehicles|vehicle_whitelist
+= Vehicle Whitelist
+> Bestimme, welche Fahrzeuge überhaupt gespawnt werden können.
+~ erlauben sperren verboten liste schwarze liste mod F7
+- Öffne {Site rules}, dann {Allowed vehicles}.
+- Klicke ein Fahrzeug an, um es zu sperren, und noch einmal, um es zu erlauben.
+- Mit der Suche ändern {ALLOW ALL} und {BLOCK ALL} nur, was gerade zu sehen ist.
+- Gruppen und Spieler können eine eigene Liste haben: Nimm den Knopf auf ihrer Seite.
+- F7 schaltet die Liste beim Spielen ein und aus.
+! Es gilt nach zwei Sekunden, für das Menü und für Q.
+! Du selbst kannst alles spawnen dürfen: {Settings}, {Let the host spawn anything}.
+! Fahrzeuge, die schon draußen sind, bleiben.
+@despawn|mods|force_despawn
+= Force Despawn
+> Räume jedes leere Fahrzeug weg, ohne den Besitzer zu fragen.
+~ löschen entfernen fahrzeug im weg
+- Installiere es auf der Seite {Mods}.
+- Stell dich im Spiel neben das Fahrzeug und drücke Entf. Das Spiel zeigt, welches es ist und wem es gehört.
+- Drücke innerhalb von sechs Sekunden noch einmal Entf, um es zu entfernen.
+- Damit geht auch das Zurückschicken in der Liste des Spiels sofort durch.
+! Das kann nur der Host.
+! Ein Fahrzeug mit jemandem darin bleibt.
+! Seine Ladung kann verloren gehen.
+@presets|presets|host_tools
+= Presets
+> Bewahre für jede Art von Runde eigene Regeln auf.
+~ profil speichern regeln laden wechseln öffentlich privat übergabe nächster host
+- Stelle alles ein, wie du es magst. Öffne {Site rules}, dann {Presets}, und klicke auf {SAVE CURRENT}.
+- {LOAD} holt es zurück. Deine jetzigen Einstellungen werden vorher gesichert.
+- {COMPARE} zeigt, worin sich zwei unterscheiden.
+- {BY SITE} lädt ein Preset von selbst, wenn du diesen Ort hostest.
+- Mit {TO A FILE} und {FROM A FILE} teilst du ein Preset.
+- {MAKE HANDOVER} macht eine Datei für den nächsten Host: deine Regeln, die Fahrzeuge vor Ort und eine Notiz.
+! Spieler, Spawnsperren, Tasten und die Versionen deiner Mods sind nicht dabei.
+! In der Übergabe ist kein Spielstand. Den braucht der nächste Host auch.
+@log|live|blocked_attempts_log
+= Spawnprotokoll
+> Wer was spawnen wollte, während es passiert.
+~ blockiert versuche abgelehnt liste F8 verlauf
+- Öffne {Activity}, dann {Spawn log}.
+- Links steht, wer wie oft blockiert wurde, rechts die neuesten Fahrzeuge.
+- Schalte zwischen diesem Spiel und der ganzen Zeit um.
+- {OPEN LOG FILE} öffnet die ganze Liste als Textdatei.
+- F8 zeigt blockierte Versuche im Spiel.
+! Es braucht den Mod Blocked Attempts Log.
+! Die Datei beginnt, wenn zum ersten Mal jemand blockiert wird.
+@sessions|history|host_tools
+= Sitzungen und Ereignisse
+> Ein Bericht über jedes Spiel, das du gehostet hast.
+~ verlauf bericht gestern statistik export wer war da
+- Öffne {Activity}, dann {Sessions}, und klicke eine an: Dauer, Spieler, was benutzt und was blockiert wurde.
+- {Events} zeigt alles, was passiert ist. Wähle einen Tag oder suche nach Spieler oder Fahrzeug.
+- {SAVE AS WEB PAGE} oder {SAVE AS TABLE} speichert einen Bericht als Datei.
+! Geschrieben wird nur, während du hostest und die App offen ist.
+! Es bleibt auf diesem PC. In einem gespeicherten Bericht stehen Spielernamen, also überlege vor dem Teilen.
+@livedash|dash|live_dash
+= Live Dash
+> Das Fahrzeug, das du fährst, auf deinem zweiten Bildschirm.
+~ telemetrie tempo drehzahl gang ladung zweiter monitor browser tacho port
+- Schließe Dirt Town und installiere Live Dash auf der Seite {Mods}.
+- Starte das Spiel, öffne {Vehicles}, {Live Dash} und klicke auf {OPEN LIVE DASHBOARD}.
+- Zieh den Browser auf den zweiten Bildschirm und nimm dort den Vollbildknopf.
+- {PREVIEW} zeigt alle Ansichten mit erfundenen Zahlen, ohne das Spiel.
+- Im Browser wählst du mit dem Layout-Knopf, was zu sehen ist.
+! Es zeigt Motor, Gang, Tempo, Ladung, Armwinkel, Neigung und deine Zone. Was ein Fahrzeug nicht hat, bleibt leer.
+! Das Spiel hat keinen Tank, keine Temperatur und keinen Öldruck, also kann kein Mod sie zeigen.
+! Es öffnet sich nur auf diesem PC, nicht auf dem Handy.
+! Benutzt ein anderes Programm denselben Port? Ändere die Zahl auf der Seite.
+! Starte Dirt Town neu, wenn du den Mod aktualisiert hast. Sonst läuft der alte weiter.
+@mods|mods|
+= Mods installieren und aktualisieren
+> Die sieben Mods holen, aktualisieren, schalten und entfernen.
+~ installieren entfernen loader version.dll update schalter virenschutz
+- Schließe Dirt Town und öffne {Mods}.
+- Klicke bei einem Mod auf {INSTALL} oder {UPDATE}. Beim ersten kommt auch der Mod-Loader mit, den alle brauchen.
+- Der Schalter am Mod macht ihn an und aus, ohne ihn zu entfernen.
+- {Remove} nimmt einen Mod heraus. Deine Einstellungen und Listen bleiben.
+- {CHECK FOR UPDATES} oben sucht nach neuen Versionen.
+- Was sich an einem Mod geändert hat, steht hier in der Hilfe unter {MOD UPDATES}.
+! Vorher werden deine Spielstände gesichert, außer du hast das ausgeschaltet.
+! Wurde das Spiel aktualisiert? Dann schalten sich die Mods vielleicht aus, bis es eine passende Version gibt.
+! Hat dein Virenschutz eine Datei entfernt? Erzwinge nichts und schalte ihn nicht aus. Sag uns, welche Datei es war.
+! Um auch den Loader zu entfernen, lösche version.dll im Ordner von Dirt Town. Lass sie dort, wenn andere Mods sie brauchen.
+@workshop|workshop|
+= Workshop-Mods
+> Schalte deine Mods aus dem Steam Workshop an und aus, ohne sie abzubestellen.
+~ steam abonnieren ausschalten einschalten fahrzeuge
+- Schließe Dirt Town. Das Spiel liest seine Liste nur beim Start.
+- Öffne {Mods}, dann {Workshop}. Klicke einen Mod an, um ihn umzuschalten.
+- Der Schalter oben auf der Seite {Mods} nimmt alle auf einmal.
+! Nichts wird gelöscht. Es ist die eigene Liste des Spiels für ausgeschaltete Mods.
+! Fahrzeuge eines ausgeschalteten Mods fehlen auf deinen Karten, bis du ihn wieder einschaltest.
+@eight|mods|
+= Der Mod für 8 Spieler
+> Öffne PSYCHOs Dirt Town More Players von hier aus.
+~ mehr spieler acht psycho plätze
+- Hol ihn mit dem Download-Knopf auf der Seite {Mods} von seiner Seite und entpacke ihn.
+- Klicke auf {I HAVE IT} und wähle DirtTownMorePlayers.exe.
+- Öffne ihn vor dem Hosten von hier aus und lass ihn offen.
+! Ein grüner Punkt heißt, dass er offen ist.
+! Es ist sein eigener Mod. Frag ihn, wenn daran etwas nicht geht.
+@settings|settings|
+= Einstellungen
+> Ordner, Sprache und wie sich die App verhält.
+~ sprache deutsch französisch ordner pfad kontrast einfach animation
+- Öffne {Settings}. Der Knopf oben wechselt die Sprache.
+- Wird das Spiel nicht gefunden? Klicke auf {FIND MY GAME} oder wähle den Ordner mit dirttown.exe.
+- Der einfache Modus zeigt nur das Wichtigste. {SHOW ALL TOOLS} holt alles zurück.
+- Hoher Kontrast macht die Texte besser lesbar.
+- Klicke am Ende auf {SAVE}.
+! In Steam: Rechtsklick auf Dirt Town, Verwalten, Lokale Dateien durchsuchen. Das ist der Ordner.
+@keys|settings|
+= Tasten
+> Alle Tasten im Spiel und in der App.
+~ hotkeys kürzel tastatur belegung F3 F4 F6 F7 F8 F9 F11 Entf Strg
+- Im Spiel: F6 Q Vehicle an oder aus, F7 Whitelist an oder aus, F8 blockierte Versuche, F9 Einstellungen neu lesen, F11 Lockdown.
+- Im Spiel: F3 nächster Stempel, F4 malen, Entf Fahrzeug entfernen.
+- In der App: Strg+K findet alles, Strg und eine Zahl öffnet ein Menü, Strg+F sucht auf der Seite, Esc geht zurück.
+- Ändere die Tasten für das Spiel unter {Settings}: Klicke auf den Knopf daneben und drücke die neue Taste.
+! So ist es am Anfang. Deine können anders sein.
+! Q gehört dem Spiel und F10 dem Mod-Loader, die beiden gehen also nicht.
+! Die App warnt, wenn zwei Mods dieselbe Taste benutzen.
+@card|card|host_tools
+= Karte im Spiel
+> Ein kleines Feld im Spiel mit deinen Spielern und Fahrzeugen.
+~ overlay hud anzeige durchsichtig position
+- Öffne {Settings}, dann {In-game card}, und schalte sie ein.
+- Zieh sie im kleinen Bild dorthin, wo du sie haben willst.
+- Wähle Größe, Durchsichtigkeit und was sie zeigt.
+- Gib ihr eine Taste, wenn du sie beim Spielen ausblenden willst.
+! Nur du siehst sie, und nur beim Hosten.
+! Im Lockdown zeigt sie das immer in Rot.
+@notes|notes|host_tools
+= Benachrichtigungen
+> Wähle, was dir sagt, dass etwas passiert ist.
+~ hinweise ton stumm ruhe windows meldung
+- Öffne {Settings}, dann {Notifications}.
+- Wähle für jede Sache, ob du sie im Spiel liest, als Windows-Hinweis oder beides.
+- {Quiet mode} hält sie eine Stunde an oder bis du ihn ausschaltest.
+! Windows-Hinweise sind aus, bis du sie einschaltest, und die App muss offen sein.
+! Kommt kein Windows-Hinweis? Sieh in Windows bei Bitte nicht stören nach.
+@discord|discordset|host_tools
+= Discord-Nachrichten
+> Schreibt, was passiert, in einen Kanal deines eigenen Discord-Servers.
+~ webhook kanal bot posten
+- In Discord: Servereinstellungen, Integrationen, Webhooks, Neuer Webhook, Webhook-URL kopieren.
+- In der App: {Settings}, {Discord messages}, {ADD ADDRESS}. Füge sie mit Strg+V ein.
+- Klicke auf {SEND A TEST} und schalte dann ein, was gesendet werden soll.
+! Behandle die Adresse wie ein Passwort. Wer sie hat, kann in dem Kanal schreiben.
+! Die Namen deiner Gäste werden nie gesendet, außer du schreibst sie in eine Übergabe.
+! Sie ist auf diesem PC an dein Windows-Konto gebunden.
+@backups|backups|
+= Sicherungen
+> Kopien deiner Spielstände und Einstellungen und wie du sie zurückholst.
+~ backup wiederherstellen spielstand verloren retten kopie welt
+- Öffne {Settings}, dann {Backups}. Vor jedem Installieren, Aktualisieren und Entfernen entsteht eine.
+- {BACK UP NOW} macht eine eigene mit Namen.
+- {CHECK} prüft, ob eine Sicherung vollständig ist.
+- Schließe Dirt Town. {RESTORE SAVES} holt nur Spielstände und Spielerdateien zurück, {RESTORE ALL} auch Einstellungen und Listen.
+! Was du jetzt hast, wird vorher gesichert, du kannst also zurück.
+! Die letzten 20 automatischen bleiben, deine eigenen alle.
+! Neuere Spielstände bleiben, außer sie heißen gleich.
+@versions|versions|
+= Versionen und Updates
+> Die App aktualisieren, Änderungen lesen oder zurückgehen.
+~ beta test zurück änderungen patchnotes ältere neu
+- Die App sucht von selbst nach Updates. {CHECK FOR UPDATES} macht es sofort.
+- Öffne {Settings}, dann {Versions}. {PATCH NOTES} zeigt, was sich in jeder Version geändert hat.
+- Macht die neueste Ärger? Geh zu einer früheren zurück oder nimm {ONLY ITS MODS}.
+- {Get test versions} bringt dir Neues zuerst. Du kannst es jederzeit ausschalten.
+! Deine Spielstände werden nie angerührt.
+! Testversionen sind weniger geprüft. Sag uns bitte, was du findest.
+! Nach einem Update zeigt die App einmal, was neu ist.
+@health|health|
+= Systemcheck
+> Findet heraus, warum etwas nicht geht.
+~ kaputt geht nicht problem diagnose reparieren mods laden nicht
+- Öffne {Help} und klicke auf {HEALTH CHECK}.
+- Grün ist gut. Bei allem anderen steht, was nicht stimmt und was du tun kannst.
+- Behebe es und prüfe noch einmal.
+! Geprüft werden Spielordner, Loader, Mods, Tasten, Einstellungen, Speicherplatz, Sicherungen und die Update-Liste.
+! Es ändert nichts von selbst.
+@feedback|help|
+= Berichte und Rückmeldung
+> Sag uns etwas zu einem Fehler, einer Idee oder einem falschen Wort.
+~ fehler bericht github vorschlag kontakt hilfe übersetzung
+- Etwas ist kaputt? Klicke auf der Hilfe-Seite auf {MAKE A REPORT}, lies ihn und sende ihn oder speichere ihn als Datei.
+- Wähle unter {SEND FEEDBACK} {BUG}, {IDEA} oder {TRANSLATION}. Dein Browser öffnet ein kurzes Formular auf GitHub.
+- Bei einem Fehler sind die Versionen schon ausgefüllt. Zieh deine gespeicherte Datei ins Formular, wenn du eine hast.
+- Kein GitHub-Konto? Frag auf Discord.
+! Auf GitHub kann jeder mitlesen. Lass Namen, Steam-Konten und Webhook-Adressen weg.
+! Nichts wird gesendet, bevor du auf GitHub selbst auf den Knopf drückst.
+! Für die Formulare brauchst du ein kostenloses GitHub-Konto.
+#zz_q_vehicle
+3.5|3.5|Gruppen und Spieler können ein eigenes Q-Fahrzeug haben. Gäste, die ständig Q drücken, warten länger.
+3.4|2.5|Arbeitet mit Gruppen und Spawnsperren zusammen.
+3.3|2.4|Beachtet die Limits. Das Einsteigen von selbst lässt sich ausschalten.
+3.2|2.0|Optionen und eine Wartezeit zwischen zwei Drücken.
+3.1|1.2|Q setzt dich auf den Fahrersitz, auf freiem Boden neben dir.
+3.0|1.1|Keine Dirt Bikes und das Fahrzeug des Hosts auf Q, jetzt in einem Mod.
+#vehicle_whitelist
+1.2|1.0|Die erste Version in dieser App. Seitdem unverändert.
+#host_tools
+1.11|3.5.11|Nur der Fahrer sieht die Hinweise zu Zonen und Fahrzeugen. Host und Mitfahrer bekommen sie nicht mehr.
+1.10|3.5.10|Der Hinweis zu einem Fahrzeug zeigt nur noch seine Nummer.
+1.9|3.5.9|Hinweise zu Fahrzeugen bleiben fünf Sekunden.
+1.8|3.5.8|Zonennamen auch beim Spielen allein. Bei Pause bleibt die Liste in der App stehen.
+1.7|3.5.7|Das Spiel sagt, in welche Zone oder welches Fahrzeug du kommst. Fahrzeuge bekommen Nummern aus ihrem Namen.
+1.6|3.5.1|Eigene Gruppen, Zonen nur für leichte Fahrzeuge, Schutz nach Art und eine verschiebbare Karte.
+1.5|3.5|Hilfe für umgekippte Fahrzeuge, Nachrichten an Gäste, eine Begrüßung und Limits nach Art.
+1.3|3.0|Fahrzeugnummern, Zurückschicken aus der App, Aufräumen und Zonen.
+1.2|2.5|Gruppen und Spawnsperren.
+1.1|2.4|Die erste Version für alle: dein Spiel in der App, Lockdown, Limits und Schutz.
+#force_despawn
+1.0|1.3|Die erste Version. Seitdem unverändert.
+#live_dash
+1.3|3.5.7|Ladung, Kipp-, Ausleger-, Schild- und Löffelwinkel und Fahrzeuge, die sich auf dem Bildschirm bewegen.
+1.2|3.5.4|Steigung und Neigung und Hinweise beim Einsteigen oder an einer Zone.
+1.1|3.5.3|Drehzahl, Gang, Motorlast, Pedal, Bremse, der Name des Fahrzeugs, dein Ort und die Zone.
+1.0|3.5|Die erste Version: das Tempo auf einem zweiten Bildschirm.
+#blocked_attempts_log
+1.2|1.0|Die erste Version in dieser App. Seitdem unverändert.
+#site_paint
+0.1|3.5.7|Die erste Version: Pfeile, Schilder, eigene Wörter und Bilder.

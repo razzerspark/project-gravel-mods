@@ -1,0 +1,35 @@
+name: Fix a translation
+description: Show us the old wording and your fix.
+title: "[Words] "
+body:
+  - type: markdown
+    attributes:
+      value: "This is public. Replace personal details with dots. Keep any placeholders."
+  - type: dropdown
+    id: language
+    attributes:
+      label: Which language?
+      options:
+        - Deutsch
+        - Français
+        - English
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: Which page or button?
+    validations:
+      required: true
+  - type: input
+    id: original
+    attributes:
+      label: What does it say now?
+    validations:
+      required: true
+  - type: input
+    id: replacement
+    attributes:
+      label: What should it say?
+    validations:
+      required: true
