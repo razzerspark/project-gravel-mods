@@ -116,6 +116,7 @@
 - Drag the ground to look around, use the wheel to zoom. {FIT} shows everything again.
 - Click {NEW ZONE}. {ANY SHAPE}: click around the place, corner by corner, then the last one again, and give it a name. {CIRCLE}: click the spot. Esc calls it off.
 - Click a drawing and {MAKE THIS A ZONE} to turn it into a zone. Until then a drawing is only your plan.
+- {Name stays}: how long the name of a zone can be read, 5 to 30 seconds. It goes when somebody leaves the zone.
 - Click a zone first, then drag it. Drag its edge to change the size. The arrow keys move it one metre, with Shift ten.
 - The panel on the right has its name, colour, rule and size.
 - {UNDO} takes back your last change.

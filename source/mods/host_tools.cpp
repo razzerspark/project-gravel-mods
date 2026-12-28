@@ -209,7 +209,7 @@ struct Say { char text[176]; ULONGLONG next; int left; };
 static Say g_say[8];
 // zones.txt also has "area <tab> x <tab> z <tab> metres <tab> name" for every zone, whatever may be spawned there: whoever comes into one
 // is told its name, exactly as the host wrote it. A guest needs nothing installed for that: it is the game's own line of text.
-struct Area { double x, z, r; int from, n; uint64_t id; char name[151]; };
+struct Area { double x, z, r; int from, n, stay; uint64_t id; char name[151]; };
 static Area g_area[64];
 static int g_areas;
 template <class T> static bool Inside(const T& a, double x, double z, double slack) {
@@ -219,7 +219,21 @@ template <class T> static bool Inside(const T& a, double x, double z, double sla
 }
 static uint64_t g_inside[8];                              // one bit for each area that a player is in
 static ULONGLONG g_lookAt;
-static struct { char text[176]; ULONGLONG until; } g_spot[8];
+// "stay <tab> seconds" in front of an area or a shape: its name stays that long, for as long as the player is inside. Without it: five seconds, as ever.
+// It is the same line said again before it fades, so it only stays. Never over anything else that is said, and at most once a minute for the same zone.
+static const int kUsual = 5, kLongest = 30;
+static struct { char text[176]; ULONGLONG until, next, last; uint64_t id; int stay; } g_spot[8];      // next: when it is said again, 0: it is not; last: for the last time
+static struct { uint64_t id; ULONGLONG at; } g_long[8][4];
+static int Stay(int p, const Area& a, ULONGLONG now) {     // how long this player gets to read it now
+    if (a.stay <= kUsual) return kUsual;
+    int old = 0;
+    for (int i = 0; i < 4; i++) {
+        if (g_long[p][i].id == a.id && now - g_long[p][i].at < 60000) return kUsual;
+        if (g_long[p][i].at < g_long[p][old].at) old = i;
+    }
+    g_long[p][old] = { a.id, now };
+    return a.stay;
+}
 // fleet.txt: "run" as above, then "no <tab> vehicle <tab> what it is called", like "EX01": told to whoever gets in at the wheel.
 struct Call { uint32_t serial; char name[80]; };
 static Call g_call[512];
@@ -290,6 +304,7 @@ static void Calls() {                                     // the numbers, from t
 }
 static void Files() {
     static uint64_t orders, zones, hello;
+    static int stay;
     static bool mine;
     if (Changed(g_orderFile, orders)) {
         const size_t n = Read(g_orderFile);
@@ -322,11 +337,14 @@ static void Files() {
             static Area old[64];
             const int olds = g_areas;
             memcpy(old, g_area, sizeof old);
-            mine = false; g_zones = g_smalls = g_lights = g_areas = g_corners.used = 0;
+            mine = false; g_zones = g_smalls = g_lights = g_areas = g_corners.used = stay = 0;
             Lines(n, [](const char* a, const char* tab, const char* end) {
                 if (tab - a == 3 && !memcmp(a, "run", 3)) { mine = Digits(tab + 1, end) == g_run; return; }
                 if (!mine) return;
                 const bool light = tab - a == 5 && !memcmp(a, "light", 5);
+                if (tab - a == 4 && !memcmp(a, "stay", 4)) { const uint64_t v = tab < end ? Digits(tab + 1, end) : 0; stay = v > (uint64_t)kLongest ? kLongest : (int)v; return; }
+                const int stays = stay;
+                stay = 0;
                 if (tab - a == 5 && !memcmp(a, "shape", 5)) {
                     const char* f[3] = {};
                     int j = 0;
@@ -335,7 +353,7 @@ static void Files() {
                     const int from = g_corners.used, n = shape::Read(f[1], f[2] - 1, g_corners);
                     if (!n) return;
                     Area& r = g_area[g_areas++];
-                    r.x = r.z = 0; r.from = from; r.n = n; r.r = shape::Radius(g_corners.at + from, n);
+                    r.x = r.z = 0; r.from = from; r.n = n; r.stay = stays; r.r = shape::Radius(g_corners.at + from, n);
                     AddCut(r.name, sizeof r.name, 0, f[2], (size_t)(end - f[2]), 150);
                     r.id = Hash(f[1], (size_t)(end - f[1]));
                     for (const char* c = r.name; *c; c++) r.id = (r.id ^ (unsigned char)*c) * 1099511628211ull;
@@ -355,7 +373,7 @@ static void Files() {
                     AddCut(r.name, sizeof r.name, 0, f[3], (size_t)(end - f[3]), 150);
                     r.id = Hash(f[0], (size_t)(f[2] - f[0]));
                     for (const char* c = r.name; *c; c++) r.id = (r.id ^ (unsigned char)*c) * 1099511628211ull;      // here letter case counts: another name is news
-                    r.from = r.n = 0;
+                    r.from = r.n = 0; r.stay = stays;
                     if (r.r > 0) g_areas++;
                     return;
                 }
@@ -520,7 +538,7 @@ static void Live(uintptr_t site, ULONGLONG now) {
     if (site != g_site) { g_site = site; g_since = now; memset(g_seen, 0, sizeof g_seen); memset(g_joined, 0, sizeof g_joined); memset(g_who, 0, sizeof g_who); }
     size_t at = Head(online ? "hosting" : "alone", On("lockdown"));
     at = No(at, (int64_t)((now - g_since) / 1000));
-    at = Add(g_text, sizeof g_text, AddNo(g_text, sizeof g_text, Tab(at), g_run), "\r\ncan\tshapes\r\n");      // what the mod manager may ask of this Host Tools besides
+    at = Add(g_text, sizeof g_text, AddNo(g_text, sizeof g_text, Tab(at), g_run), "\r\ncan\tshapes\ttimes\r\n");      // what the mod manager may ask of this Host Tools besides
 
     int people = 0, fleet = 0;
 
@@ -536,7 +554,7 @@ static void Live(uintptr_t site, ULONGLONG now) {
         const uint64_t steam = SteamOf(site, who);
         if (!g_joined[who] || g_who[who] != steam) {      // another player in the same place
             g_joined[who] = now; g_who[who] = steam;
-            g_say[who].left = 0; g_inside[who] = 0; g_spot[who].until = 0; g_ride[who].until = 0; g_got[who] = {}; g_wheel[who] = 0;
+            g_say[who].left = 0; g_inside[who] = 0; g_spot[who].until = g_spot[who].next = 0; memset(g_long[who], 0, sizeof g_long[who]); g_ride[who].until = 0; g_got[who] = {}; g_wheel[who] = 0;
             if (g_welcome[0] && who != me && now - g_since > 5000) Tell(who, g_welcome, strlen(g_welcome), now + 20000);     // once they stand on the site
         }
         char name[41];
@@ -858,16 +876,17 @@ static void Card(ULONGLONG now) {
 }
 // A note on the host's own screen stays two and a half seconds. These are to be read while driving, so each is shown twice in a row,
 // which makes five, and a second one waits until the first is over.
-static struct { char text[2][176]; ULONGLONG next; int left; bool more; } g_note;
-static void Note(const char* t) {
-    if (g_note.left || g_note.next) { Add(g_note.text[1], sizeof g_note.text[1], 0, t); g_note.more = true; return; }
-    Add(g_note.text[0], sizeof g_note.text[0], 0, t); g_note.left = 2;
+static struct { char text[2][176]; ULONGLONG next; int left, times[2], shown; bool more; } g_note;
+static void Shorter() { if (g_note.shown >= 2) g_note.left = 0; }      // it was there for as long as any note: something else is due, or its zone is left behind
+static void Note(const char* t, int times = 2) {
+    if (g_note.left || g_note.next) { Add(g_note.text[1], sizeof g_note.text[1], 0, t); g_note.times[1] = times; g_note.more = true; Shorter(); return; }
+    Add(g_note.text[0], sizeof g_note.text[0], 0, t); g_note.left = g_note.times[0] = times; g_note.shown = 0;
 }
 static void Notes(ULONGLONG now) {
     if (now < g_note.next) return;
-    if (g_note.left) { ml->Toast(g_note.text[0]); g_note.left--; g_note.next = now + 2400; return; }
+    if (g_note.left) { ml->Toast(g_note.text[0]); g_note.left--; g_note.shown++; if (g_note.more) Shorter(); g_note.next = now + 2400; return; }
     g_note.next = 0;
-    if (g_note.more) { g_note.more = false; Note(g_note.text[1]); }
+    if (g_note.more) { g_note.more = false; Note(g_note.text[1], g_note.times[1]); }
 }
 // Twice a second: who sits at which wheel. A vehicle that was only just spawned has no number yet, so that is waited for a little.
 static void Rides(uintptr_t site, ULONGLONG now) {
@@ -936,12 +955,17 @@ static void Areas(uintptr_t site, ULONGLONG now) {
             if (!(g_inside[p] >> k & 1) && (!told || g_area[k].r < told->r)) told = &g_area[k];      // into several at once: the smallest
         }
         g_inside[p] = in;
+        if (g_spot[p].id) {                               // left the zone whose name is still up: then it does not stay longer
+            bool still = false;
+            for (int k = 0; k < g_areas && !still; k++) still = (in >> k & 1) && g_area[k].id == g_spot[p].id;
+            if (!still) { g_spot[p].id = 0; g_spot[p].next = 0; if (p == me) Shorter(); }
+        }
         if (!in) g_spot[p].until = 0;                     // gone again before it could be said
         if (!told) continue;
         AddCut(g_spot[p].text, sizeof g_spot[p].text, Add(g_spot[p].text, sizeof g_spot[p].text, 0, "AREA ENTERED: "), told->name, strlen(told->name), 150);
-        g_spot[p].until = now + 20000;
+        g_spot[p].until = now + 20000; g_spot[p].next = 0; g_spot[p].id = told->id; g_spot[p].stay = Stay(p, *told, now);
     }
-    if (g_spot[me & 7].until) { g_spot[me & 7].until = 0; Note(g_spot[me & 7].text); }
+    if (g_spot[me & 7].until) { g_spot[me & 7].until = 0; Note(g_spot[me & 7].text, (g_spot[me & 7].stay * 2 + 4) / 5); }
 }
 // The map on the host's screen: how it should look, and where everybody is, five times a second. Where the host is, the frame asks itself.
 static void Map(uintptr_t site, ULONGLONG now) {
@@ -1025,7 +1049,7 @@ static void Tick(uintptr_t site) {
     }
     if (site && now >= g_lookAt) {
         g_lookAt = now + 500;
-        if (!Guest() && g_areas && On("tell areas")) Areas(site, now); else for (int i = 0; i < 8; i++) { g_inside[i] = 0; g_spot[i].until = 0; }
+        if (!Guest() && g_areas && On("tell areas")) Areas(site, now); else for (int i = 0; i < 8; i++) { g_inside[i] = 0; g_spot[i].until = g_spot[i].next = 0; }
         if (!Guest() && On("tell vehicles")) Rides(site, now); else for (int i = 0; i < 8; i++) { g_wheel[i] = 0; g_got[i] = {}; g_ride[i].until = 0; }
     }
     Notes(now);
@@ -1038,8 +1062,18 @@ static void Tick(uintptr_t site) {
             static const GameText kAny = { "truck", 5 };
             Game<AnswerFn>(kAnswer)(site, 2, i, -1, &kAny, ride ? g_ride[i].text : g_spot[i].text);
             free[i] = now + 3000;
+            if (ride) g_spot[i].next = 0;
+            else if (g_spot[i].stay > kUsual) { g_spot[i].last = now + (ULONGLONG)(g_spot[i].stay - kUsual) * 1000; g_spot[i].next = now + 4000 < g_spot[i].last ? now + 4000 : g_spot[i].last; }
         }
         *until = 0;
+    }
+    for (int i = 0; i < 8; i++) {                         // the name of a zone that stays longer
+        auto& t = g_spot[i];
+        if (!t.next || now < t.next) continue;
+        if (Guest() || !g_joined[i] || i == Me() || !site || g_say[i].left || now < g_say[i].next || t.until || g_ride[i].until) { t.next = 0; continue; }
+        static const GameText kAny = { "truck", 5 };
+        Game<AnswerFn>(kAnswer)(site, 2, i, -1, &kAny, t.text);
+        t.next = t.next >= t.last ? 0 : t.next + 4000 < t.last ? t.next + 4000 : t.last;
     }
     if (now < g_next) return;
     g_next = now + 2000;

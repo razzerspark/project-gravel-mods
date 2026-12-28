@@ -1772,3 +1772,7 @@ Click around the place, corner by corner. Esc cancels.|Klicke um den Ort herum, 
 Update Host Tools, so that zones with corners work in the game.|Aktualisiere Host Tools, damit Zonen mit Ecken im Spiel funktionieren.|Mets à jour Host Tools pour que les zones à coins marchent dans le jeu.
 Drag a white corner, or a small grey one to add one. Drag the zone to move it.|Zieh eine weiße Ecke, oder eine kleine graue für eine neue. Zieh die Zone, um sie zu verschieben.|Glisse un coin blanc, ou un petit gris pour en ajouter un. Glisse la zone pour la déplacer.
 A zone can have up to 60 corners. This drawing has more, so draw it anew with NEW ZONE.|Eine Zone kann bis zu 60 Ecken haben. Diese Zeichnung hat mehr, zeichne sie also mit NEUE ZONE neu.|Une zone peut avoir jusqu’à 60 coins. Ce dessin en a plus, redessine-le avec NOUVELLE ZONE.
+Name stays|Name bleibt|Nom affiché
+{0} s|{0} s|{0} s
+Update Host Tools for longer names.|Aktualisiere Host Tools für längere Namen.|Mets à jour Host Tools pour un nom plus long.
+It goes when they leave the zone.|Er geht weg, wenn man die Zone verlässt.|Il part quand on quitte la zone.

@@ -479,7 +479,10 @@ partial class Window {
         Tab("gm any","ANYTHING",1421,598,112,44,p.Free,() => set(() => {p.Free=true; p.Light=false;}));
         GridSwitch("No cleanup",677,p.Keep,() => set(() => p.Keep=!p.Keep));
         GridSwitch("On",731,p.On,() => set(() => p.On=!p.On));
-        Hollow("gm remove","REMOVE ZONE",1176,772,357,48,16,() => set(() => Places.All.Remove(p)));
+        int stay=p.Stay(),shorter=Place.Stays.LastOrDefault(v => v<stay),longer=Place.Stays.FirstOrDefault(v => v>stay); T("Name stays",bold,17,White,1176,785,0,130);
+        Step("gm shorter",false,1310,785,shorter>0,() => set(() => p.Seconds=shorter==5?0:shorter)); T(Lang.Fill("{0} s",stay),bold,17,White,1419,785,1); Step("gm longer",true,1490,785,longer>0,() => set(() => p.Seconds=longer));
+        Hollow("gm remove","REMOVE ZONE",1176,820,357,48,16,() => set(() => Places.All.Remove(p)));
+        if (stay>5) { bool late=game!=null && game.State!="guest" && !game.Can.Contains(" times "); T(late?"Update Host Tools for longer names.":"It goes when they leave the zone.",text,15.5f,late?Orange:Grey,1176,896,0,357); }
     }
     void GridSwitch(string label,float y,bool value,Action change) {
         T(label,bold,17,White,1176,y,0,280);
