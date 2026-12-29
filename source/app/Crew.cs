@@ -109,7 +109,7 @@ static class Crew {
 
     // ---- once a second
     public static void Look(Core.LiveGame game, bool running) {
-        bool visits = game != null && game.State == "guest";      // without the mod, Host Tools or Live Dash may still know it
+        bool visits = game != null ? game.State == "guest" : running && Dash.Guest;      // without the mod, Host Tools or Live Dash may still know it
         if (Core.Game == "" || Core.Installed(ModId) == "") { Role = visits ? "guest" : ""; Link = ""; Alive = MayEdit = Placed = Join = false; Drop(); return; }
         ReadNow(running); if (!Alive && visits) Role = "guest"; if (Role == "guest" && Link == "moved" && Join) { Join = false; Say(Lang.Of("This is another game. Click SYNC again if you want to see this host's map.")); } string run = game == null ? "" : game.Run; if (run != lastRun && run != "") { lastRun = run; answers.Clear(); }
         var t = new StringBuilder("crew\t1\n"); bool host = game != null && (game.State == "hosting" || game.State == "alone");

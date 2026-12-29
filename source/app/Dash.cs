@@ -98,10 +98,11 @@ static class Dash {
     }
     static string NameOf(string id) { string n; return names.TryGetValue(id, out n) && n != "" && !n.Equals(id, StringComparison.OrdinalIgnoreCase) ? n : Tidy(id); }
     static string Tidy(string id) { string t = Regex.Replace(id.Replace('_', ' ').Trim(), @"\S*\d\S*", m => m.Value.ToUpperInvariant()); return t == "" ? id : char.ToUpperInvariant(t[0]) + t.Substring(1); }      // a name nobody gave us: "hauler_l30d" is Hauler L30D
+    public static volatile bool Guest;                    // somebody else hosts, as far as the Live Dash mod can say
     static Shot Look(bool game, bool mod, long gameSince, ref long inSince) {
-        var s = new Shot { At = Clock }; if (!game) { inSince = 0; return s; }
+        var s = new Shot { At = Clock }; if (!game || !mod) Guest = false; if (!game) { inSince = 0; return s; }
         if (!mod) { s.State = "unavailable"; s.Reason = "The Live Dash mod is not installed"; return s; }
-        Block b = null; try { b = Read(ReadingsFile); } catch { } long now = Clock;
+        Block b = null; try { b = Read(ReadingsFile); } catch { } long now = Clock; Guest = b != null && now - b.At <= OldAfter && b.Who == "guest";
         if (b == null || now - b.At > OldAfter || b.At > now + 1000) {
             if (last.Driving && b == null && now - last.At < 1000) return last;      // caught in the middle of a write: the next look is in a tenth of a second
             inSince = 0; if (now - gameSince < 90000) { s.Reason = "Dirt Town is starting"; return s; } s.State = "unavailable"; s.Reason = "The Live Dash mod is not answering. Restart Dirt Town."; return s;

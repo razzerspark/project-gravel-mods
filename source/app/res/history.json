@@ -1,5 +1,30 @@
 [
  {
+  "Id": "3.5.18",
+  "Day": "2026-12-29",
+  "Beta": true,
+  "Withdrawn": false,
+  "Gap": false,
+  "Details": [
+   {
+    "Label": "New",
+    "Body": "Crew Sync: guests see the host's map, zones and rules live, when the host allows it. The host picks who may change zones. Host and guest both install it. Not tried between two PCs in the real game yet."
+   },
+   {
+    "Label": "New",
+    "Body": "When you join a game, a small box in the app suggests Crew Sync for 15 seconds. You can switch it off."
+   },
+   {
+    "Label": "New",
+    "Body": "Live Dash in the browser has a live map beside smaller readings."
+   },
+   {
+    "Label": "Better",
+    "Body": "Launch, Live Dash and Crew Sync are three big buttons on the front page. Donate and Credits are in the menu."
+   }
+  ]
+ },
+ {
   "Id": "3.5.17",
   "Day": "2026-12-28",
   "Beta": true,

@@ -100,7 +100,7 @@ partial class Window : Form {
             m += "|" + (game == null ? "" : game.State + game.Paused);
             if (Fleet.Pending.Count > 0) m += "|cleanup" + DateTime.Now.Second;
             if (game != null || !running) Fleet.Push(game); BakeGameMap(); Helping(); Journal.Look(game, running); Watch(); if (page == "notes") m += "|" + Quiet.On + Quiet.Minutes; if (page == "card") m += "|" + Core.Locked; if (page == "history" || page == "backups" || page == "discordset") m += "|" + Journal.Changes + Hook.Problem; if (page == "cleanup" || page == "zones" || page == "say" || page == "game" || page == "people" || page == "person") m += "|" + DateTime.Now.Second / 2;
-            Crew.Look(game, running); if (page == "crew") m += "|" + Crew.Mark() + DateTime.UtcNow.Second / 2; m += Crew.Role + Crew.Link; if (Dash.Wanted) Dash.Map(Crew.DashMap(game));
+            Crew.Look(game, running); m += HintLook(); if (page == "crew") m += "|" + Crew.Mark() + DateTime.UtcNow.Second / 2; m += Crew.Role + Crew.Link; if (Dash.Wanted) Dash.Map(Crew.DashMap(game));
             if (GridActive) GridRefresh(false); else if (gmDirty && DateTime.UtcNow >= gmSaveAt) GridSave();
             if (page == "paint") m += "|" + DateTime.UtcNow.Second; if (page == "live") { tries = allTime ? Core.AllTime() : Core.ThisGame(); m += "|" + allTime + tries.Count; }
             if (page == "home") { HomeRead(now); m += "|" + homeKey + homeNo + progress + (game == null ? 0 : DateTime.Now.Second / 2 + 1); }
@@ -198,7 +198,7 @@ partial class Window : Form {
             OpenPage("mods"); Ask("Hold on", error.Message, "OK", null); return;
         }
         g.Transform = flat; if (page != "home") for (int i = first; i < spots.Count; i++) { var r = spots[i].At; r.Y -= Up; spots[i].At = r; }
-        Foot(); ReasonFoot(); if (ask != null) { Asking(); first = 0; } Ring();
+        HintPaint(); Foot(); ReasonFoot(); if (ask != null) { Asking(); first = 0; } Ring();
         if (IsHandleCreated) BeginInvoke((Action)PlaceBox);
         g.ResetTransform(); using (var p = new Pen(Edge)) g.DrawRectangle(p, 0, 0, ClientSize.Width - 1, ClientSize.Height - 1);
     }

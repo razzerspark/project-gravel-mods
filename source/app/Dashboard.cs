@@ -37,7 +37,7 @@ partial class Window {
 // the three things people come here for: big, at the same place, and each says how it stands
         LaunchButton("home go", 256, 140, 422, 48, 19, true);
         bool dash = Core.Installed(Dash.ModId) != ""; Big("home dash", "nav_dash", "LIVE DASH", dash ? "Opens in your browser" : "Not installed", 688, Grey, Edge, () => { if (dash) DashOpen(); else Go("dash"); });
-        string how; Color tone; bool join = CrewShort(out how, out tone); Big("home crew", "nav_people", "CREW SYNC", how, 1120, tone, tone == Grey ? Edge : tone, () => { if (join) CrewJoin(); Go("crew"); });
+        string how; Color tone; bool join = CrewShort(out how, out tone); Big("home crew", "nav_people", "CREW SYNC", how, 1120, tone, tone == Grey ? Edge : tone, () => CrewOpen(join));
 
         float top = 196, view = Core.Coffee == "" ? 666 : 618; var clip = g.Clip; int before = spots.Count; var inside = new RectangleF(250, top, 1306, view); g.SetClip(inside); float y = top + 2 - Off("home");
         var mine = Core.Book.Mods.Where(m => Core.Installed(m.Id) != "").ToList(); int old = Core.Old().Count + (Core.AppOld ? 1 : 0), ok = running ? mine.Count(m => now_.Loaded(m) && !now_.Refused(m)) : mine.Count, cars = there ? l.Machines.Count : 0, lying = there ? l.Machines.Count(Lies) : 0, most = 20; int own; if (have && int.TryParse(Core.GetIni("host_tools", "vehicles on the site") ?? "", out own) && own > 0) most = Math.Min(20, own);

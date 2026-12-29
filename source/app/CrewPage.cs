@@ -11,7 +11,7 @@ partial class Window {
     RectangleF CrewNoteAt { get { var r = GridRect; return new RectangleF(r.Left + (r.Width - 640) / 2, r.Top + 22, 640, 190); } }
     void CrewNote(RectangleF r) {
         float w = 640, x = r.Left + (r.Width - w) / 2, y = r.Top + 22; Box(x, y, w, 190, 16, Panel_, Yellow, 2); T("THIS IS THE PLAIN MAP", head, 24, White, x + w / 2, y + 36, 1);
-        Words(CrewWhy(), text, 18, White, x + 30, y + 62, w - 60); if (Core.Installed(Crew.ModId) == "") Solid("crew page", "GET CREW SYNC", x + 170, y + 130, 300, 44, 17, () => Go("crew")); else if (!Crew.Join) Solid("crew sync", "SYNC WITH THE HOST", x + 170, y + 130, 300, 44, 17, CrewJoin, Crew.Alive); else Hollow("crew leave", "UNSYNC", x + 220, y + 130, 200, 44, 17, CrewLeave);
+        Words(CrewWhy(), text, 18, White, x + 30, y + 62, w - 60); if (Core.Installed(Crew.ModId) == "") Solid("crew page", "GET CREW SYNC", x + 170, y + 130, 300, 44, 17, () => CrewOpen(false)); else if (!Crew.Join) Solid("crew sync", "SYNC WITH THE HOST", x + 170, y + 130, 300, 44, 17, CrewJoin, Crew.Alive); else Hollow("crew leave", "UNSYNC", x + 220, y + 130, 200, 44, 17, CrewLeave);
     }
     void CrewJoin() { Crew.Join = true; Look(true); }
     void CrewLeave() { Crew.Join = false; Look(true); }
@@ -37,7 +37,8 @@ partial class Window {
         if (guest) CrewGuestPage(); else CrewHostPage();
         // the mod it needs
         var mod = Core.Find(Crew.ModId); bool runs = have && Crew.Alive; Box(267, 836, 1286, 88, 16, Panel_, !have || CrewOld ? Yellow : Edge); Box(285, 850, 60, 60, 10, Dark, Edge); Icon_("nav_people", 315, 880, 32, have ? Yellow : Grey); T("Crew Sync mod", bold, 20, White, 364, 866);
-        N(!have ? "Host and guest both need it. Guests without it play on as always." : CrewOld ? "There is a newer one." : !running ? "Installed. It starts with the game." : runs ? "Running. It uses Steam's relays, so nobody sees anybody's internet address." : "Installed, but it does not answer. Restart Dirt Town.", text, 16.5f, have && running && !runs ? Orange : Grey, 364, 896, 940);
+        N(!have ? "Host and guest both need it. Guests without it play on as always." : CrewOld ? "There is a newer one." : !running ? "Installed. It starts with the game." : runs ? "Running. It uses Steam's relays, so nobody sees anybody's internet address." : "Installed, but it does not answer. Restart Dirt Town.", text, 16.5f, have && running && !runs ? Orange : Grey, 364, 896, have && !CrewOld ? 760 : 940);
+        if (have && !CrewOld) { bool hint = Core.On(Core.Set["crew hint"]); T("Suggest it when I join a game", text, 16.5f, White, 1462, 880, 2, 310); Toggle("crew hint", hint, 1478, 866, () => Set_("crew hint", hint ? "false" : "true")); }
         if (mod != null && (!have || CrewOld)) Solid("crew get", have ? "UPDATE" : "INSTALL", 1342, 857, 190, 46, 17, () => Do(new[] { mod }), !busy);
     }
     void CrewHostPage() {

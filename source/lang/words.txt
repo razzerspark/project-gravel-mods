@@ -1890,3 +1890,14 @@ Put your zones back?|Deine Zonen zurückholen?|Remettre tes zones ?
 The zones of {0} go back to how they were before guests changed them. What you changed there since then goes too.|Die Zonen von {0} werden wieder so, wie sie waren, bevor Gäste sie geändert haben. Was du dort seitdem geändert hast, geht auch verloren.|Les zones de {0} redeviennent comme avant les changements des invités. Tes propres changements depuis sont perdus aussi.
 Put back|Zurückholen|Remettre
 Your zones are back|Deine Zonen sind zurück|Tes zones sont de retour
+You joined a game. Try Crew Sync?|Du bist in einem Spiel. Crew Sync probieren?|Tu as rejoint une partie. Essayer Crew Sync ?
+See the host's map, zones and rules live.|Sieh Karte, Zonen und Regeln des Hosts live.|Vois la carte, les zones et les règles en direct.
+Sync|Abgleichen|Synchro
+Try Crew Sync|Crew Sync testen|Essayer Crew Sync
+Download Crew Sync?|Crew Sync herunterladen?|Télécharger Crew Sync ?
+It shows guests the host's map, zones and rules. It is made by us, and it changes nothing in your own world. Dirt Town has to be closed for a moment.|Es zeigt Gästen Karte, Zonen und Regeln des Hosts. Es ist von uns und ändert nichts in deiner eigenen Welt. Dirt Town muss dafür kurz geschlossen sein.|Il montre aux invités la carte, les zones et les règles de l'hôte. Il est fait par nous et ne change rien dans ton monde. Dirt Town doit être fermé un instant.
+Download and turn on|Laden und einschalten|Télécharger et activer
+Crew Sync is ready. Start Dirt Town.|Crew Sync ist bereit. Starte Dirt Town.|Crew Sync est prêt. Lance Dirt Town.
+Suggest it when I join a game|Vorschlagen, wenn ich beitrete|Le proposer quand je rejoins
+Not now|Nicht jetzt|Pas maintenant
+Don't ask again|Nicht mehr fragen|Ne plus demander
