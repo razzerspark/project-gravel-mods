@@ -60,28 +60,31 @@ function say(){
 }
 function take(d){
  data={zones:[],people:[],cars:[],...d};const no=data.pic?data.pic.no:''
- if(no!==picNo){picNo=no;pic=null;if(no&&!preview){const i=new Image;i.onload=()=>{if(picNo===no){pic=i;paint()}};i.src='/api/live-dash/map.jpg?'+encodeURIComponent(no)}}
+ if(no!==picNo){picNo=no;pic=null;if(no&&!preview){const i=new Image;i.onload=()=>{if(picNo===no){pic=i;paint()}};i.src='../api/live-dash/map.jpg?'+encodeURIComponent(no)}}
  say();paint()
 }
 async function ask(){
  if(asked||box.hidden||document.hidden)return
  if(preview)return take({state:'host',site:'Sample site',me:[40,-10],zones:[{n:'Loading',c:'green',x:-90,z:-60,r:45,p:null,w:2},{n:'Tip area',c:'red',x:120,z:70,r:60,p:[[70,20],[180,35],[165,120],[80,110]],w:0},{n:'Parking',c:'blue',x:-60,z:95,r:30,p:null,w:1}],people:[{n:'You',x:40,z:-10,me:true,car:''},{n:'Player 2',x:-80,z:-45,car:'Excavator'}],cars:[{n:'Hauler',x:-55,z:92}]})
- asked=true;try{const r=await fetch('/api/live-dash/map');if(r.ok)take(await r.json())}catch{take({state:'off'})}finally{asked=false}
+ asked=true;try{const r=await fetch('../api/live-dash/map');if(r.ok)take(await r.json())}catch{take({state:'off'})}finally{asked=false}
 }
 function layout(){
  const o=on();box.hidden=!o;$('mapon').classList.toggle('on',o);$('split').className=o?big()?'big':'side':'';$('mapsmall').textContent=big()?'Bigger readings':'Bigger map';$('mapme').classList.toggle('on',follow())
  if(o){ask();requestAnimationFrame(()=>{fitted='';paint()})}
 }
 function zoom(by,u=cv.clientWidth/2,v=cv.clientHeight/2){const a=ground(u,v);view.k=Math.max(.02,Math.min(12,view.k*by));const b=ground(u,v);view.x+=a[0]-b[0];view.z+=a[1]-b[1];paint()}
+window.mapMode=(o,b)=>{storage('map',o);storage('mapBig',b);layout()}      // phone.js
 $('mapon').onclick=()=>{storage('map',!on());if(on()&&tab!=='home'){tab='home';render()}layout()}
 $('mapsmall').onclick=()=>{storage('mapBig',!big());layout()}
 $('mapme').onclick=()=>{storage('mapFollow',!follow());layout()}
 $('mapfit').onclick=()=>{storage('mapFollow',false);layout()}
 $('mapin').onclick=()=>zoom(1.3);$('mapout').onclick=()=>zoom(1/1.3)
 cv.onwheel=e=>{e.preventDefault();zoom(Math.pow(1.0015,-e.deltaY),e.offsetX,e.offsetY)}
-cv.onpointerdown=e=>{grab=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)}
-cv.onpointermove=e=>{if(!grab)return;if(follow()&&Math.hypot(e.clientX-grab[0],e.clientY-grab[1])<5)return;if(follow()){storage('mapFollow',false);$('mapme').classList.remove('on')}const a=ground(0,0),b=ground(e.clientX-grab[0],e.clientY-grab[1]);view.x+=a[0]-b[0];view.z+=a[1]-b[1];grab=[e.clientX,e.clientY];paint()}
-cv.onpointerup=cv.onpointercancel=()=>grab=null
+const fingers=new Map()      // two of them zoom, one moves the map
+const pinch=()=>{const [a,b]=[...fingers.values()],r=cv.getBoundingClientRect();return[Math.hypot(a[0]-b[0],a[1]-b[1]),(a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top]}
+cv.onpointerdown=e=>{fingers.set(e.pointerId,[e.clientX,e.clientY]);grab=fingers.size===1?[e.clientX,e.clientY]:null;cv.setPointerCapture(e.pointerId)}
+cv.onpointermove=e=>{if(fingers.size===2&&fingers.has(e.pointerId)){const old=pinch();fingers.set(e.pointerId,[e.clientX,e.clientY]);const now=pinch();if(old[0]>10&&now[0]>10)follow()?zoom(now[0]/old[0]):zoom(now[0]/old[0],now[1],now[2]);return}if(!grab)return;if(follow()&&Math.hypot(e.clientX-grab[0],e.clientY-grab[1])<5)return;if(follow()){storage('mapFollow',false);$('mapme').classList.remove('on')}const a=ground(0,0),b=ground(e.clientX-grab[0],e.clientY-grab[1]);view.x+=a[0]-b[0];view.z+=a[1]-b[1];grab=[e.clientX,e.clientY];paint()}
+cv.onpointerup=cv.onpointercancel=e=>{fingers.delete(e.pointerId);const l=[...fingers.values()];grab=l.length===1?l[0].slice():null}
 new ResizeObserver(paint).observe(cv);setInterval(ask,1000);setInterval(()=>{if(follow())paint()},100);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ask()})
 layout()
 })()

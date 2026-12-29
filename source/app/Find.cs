@@ -19,6 +19,7 @@ class GravelHit {
             case "backups": return " backup restore recovery saves wiederherstellen sauvegarde restaurer";
             case "versions": return " update beta rollback downgrade version mise à jour aktualisieren revert previous";
             case "dash": return " telemetry speed tacho télémétrie second screen rpm gauges dashboard speedometer";
+            case "phone": return " phone mobile iphone ipad android tablet qr code scan handy telefon téléphone tablette wifi wlan telemetry";
             case "settings": return " language sprache langue languages sprachen langues hotkeys shortcuts keys contrast animation";
             case "crew": return " sync share guest guests host map zones rules teilen gast karte partager invité carte";
             case "cleanup": return " tidy despawn abandoned unused idle aufräumen nettoyage";

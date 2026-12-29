@@ -299,16 +299,20 @@
 @livedash|dash|live_dash
 = Live Dash
 > The vehicle you drive, on your second screen.
-~ telemetry speed rpm gear payload second monitor browser tacho gauges port
+~ telemetry speed rpm gear payload second monitor browser tacho gauges port phone tablet iphone ipad android qr code
 - Close Dirt Town and install Live Dash on the {Mods} page.
 - Start the game, then open {Vehicles}, {Live Dash}, and click {OPEN LIVE DASHBOARD}.
 - Drag the browser to your second screen and use its fullscreen button.
 - {PREVIEW} shows every design with made-up numbers, without the game.
 - In the browser, the layout button picks what is shown.
 - In the browser, {Map} puts the live map beside smaller readings. As a guest you need Crew Sync to see more than yourself.
+- On a phone or tablet: click {USE MY PHONE} and scan the code with its camera. Both have to be on the same Wi-Fi.
+- The first time, Windows asks once whether phones may connect. Click YES.
+- On the phone, MORE has a button that keeps the screen on.
 ! It shows engine, gear, speed, payload, arm angles, slope and the zone you are in. What a vehicle does not have stays blank.
 ! The game has no fuel, temperature or oil pressure, so no mod can show them.
-! It opens only on this PC, not on a phone.
+! The phone only shows, nobody can change anything with it. It works on your own network only.
+! The phone does not open it? Leave the guest Wi-Fi, switch off any VPN, then click {ASK WINDOWS AGAIN}.
 ! Does another program use the same port? Change the number on the page.
 ! After an update of the mod, restart Dirt Town. Otherwise the old one keeps running.
 @mods|mods|

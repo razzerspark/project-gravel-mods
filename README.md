@@ -27,6 +27,7 @@
 | Around it | |
 |---|---|
 | **One vehicle on Q** | Everybody gets the vehicle you picked instead of a dirt bike, and sits in it straight away |
+| **Your phone or tablet as a dashboard** | Scan a code, and your iPhone, iPad or Android shows your vehicle and the map live. No app to install |
 | **A second screen** | Speed, RPM, gear, payload and arm angles of what you drive, in your browser |
 | **Rules to keep** | Save your rules as a preset, and load another one for each site |
 | **Look back** | A report of every session, and who tried to spawn what |
@@ -141,9 +142,23 @@ Pick an arrow, a sign, your own words or your own picture. Then get out on foot 
 
 <img src="images/site-paint.png" alt="The Site Paint page with arrows and signs to pick from" width="100%">
 
-### Live Dash on your second screen
+### Live Dash on your phone, tablet or second screen
 
-It only reads, and only on your own PC. What a vehicle does not have stays blank, and the game has no fuel, temperature or oil pressure to show.
+<img src="images/live-dash-phone.png" alt="Live Dash on a tablet with the map and the hauler side by side, on a phone with the hauler, and on a phone with the map" width="100%">
+
+<p align="center"><i>With sample numbers.</i></p>
+
+**Your phone becomes the dashboard of your vehicle.** Click **USE MY PHONE**, scan the code with your camera, tap the link. Then pick your vehicle or the map. There is no app to install.
+
+1. Phone and PC on the same Wi-Fi
+2. The first time, Windows asks if phones may connect. Click **YES**
+3. Scan the code
+
+<img src="images/live-dash-scan.png" alt="The page in the app with the code to scan and three steps" width="100%">
+
+It works on your own network only, and only for who has scanned the code. A phone can only look, it cannot change anything. This is new in the test version 3.6.1, and has not been tried on every phone yet.
+
+On a second screen it opens in the browser of your PC. It only reads. What a vehicle does not have stays blank, and the game has no fuel, temperature or oil pressure to show.
 
 <img src="images/live-dash-browser.png" alt="The Live Dash page of the articulated hauler: speed, payload, gear, engine and slope" width="100%">
 
@@ -379,7 +394,7 @@ You do not have to write code: testing, ideas, translations and pictures count a
 <details><summary><b>How does Force Despawn work?</b></summary><br>Stand beside a vehicle and press Delete to see which one it is and whose. Press it again within 6 seconds to remove it. "Send back" in the game's own list also goes through at once. It is for the host only, and it does not remove a vehicle with somebody in it.</details>
 <details><summary><b>What are the keys?</b></summary><br>F6 turns Q Vehicle on or off, F7 does the same for the whitelist, F8 shows blocked attempts, F11 is Lockdown, F9 reads your list again, Delete is for Force Despawn, and Site Paint uses F3 for the next stamp and F4 to paint. You can change them all in Settings. Q is the game's own key and stays as it is.</details>
 <details><summary><b>How do I play without my Workshop mods?</b></summary><br>Close Dirt Town and use the switch at the top of the Mods page. It uses the game's own list of mods that are off, so nothing is moved or deleted. Vehicles from those mods are missing from your sites until you switch them on again.</details>
-<details><summary><b>What does the app send over the internet?</b></summary><br>It asks GitHub for updates. To count how many people use it, it also fetches a tiny file from this GitHub page, once ever and once a day. GitHub only shows us how often that happened: no name, no account, nothing about your PC or your game. <b>Settings</b>, <b>Count me</b> switches it off. Nothing else is sent, unless you set up Discord messages yourself. Your player list, history and Live Dash stay on your PC.<br><br>Crew Sync sends your map, zones, rules and where players are to guests you allow, through Steam. It is off until you switch it on.</details>
+<details><summary><b>What does the app send over the internet?</b></summary><br>It asks GitHub for updates. To count how many people use it, it also fetches a tiny file from this GitHub page, once ever and once a day. GitHub only shows us how often that happened: no name, no account, nothing about your PC or your game. <b>Settings</b>, <b>Count me</b> switches it off. Nothing else is sent, unless you set up Discord messages yourself. Your player list and history stay on your PC, and so does Live Dash, unless you open it on your own phone. That goes over your own Wi-Fi, not over the internet.<br><br>Crew Sync sends your map, zones, rules and where players are to guests you allow, through Steam. It is off until you switch it on.</details>
 <details><summary><b>Are my saves safe?</b></summary><br>The app backs up your saves before it installs, updates or removes a mod, and keeps the last twenty. You can make your own and put them back on the Backups page.</details>
 <details><summary><b>Dirt Town updated and the mods stopped. What now?</b></summary><br>They switch off when the game changes, until I have updated them. Click CHECK FOR UPDATES later.</details>
 <details><summary><b>How do I remove it?</b></summary><br>Click Remove on each mod, then delete the app. To take the mod loader out too, delete <code>version.dll</code> in your Dirt Town folder. Leave it if other mods use it.</details>

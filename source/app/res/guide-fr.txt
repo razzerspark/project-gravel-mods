@@ -299,16 +299,20 @@
 @livedash|dash|live_dash
 = Live Dash
 > Le véhicule que tu conduis, sur ton deuxième écran.
-~ télémétrie vitesse régime rapport charge deuxième écran navigateur port
+~ télémétrie vitesse régime rapport charge deuxième écran navigateur port phone tablet iphone ipad android qr code
 - Ferme Dirt Town et installe Live Dash sur la page {Mods}.
 - Lance le jeu, ouvre {Vehicles}, {Live Dash}, et clique sur {OPEN LIVE DASHBOARD}.
 - Glisse le navigateur sur ton deuxième écran et utilise son bouton plein écran.
 - {PREVIEW} montre toutes les vues avec des chiffres inventés, sans le jeu.
 - Dans le navigateur, le bouton Layout choisit ce qui est affiché.
 - Dans le navigateur, {Map} met la carte en direct à côté de valeurs plus petites. Un invité a besoin de Crew Sync pour voir plus que lui-même.
+- Sur un téléphone ou une tablette : clique sur {USE MY PHONE} et scanne le code avec son appareil photo. Les deux doivent être sur le même Wi-Fi.
+- La première fois, Windows demande une fois si les téléphones peuvent se connecter. Clique sur OUI.
+- Sur le téléphone, MORE a un bouton qui garde l'écran allumé.
 ! On y voit moteur, rapport, vitesse, charge, angles des bras, pente et ta zone. Ce qu’un véhicule n’a pas reste vide.
 ! Le jeu n’a ni carburant, ni température, ni pression d’huile, aucun mod ne peut donc les montrer.
-! Il ne s’ouvre que sur ce PC, pas sur un téléphone.
+! Le téléphone ne fait qu'afficher, personne ne peut rien changer avec. Cela marche seulement sur ton propre réseau.
+! Il ne s'ouvre pas sur le téléphone ? Quitte le Wi-Fi invité, coupe tout VPN, puis clique sur {ASK WINDOWS AGAIN}.
 ! Un autre programme utilise le même port ? Change le nombre sur la page.
 ! Après une mise à jour du mod, redémarre Dirt Town. Sinon l’ancien continue de tourner.
 @mods|mods|

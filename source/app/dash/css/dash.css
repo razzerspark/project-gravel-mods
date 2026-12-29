@@ -86,3 +86,56 @@ dialog section{position:sticky;top:-1.4em;z-index:1;background:var(--bg)}
 #maphead b,#maphead span{background:#0d0f13e0;color:#f6f7f8;padding:.35em .7em;border-radius:5px}#maphead span{color:#72e6af;font-size:.86em}#maphead .plain{color:#ffcb02}
 #maptools{position:absolute;right:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 @media(max-aspect-ratio:1/1),(max-width:760px){#split.side{grid-template-columns:1fr}#mapbox{min-height:42vh}}
+
+
+/* On a phone or a tablet (js/phone.js) */
+#film{position:fixed;width:1px;height:1px;left:0;bottom:0;opacity:.01;pointer-events:none}
+#dock{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:30;padding:8px max(10px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:var(--panel);border-top:1px solid var(--line)}
+#dock button{flex:1;min-height:54px;font-size:18px;font-weight:800;padding:0 .3em;touch-action:manipulation}
+body.phone{font-size:16px;padding-bottom:calc(72px + env(safe-area-inset-bottom));--gap:10px;-webkit-text-size-adjust:100%}
+body.phone header{padding:calc(.55em + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) .55em max(12px,env(safe-area-inset-left));flex-wrap:nowrap}
+body.phone main{padding:0 max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left))}
+body.phone nav{display:none}
+body.phone nav.open{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:8px;position:fixed;left:0;right:0;bottom:calc(71px + env(safe-area-inset-bottom));z-index:29;padding:14px max(10px,env(safe-area-inset-right)) 14px max(10px,env(safe-area-inset-left));background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -14px 40px #000a}
+body.phone nav button,body.phone nav a{min-height:52px;font-size:17px;display:flex;align-items:center;justify-content:center;text-align:center;margin:0}body.phone nav [hidden]{display:none}
+body.phone #awake{grid-column:1/-1}
+body.phone footer{display:none}
+body.phone h1{margin:.35em 0 0;font-size:22px}
+body.phone #place{padding:.5em .8em;gap:.3em 1.2em}
+body.phone #board{min-height:0}
+body.phone .news{position:fixed;top:calc(8px + env(safe-area-inset-top));left:10px;right:10px;width:auto;z-index:40}
+body.phone .note{background:var(--panel);box-shadow:0 8px 30px #000c}
+body.phone #maptools button{min-height:44px;min-width:44px}
+body.phone[data-view=map] main>section,body.phone[data-view=map] #place{display:none}
+body.phone[data-view=map] main{padding-top:10px}
+body.phone[data-view=map] #split{min-height:0}
+@media(max-width:899px),(max-height:599px){#go-both{display:none}}
+@media(orientation:landscape) and (min-height:600px){body.phone #tiles article{padding:.6em 1.1em}body.phone #tiles .value{font-size:min(17cqw,5.6vh)}body.phone #split{min-height:0}}
+@media(orientation:portrait){
+ body.phone #split.big{grid-template-rows:minmax(42vh,1fr) auto}
+ body.phone #hero{min-height:min(240px,28vh)}
+ body.phone #board{grid-template-rows:minmax(min(240px,28vh),1fr) auto}
+ body.phone #tiles{gap:8px}body.phone #tiles article{padding:.45em .85em;gap:.3em}
+ body.phone #tiles .value{font-size:clamp(24px,15cqw,44px)}body.phone #tiles .value.long{font-size:clamp(17px,10cqw,30px)}
+ body.phone #split.side{grid-template-rows:minmax(300px,1fr) auto}
+}
+/* lying down, a phone is a dashboard: no headline, everything on one screen */
+@media(orientation:landscape) and (max-height:599px){
+ body.phone{height:100dvh;overflow:hidden;padding-bottom:0;padding-right:calc(92px + env(safe-area-inset-right))}
+ body.phone:not([data-view=page]) header{padding:0;border:0}body.phone:not([data-view=page]) header>strong,body.phone:not([data-view=page]) header>#link{display:none}
+ body.phone:not([data-view=page]) main>section{display:none}body.phone[data-view=vehicle] main>section:has(.alert){display:flex}
+ body.phone:not([data-view=page]) main>section h1{display:none}body.phone:not([data-view=page]) main>section #message{margin:0;padding:.3em .6em;max-width:100%}
+ body.phone[data-view=page]{overflow:auto;height:auto}
+ body.phone main{min-height:0;padding:8px 8px 8px max(10px,env(safe-area-inset-left));gap:8px}
+ body.phone #dock{left:auto;top:0;flex-direction:column;width:calc(92px + env(safe-area-inset-right));padding:8px calc(8px + env(safe-area-inset-right)) 8px 8px;border-top:0;border-left:1px solid var(--line)}
+ body.phone #dock button{font-size:16px;min-height:0}
+ body.phone nav.open{bottom:0;right:calc(92px + env(safe-area-inset-right))}
+ body.phone #place{padding:.25em .7em;font-size:13px;flex-wrap:nowrap;overflow:hidden}body.phone #place span{flex-wrap:nowrap;white-space:nowrap}
+ body.phone #split,body.phone #board,body.phone #tiles,body.phone #hero,body.phone #mapbox{min-height:0}
+ body.phone #board{grid-template-columns:1fr 1.1fr;grid-template-rows:minmax(0,1fr);gap:8px}body.phone #board.solo{grid-template-columns:1fr}
+ body.phone #tiles{gap:7px;grid-auto-rows:minmax(0,1fr)}
+ body.phone #tiles article{padding:.2em .75em;gap:.1em;overflow:hidden}body.phone #tiles meter{height:4px}
+ body.phone #tiles .value,body.phone #tiles .value.long{font-size:clamp(17px,7.2vh,30px)}
+ body.phone #split.big{grid-template-rows:minmax(0,1fr) auto}body.phone #split.big #tiles{gap:6px}body.phone #split.big #tiles article{padding:.2em .6em;flex-basis:100px}
+}
+body.phone header strong,body.phone #link{white-space:nowrap}body.phone header strong{font-size:18px}body.phone #link{font-size:12px;letter-spacing:.05em}
