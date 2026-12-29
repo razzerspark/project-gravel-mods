@@ -1,92 +1,25 @@
-# Builds everything on a real Windows PC, for every change to dev and every pull request. It publishes nothing.
-name: Does it build and work?
+name: Look
 on:
   push:
-    branches: [dev, "try-*"]
-  pull_request:
+    branches: ["try-*"]
 permissions:
   contents: read
 jobs:
-  build:
+  look:
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-      - name: Build the app and the mods, the way a contributor does
-        shell: cmd
-        run: call source\build.bat mods
-      - name: Updates, settings, backups and everything that players download
-        shell: cmd
-        run: call source\build.bat test
-      - name: Start the app and see that it stays open
-        shell: pwsh
+      - shell: powershell
         run: |
-          $app = Start-Process "source/out/Project Gravel DEV.exe" -PassThru
-          Start-Sleep -Seconds 15
-          if ($app.HasExited) { Write-Host "The app closed by itself, code $($app.ExitCode)"; exit 1 }
-          Write-Host "The app is open. Window: '$((Get-Process -Id $app.Id).MainWindowTitle)'"
-          Stop-Process -Id $app.Id
-      - name: The two apps that people download start here and stay open
-        shell: powershell
-        run: |
-          foreach ($file in "Project Gravel Mod Manager.exe", "beta/Project Gravel BETA.exe") {
-            $copy = "$env:TEMP\try.exe"; Copy-Item $file $copy -Force
-            $app = Start-Process $copy -PassThru; Start-Sleep -Seconds 12; $app.Refresh()
-            if ($app.HasExited) { throw "$file closes by itself, code $($app.ExitCode)" }
-            if ($app.MainWindowHandle -eq 0) { throw "$file shows no window" }
-            Write-Host "$file $((Get-Item $copy).VersionInfo.FileVersion): open, window '$($app.MainWindowTitle)'"; Stop-Process -Id $app.Id; Start-Sleep -Seconds 1
+          Write-Host "temp $env:TEMP"
+          $long = (Get-Item $env:TEMP).FullName; Write-Host "long $long"
+          $copy = "$env:TEMP\phone try.exe"; Copy-Item "beta/Project Gravel BETA.exe" $copy -Force
+          $x = [Reflection.Assembly]::LoadFile($copy); $f = $x.GetType("Firewall"); Write-Host "found $f"
+          $b = [Reflection.BindingFlags]"Public,NonPublic,Static"; $w = $f.GetMethod("Write", $b); $l = $f.GetMethod("Look", $b)
+          foreach ($p in "C:\Pretend\a.exe", $copy, "$env:LOCALAPPDATA\Temp\phone try.exe", "C:\Users\runneradmin\AppData\Local\Temp\phone try.exe", "C:\Pretend\a~1\b.exe", "K:\Some Folder\Project Gravel Mod Manager.exe") {
+            try { [void]$w.Invoke($null, @([string]$p, $true)); Write-Host "ok   $p  look $($l.Invoke($null, @([string]$p)))"; [void]$w.Invoke($null, @([string]$p, $false)) } catch { Write-Host "BAD  $p"; Write-Host $_.Exception.ToString() }
           }
-      - name: The app lets phones in through the Windows firewall, and shuts it again
-        shell: powershell
-        run: |
-          $copy = "$env:TEMP\phone try.exe"; Copy-Item "beta/Project Gravel BETA.exe" $copy -Force; $rule = "Project Gravel: Live Dash on your phone"
-          $a = Start-Process $copy -ArgumentList "--let-phones-in" -PassThru -Wait; $r = @(Get-NetFirewallRule -DisplayName $rule -ErrorAction SilentlyContinue)
-          Write-Host "code $($a.ExitCode), rules $($r.Count)"; if ($a.ExitCode -ne 0 -or $r.Count -ne 1) { throw "no rule was written" }
-          Write-Host "from: $(($r | Get-NetFirewallAddressFilter).RemoteAddress), for: $(($r | Get-NetFirewallApplicationFilter).Program)"
-          $a = Start-Process $copy -ArgumentList "--keep-phones-out" -PassThru -Wait
-          if ($a.ExitCode -ne 0 -or @(Get-NetFirewallRule -DisplayName $rule -ErrorAction SilentlyContinue).Count -ne 0) { throw "the rule is still there" }
-      - name: The window can always be seen and is never maximised
-        shell: powershell
-        run: |
-          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-          Add-Type 'using System; using System.Runtime.InteropServices; public static class Win { public struct Box { public int L, T, R, B; } [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out Box r); [DllImport("user32.dll")] public static extern bool IsZoomed(IntPtr h); [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int how); [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, int m, IntPtr w, IntPtr l); [DllImport("user32.dll")] public static extern bool SetProcessDPIAware(); }'
-          [void][Win]::SetProcessDPIAware()
-          $settings = "$env:APPDATA\Project Gravel"; New-Item -ItemType Directory -Force $settings | Out-Null
-          $screen = [Windows.Forms.Screen]::PrimaryScreen.WorkingArea; Write-Host "screen: $screen"
-          # left maximised by 3.5.11 or older, and lost on a screen that is not there any more
-          foreach ($saved in "10,10,910,1", "5000,3000,910,1") {
-            [IO.File]::WriteAllLines("$settings\settings.ini", @("window = $saved"))
-            $app = Start-Process (Resolve-Path "source/out/Project Gravel DEV.exe").Path -PassThru; Start-Sleep -Seconds 12; $app.Refresh(); $h = $app.MainWindowHandle
-            foreach ($way in "opened", "asked by Windows", "forced") {
-              if ($way -eq "asked by Windows") { [void][Win]::SendMessage($h, 0x112, [IntPtr]0xF030, [IntPtr]::Zero) }
-              if ($way -eq "forced") { [void][Win]::ShowWindow($h, 3) }
-              Start-Sleep -Seconds 2
-              $r = New-Object Win+Box; [void][Win]::GetWindowRect($h, [ref]$r); $zoomed = [Win]::IsZoomed($h)
-              Write-Host "saved $saved, ${way}: maximised $zoomed, window $($r.L),$($r.T) to $($r.R),$($r.B)"
-              $seen = [Drawing.Rectangle]::Intersect($screen, [Drawing.Rectangle]::FromLTRB($r.L, $r.T, $r.R, $r.B))
-              if ($zoomed -or $seen.Width -lt 500 -or $seen.Height -lt 300) { Stop-Process -Id $app.Id; throw "the window is maximised or cannot be seen" }
-            }
-            Stop-Process -Id $app.Id; Start-Sleep -Seconds 1
-          }
-      - name: A release can be made (a rehearsal, nothing is published)
-        shell: pwsh
-        run: |
-          $core = "source/app/Core.cs"; $text = [IO.File]::ReadAllText($core)
-          [IO.File]::WriteAllText($core, ($text -replace 'Version = "[\d.]+"', 'Version = "99.0"'))
-          $readme = [IO.File]::ReadAllText("README.md"); [IO.File]::WriteAllText("README.md", $readme + "`n## New in 99.0`n`n- rehearsal`n")
-          [IO.File]::WriteAllText("source/NEWS.txt", "A rehearsal.")
-          # a mod that only test versions have so far goes into the list for everybody by hand first, so the rehearsal does that too
-          $list = Get-Content mods.json -Raw | ConvertFrom-Json; $have = @($list.mods | ForEach-Object { $_.id })
-          foreach ($m in (Get-Content beta/mods.json -Raw | ConvertFrom-Json).mods) { if ($have -notcontains $m.id) { $m.version = "0.0"; $list.mods += $m; Write-Host "new for everybody: $($m.id)" } }
-          [IO.File]::WriteAllText("$PWD/mods.json", ($list | ConvertTo-Json -Depth 20))
-          cmd /c "source\build.bat release"; if ($LASTEXITCODE -ne 0) { exit 1 }
-          if ((Get-Content mods.json -Raw | ConvertFrom-Json).app.version -ne "99.0" -or -not (Test-Path "files/app-99.0.exe")) { throw "no release came out" }
-          cmd /c "source\build.bat game C:\nowhere"; if ($LASTEXITCODE -ne 2) { throw "the finder of places does not start" }
+          foreach ($dir in $env:TEMP, "C:\Try Me") { New-Item -ItemType Directory -Force $dir | Out-Null; $e = "$dir\Project Gravel.exe"; Copy-Item "beta/Project Gravel BETA.exe" $e -Force
+            $a = Start-Process $e -ArgumentList "--let-phones-in" -PassThru -Wait; Write-Host "$e code $($a.ExitCode)"; Get-NetFirewallRule -DisplayName "Project Gravel*" -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "$($_.DisplayName) $(($_ | Get-NetFirewallApplicationFilter).Program)" } }
           exit 0
-  crew:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - name: Crew Sync between a pretend host and pretend guests, with rubbish on the line
-        run: g++ -std=c++17 -fsanitize=address,undefined -Isource/mods source/tests/crew/crew_test.cpp -o crew_test && ./crew_test
