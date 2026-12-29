@@ -8,7 +8,7 @@
 
 <p align="center"><b>A free Windows app that runs your Dirt Town game for you:</b><br>who is on site, what they drive, what they may spawn, and where to go.<br><b>Only the host needs it.</b> Your friends install nothing to play with you.</p>
 
-<p align="center"><a href="#what-you-can-do">What you can do</a> · <a href="#get-started">Get started</a> · <a href="#the-mods">The mods</a> · <a href="#see-it">See it</a> · <a href="#new-in-36">New in 3.6</a> · <a href="#is-it-safe-the-honest-answer">Is it safe?</a> · <a href="#questions">Questions</a> · <a href="#report-a-bug">Report a bug</a> · <a href="#help-build-it">Help build it</a></p>
+<p align="center"><a href="#what-you-can-do">What you can do</a> · <a href="#get-started">Get started</a> · <a href="#the-mods">The mods</a> · <a href="#see-it">See it</a> · <a href="#new-in-363">New in 3.6.3</a> · <a href="#is-it-safe-the-honest-answer">Is it safe?</a> · <a href="#questions">Questions</a> · <a href="#report-a-bug">Report a bug</a> · <a href="#help-build-it">Help build it</a></p>
 
 ---
 
@@ -40,7 +40,7 @@
 
 **[Download Project Gravel Mod Manager](https://github.com/razzerspark/project-gravel-mods/raw/main/Project%20Gravel%20Mod%20Manager.exe)** for Windows. After that it finds updates by itself and asks before it installs one.
 
-<sub>Version 3.6, SHA-256 <code>7a1a0f41b72f7187e7a99c4a36e8f7ade6f82b1a9106149d957b2bc8f5560b4d</code></sub>
+<sub>Version 3.6.3, SHA-256 <code>c79b237ac07e8092d4ccaf71d6fe1ea831039a27d2247962a3ad2cff5d2bf755</code></sub>
 
 > [!NOTE]
 > Windows may show a blue "Windows protected your PC" box, because the app is new and not signed. **More info**, then **Run anyway** gets you past that one. Want to look first? All the code is in the [source](source) folder.
@@ -148,7 +148,7 @@ Pick an arrow, a sign, your own words or your own picture. Then get out on foot 
 
 <p align="center"><i>With sample numbers.</i></p>
 
-**Your phone becomes the dashboard of your vehicle.** Click **USE MY PHONE**, scan the code with your camera, tap the link. Then pick your vehicle or the map. There is no app to install.
+**Your phone becomes the dashboard of your vehicle.** Click **LIVE DASH** on the Dashboard, then **PHONE**, scan the code with your camera, tap the link. Then pick your vehicle or the map. There is no app to install.
 
 1. Phone and PC on the same Wi-Fi
 2. The first time, Windows asks if phones may connect. Click **YES**
@@ -156,7 +156,7 @@ Pick an arrow, a sign, your own words or your own picture. Then get out on foot 
 
 <img src="images/live-dash-scan.png" alt="The page in the app with the code to scan and three steps" width="100%">
 
-It works on your own network only, and only for who has scanned the code. A phone can only look, it cannot change anything. It is new and in the test versions for now: **Settings**, **Versions**. Not every phone has been tried yet.
+It works on your own network only, and only for who has scanned the code. A phone can only look, it cannot change anything. It is new, and not every phone has been tried yet.
 
 On a second screen it opens in the browser of your PC. It only reads. What a vehicle does not have stays blank, and the game has no fuel, temperature or oil pressure to show.
 
@@ -251,6 +251,14 @@ Share your map, zones and rules with your guests. You decide who gets in and who
 </details>
 
 <a name="try-the-beta"></a>
+
+## New in 3.6.3
+
+- **Live Dash on your phone or tablet.** Click **LIVE DASH** on the Dashboard, then **PHONE**, and scan the code. You see your vehicle or the live map, with no app to install
+- **The app tells you what happens** before Windows asks if phones may connect. It works on your own Wi-Fi only, a phone can only look, and we never see your data
+- **Only one Donate button** is left, in the menu
+
+It is new and has been tried on one real phone so far. Does yours not like it? Tell us which phone and what it shows.
 
 ## New in 3.6
 
