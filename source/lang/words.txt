@@ -1878,3 +1878,10 @@ You are a guest. Crew Sync shows you the host's map|Du bist Gast. Crew Sync zeig
 Enjoying the app? It is free. If you like it, a small donation helps to keep it going.|Gefällt dir die App? Sie ist kostenlos. Eine kleine Spende hilft, dass es weitergeht.|L'appli te plaît ? Elle est gratuite. Un petit don aide à la faire continuer.
 Donate|Spenden|Faire un don
 Credits|Danke|Merci
+Opens in your browser|Öffnet im Browser|S'ouvre au navigateur
+Waiting for the host|Warte auf den Host|En attente de l'hôte
+{0} guest wants in|{0} Gast möchte rein|{0} invité veut entrer
+{0} guests want in|{0} Gäste möchten rein|{0} invités veulent entrer
+{0} guest synced|{0} Gast abgeglichen|{0} invité synchronisé
+{0} guests synced|{0} Gäste abgeglichen|{0} invités synchronisés
+Live Dash|Live Dash|Live Dash

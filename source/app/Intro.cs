@@ -98,7 +98,7 @@ partial class Window {
             long now = clock.ElapsedMilliseconds;
             long lost = Math.Max(0, warmup - 65);
             long catchUp = lost * Math.Max(0, 1350 - now) / (1350 - warmup);
-            try { art.Draw(surface, page, now - catchUp); }
+            try { art.Draw(surface, page, (now - catchUp) * IntroArt.Drawn / IntroArt.Duration); }
             finally { surface.Restore(state); }
             return true;
         }
@@ -116,7 +116,7 @@ partial class Window {
 
 // The logo and first page belong to the caller. Reuse the palette and geometry for every frame.
 sealed class IntroArt : IDisposable {
-    internal const int Duration = 1820;
+    internal const int Drawn = 1820, Duration = 2450;      // drawn for 1.82 s, played slower so that people can enjoy it
     readonly Image logo;
     readonly SolidBrush[] paint = new SolidBrush[10];
     readonly PointF[][] points = new PointF[15][];
