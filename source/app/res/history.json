@@ -1,5 +1,18 @@
 [
  {
+  "Id": "3.5.19",
+  "Day": "2026-12-29",
+  "Beta": true,
+  "Withdrawn": false,
+  "Gap": false,
+  "Details": [
+   {
+    "Label": "New",
+    "Body": "A new logo and icon for Project Gravel Mod Manager, in the top bar, the start animation, the credits and on Live Dash."
+   }
+  ]
+ },
+ {
   "Id": "3.5.18",
   "Day": "2026-12-29",
   "Beta": true,
