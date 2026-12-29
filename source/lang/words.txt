@@ -561,16 +561,7 @@ See it on GitHub|Auf GitHub ansehen|Voir sur GitHub
 MOD LOADER|MOD-LOADER|CHARGEUR DE MODS
 Loader page|Zur Loader-Seite|Page du chargeur
 Testers|Tester|Testeurs
-Founder of the Dirt Town Community Hub & Lead Tester|Gründer des Dirt Town Community Hub und Haupttester|Fondateur du Dirt Town Community Hub et testeur principal
-For his continuous stream of ideas, suggestions, testing and feedback. Many of the features you see today, along with countless improvements and bug fixes, came from his contributions.|Für seine ständigen Ideen, Vorschläge, Tests und Rückmeldungen. Viele der heutigen Funktionen und unzählige Verbesserungen und Fehlerkorrekturen gehen auf ihn zurück.|Pour son flot continu d’idées, de suggestions, de tests et de retours. Beaucoup des fonctions actuelles, et d’innombrables améliorations et corrections, viennent de lui.
-Tester & Ideas Contributor|Tester und Ideengeber|Tests et idées
-For helping with testing and suggesting a way to guide drivers around worksites — an idea that eventually became the in-game paint feature.|Für die Hilfe beim Testen und den Vorschlag, Fahrer über Baustellen zu leiten. Daraus wurden später die Bodenmarkierungen im Spiel.|Pour son aide aux tests et l’idée de guider les conducteurs sur les chantiers, devenue ensuite la peinture dans le jeu.
-For helping with testing and bringing antivirus warnings to our attention, allowing us to address them in later versions.|Für die Hilfe beim Testen und die Hinweise auf Virenwarnungen, die wir so in späteren Versionen angehen konnten.|Pour son aide aux tests et le signalement d’alertes antivirus, que nous avons ainsi pu traiter dans les versions suivantes.
-O.L & TYtheTITAN|O.L & TYtheTITAN|O.L & TYtheTITAN
-For taking the time to test the application and its mods in real multiplayer sessions, helping us identify issues and improve the experience.|Dafür, dass sie sich Zeit genommen haben, die App und ihre Mods in echten Mehrspielerrunden zu testen und Probleme zu finden.|Pour avoir pris le temps de tester l’application et ses mods dans de vraies parties multijoueurs et de repérer les problèmes.
 The Community|Die Community|La communauté
-Our Wonderful Test Dummies|Unsere wunderbaren Versuchskaninchen|Nos merveilleux cobayes
-To everyone who jumped into a game, tried something new, broke something and told us about it. We may not know all your names, but every contribution mattered. Thank you for helping shape Project Gravel.|Danke fürs Mitspielen, Ausprobieren und Melden von Fehlern. Auch wenn wir nicht jeden Namen kennen, zählt jeder Beitrag. Danke, dass du Project Gravel mitgestaltest.|Merci d’avoir joué, essayé de nouvelles choses et signalé ce qui a cassé. Même si on ne connaît pas chaque nom, chaque retour compte. Merci de contribuer à Project Gravel.
 Creator and developer of Project Gravel Mod Manager and its mods, built with assistance from Claude and ChatGPT.|Schöpfer und Entwickler von Project Gravel Mod Manager und seinen Mods, gebaut mit Unterstützung von Claude und ChatGPT.|Créateur et développeur de Project Gravel Mod Manager et de ses mods, réalisés avec l’aide de Claude et ChatGPT.
 Fabinext & veilednet|Fabinext & veilednet|Fabinext & veilednet
 Project Gravel’s mods are powered by Fabinext’s Dirt Town Community Loader, building upon the original work of veilednet.|Die Mods von Project Gravel laufen mit dem Dirt Town Community Loader von Fabinext, der auf der Arbeit von veilednet aufbaut.|Les mods de Project Gravel utilisent le Dirt Town Community Loader de Fabinext, basé sur le travail original de veilednet.
@@ -1885,3 +1876,11 @@ Waiting for the host|Warte auf den Host|En attente de l'hôte
 {0} guest synced|{0} Gast abgeglichen|{0} invité synchronisé
 {0} guests synced|{0} Gäste abgeglichen|{0} invités synchronisés
 Live Dash|Live Dash|Live Dash
+Contributing Developer & Lead Tester|Mitentwickler und Haupttester|Développeur contributeur et testeur principal
+Helps decide what goes into each update and writes code for it, such as the map that lines itself up and zones in any shape. Founder of the Dirt Town Community Hub.|Entscheidet mit, was in jedes Update kommt, und schreibt Code dafür, etwa die Karte, die sich selbst ausrichtet, und Zonen in jeder Form. Gründer des Dirt Town Community Hub.|Aide à choisir le contenu de chaque mise à jour et en écrit du code, comme la carte qui s'aligne seule et les zones de toute forme. Fondateur du Dirt Town Community Hub.
+His own app:|Seine eigene App:|Sa propre appli :
+TESTERS AND IDEAS|TESTER UND IDEEN|TESTEURS ET IDÉES
+Testing, and the idea that became Site Paint|Tests und die Idee, aus der die Bodenmarkierungen wurden|Tests, et l'idée devenue Marquage au sol
+Testing, and telling us about antivirus warnings|Tests und Hinweise auf Virenwarnungen|Tests, et signalement des alertes antivirus
+Testing in real multiplayer sessions|Tests in echten Mehrspieler-Runden|Tests dans de vraies parties multijoueurs
+Our wonderful test dummies: everybody who tried something, broke it and told us|Unsere wunderbaren Test-Dummies: alle, die etwas probiert, kaputt gemacht und gemeldet haben|Nos merveilleux cobayes : tous ceux qui ont essayé, cassé et raconté
