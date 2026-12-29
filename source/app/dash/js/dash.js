@@ -26,7 +26,7 @@ function draw(t){
  if(canvas.width!==Math.round(w*scale)||canvas.height!==Math.round(h*scale)){canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale)}
  ctx.setTransform(scale,0,0,scale,0,0);ctx.clearRect(0,0,w,h)
  if(machine){
-  try{GravelMachines.draw(ctx,w,h,type,values)}catch{$('centre').textContent='Drawing unavailable'}
+  try{if(moving())GravelMachines.draw(ctx,w,h,type,values);else drawStill(w,h)}catch{$('centre').textContent='Drawing unavailable'}
   if(t<drawUntil)schedule()
   return
  }
@@ -49,6 +49,51 @@ function draw(t){
  }
  ctx.fillStyle=css.getPropertyValue('--sub');ctx.font='bold '+Math.max(12,r*.085)+'px Arial';ctx.textAlign='center'
  ctx.fillText('0',-r*.56,r*.8);ctx.fillText(cards[0].max,r*.56,r*.8)
+}
+// ---- no moving drawing for this vehicle: its photo or its outline with the name under it, or the name alone
+// a modded one that only looks like ours by its name: its own photo is better than a drawing that cannot move
+const moving=()=>Object.hasOwn(GravelMachines.rigs,type)&&(!still||GravelMachines.moves(type,values))
+let still=null,stillNo=''
+function hearStill(p){
+ const no=p&&/^[0-9a-f]{8}$/.test(p.no)?p.no:''
+ if(no===stillNo)return
+ stillNo=no;still=null;if(!no)return
+ const i=new Image;i.onload=()=>{if(stillNo===no){still=p.kind==='photo'?i:tinted(i);schedule()}};i.src='../api/live-dash/vehicle?'+no
+}
+function tinted(i){                                       // the outlines are white: in the light look they have to be dark
+ const make=col=>{const c=el('canvas');c.width=i.naturalWidth*3;c.height=i.naturalHeight*3;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(i,0,0,c.width,c.height);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,c.width,c.height);return c}
+ return {night:make('#fff6db'),day:make('#2b3038')}
+}
+function fitName(text,w,big,small,most){                  // the biggest letters that fit, in one line or more
+ for(let size=big;;size-=2){
+  ctx.font='bold '+size+'px Arial';const lines=[''];let wide=false
+  for(const word of text.split(/\s+/)){
+   const now=lines.at(-1),next=now?now+' '+word:word
+   if(!now||ctx.measureText(next).width<=w)lines[lines.length-1]=next;else lines.push(word)
+   if(ctx.measureText(lines.at(-1)).width>w)wide=true
+  }
+  if(!wide&&lines.length<=most||size<=small)return{size,lines:lines.slice(0,most)}
+ }
+}
+function drawStill(w,h){
+ const name=current.vehicle?.name||type,css=getComputedStyle(document.body),pic=still?.night?(document.body.classList.contains('day')?still.day:still.night):still
+ const pad=Math.max(10,Math.min(w,h)*.06),t=fitName(name,w-2*pad,pic?Math.min(26,h*.1):Math.min(w*.13,h*.24,84),12,pic?1:3),line=t.size*1.15
+ const under=pic?line+pad*.7:0
+ if(pic){
+  // a photo has much sand around the vehicle: up to a quarter of it may go, so that the vehicle is bigger
+  const iw=pic.naturalWidth||pic.width,ih=pic.naturalHeight||pic.height,photo=!still.night,bw=(w-2*pad)*(photo?1:.72),bh=h-2*pad-under,whole=Math.min(bw/iw,bh/ih)
+  const k=photo?Math.min(Math.max(bw/iw,bh/ih),whole*1.33):whole,vw=Math.min(bw,iw*k),vh=Math.min(bh,ih*k),x=(w-vw)/2,y=pad+(bh-vh)/2
+  ctx.save();ctx.beginPath();if(photo&&ctx.roundRect)ctx.roundRect(x,y,vw,vh,8);else ctx.rect(x,y,vw,vh);ctx.clip()
+  ctx.drawImage(pic,x-(iw*k-vw)/2,y-(ih*k-vh)/2,iw*k,ih*k);ctx.restore()
+ }
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=css.getPropertyValue('--ink');ctx.font='bold '+t.size+'px Arial'
+ const top=pic?h-pad-line/2:h/2-(t.lines.length-1)*line/2-(h>150?12:0)
+ t.lines.forEach((l,i)=>ctx.fillText(l,w/2,top+i*line,w-2*pad))
+ if(!pic){
+  const y=top+(t.lines.length-1)*line+line*.75;ctx.fillStyle=css.getPropertyValue('--y');ctx.fillRect(w/2-32,y,64,4)
+  if(h>150){ctx.fillStyle=css.getPropertyValue('--sub');ctx.font='13px Arial';ctx.fillText('No picture for this one yet',w/2,y+24,w-2*pad)}
+ }
+ ctx.textBaseline='alphabetic'
 }
 new ResizeObserver(schedule).observe(canvas)
 function noZone(){return values.zoneRule?'Zone unavailable':'Outside zones'}
@@ -162,7 +207,7 @@ function receive(s){
   $('centre').textContent=status;$('age').textContent='';$('message').textContent=s.reason||''
   tab='home';render();return
  }
- type=s.vehicle.type;hearPc(s.look)
+ type=s.vehicle.type;hearPc(s.look);hearStill(s.vehicle.picture)
  if(changed){
   loadLayout()
   session=window.startTotals?.(type,sim)

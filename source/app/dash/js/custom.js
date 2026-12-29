@@ -200,7 +200,8 @@ function paintFirst(){
  const word=k==='gradeDiff'?Math.abs(x)<=toleranceMetres?'On grade':(x>0?'Cut ':'Fill ')+Math.abs(x).toFixed(2)+' m':null
  pinned.replaceChildren(el('small',labelFor(k)),el('div',word||value+' '+fields[k][1]))
 }
-function canShowPicture(){return !!(window.GravelMachines&&(values.pose||GravelMachines.moves(type,values)))}
+// always: what has no moving drawing shows its photo, its outline or its name
+function canShowPicture(){return !!window.GravelMachines}
 const styles=storage('styles')||[]
 function drawStyles(){
  const root=$('styles')
