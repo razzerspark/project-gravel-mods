@@ -146,9 +146,31 @@ partial class Window {
         });
     }
     void PhoneWindows() {
-        phoneStep = "no"; Ask("Please allow the connection", "In the next window from Windows, click YES. It lets phones and tablets on your own Wi-Fi open Live Dash, nothing else, and it does not install anything.", "OK, ASK ME", () => {
+        phoneStep = "no"; PhoneTell("OK, ASK ME", () => {
             phoneStep = "windows"; Look(true); bool yes = false; PhoneThread(() => yes = Firewall.Ask(true), () => { phoneStep = yes ? "" : "no"; if (yes) PhoneGo(); else Look(true); });
         });
+    }
+    // what the yes to Windows does, and what it does not. Shown before Windows asks, and whenever somebody wants to know
+    void PhoneTell(string yes, Action go) {
+        if (finding) StopFind(); ask = new Question { Title = "Please allow the connection", Do = go, Paint = q => {
+            string[][] say = { new[] { "What it does", "Windows keeps phones away from this PC. Your YES adds one rule to the Windows firewall: phones and tablets on the same network may open this app's Live Dash. Nothing is installed." },
+                new[] { "Is it safe?", "On your home Wi-Fi, yes. A phone needs your code, and it can only look. It cannot see your files, and it cannot control your PC or your game." },
+                new[] { "To be honest", "The connection is not encrypted, so do not use it on public Wi-Fi, like in a hotel. Whoever is on your Wi-Fi and has your code sees your vehicle, the map and the names of the players." },
+                new[] { "Unknown publisher?", "Windows says that because the app has no paid certificate. It asks for permission because only an administrator may change the firewall." },
+                new[] { "Changed your mind?", "Switch it off here and no phone gets in any more. The rule stays in Windows until you click TAKE THE RULE OUT OF WINDOWS." } };
+            const float w = 860, room = w - 84; float h = 168; foreach (var p in say) h += 27 + Tall(p[1], text, 18, room) + 13; float x = W / 2 - w / 2, y = H / 2 - h / 2; Box(x, y, w, h, 20, Panel_, White, 2.4f); T(q.Title.ToUpperInvariant(), head, 28, White, x + 28, y + 29); Rule(x + 1, y + 54, x + w - 1, y + 54, Yellow, 2); float at = y + 82;
+            for (int i = 0; i < say.Length; i++) { Dot(x + 34, at, i == 1 ? Green : i == 2 ? Orange : Yellow); T(say[i][0], bold, 20, White, x + 54, at); at = Words(say[i][1], text, 18, White, x + 54, at + 15, room) + 25; }
+            if (q.Do != null) { Solid("ask yes", yes, x + w - 268, y + h - 74, 240, 54, 18, () => Answer(q)); Hollow("ask no", "NOT NOW", x + 28, y + h - 74, 170, 54, 17, () => { }); } else Solid("ask yes", "OK", x + w - 198, y + h - 74, 170, 54, 18, () => { }); } }; Invalidate();
+    }
+    // LIVE DASH on the Dashboard: where should it open?
+    void DashWhere() {
+        if (finding) StopFind(); ask = new Question { Title = "Live Dash: where?", Do = () => DashOpen(), Paint = q => {
+            const float w = 820, h = 372; float x = W / 2 - w / 2, y = H / 2 - h / 2; Box(x, y, w, h, 20, Panel_, White, 2.4f); T(q.Title.ToUpperInvariant(), head, 28, White, x + 28, y + 31); Rule(x + 1, y + 60, x + w - 1, y + 60, Yellow, 2);
+            bool hot_ = Hot("ask close"); Box(x + w - 68, y + 10, 42, 42, 8, hot_ ? Faint : Dark, hot_ ? Yellow : Edge); using (var p = new Pen(White, 3)) { g.DrawLine(p, x + w - 55, y + 23, x + w - 39, y + 39); g.DrawLine(p, x + w - 39, y + 23, x + w - 55, y + 39); } Spot_("ask close", x + w - 72, y + 6, 50, 50, () => { });
+            Action<string, string, string, float, bool, Action> big = (id, name, small, left, phone, go) => {
+                bool hot2 = Hot(id); Box(left, y + 86, 372, 258, 18, hot2 ? Bright : Yellow, null); float cx = left + 186, cy = y + 168; using (var p = new Pen(Dark, 7) { LineJoin = System.Drawing.Drawing2D.LineJoin.Round }) { if (phone) { g.DrawRectangle(p, cx - 30, cy - 52, 60, 104); g.DrawLine(p, cx - 9, cy + 38, cx + 9, cy + 38); } else { g.DrawRectangle(p, cx - 72, cy - 50, 144, 84); g.DrawLine(p, cx, cy + 34, cx, cy + 50); g.DrawLine(p, cx - 34, cy + 52, cx + 34, cy + 52); } }
+                T(name, head, 32, Dark, cx, y + 262, 1, 340); T(small, bold, 17, Dark, cx, y + 302, 1, 345); Spot_(id, left, y + 86, 372, 258, go); };
+            big("ask phone", "PHONE", "Or tablet. Scan a code", x + 28, true, PhoneCode); big("ask yes", "DESKTOP", "In the browser of this PC", x + w - 400, false, () => DashOpen()); } }; Invalidate();
     }
     void PhoneGo() { Safe(() => { phoneStep = ""; Dash.PhoneStart(); PhoneKeep(true); }); PhoneThread(() => { bool r = Firewall.HasRule(Firewall.Me); phoneRule = r; }, () => Look(true)); Look(true); }
     void PhoneOff() { Dash.PhoneStop(); phoneStep = ""; PhoneKeep(false); PhoneThread(() => { bool r = Firewall.HasRule(Firewall.Me); phoneRule = r; }, () => Look(true)); Look(true); }
@@ -182,6 +204,7 @@ partial class Window {
         Hollow("phone windows", "ASK WINDOWS AGAIN", 832, 752, 250, 52, 15, PhoneWindows, phoneStep != "look" && phoneStep != "windows"); if (Dash.Homes > 1) Hollow("phone other", "TRY ANOTHER CODE", 1094, 752, 232, 52, 15, () => { Dash.NextPlace(); Look(true); Say("This is another code. Scan it."); });
         if (url != "") Hollow("phone copy", "COPY THE LINK", 1338, 752, 194, 52, 15, () => { try { Clipboard.SetText(Dash.PhoneUrl); Say("The link is copied. It only works on your own Wi-Fi."); } catch { } });
 
+        Link("phone safe", "What does Windows ask, and is it safe?", 17, 1150, 606, () => PhoneTell("", null));
         // for the careful
         string note = Core.Installed(Dash.ModId) == "" ? "There is nothing to show yet: the Live Dash mod is not installed. It is one page back." : "It only shows, nobody can change anything with it. It works on your own network only, and only for who has scanned the code."; Words(note, text, 17, Core.Installed(Dash.ModId) == "" ? Orange : Grey, 267, 838, 960);
         if (open) Hollow("phone new", "NEW CODE", 1390, 832, 163, 46, 15, () => Ask("Make a new code?", "Every phone and tablet that is connected now is cut off and has to scan the new code.", "NEW CODE", () => { Dash.ChangeKey(); Look(true); }));

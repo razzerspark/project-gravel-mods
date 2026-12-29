@@ -2013,4 +2013,22 @@ The rule in Windows is gone|Die Regel in Windows ist weg|La règle dans Windows 
 Windows still has the rule|Die Regel ist noch in Windows|La règle est encore dans Windows
 Please allow the connection|Bitte erlaube die Verbindung|Autorise la connexion
 OK, ASK ME|OK, FRAG MICH|OK, DEMANDE-MOI
-In the next window from Windows, click YES. It lets phones and tablets on your own Wi-Fi open Live Dash, nothing else, and it does not install anything.|Klicke im nächsten Fenster von Windows auf JA. Es lässt nur Handys und Tablets in deinem eigenen WLAN Live Dash öffnen und installiert nichts.|Dans la prochaine fenêtre de Windows, clique sur OUI. Seuls les téléphones et tablettes de ton propre Wi-Fi peuvent alors ouvrir Live Dash, et rien n'est installé.
+LIVE DASH: WHERE?|LIVE DASH: WO?|LIVE DASH : OÙ ?
+PHONE|HANDY|TÉLÉPHONE
+DESKTOP|DESKTOP|ORDINATEUR
+Or tablet. Scan a code|Oder Tablet. Code scannen|Ou tablette. Scanne un code
+In the browser of this PC|Im Browser dieses PCs|Dans le navigateur de ce PC
+Phone or this PC|Handy oder dieser PC|Téléphone ou ce PC
+NOT NOW|NICHT JETZT|PAS MAINTENANT
+PLEASE ALLOW THE CONNECTION|BITTE ERLAUBE DIE VERBINDUNG|AUTORISE LA CONNEXION
+What it does|Was es macht|Ce que ça fait
+Windows keeps phones away from this PC. Your YES adds one rule to the Windows firewall: phones and tablets on the same network may open this app's Live Dash. Nothing is installed.|Windows hält Handys von diesem PC fern. Dein JA fügt der Windows-Firewall eine Regel hinzu: Handys und Tablets im selben Netzwerk dürfen Live Dash in dieser App öffnen. Es wird nichts installiert.|Windows tient les téléphones à l'écart de ce PC. Ton OUI ajoute une règle au pare-feu Windows : les téléphones et tablettes du même réseau peuvent ouvrir le Live Dash de cette appli. Rien n'est installé.
+Is it safe?|Ist es sicher?|Est-ce sûr ?
+On your home Wi-Fi, yes. A phone needs your code, and it can only look. It cannot see your files, and it cannot control your PC or your game.|In deinem Heim-WLAN ja. Ein Handy braucht deinen Code und kann nur zusehen. Es sieht deine Dateien nicht und kann weder PC noch Spiel steuern.|Sur ton Wi-Fi, oui. Un téléphone a besoin de ton code et peut seulement regarder. Il ne voit pas tes fichiers et ne peut contrôler ni ton PC ni ton jeu.
+To be honest|Ganz ehrlich|En toute honnêteté
+The connection is not encrypted, so do not use it on public Wi-Fi, like in a hotel. Whoever is on your Wi-Fi and has your code sees your vehicle, the map and the names of the players.|Die Verbindung ist nicht verschlüsselt, also nutze sie nicht in öffentlichem WLAN, etwa im Hotel. Wer in deinem WLAN ist und deinen Code hat, sieht dein Fahrzeug, die Karte und die Namen der Spieler.|La connexion n'est pas chiffrée, donc ne l'utilise pas sur un Wi-Fi public, comme à l'hôtel. Qui est sur ton Wi-Fi et a ton code voit ton véhicule, la carte et les noms des joueurs.
+Unknown publisher?|Unbekannter Herausgeber?|Éditeur inconnu ?
+Windows says that because the app has no paid certificate. It asks for permission because only an administrator may change the firewall.|Das sagt Windows, weil die App kein bezahltes Zertifikat hat. Es fragt nach, weil nur ein Administrator die Firewall ändern darf.|Windows le dit parce que l'appli n'a pas de certificat payant. Il demande l'autorisation car seul un administrateur peut modifier le pare-feu.
+Changed your mind?|Doch lieber nicht?|Tu as changé d'avis ?
+Switch it off here and no phone gets in any more. The rule stays in Windows until you click TAKE THE RULE OUT OF WINDOWS.|Schalte es hier aus und kein Handy kommt mehr rein. Die Regel bleibt in Windows, bis du auf REGEL AUS WINDOWS ENTFERNEN klickst.|Coupe-le ici et plus aucun téléphone n'entre. La règle reste dans Windows jusqu'à ce que tu cliques sur RETIRER LA RÈGLE DE WINDOWS.
+What does Windows ask, and is it safe?|Was fragt Windows, und ist das sicher?|Que demande Windows, et est-ce sûr ?
