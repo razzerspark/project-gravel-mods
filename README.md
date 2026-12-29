@@ -8,7 +8,7 @@
 
 <p align="center"><b>A free Windows app that runs your Dirt Town game for you:</b><br>who is on site, what they drive, what they may spawn, and where to go.<br><b>Only the host needs it.</b> Your friends install nothing to play with you.</p>
 
-<p align="center"><a href="#what-you-can-do">What you can do</a> · <a href="#get-started">Get started</a> · <a href="#the-mods">The mods</a> · <a href="#see-it">See it</a> · <a href="#new-in-363">New in 3.6.3</a> · <a href="#is-it-safe-the-honest-answer">Is it safe?</a> · <a href="#questions">Questions</a> · <a href="#report-a-bug">Report a bug</a> · <a href="#help-build-it">Help build it</a></p>
+<p align="center"><a href="#what-you-can-do">What you can do</a> · <a href="#get-started">Get started</a> · <a href="#the-mods">The mods</a> · <a href="#see-it">See it</a> · <a href="#new-in-364">New in 3.6.4</a> · <a href="#is-it-safe-the-honest-answer">Is it safe?</a> · <a href="#questions">Questions</a> · <a href="#report-a-bug">Report a bug</a> · <a href="#help-build-it">Help build it</a></p>
 
 ---
 
@@ -40,7 +40,7 @@
 
 **[Download Project Gravel Mod Manager](https://github.com/razzerspark/project-gravel-mods/raw/main/Project%20Gravel%20Mod%20Manager.exe)** for Windows. After that it finds updates by itself and asks before it installs one.
 
-<sub>Version 3.6.3, SHA-256 <code>c79b237ac07e8092d4ccaf71d6fe1ea831039a27d2247962a3ad2cff5d2bf755</code></sub>
+<sub>Version 3.6.4, SHA-256 <code>b494a3272a38f72456336386870cd6dc17ae08c5b8c9218d8c6cd6c4e33770dc</code></sub>
 
 > [!NOTE]
 > Windows may show a blue "Windows protected your PC" box, because the app is new and not signed. **More info**, then **Run anyway** gets you past that one. Want to look first? All the code is in the [source](source) folder.
@@ -251,6 +251,10 @@ Share your map, zones and rules with your guests. You decide who gets in and who
 </details>
 
 <a name="try-the-beta"></a>
+
+## New in 3.6.4
+
+- **Live Dash shows every vehicle.** Dirt bikes and most Workshop vehicles had an empty picture. Now a modded vehicle shows its own photo, the game's other vehicles show their outline, and anything else shows its name
 
 ## New in 3.6.3
 
