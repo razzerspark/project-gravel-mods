@@ -39,7 +39,7 @@ jobs:
       - name: The app lets phones in through the Windows firewall, and shuts it again
         shell: powershell
         run: |
-          $copy = "$env:TEMP\phone try.exe"; Copy-Item "beta/Project Gravel BETA.exe" $copy -Force; $rule = "Project Gravel: Live Dash on your phone"
+          $copy = "$env:TEMP\phone try.exe"; Copy-Item "source/out/Project Gravel DEV.exe" $copy -Force; $rule = "Project Gravel: Live Dash on your phone"
           $a = Start-Process $copy -ArgumentList "--let-phones-in" -PassThru -Wait; $r = @(Get-NetFirewallRule -DisplayName $rule -ErrorAction SilentlyContinue)
           Write-Host "code $($a.ExitCode), rules $($r.Count)"; if ($a.ExitCode -ne 0 -or $r.Count -ne 1) { throw "no rule was written" }
           Write-Host "from: $(($r | Get-NetFirewallAddressFilter).RemoteAddress), for: $(($r | Get-NetFirewallApplicationFilter).Program)"

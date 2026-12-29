@@ -91,6 +91,8 @@ static class Firewall {
     static void Put(object o, string name, object v) { o.GetType().InvokeMember(name, Of | BindingFlags.SetProperty, null, o, new[] { v }); }
     static object Do(object o, string name, params object[] with) { return o.GetType().InvokeMember(name, Of | BindingFlags.InvokeMethod, null, o, with); }
     static object New(string id) { return Activator.CreateInstance(Type.GetTypeFromProgID(id, true)); }
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] static extern int GetLongPathName(string from, StringBuilder to, int room);
+    public static string Me { get { string exe = Application.ExecutablePath; if (Windows) try { var b = new StringBuilder(1024); int n = GetLongPathName(exe, b, b.Capacity); if (n > 0 && n < b.Capacity) return b.ToString(); } catch { } return exe; } }      // the firewall refuses a short name like NAME~1
     static bool Windows { get { return Environment.OSVersion.Platform == PlatformID.Win32NT; } }
     static bool Ours(object rule, string exe) { try { var a = Get(rule, "ApplicationName") as string; return !string.IsNullOrEmpty(a) && string.Equals(Environment.ExpandEnvironmentVariables(a), exe, StringComparison.OrdinalIgnoreCase) && (int)Get(rule, "Direction") == In; } catch { return false; } }
 
@@ -119,10 +121,10 @@ static class Firewall {
     public const string OpenWord = "--let-phones-in", ShutWord = "--keep-phones-out";
     public static bool Errand(string[] args, out int code) {
         code = 0; bool open = Array.IndexOf(args, OpenWord) >= 0; if (!open && Array.IndexOf(args, ShutWord) < 0) return false;
-        try { Write(Application.ExecutablePath, open); } catch { code = 1; } return true;
+        try { Write(Me, open); } catch { code = 1; } return true;
     }
     public static bool Ask(bool open) {                   // true: Windows did it. Waits for the click, so never call it from the window itself
-        try { using (var p = Process.Start(new ProcessStartInfo(Application.ExecutablePath, open ? OpenWord : ShutWord) { UseShellExecute = true, Verb = "runas" })) return p != null && p.WaitForExit(60000) && p.ExitCode == 0; }
+        try { using (var p = Process.Start(new ProcessStartInfo(Me, open ? OpenWord : ShutWord) { UseShellExecute = true, Verb = "runas" })) return p != null && p.WaitForExit(60000) && p.ExitCode == 0; }
         catch (System.ComponentModel.Win32Exception) { return false; }      // NO was clicked
     }
 }
@@ -135,12 +137,12 @@ partial class Window {
 
     void PhoneAgain() {                                   // on from last time: only where Windows lets it, so that nothing pops up at the start
         if (!Dash.PhoneWanted || !Dash.Serving || Dash.PhoneOpen || phoneStep != "") return; phoneStep = "look"; var way = Firewall.Way.Unknown;
-        PhoneThread(() => way = Firewall.Look(Application.ExecutablePath), () => { phoneStep = way == Firewall.Way.Missing || way == Firewall.Way.Blocked ? "no" : ""; if (phoneStep == "" && Dash.PhoneWanted && Dash.Serving) try { Dash.PhoneStart(); } catch (Oops) { phoneStep = "no"; } Look(true); });
+        PhoneThread(() => way = Firewall.Look(Firewall.Me), () => { phoneStep = way == Firewall.Way.Missing || way == Firewall.Way.Blocked ? "no" : ""; if (phoneStep == "" && Dash.PhoneWanted && Dash.Serving) try { Dash.PhoneStart(); } catch (Oops) { phoneStep = "no"; } Look(true); });
     }
     void PhoneOn() {                                      // one click: it asks Windows only if it has to
         if (phoneStep == "look" || phoneStep == "windows") return; Safe(() => {
             if (!Dash.Serving) DashOn(true); phoneStep = "look"; Look(true); var way = Firewall.Way.Unknown;
-            PhoneThread(() => way = Firewall.Look(Application.ExecutablePath), () => { phoneStep = ""; if (way == Firewall.Way.Missing || way == Firewall.Way.Blocked) PhoneWindows(); else PhoneGo(); });
+            PhoneThread(() => way = Firewall.Look(Firewall.Me), () => { phoneStep = ""; if (way == Firewall.Way.Missing || way == Firewall.Way.Blocked) PhoneWindows(); else PhoneGo(); });
         });
     }
     void PhoneWindows() {
@@ -148,10 +150,10 @@ partial class Window {
             phoneStep = "windows"; Look(true); bool yes = false; PhoneThread(() => yes = Firewall.Ask(true), () => { phoneStep = yes ? "" : "no"; if (yes) PhoneGo(); else Look(true); });
         });
     }
-    void PhoneGo() { Safe(() => { phoneStep = ""; Dash.PhoneStart(); PhoneKeep(true); }); PhoneThread(() => { bool r = Firewall.HasRule(Application.ExecutablePath); phoneRule = r; }, () => Look(true)); Look(true); }
-    void PhoneOff() { Dash.PhoneStop(); phoneStep = ""; PhoneKeep(false); PhoneThread(() => { bool r = Firewall.HasRule(Application.ExecutablePath); phoneRule = r; }, () => Look(true)); Look(true); }
+    void PhoneGo() { Safe(() => { phoneStep = ""; Dash.PhoneStart(); PhoneKeep(true); }); PhoneThread(() => { bool r = Firewall.HasRule(Firewall.Me); phoneRule = r; }, () => Look(true)); Look(true); }
+    void PhoneOff() { Dash.PhoneStop(); phoneStep = ""; PhoneKeep(false); PhoneThread(() => { bool r = Firewall.HasRule(Firewall.Me); phoneRule = r; }, () => Look(true)); Look(true); }
     void PhoneCode() { if (page != "phone") Go("phone"); if (!Dash.PhoneOpen) PhoneOn(); }
-    void PhoneForget() { PhoneThread(() => { Firewall.Ask(false); bool r = Firewall.HasRule(Application.ExecutablePath); phoneRule = r; }, () => { Say(phoneRule ? "Windows still has the rule" : "The rule in Windows is gone"); }); }
+    void PhoneForget() { PhoneThread(() => { Firewall.Ask(false); bool r = Firewall.HasRule(Firewall.Me); phoneRule = r; }, () => { Say(phoneRule ? "Windows still has the rule" : "The rule in Windows is gone"); }); }
 
     void PhonePage() {
         bool open = Dash.PhoneOpen, on = open && Dash.Phones > 0; string url = Dash.PhoneUrl; if (url != qrFor) { qrFor = url; qr = url == "" ? null : Qr.Make(url); }
