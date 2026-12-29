@@ -68,6 +68,27 @@ partial class Window {
     RoadStamp choiceRoad;
     List<RoadStamp> ownPics = new List<RoadStamp>(); bool ownRead;
     void ReadOwnPics() { ownPics.Clear(); foreach (var id in Pictures.Ids()) try { ownPics.Add(road.Picture(id)); } catch { } ownRead=true; }
+    // folders: arrows, words, numbers, lines and signs, and what the host made. A number is painted as words of one's own, so the mod needs nothing new
+    int roadFolder; const int NumbersIn=2, MineIn=4; static readonly string[] RoadFolders={"Arrows","Words","Numbers","Lines and signs","Mine"};
+    readonly Dictionary<string,RoadStamp> roadNumbers=new Dictionary<string,RoadStamp>();
+    RoadStamp RoadNumber(string n){RoadStamp s;string k="@"+n;if(!roadNumbers.TryGetValue(k,out s))roadNumbers[k]=s=road.Words(k);return s;}
+    List<RoadStamp> RoadIn(int f){var a=road.All;return f==0?a.Take(8).ToList():f==1?a.Skip(8).Where(s=>s.Name==s.Name.ToUpperInvariant()).ToList():f==3?a.Skip(8).Where(s=>s.Name!=s.Name.ToUpperInvariant()).ToList():f==MineIn?ownPics.ToList():new List<RoadStamp>();}
+    internal static string[] RoadRow(int page,bool two){return Enumerable.Range(page*10+1,10).Select(n=>two?n.ToString("00"):n.ToString()).ToArray();}
+    void PickNumber(string n){if(!RoadOn("own words"))Safe(()=>Core.PutIni("site_paint","own words","true"));choiceRoad=RoadNumber(n);roadRepeat=0;Invalidate();}
+    void NumberTiles(string title,string says,string[] all,float y){
+        T(title,head,18,White,268,y);T(says,text,16,Grey,268+Wide(title,head,18)+14,y);
+        for(int i=0;i<all.Length;i++){string n=all[i],id="sp num "+n;var s=RoadNumber(n);int x=268+i*78,w=72,t=(int)y+16;bool on=choiceRoad.Name==s.Name;Box(x,t,w,90,7,Color.FromArgb(83,66,52),on?Yellow:Hot(id)?White:Edge,on?4:1);
+            float wide=s.Lines.Max(l=>Math.Max(Math.Abs(l[0]),Math.Abs(l[2]))+l[4])*2,tall=s.Lines.Max(l=>Math.Max(l[1],l[3])+l[4]),k=Math.Min((w-18)/wide,60/tall);
+            using(var p=new Pen(road.Colours[roadColour==0?s.Colour:roadColour-1])){p.StartCap=p.EndCap=LineCap.Round;foreach(var l in s.Lines){p.Width=Math.Max(1,2*k*l[4]);g.DrawLine(p,x+w/2f+l[0]*k,t+45+tall*k/2-l[1]*k,x+w/2f+l[2]*k+.001f,t+45+tall*k/2-l[3]*k);}}
+            Spot_(id,x,t,w,90,()=>PickNumber(n));}
+    }
+    void NumbersFolder(){
+        NumberTiles("Numbers","For bays, lanes and sites",RoadRow(roadPage,false),349);NumberTiles("Vehicle numbers","The same, with a zero in front",RoadRow(roadPage,true),487);
+        var own=game==null?new List<string>():game.Machines.Select(m=>Fleet.No(m.Serial)).Where(n=>n!=""&&n.Length<=10&&n.All(c=>c>='A'&&c<='Z'||c>='0'&&c<='9')).Distinct().OrderBy(n=>n,StringComparer.Ordinal).Take(10).ToList();
+        if(own.Count>0)NumberTiles("From your fleet","The numbers your vehicles have now",own.ToArray(),625);
+        else{T("From your fleet",head,18,White,268,625);T("Host a game, and the numbers of your vehicles show up here.",text,16.5f,Grey,268,660);}
+        T("Any other number or word: click OWN WORDS.",text,16,Grey,268,790);
+    }
     int roadPage,roadSize=1,roadColour,roadRepeat,roadHistory;
     string roadRun="", roadSite="", roadKey="", roadLive="";
     bool roadWords,roadUndo;
@@ -164,7 +185,7 @@ partial class Window {
         TakePicture(f);
     }
     void TakePicture(string f) {
-        string id=Pictures.Add(f); ReadOwnPics(); choiceRoad=ownPics.FirstOrDefault(s=>s.Name=="#"+id)??choiceRoad; roadRepeat=0; roadPage=(road.All.Count+ownPics.IndexOf(choiceRoad))/12; Say("Added. This is how it will look on the ground."); Invalidate();
+        string id=Pictures.Add(f); ReadOwnPics(); choiceRoad=ownPics.FirstOrDefault(s=>s.Name=="#"+id)??choiceRoad; roadRepeat=0; roadFolder=MineIn; roadPage=Math.Max(0,ownPics.IndexOf(choiceRoad))/12; Say("Added. This is how it will look on the ground."); Invalidate();
     }
     // the name of this page and mod in the colours of the spray cans, letter by letter, so that it stands out
     static readonly Color[] Cans = { Color.FromArgb(255,92,77), Color.FromArgb(255,150,40), Color.FromArgb(255,208,40), Color.FromArgb(110,214,96), Color.FromArgb(72,184,255), Color.FromArgb(206,120,255) };
@@ -196,13 +217,15 @@ partial class Window {
         if(road!=null&&!ownRead)ReadOwnPics();
         if(road==null){T("Check the Site Paint stamp file.",text,19,Orange,267,260);return;}
         bool live=roadLive!="";
-        Steps(live); var tiles=road.All.Concat(ownPics).ToList(); int pages=(tiles.Count+11)/12; if(roadPage>=pages)roadPage=pages-1;
+        Steps(live); var tiles=RoadIn(roadFolder); int pages=roadFolder==NumbersIn?10:Math.Max(1,(tiles.Count+11)/12); if(roadPage>=pages)roadPage=pages-1;
+        for(int f=0;f<RoadFolders.Length;f++){int n=f;Tab("sp folder "+f,RoadFolders[f].ToUpperInvariant(),268+f*155,274,149,46,roadFolder==f,()=>{roadFolder=n;roadPage=0;Invalidate();});}
+        if(roadFolder==NumbersIn)NumbersFolder(); else if(tiles.Count==0)T("Your pictures come here. Click OWN PICTURE and pick one, like your logo.",text,17,Grey,268,360);
         for(int i=0;i<12&&12*roadPage+i<tiles.Count;i++){
-            var s=tiles[12*roadPage+i];int x=268+i%4*196,y=282+i/4*184;
+            var s=tiles[12*roadPage+i];int x=268+i%4*196,y=330+i/4*168;
             string id="sp tile "+s.Name;
-            RoadTile(s,x,y,184,170,s==choiceRoad,id);
-            if(focus==id)Box(x+5,y+5,174,160,7,null,White,2);
-            Spot_(id,x,y,184,170,()=>{choiceRoad=s;if(road.All.IndexOf(s)<0||road.All.IndexOf(s)>=8)roadRepeat=0;Invalidate();});
+            RoadTile(s,x,y,184,158,s==choiceRoad,id);
+            if(focus==id)Box(x+5,y+5,174,148,7,null,White,2);
+            Spot_(id,x,y,184,158,()=>{choiceRoad=s;if(road.All.IndexOf(s)<0||road.All.IndexOf(s)>=8)roadRepeat=0;Invalidate();});
         }
         Hollow("sp prev","<",268,844,54,48,18,()=>{roadPage--;Invalidate();},roadPage>0);
         T((roadPage+1)+" / "+pages,bold,18,White,359,868,1);

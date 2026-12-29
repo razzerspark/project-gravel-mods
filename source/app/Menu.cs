@@ -16,7 +16,7 @@ partial class Window {
         new Section("home", "Dashboard", "nav_home",
             "say","Messages", "zones","Zones", "cleanup","Cleanup", "rules","Limits and rules"),
         new Section("players", "Players", "nav_people",
-            "here","Here now", "people","All players", "groups","Groups", "crew","Crew Sync"),
+            "here","Here now", "people","All players", "strengths","Strengths", "groups","Groups", "crew","Crew Sync"),
         new Section("fleet", "Vehicles", "truck",
             "fleet","Fleet", "cleanup","Cleanup", "dash","Live Dash"),
         new Section("rules", "Site rules", "nav_presets",

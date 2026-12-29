@@ -1901,3 +1901,41 @@ Crew Sync is ready. Start Dirt Town.|Crew Sync ist bereit. Starte Dirt Town.|Cre
 Suggest it when I join a game|Vorschlagen, wenn ich beitrete|Le proposer quand je rejoins
 Not now|Nicht jetzt|Pas maintenant
 Don't ask again|Nicht mehr fragen|Ne plus demander
+Strengths|Stärken|Points forts
+Who is good at what, from the time they really drove in your games.|Wer was gut kann, nach der Zeit, die sie in deinen Spielen wirklich gefahren sind.|Qui est bon à quoi, d'après le temps vraiment conduit dans tes parties.
+Time driven|Fahrzeit|Temps de conduite
+Nothing yet. Host a game with this app open, and the time counts by itself.|Noch nichts. Hoste ein Spiel mit offener App, dann zählt die Zeit von selbst.|Rien encore. Héberge une partie avec l'appli ouverte, et le temps compte tout seul.
+Trainee|Azubi|Apprenti
+Operator: {0}|Fahrer: {0}|Conducteur : {0}
+Lead operator: {0}|Chef-Fahrer: {0}|Chef conducteur : {0}
+AFK for {0}|AFK seit {0}|AFK depuis {0}
+Still for {0}|Steht seit {0}|Immobile depuis {0}
+AFK so far: {0}|AFK bisher: {0}|AFK en tout : {0}
+{0} in your games|{0} in deinen Spielen|{0} dans tes parties
+Has not driven yet|Ist noch nicht gefahren|N'a pas encore conduit
+Counts while you host with this app open, and stays on this PC. AFK: within 10 metres for an hour. Digging on one spot can look the same.|Zählt, wenn du mit offener App hostest, und bleibt auf diesem PC. AFK: eine Stunde im Umkreis von 10 Metern. Graben an einer Stelle kann genauso aussehen.|Compte quand tu héberges avec l'appli ouverte, et reste sur ce PC. AFK : une heure dans un rayon de 10 mètres. Creuser sur place peut y ressembler.
+Clear the list|Liste leeren|Vider la liste
+Clear the list?|Liste leeren?|Vider la liste ?
+Everybody who is not here now goes off this page. Nobody is forgotten: groups, bans, notes and hours stay, and whoever joins again is back on the list. The search still finds them.|Alle, die gerade nicht da sind, verschwinden von dieser Seite. Niemand wird vergessen: Gruppen, Sperren, Notizen und Stunden bleiben, und wer wieder beitritt, steht wieder in der Liste. Die Suche findet sie weiter.|Tous ceux qui ne sont pas là quittent cette page. Personne n'est oublié : groupes, blocages, notes et heures restent, et qui revient réapparaît dans la liste. La recherche les trouve toujours.
+Show {0} more|{0} weitere zeigen|En montrer {0} de plus
+The list is clear. Whoever joins shows up here again.|Die Liste ist leer. Wer beitritt, steht wieder hier.|La liste est vide. Qui rejoint réapparaît ici.
+Made by us|Von uns|Fait par nous
+Not made by us|Nicht von uns|Pas fait par nous
+Project Gravel, by razzerspark|Project Gravel, von razzerspark|Project Gravel, par razzerspark
+Everyone|Alle|Tous
+Arrows|Pfeile|Flèches
+Words|Wörter|Mots
+Numbers|Zahlen|Nombres
+Lines and signs|Linien, Zeichen|Lignes, signes
+Mine|Eigene|Les miens
+For bays, lanes and sites|Für Buchten, Spuren und Plätze|Pour places, voies et zones
+Vehicle numbers|Fahrzeugnummern|Numéros de véhicule
+The same, with a zero in front|Dasselbe, mit einer Null davor|Pareil, avec un zéro devant
+From your fleet|Aus deiner Flotte|De ta flotte
+The numbers your vehicles have now|Die Nummern deiner Fahrzeuge jetzt|Les numéros actuels de tes véhicules
+Host a game, and the numbers of your vehicles show up here.|Hoste ein Spiel, dann stehen hier die Nummern deiner Fahrzeuge.|Héberge une partie, et les numéros de tes véhicules s'affichent ici.
+Any other number or word: click OWN WORDS.|Andere Zahlen oder Wörter: Klick auf EIGENER TEXT.|Un autre nombre ou mot : clique sur TEXTE LIBRE.
+Your pictures come here. Click OWN PICTURE and pick one, like your logo.|Hier kommen deine Bilder hin. Klick auf EIGENES BILD und nimm eins, etwa dein Logo.|Tes images arrivent ici. Clique sur TON IMAGE et choisis-en une, comme ton logo.
+Guests see the host's map, zones and rules.|Gäste sehen Karte, Zonen und Regeln des Hosts.|Les invités voient la carte, les zones et les règles de l'hôte.
+# mod update ready|# Mod-Update bereit|# mise à jour de mod prête
+# mod updates ready|# Mod-Updates bereit|# mises à jour de mods prêtes

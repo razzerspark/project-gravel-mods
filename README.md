@@ -98,7 +98,7 @@ Seven small mods, and an eighth in the beta. Take one or take them all.
 <p align="center"><i>Every player in these pictures is made up.</i></p>
 
 > [!NOTE]
-> The pictures show the beta, 3.5.19, with the new logo and front page. The normal download is still 3.5.14 and looks a little different. It gets all of this with version 3.6.
+> The pictures show the beta, with the new logo and front page. The normal download is still 3.5.14 and looks a little different. It gets all of this with version 3.6.
 
 ### Everything at a glance
 
@@ -230,10 +230,12 @@ Share your map, zones and rules with your guests. You decide who gets in and who
 
 ## In the beta
 
-Version 3.5.19, for everybody who switched on test versions:
+Version 3.5.20, for everybody who switched on test versions:
 
 - **Crew Sync**, a new mod: guests see the host's map, zones and rules live. **It has not been tried between two PCs in the real game yet**, so please tell us how it goes
 - **A map for your zones:** place them with the mouse, in any shape. After you save, the game's own picture of your site lies under them
+- **Site Paint has folders**, with numbers for bays and vehicles
+- **Strengths:** who drove what in your games, and for how long. Whoever stands still for an hour shows as AFK
 - **Live Dash** has a live map beside smaller readings
 - **A new front page** with three big buttons: launch, Live Dash and Crew Sync
 - **Choose how long a zone's name stays**, 5 to 30 seconds
@@ -348,7 +350,7 @@ If something gives you trouble, switch that mod off, or go back to an earlier ve
 ## Coming next
 
 - **Version 3.6** for everybody, with everything from the beta
-- Site Paint made better: folders, vehicle numbers and more to paint
+- Site Paint made better: paint that stays on gravel, and paint on vehicles, if the game lets us
 - An easier app: fewer pages, and everything where you would look for it
 
 Plans can change. Tell us what you want on [Discord](https://discord.gg/dirttownhub).

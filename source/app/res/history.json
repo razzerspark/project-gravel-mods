@@ -1,5 +1,34 @@
 [
  {
+  "Id": "3.5.20",
+  "Day": "2026-12-29",
+  "Beta": true,
+  "Withdrawn": false,
+  "Gap": false,
+  "Details": [
+   {
+    "Label": "New",
+    "Body": "Site Paint has folders: arrows, words, numbers, lines and signs, and your own. Numbers holds 1 to 100, vehicle numbers from 01, and the numbers of your fleet."
+   },
+   {
+    "Label": "New",
+    "Body": "Strengths, under Players: the vehicles everybody drove most in your games, and for how long. It starts counting now."
+   },
+   {
+    "Label": "New",
+    "Body": "Standing still for 15 minutes is shown in amber, an hour as AFK in red. Digging on one spot can look the same."
+   },
+   {
+    "Label": "New",
+    "Body": "Clear the list of all players. Groups, bans, notes and hours stay, and whoever joins again is back."
+   },
+   {
+    "Label": "Better",
+    "Body": "Mods: all of them on one page without scrolling, and it says what is made by us and what is not."
+   }
+  ]
+ },
+ {
   "Id": "3.5.19",
   "Day": "2026-12-29",
   "Beta": true,

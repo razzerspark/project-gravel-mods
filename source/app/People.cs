@@ -105,7 +105,7 @@ static class People {
     // ---- players
     public static PlayerRecord Find(string key) { return Book.Players.FirstOrDefault(p => p.Key == key); }
     public static void Put(string key, string group) { var p = Find(key); if (p == null) return; p.GroupId = group; Save(); Journal.Add("permission_change", p.Name, "", "", "ok", "group: " + Title(group), "Host"); }
-    public static void Forget(string key) { Book.Players.RemoveAll(p => p.Key == key); Book.Restrictions.RemoveAll(r => r.PlayerKey == key); Save(); }
+    public static void Forget(string key) { Book.Players.RemoveAll(p => p.Key == key); Book.Restrictions.RemoveAll(r => r.PlayerKey == key); Save(); Hours.Forget(key); }
     public static Restriction Ban(string key) { return Book.Restrictions.FirstOrDefault(r => r.PlayerKey == key && r.Action == "" && (r.UntilUtc == null || r.UntilUtc > DateTime.UtcNow)); }
     public static void Stop(string key, TimeSpan? how, string run) {      // no time and no run: for good
         Book.Restrictions.RemoveAll(r => r.PlayerKey == key); Book.Restrict(key, "", "", DateTime.UtcNow, how, false, run != "").Run = run; Save(); var p = Find(key); Journal.Add("restriction", p == null ? key : p.Name, "", "", "ok", "stopped " + Left(Ban(key)), "Host");

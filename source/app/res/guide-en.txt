@@ -30,11 +30,23 @@
 - Pick a group on the left. It decides what they may do.
 - To stop them spawning, pick a time on the right: ten minutes, an hour, a day, a week, your own time, until the game is closed, or until you let them.
 - To end it early, open the same page and let them spawn again.
+- {CLEAR THE LIST} takes everybody off {All players} who is not here now. Nobody is forgotten, and whoever joins again is back.
 - Write a note at the bottom if you want to remember something about them. Only you see it.
 ! A ban follows their Steam account, so a new name does not help them.
 ! They stay in your game and can drive what is already out. This is not a kick: the app cannot remove somebody from your game.
 ! They are told why and for how long. A timed ban also runs out while the app is closed.
 ! The list stays on your PC and is not sent anywhere.
+@strengths|strengths|host_tools
+= Strengths
+> See who drove what in your games, and for how long.
+~ hours time driven skill operator rank best afk idle away still business
+- Host a game with this app open. The time counts by itself.
+- Open {Players}, then {Strengths}. Whoever is here now is at the top.
+- The bars show the three vehicles somebody drove most.
+- The line below the name comes from those hours, like the lead operator of a vehicle.
+! After 15 minutes within 10 metres a player is shown as standing still, after an hour as AFK, in red. Somebody who digs on one spot can look the same, so have a look first.
+! It started counting with version 3.5.20. Older games are not in it.
+! It stays on your PC. Forgetting a player also deletes their hours.
 @groups|groups|host_tools
 = Groups
 > Give trusted friends more rights and strangers fewer.
@@ -182,7 +194,7 @@
 > Paint arrows, signs, words and pictures on the ground.
 ~ stamp arrow sign marking road stencil logo text F3 F4 draw
 - Host a game with Site Paint installed. Open {Site rules}, then {Site Paint}.
-- Pick a stamp. The arrows below the list show more of them.
+- Pick a folder at the top: arrows, words, numbers, lines and signs, or your own. Then pick a stamp.
 - Choose size and colour, and paint it once or repeat it every 10, 20 or 30 metres.
 - Click {USE STAMP}.
 - In the game, get out and stand on foot. Look the way the arrow should point.
@@ -301,7 +313,7 @@
 ! After an update of the mod, restart Dirt Town. Otherwise the old one keeps running.
 @mods|mods|
 = Installing and updating mods
-> Get, update, switch and remove the seven mods.
+> Get, update, switch and remove the mods.
 ~ install uninstall loader version.dll update remove switch antivirus
 - Close Dirt Town and open {Mods}.
 - {INSTALL} or {UPDATE} on a mod. The first one also installs the mod loader they all need.
