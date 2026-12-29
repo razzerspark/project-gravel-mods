@@ -1,6 +1,6 @@
-// Project Gravel Mod Manager, Live Dash: the dashboard for a second screen, served to the browser on this PC only.
+// Project Gravel Mod Manager, Live Dash: the dashboard for a second screen, served to the browser on this PC (and to a phone, see Phone.cs).
 // The page itself lies in dash/ just as it was designed; here is what feeds it, by its own INTEGRATION.md: server-sent events with
-// a whole snapshot each time, left out what is not known. Nothing can be sent to it, and it never leaves 127.0.0.1.
+// a whole snapshot each time, left out what is not known. Nothing can be sent to it, and this door is open to 127.0.0.1 only.
 // Made by razzerspark.
 using System;
 using System.Collections.Generic;
@@ -15,7 +15,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Web.Script.Serialization;
 
-static class Dash {
+static partial class Dash {
     public const string ModId = "live_dash"; const int OldAfter = 2500, Seats = 8;      // milliseconds a reading counts, browser windows at once
     // the game's own vehicles and the design made for each; all others get the general one
     static readonly Dictionary<string, string> Design = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { { "excavator", "excavator" }, { "large_loader", "wheel-loader" }, { "hauler", "articulated-dump-truck" }, { "dozer", "bulldozer" }, { "compactor", "road-roller" }, { "truck", "pickup-truck" }, { "hooklift", "hooklift-truck" } };
@@ -26,8 +26,8 @@ static class Dash {
     // from the third block: load, joints, blade and grade hold. Yes or no is said as On and Off.
     static readonly string[] More = { "payloadTonnes", "bedAngle", "gateAngle", "boomAngle", "stickAngle", "bucketTurn", "slewAngle", "bladeLift", "bladePitch", "bladeTurn", "bladeTilt", "armAngle", "bend", "hookSwing", "hookSlide", "holdHeight", "holdOffset" }, YesNo = { "vibration", "holdGrade", "tiltLock", "hookLocked" };
     static string Said(string key, double v) { return YesNo.Contains(key) ? v == 0 ? "\"Off\"" : "\"On\"" : key == "gear" ? v < 1 ? "\"R\"" : "\"" + v.ToString("0", CultureInfo.InvariantCulture) + "\"" : key == "brake" ? v == 0 ? "\"Released\"" : "\"Set\"" : v.ToString("0.###", CultureInfo.InvariantCulture); }
-    static readonly Dictionary<string, string> Kinds = new Dictionary<string, string> { { "html", "text/html; charset=utf-8" }, { "css", "text/css; charset=utf-8" }, { "js", "text/javascript; charset=utf-8" }, { "svg", "image/svg+xml" } };
-    static readonly string[] Files = { "index.html", "preview.html", "css/dash.css", "js/vehicles.js", "js/adapter.js", "js/dash.js", "js/map.js", "assets/icon.svg" };
+    static readonly Dictionary<string, string> Kinds = new Dictionary<string, string> { { "html", "text/html; charset=utf-8" }, { "css", "text/css; charset=utf-8" }, { "js", "text/javascript; charset=utf-8" }, { "svg", "image/svg+xml" }, { "png", "image/png" } };
+    static readonly string[] Files = { "index.html", "preview.html", "css/dash.css", "js/vehicles.js", "js/adapter.js", "js/dash.js", "js/map.js", "js/phone.js", "assets/icon.svg", "assets/icon.png" };
 
     public static volatile string Mine = "";                // "id <tab> number" of what the host drives, by the Vehicles page
     public class Shot { public string No; public object Pose; public string State = "waiting", Reason = "", Id = "", Name = "", Type = "", Json = ""; public long At; public Dictionary<string, double> Values = new Dictionary<string, double>(); public Dictionary<string, string> Where = new Dictionary<string, string>(); public bool Driving { get { return State == "active" || State == "unsupported"; } } }
@@ -52,7 +52,7 @@ static class Dash {
         new Thread(() => Listen(me)) { IsBackground = true, Name = "dash door" }.Start(); new Thread(() => Watch(mine)) { IsBackground = true, Name = "dash readings" }.Start();
     }
     public static void Stop() {
-        var l = ear; ear = null; if (l != null) try { l.Stop(); } catch { }
+        PhoneStop(); var l = ear; ear = null; if (l != null) try { l.Stop(); } catch { }
         lock (gate) { turn++; foreach (var c in open.ToArray()) try { c.Close(); } catch { } open.Clear(); last = new Shot(); Monitor.PulseAll(gate); }
     }
     public static void Tell(bool on) { try { if (Core.Game != "" && Core.Installed(ModId) != "") Core.PutIni(ModId, "send readings", on ? "true" : "false"); } catch { } }      // the mod is silent while nobody wants it
@@ -127,7 +127,7 @@ static class Dash {
         var near = c.Zones.OrderBy(off).FirstOrDefault(); if (near != null) w["nearest"] = Cut(near.Name) + ", " + Math.Max(1, Math.Round(off(near))).ToString("0", CultureInfo.InvariantCulture) + " m"; w["zone"] = ""; return w;
     }
     static string Write(Shot s) {
-        var j = new JavaScriptSerializer(); var b = new StringBuilder("{\"state\":" + j.Serialize(s.State)); if (s.Reason != "") b.Append(",\"reason\":" + j.Serialize(s.Reason)); b.Append(",\"timestamp\":" + s.At.ToString(CultureInfo.InvariantCulture));
+        var j = new JavaScriptSerializer(); var b = new StringBuilder("{\"state\":" + j.Serialize(s.State) + ",\"now\":" + Clock.ToString(CultureInfo.InvariantCulture)); if (s.Reason != "") b.Append(",\"reason\":" + j.Serialize(s.Reason)); b.Append(",\"timestamp\":" + s.At.ToString(CultureInfo.InvariantCulture));
         if (s.Driving) b.Append(",\"vehicle\":{\"type\":" + j.Serialize(s.Type) + ",\"name\":" + j.Serialize(s.Name) + (s.No == null ? "" : ",\"number\":" + j.Serialize(s.No)) + "},\"values\":{" + (s.Pose == null ? "" : "\"pose\":" + j.Serialize(s.Pose) + (s.Values.Count + s.Where.Count > 0 ? "," : "")) + string.Join(",", s.Values.Select(v => j.Serialize(v.Key) + ":" + Said(v.Key, v.Value)).Concat(s.Where.Select(v => j.Serialize(v.Key) + ":" + j.Serialize(v.Value))).ToArray()) + "}");
         return b.Append("}").ToString();                  // no "warnings": the game's warnings are not known, and the page says so
     }
@@ -152,51 +152,52 @@ static class Dash {
         }
     }
     static void Reply(Stream s, int code, string what, string kind, byte[] body, bool head, string more = "") {
-        var h = Encoding.ASCII.GetBytes("HTTP/1.1 " + code + " " + what + "\r\nContent-Type: " + kind + "\r\n" + (body == null ? "" : "Content-Length: " + body.Length + "\r\n") + "Cache-Control: " + (body == null ? "no-cache" : "no-store") + "\r\nConnection: close\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\nReferrer-Policy: no-referrer\r\nCross-Origin-Resource-Policy: same-origin\r\nContent-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\r\n" + more + "\r\n");
+        var h = Encoding.ASCII.GetBytes("HTTP/1.1 " + code + " " + what + "\r\nContent-Type: " + kind + "\r\n" + (body == null ? "" : "Content-Length: " + body.Length + "\r\n") + "Cache-Control: " + (body == null ? "no-cache" : "no-store") + "\r\nConnection: close\r\nX-Content-Type-Options: nosniff\r\nX-Frame-Options: DENY\r\nReferrer-Policy: no-referrer\r\nCross-Origin-Resource-Policy: same-origin\r\nContent-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; media-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'\r\n" + more + "\r\n");
         s.Write(h, 0, h.Length); if (body != null && !head) s.Write(body, 0, body.Length); s.Flush();
     }
-    static void Serve(TcpClient c, int port) {
-        c.NoDelay = true; c.ReceiveTimeout = 5000; c.SendTimeout = 5000; if (!IPAddress.IsLoopback(((IPEndPoint)c.Client.RemoteEndPoint).Address)) return; var s = c.GetStream();
+    static void Serve(TcpClient c, int port, bool phone = false) {
+        c.NoDelay = true; c.ReceiveTimeout = 5000; c.SendTimeout = 5000; var from = ((IPEndPoint)c.Client.RemoteEndPoint).Address; if (!IPAddress.IsLoopback(from) && !(phone && HomeAddress(from))) return; var s = c.GetStream();
         var b = new byte[8192]; int n = 0; string all = ""; while (true) { if (n == b.Length) return; int k = s.Read(b, n, b.Length - n); if (k <= 0) return; n += k; all = Encoding.ASCII.GetString(b, 0, n); if (all.Contains("\r\n\r\n")) break; }
         var l = all.Substring(0, all.IndexOf("\r\n\r\n", StringComparison.Ordinal)).Split(new[] { "\r\n" }, StringSplitOptions.None); var first = l[0].Split(' '); if (first.Length != 3 || !first[2].StartsWith("HTTP/1.")) return;
         var h = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase); foreach (var x in l.Skip(1)) { int i = x.IndexOf(':'); if (i > 0) h[x.Substring(0, i).Trim()] = x.Substring(i + 1).Trim(); }
-        Action<int, string, string> no = (code, what, more) => Reply(s, code, what, "text/plain; charset=utf-8", Encoding.UTF8.GetBytes(what), first[0] == "HEAD", more); string host, v;
+        Action<int, string, string> no = (code, what, more) => Reply(s, code, what, "text/plain; charset=utf-8", Encoding.UTF8.GetBytes(what), first[0] == "HEAD", more); string host, v, front = ""; IPAddress own;
         // a web site that points its own name at this PC, or asks from the outside, is not let in
-        if (!h.TryGetValue("Host", out host) || host != "127.0.0.1:" + port && !host.Equals("localhost:" + port, StringComparison.OrdinalIgnoreCase)) { no(403, "Forbidden", ""); return; }
+        if (!h.TryGetValue("Host", out host) || (phone ? !host.EndsWith(":" + port, StringComparison.Ordinal) || !IPAddress.TryParse(host.Substring(0, host.Length - port.ToString().Length - 1), out own) : host != "127.0.0.1:" + port && !host.Equals("localhost:" + port, StringComparison.OrdinalIgnoreCase))) { no(403, "Forbidden", ""); return; }
         if (h.TryGetValue("Origin", out v) && !v.Equals("http://" + host, StringComparison.OrdinalIgnoreCase)) { no(403, "Forbidden", ""); return; }
         if (first[0] != "GET" && first[0] != "HEAD") { no(405, "Method Not Allowed", "Allow: GET, HEAD\r\n"); return; }
-        string path = first[1].Split('?')[0]; if (path == "/" || path == "/live-dash" || path == "/live-dash/") { no(302, "Found", "Location: /live-dash/index.html\r\n"); return; }
-        if (path == "/api/live-dash/events") { if (h.TryGetValue("Sec-Fetch-Site", out v) && v != "same-origin" && v != "none") { no(403, "Forbidden", ""); return; } if (first[0] == "HEAD") { Reply(s, 200, "OK", "text/event-stream", null, true); return; } Stream_(s); return; }
+        string path = first[1].Split('?')[0]; if (phone) { path = Inside(path); if (path == null) { Reply(s, 403, "Forbidden", Kinds["html"], Encoding.UTF8.GetBytes(OldCode), first[0] == "HEAD"); return; } front = "/" + key; }
+        if (path == "/" || path == "/live-dash" || path == "/live-dash/") { no(302, "Found", "Location: " + front + "/live-dash/index.html\r\n"); return; }
+        if (path == "/api/live-dash/events") { if (h.TryGetValue("Sec-Fetch-Site", out v) && v != "same-origin" && v != "none") { no(403, "Forbidden", ""); return; } if (first[0] == "HEAD") { Reply(s, 200, "OK", "text/event-stream", null, true); return; } Stream_(s, phone); return; }
         if (path == "/api/live-dash/map") { Reply(s, 200, "OK", "application/json; charset=utf-8", Encoding.UTF8.GetBytes(map), first[0] == "HEAD"); return; }
         if (path == "/api/live-dash/map.jpg") { var pic = Crew.DashPicture; if (pic == null || pic.Length == 0) no(404, "Not Found", ""); else Reply(s, 200, "OK", "image/jpeg", pic, first[0] == "HEAD"); return; }
         string name = path.StartsWith("/live-dash/") ? path.Substring(11) : ""; var body = Files.Contains(name) ? Core.Resource("dash/" + name) : null; if (body == null) { no(404, "Not Found", ""); return; }
         Reply(s, 200, "OK", Kinds[name.Substring(name.LastIndexOf('.') + 1)], body, first[0] == "HEAD");
     }
-    static void Stream_(Stream s) {
-        int mine; lock (gate) { if (watching >= Seats) mine = -1; else { mine = turn; watching++; } } if (mine < 0) { Reply(s, 503, "Service Unavailable", "text/plain", new byte[0], false); return; }
+    static void Stream_(Stream s, bool phone) {
+        int mine; lock (gate) { if (phone ? phones >= PhoneSeats : watching - phones >= Seats) mine = -1; else { mine = turn; watching++; if (phone) phones++; } } if (mine < 0) { Reply(s, 503, "Service Unavailable", "text/plain", new byte[0], false); return; }
         try {
             Reply(s, 200, "OK", "text/event-stream", null, false); long had = -1;
             while (true) {
                 string json; lock (gate) { while (mine == turn && had == number) Monitor.Wait(gate, 3000); if (mine != turn) return; had = number; json = last.Json; }
                 var b = Encoding.UTF8.GetBytes("data: " + json + "\n\n"); s.Write(b, 0, b.Length); s.Flush();
             }
-        } finally { lock (gate) watching--; }
+        } finally { lock (gate) { watching--; if (phone) phones--; } }
     }
 }
 
 partial class Window {
-    void DashStart() { if (!Dash.Wanted) { Dash.Tell(false); return; } Dash.Know(Core.ForQ()); Dash.Tell(true); try { Dash.Start(); } catch (Oops) { } }      // on from last time; trouble shows on its page
+    void DashStart() { if (!Dash.Wanted) { Dash.Tell(false); return; } Dash.Know(Core.ForQ()); Dash.Tell(true); try { Dash.Start(); PhoneAgain(); } catch (Oops) { } }      // on from last time; trouble shows on its page
     DateTime dashTry;
-    void DashAgain() { if (Dash.Wanted && !Dash.Serving && DateTime.UtcNow - dashTry > TimeSpan.FromSeconds(5)) { dashTry = DateTime.UtcNow; try { Dash.Start(); } catch (Oops) { } } }      // the other program may be gone by now
+    void DashAgain() { if (Dash.Wanted && !Dash.Serving && DateTime.UtcNow - dashTry > TimeSpan.FromSeconds(5)) { dashTry = DateTime.UtcNow; try { Dash.Start(); PhoneAgain(); } catch (Oops) { } } }      // the other program may be gone by now
     void DashOn(bool on) {
         if (on) { Dash.Know(Core.ForQ()); Dash.Start(); } else Dash.Stop();
-        Core.Set["dash on"] = on ? "true" : "false"; Core.SaveSettings(); Dash.Tell(on); Look(true);
+        Core.Set["dash on"] = on ? "true" : "false"; Core.SaveSettings(); Dash.Tell(on); if (on) PhoneAgain(); Look(true);
     }
     void DashOpen(string file = "index.html") { Safe(() => { if (!Dash.Serving) DashOn(true); Core.Open(Dash.Url(file)); Say(file == "index.html" ? "Live Dashboard opened in your browser" : "Dashboard preview opened in your browser"); }); }
     void DashPort() {
         AskLine("Which port?", "The dashboard's address on this PC ends in this number. Any number from 1024 to 65535 that no other program uses.", Dash.Port.ToString(), "USE IT", t => {
             int p; if (!int.TryParse(t.Trim(), out p) || p < 1024 || p > 65535) throw new Oops("That is not a number from 1024 to 65535. Nothing was changed."); if (p == Dash.Port && Dash.Serving) return; bool on = Dash.Wanted; string old = Core.Set["dash port"];
-            Dash.Stop(); Core.Set["dash port"] = p.ToString(); if (on) try { Dash.Start(); } catch (Oops) { Core.Set["dash port"] = old; try { Dash.Start(); } catch (Oops) { } throw new Oops("Another program is using port " + p + ". The old one, " + old + ", is kept."); } Dash.Trouble = ""; Core.SaveSettings();
+            Dash.Stop(); Core.Set["dash port"] = p.ToString(); if (on) try { Dash.Start(); } catch (Oops) { Core.Set["dash port"] = old; try { Dash.Start(); } catch (Oops) { } throw new Oops("Another program is using port " + p + ". The old one, " + old + ", is kept."); } Dash.Trouble = ""; Core.SaveSettings(); PhoneAgain();
         }, false, 5);
     }
     string DashMark() { var s = Dash.Now; return Dash.Serving + "|" + s.State + s.Reason + s.Id + "|" + Dash.Watching + (page == "dash" && s.Driving ? "|" + s.At : ""); }
@@ -207,9 +208,9 @@ partial class Window {
 
         // the way to it
         Box(267, 284, 1286, 150, 18, Panel_, serving ? Yellow : Edge, 2); bool bad = on && !serving; Dot(296, 322, serving ? Green : bad ? Red : Grey); T(serving ? "Ready to open" : bad ? "It could not start" : "Switched off", bold, 22, White, 314, 322);
-        N(bad ? Dash.Trouble : serving ? Dash.Watching == 0 ? "Not open in a browser yet" : Dash.Watching == 1 ? "Open in 1 browser window" : "Open in " + Dash.Watching + " browser windows" : "Opening it switches it on", text, 17, bad ? Orange : Grey, 314, 354, 560);
+        N(bad ? Dash.Trouble : serving ? Dash.Watching == 0 ? "Not open in a browser yet" : Dash.Watching == 1 ? "Open in 1 browser window" : "Open in " + Dash.Watching + " browser windows" : "Opening it switches it on", text, 17, bad ? Orange : Grey, 314, 354, 415);
         T("Address", text, 16.5f, Grey, 290, 398); T(Dash.Url("").TrimEnd('/'), bold, 17, White, 362, 398); T("Port " + Dash.Port, text, 16.5f, Grey, 730, 398); Hollow("dash port", "CHANGE", 822, 380, 112, 36, 14, DashPort);
-        Hollow("dash preview", "PREVIEW", 972, 326, 170, 66, 19, () => DashOpen("preview.html")); Solid("dash open", "OPEN LIVE DASHBOARD", 1156, 326, 374, 66, 23, () => DashOpen());
+        Hollow("dash preview", "PREVIEW", 740, 304, 132, 66, 17, () => DashOpen("preview.html")); Solid("dash phone", "USE MY PHONE", 884, 304, 290, 66, 23, PhoneCode); Solid("dash open", "OPEN LIVE DASHBOARD", 1186, 304, 344, 66, 21, () => DashOpen());
 
         // what it says now
         const float top = 452, tall = 226; Box(267, top, 635, tall, 16, Panel_, Edge); T("RIGHT NOW", head, 23, White, 288, top + 34); Rule(288, top + 62, 881, top + 62, Edge); float y = top + 88;

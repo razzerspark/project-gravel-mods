@@ -1975,3 +1975,42 @@ They leave your game now and see that the host removed them. They can join again
 They have left already.|Die Person ist schon weg.|La personne est déjà partie.
 kicked|gekickt|exclu
 Count me: one more user, nothing else|Zähl mich: ein Nutzer mehr, sonst nichts|Compte-moi : un utilisateur de plus, rien d'autre
+On your phone|Auf dem Handy|Sur ton téléphone
+USE MY PHONE|HANDY NUTZEN|SUR MON TÉLÉPHONE
+LIVE DASH ON YOUR PHONE|LIVE DASH AUF DEM HANDY|LIVE DASH SUR TON TÉLÉPHONE
+Your phone is connected|Dein Handy ist verbunden|Ton téléphone est connecté
+{0} phones are connected|{0} Handys sind verbunden|{0} téléphones sont connectés
+Waiting for your phone...|Warte auf dein Handy...|En attente de ton téléphone...
+Click YES in the window from Windows. Do you not see it? Look for a flashing icon in the taskbar.|Klicke im Fenster von Windows auf JA. Siehst du es nicht? Achte auf ein blinkendes Symbol in der Taskleiste.|Clique sur OUI dans la fenêtre de Windows. Tu ne la vois pas ? Cherche une icône qui clignote dans la barre des tâches.
+One moment...|Einen Moment...|Un instant...
+Windows did not let phones in yet. Click the button, then click YES in the window from Windows.|Windows lässt noch keine Handys rein. Klicke auf den Knopf und dann im Fenster von Windows auf JA.|Windows ne laisse pas encore entrer les téléphones. Clique sur le bouton, puis sur OUI dans la fenêtre de Windows.
+This PC is not on a home network. Connect it to your router by cable or Wi-Fi, and the code shows up here.|Dieser PC ist in keinem Heimnetz. Verbinde ihn per Kabel oder WLAN mit deinem Router, dann erscheint der Code hier.|Ce PC n'est pas sur un réseau domestique. Relie-le à ta box par câble ou Wi-Fi, et le code s'affiche ici.
+Gauges and the map on your phone or tablet, live while you drive. Click the button and scan the code.|Anzeigen und Karte auf Handy oder Tablet, live während du fährst. Klicke auf den Knopf und scanne den Code.|Les compteurs et la carte sur ton téléphone ou ta tablette, en direct quand tu conduis. Clique sur le bouton et scanne le code.
+Other programs use the ports it needs. Restart this PC and try again.|Andere Programme belegen die nötigen Ports. Starte den PC neu und versuche es noch einmal.|D'autres programmes utilisent les ports nécessaires. Redémarre ce PC et réessaie.
+SHOW THE CODE|CODE ZEIGEN|AFFICHER LE CODE
+Same Wi-Fi as this PC|Gleiches WLAN wie dieser PC|Le même Wi-Fi que ce PC
+Phone or tablet on your home Wi-Fi, not on mobile data.|Handy oder Tablet im Heim-WLAN, nicht über mobile Daten.|Téléphone ou tablette sur ton Wi-Fi, pas en données mobiles.
+Point the camera at the code|Kamera auf den Code richten|Vise le code avec l'appareil photo
+The normal camera app. There is nothing to install.|Die normale Kamera-App. Du musst nichts installieren.|L'appareil photo normal. Il n'y a rien à installer.
+Tap the link that pops up|Tippe auf den Link, der erscheint|Touche le lien qui apparaît
+Does it ask to allow the connection? Tap ALLOW.|Fragt es, ob es sich verbinden darf? Tippe auf ERLAUBEN.|Il demande d'autoriser la connexion ? Touche AUTORISER.
+IT DOES NOT OPEN?|ES ÖFFNET SICH NICHT?|IL NE S'OUVRE PAS ?
+Is the phone on the guest Wi-Fi? Use the normal one.|Ist das Handy im Gäste-WLAN? Nimm das normale.|Le téléphone est sur le Wi-Fi invité ? Prends le normal.
+A VPN on the phone or this PC? Switch it off and try again.|Ein VPN auf Handy oder PC? Schalte es aus und versuche es erneut.|Un VPN sur le téléphone ou ce PC ? Coupe-le et réessaie.
+Another antivirus or firewall? It has to allow this app too.|Anderer Virenschutz oder Firewall? Auch dort muss die App erlaubt sein.|Un autre antivirus ou pare-feu ? Il doit autoriser l'appli aussi.
+ASK WINDOWS AGAIN|WINDOWS NOCHMAL FRAGEN|REDEMANDER À WINDOWS
+TRY ANOTHER CODE|ANDEREN CODE ZEIGEN|ESSAYER UN AUTRE CODE
+This is another code. Scan it.|Das ist ein anderer Code. Scanne ihn.|Voici un autre code. Scanne-le.
+COPY THE LINK|LINK KOPIEREN|COPIER LE LIEN
+The link is copied. It only works on your own Wi-Fi.|Der Link ist kopiert. Er geht nur in deinem eigenen WLAN.|Le lien est copié. Il marche seulement sur ton propre Wi-Fi.
+There is nothing to show yet: the Live Dash mod is not installed. It is one page back.|Noch gibt es nichts zu sehen: Die Mod Live Dash ist nicht installiert. Du findest sie eine Seite zurück.|Rien à afficher pour l'instant : le mod Live Dash n'est pas installé. Il est une page en arrière.
+It only shows, nobody can change anything with it. It works on your own network only, and only for who has scanned the code.|Es zeigt nur an, niemand kann damit etwas ändern. Es geht nur in deinem eigenen Netzwerk und nur für den, der den Code gescannt hat.|Il ne fait qu'afficher, personne ne peut rien changer avec. Il marche seulement sur ton propre réseau, et seulement pour qui a scanné le code.
+NEW CODE|NEUER CODE|NOUVEAU CODE
+Make a new code?|Neuen Code machen?|Créer un nouveau code ?
+Every phone and tablet that is connected now is cut off and has to scan the new code.|Alle verbundenen Handys und Tablets werden getrennt und müssen den neuen Code scannen.|Tous les téléphones et tablettes connectés sont coupés et doivent scanner le nouveau code.
+TAKE THE RULE OUT OF WINDOWS|REGEL AUS WINDOWS ENTFERNEN|RETIRER LA RÈGLE DE WINDOWS
+The rule in Windows is gone|Die Regel in Windows ist weg|La règle dans Windows est retirée
+Windows still has the rule|Die Regel ist noch in Windows|La règle est encore dans Windows
+Please allow the connection|Bitte erlaube die Verbindung|Autorise la connexion
+OK, ASK ME|OK, FRAG MICH|OK, DEMANDE-MOI
+In the next window from Windows, click YES. It lets phones and tablets on your own Wi-Fi open Live Dash, nothing else, and it does not install anything.|Klicke im nächsten Fenster von Windows auf JA. Es lässt nur Handys und Tablets in deinem eigenen WLAN Live Dash öffnen und installiert nichts.|Dans la prochaine fenêtre de Windows, clique sur OUI. Seuls les téléphones et tablettes de ton propre Wi-Fi peuvent alors ouvrir Live Dash, et rien n'est installé.

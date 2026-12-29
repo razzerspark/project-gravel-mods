@@ -106,7 +106,7 @@ function Build-App([switch]$Checks, [string]$Side = "") {      # Side: the app o
         foreach ($file in Get-ChildItem (Join-Path $app $folder) -File | Sort-Object Name) { $lines.Add("-res:`"$($file.FullName)`",$($file.Name)") }
     }
     foreach ($name in "de.txt", "fr.txt") { $lines.Add("-res:`"$(Join-Path $work $name)`",$name") }
-    foreach ($name in "index.html", "preview.html", "css/dash.css", "js/vehicles.js", "js/adapter.js", "js/dash.js", "js/map.js", "assets/icon.svg") {
+    foreach ($name in "index.html", "preview.html", "css/dash.css", "js/vehicles.js", "js/adapter.js", "js/dash.js", "js/map.js", "js/phone.js", "assets/icon.svg", "assets/icon.png") {
         $lines.Add("-res:`"$(Join-Path $app "dash/$name")`",dash/$name")
     }
     foreach ($file in Get-ChildItem $app -Filter *.cs -File | Sort-Object Name) { $lines.Add("`"$($file.FullName)`"") }

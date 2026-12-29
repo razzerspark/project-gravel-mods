@@ -1,5 +1,26 @@
 [
  {
+  "Id": "3.6.1",
+  "Day": "2026-12-29",
+  "Beta": true,
+  "Withdrawn": false,
+  "Gap": false,
+  "Details": [
+   {
+    "Label": "New",
+    "Body": "Live Dash on your phone or tablet: click USE MY PHONE, scan the code, and your vehicle or the map is on it, live. iPhone, iPad and Android, nothing to install. The first time, Windows asks if phones may connect."
+   },
+   {
+    "Label": "New",
+    "Body": "On the phone: big buttons for vehicle and map, both side by side on a tablet, a layout for a phone lying on its side, two fingers to zoom the map, and a button that keeps the screen on."
+   },
+   {
+    "Label": "New",
+    "Body": "It works on your own network only, only for who has scanned the code, and it only shows. Off until you switch it on. NEW CODE cuts off every phone."
+   }
+  ]
+ },
+ {
   "Id": "3.6",
   "Day": "2026-12-29",
   "Beta": false,

@@ -41,7 +41,8 @@
 | `Site.cs` | What stands behind those pages |
 | `People.cs`, `Permissions.cs` | Player groups and what they may do |
 | `VehicleRules.cs` | Limits, cleanup and vehicle numbers |
-| `Dash.cs` | Live Dash's little web server, on your own PC only |
+| `Dash.cs` | Live Dash's little web server, for the browser on your own PC |
+| `Phone.cs`, `Qr.cs` | The second door for phones: home network only, with a key in the address, shut until you open it. Also the code to scan and the one rule in the Windows firewall |
 | `Paint.cs`, `Picture.cs` | Site Paint |
 | `Versions.cs` | Going back to an older version, and test versions |
 | `Lang.cs` | The languages |
