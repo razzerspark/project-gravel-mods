@@ -153,14 +153,15 @@ partial class Window {
     // what the yes to Windows does, and what it does not. Shown before Windows asks, and whenever somebody wants to know
     void PhoneTell(string yes, Action go) {
         if (finding) StopFind(); ask = new Question { Title = "Please allow the connection", Do = go, Paint = q => {
-            string[][] say = { new[] { "What it does", "Windows keeps phones away from this PC. Your YES adds one rule to the Windows firewall: phones and tablets on the same network may open this app's Live Dash. Nothing is installed." },
-                new[] { "Is it safe?", "On your home Wi-Fi, yes. A phone needs your code, and it can only look. It cannot see your files, and it cannot control your PC or your game." },
-                new[] { "To be honest", "The connection is not encrypted, so do not use it on public Wi-Fi, like in a hotel. Whoever is on your Wi-Fi and has your code sees your vehicle, the map and the names of the players." },
-                new[] { "Unknown publisher?", "Windows says that because the app has no paid certificate. It asks for permission because only an administrator may change the firewall." },
-                new[] { "Changed your mind?", "Switch it off here and no phone gets in any more. The rule stays in Windows until you click TAKE THE RULE OUT OF WINDOWS." } };
-            const float w = 860, room = w - 84; float h = 168; foreach (var p in say) h += 27 + Tall(p[1], text, 18, room) + 13; float x = W / 2 - w / 2, y = H / 2 - h / 2; Box(x, y, w, h, 20, Panel_, White, 2.4f); T(q.Title.ToUpperInvariant(), head, 28, White, x + 28, y + 29); Rule(x + 1, y + 54, x + w - 1, y + 54, Yellow, 2); float at = y + 82;
+            string[][] say = { new[] { "What it does", "Windows will ask you to click YES. That lets your phone talk to this PC over your own Wi-Fi. Nothing gets installed." },
+                new[] { "Is it safe?", "At home, yes. Your phone can only look. It cannot touch your files or your game, and nothing on it gets sent to us." },
+                new[] { "Keep in mind", "Do not use it on public Wi-Fi, and do not share your code. Anyone on your Wi-Fi who has it can see your map and the names of the players." },
+                new[] { "Unknown publisher?", "Windows says that because we have not paid for a certificate. This app is free." },
+                new[] { "Don't trust us? Fair enough", "All our code is public. Give our GitHub link to your AI and ask it what this app does." } };
+            const float w = 860, room = w - 84; float h = 172; foreach (var p in say) h += 27 + Tall(p[1], text, 18, room) + 13; float x = W / 2 - w / 2, y = H / 2 - h / 2; Box(x, y, w, h, 20, Panel_, White, 2.4f); T(q.Title.ToUpperInvariant(), head, 28, White, x + 28, y + 29); Rule(x + 1, y + 54, x + w - 1, y + 54, Yellow, 2); float at = y + 82;
             for (int i = 0; i < say.Length; i++) { Dot(x + 34, at, i == 1 ? Green : i == 2 ? Orange : Yellow); T(say[i][0], bold, 20, White, x + 54, at); at = Words(say[i][1], text, 18, White, x + 54, at + 15, room) + 25; }
-            if (q.Do != null) { Solid("ask yes", yes, x + w - 268, y + h - 74, 240, 54, 18, () => Answer(q)); Hollow("ask no", "NOT NOW", x + 28, y + h - 74, 170, 54, 17, () => { }); } else Solid("ask yes", "OK", x + w - 198, y + h - 74, 170, 54, 18, () => { }); } }; Invalidate();
+            if (q.Do != null) { Solid("ask yes", yes, x + w - 268, y + h - 74, 240, 54, 18, () => Answer(q)); Hollow("ask no", "NOT NOW", x + 28, y + h - 74, 170, 54, 17, () => { }); } else Solid("ask yes", "OK", x + w - 198, y + h - 74, 170, 54, 18, () => { });
+            Hollow("ask copy", "COPY THE GITHUB LINK", x + (q.Do != null ? 214 : 28), y + h - 74, 270, 54, 17, () => { try { Clipboard.SetText("https://github.com/razzerspark/project-gravel-mods"); Say("The link is copied"); } catch { } ask = q; Invalidate(); }); } }; Invalidate();
     }
     // LIVE DASH on the Dashboard: where should it open?
     void DashWhere() {
@@ -206,7 +207,7 @@ partial class Window {
 
         Link("phone safe", "What does Windows ask, and is it safe?", 17, 1150, 606, () => PhoneTell("", null));
         // for the careful
-        string note = Core.Installed(Dash.ModId) == "" ? "There is nothing to show yet: the Live Dash mod is not installed. It is one page back." : "It only shows, nobody can change anything with it. It works on your own network only, and only for who has scanned the code."; Words(note, text, 17, Core.Installed(Dash.ModId) == "" ? Orange : Grey, 267, 838, 960);
+        string note = Core.Installed(Dash.ModId) == "" ? "There is nothing to show yet: the Live Dash mod is not installed. It is one page back." : open ? "It only shows, nobody can change anything with it. To undo it: switch it off at the top, then click TAKE THE RULE OUT OF WINDOWS here." : "It only shows, nobody can change anything with it. It works on your own network only, and only for who has scanned the code."; Words(note, text, 17, Core.Installed(Dash.ModId) == "" ? Orange : Grey, 267, 838, 960);
         if (open) Hollow("phone new", "NEW CODE", 1390, 832, 163, 46, 15, () => Ask("Make a new code?", "Every phone and tablet that is connected now is cut off and has to scan the new code.", "NEW CODE", () => { Dash.ChangeKey(); Look(true); }));
         else if (phoneRule) Hollow("phone forget", "TAKE THE RULE OUT OF WINDOWS", 1253, 832, 300, 46, 14, PhoneForget);
     }

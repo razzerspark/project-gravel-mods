@@ -1,5 +1,30 @@
 [
  {
+  "Id": "3.6.2",
+  "Day": "2026-12-29",
+  "Beta": true,
+  "Withdrawn": false,
+  "Gap": false,
+  "Details": [
+   {
+    "Label": "New",
+    "Body": "LIVE DASH on the Dashboard asks where it should open: PHONE or DESKTOP, with an X to go back."
+   },
+   {
+    "Label": "New",
+    "Body": "Before Windows asks about your phone, the app says in plain words what your YES does and whether it is safe. You can read it again on the phone page."
+   },
+   {
+    "Label": "Better",
+    "Body": "Only one Donate button is left, in the menu."
+   },
+   {
+    "Label": "Fixed",
+    "Body": "The firewall step for phones did not work when the app lay in a folder with a shortened name."
+   }
+  ]
+ },
+ {
   "Id": "3.6.1",
   "Day": "2026-12-29",
   "Beta": true,
