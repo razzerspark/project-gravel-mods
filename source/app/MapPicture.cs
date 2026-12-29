@@ -137,6 +137,11 @@ partial class Window {
     void ClearGridCache() { if (gridCache!=null) { gridCache.Dispose(); gridCache=null; } }
     void ReadPhoto() {
         ClearPhoto();
+        if (Crew.Role=="guest") {
+            gmPictureNo=Crew.PictureNo; var c=Crew.Synced ? Crew.Site.Picture : null; if (c==null || Crew.Picture==null) return; Bitmap b=null;
+            try { b=GravelPhoto.Decode(Crew.Picture,false,4096); if (b.Width!=c.W || b.Height!=c.H) throw new InvalidDataException(); } catch { if (b!=null) b.Dispose(); return; }
+            siteImage=b; photo=new GravelPhoto { Ready=true,Checked=true,CX=c.CX,CZ=c.CZ,Size=c.Size,Turn=c.Turn,Mirrored=c.Mirrored }; MakeSmaller(); LayNow(); GridFit(false); return;
+        }
         GravelPhoto value;
         if (gmSite!="" && gm.Photos.TryGetValue(gmSite,out value) && value!=null) PhotoWorker(value,null);
     }
@@ -332,7 +337,7 @@ partial class Window {
 
     void PinPage() {
         var list=photo.Pins;
-        var zones=Places.All.Where(p => p.Site==gmSite).ToList();
+        var zones=Places.View.Where(p => p.Site==gmSite).ToList();
         int worst=pinFit==null ? -1 : list.IndexOf(list.OrderByDescending(pinFit.Off).First());
         bool wrong=list.Count>=3 && !PinsOkay;
         Title("ZONES",830); GridTabs();

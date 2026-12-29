@@ -1,13 +1,13 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Project Gravel • Live Dash</title><link rel=icon href=assets/icon.svg><link rel=stylesheet href=css/dash.css>
 <header><strong><i>///</i> PROJECT <b>GRAVEL</b></strong><span id=link>Connecting</span>
-<nav><button id=home class=on>Dash</button><button id=all>All readings</button><button id=stats hidden>Totals</button><button id=setup>Layout</button><button id=theme>Day</button><button id=full>Fullscreen</button><a href=index.html>Live Dash</a></nav></header>
+<nav><button id=home class=on>Dash</button><button id=all>All readings</button><button id=stats hidden>Totals</button><button id=mapon>Map</button><button id=setup>Layout</button><button id=theme>Day</button><button id=full>Fullscreen</button><a href=index.html>Live Dash</a></nav></header>
 <div id=test hidden></div>
 <main>
 <section><h1 id=name>Live Dash</h1><div id=message role=status></div></section>
 <div id=place hidden></div>
-<div id=board><article id=hero><canvas></canvas><div id=centre></div></article><div id=tiles></div></div>
+<div id=split><div id=mapbox hidden><canvas id=map></canvas><div id=maphead><b id=mapname>Live map</b><span id=mapsay></span></div><div id=maptools><button id=mapme>Follow me</button><button id=mapfit>Fit</button><button id=mapout>–</button><button id=mapin>+</button><button id=mapsmall>Bigger map</button></div></div><div id=board><article id=hero><canvas></canvas><div id=centre></div></article><div id=tiles></div></div></div>
 <div id=list hidden></div><div id=summary hidden></div>
 <footer><span><b>///</b> LIVE DASH &nbsp; / &nbsp; READ ONLY</span><span id=note></span><span id=age></span></footer>
 </main>
 <dialog><section><h2>Layout</h2><button id=close>Done</button></section><p id=kind></p><div id=options></div><button id=reset>Reset layout</button><div id=prefs></div></dialog>
-<script src=js/vehicles.js></script><script src=js/adapter.js></script><script src=js/dash.js></script></html>
+<script src=js/vehicles.js></script><script src=js/adapter.js></script><script src=js/dash.js></script><script src=js/map.js></script></html>

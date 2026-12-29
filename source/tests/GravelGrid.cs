@@ -17,6 +17,12 @@ static class GravelGridTests {
         double x=view.WX(r,q),z=view.WZ(r,q);
         view.Zoom(r,q,1.22);
         RunTests.Ok("Cursor zoom",Math.Abs(x-view.WX(r,q))<.0001 && Math.Abs(z-view.WZ(r,q))<.0001);
+        var tilt=new MapFit(); tilt.Turn=.6; tilt.Mirrored=true;
+        var fits=new GravelView(); fits.Orient(tilt); var box=new RectangleF(0,0,800,500);
+        var corners=new List<double[]>(); foreach (var k in new[]{new PointF(0,0),new PointF(800,0),new PointF(0,500),new PointF(800,500)}) corners.Add(new[]{fits.WX(box,k)+70,fits.WZ(box,k)-30});
+        fits.Fit(corners,800,500);
+        var c0=fits.Screen(box,corners[0][0],corners[0][1]); var c3=fits.Screen(box,corners[3][0],corners[3][1]);
+        RunTests.Ok("FIT fills the map with a tilted picture",Math.Abs(c0.X)<1 && Math.Abs(c0.Y)<1 && Math.Abs(c3.X-800)<1 && Math.Abs(c3.Y-500)<1);
         RunTests.Ok("Radius limits",GravelView.Radius(1)==5 && GravelView.Radius(501)==300);
         RunTests.Ok("Signed position",GravelView.Metres(-19.7)==-20);
         var other=new Place {Name="Road",Site="Second"};

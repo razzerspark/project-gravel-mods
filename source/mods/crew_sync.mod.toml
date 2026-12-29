@@ -1,0 +1,7 @@
+name = "Crew Sync"
+version = "0.1"
+author = "razzerspark"
+description = "Shows guests the host's map, zones and rules, when the host allows it. The host and each guest who wants to see them install it. The host stays in control: guests only look, unless the host lets them change zones."
+loader = "4.0"
+needs = ["crew_sync.dll"]
+events = ["tick"]

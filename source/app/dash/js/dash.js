@@ -1,6 +1,6 @@
 'use strict'
 const $=id=>document.getElementById(id), el=(tag,t='',cl='')=>{const e=document.createElement(tag);e.textContent=t;e.className=cl;return e}
-const preview=location.pathname.endsWith('preview.html'),dialog=document.querySelector('dialog'),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d')
+const preview=location.pathname.endsWith('preview.html'),dialog=document.querySelector('dialog'),canvas=document.querySelector('#hero canvas'),ctx=canvas.getContext('2d')
 const places=['site','zone','position','zoneRule','nearest','zoneColour'],keys=Object.keys(fields).filter(k=>!places.includes(k))
 const cache=new Map()
 function storage(k,v){
@@ -125,7 +125,7 @@ function render(){
 }
 // ---- a message for a few seconds: got into a vehicle, came into a zone or left it. The colour is the one the host picked
 const shade=v=>v.zone&&['yellow','green','blue','orange','red'].includes(v.zoneColour)?'c-'+v.zoneColour:'c-yellow'
-const news=el('div','','news');news.setAttribute('role','status');$('board').before(news)
+const news=el('div','','news');news.setAttribute('role','status');$('split').before(news)
 let inName='',inSince=0,saidIn,wasZone,nextZone,zoneSince=0
 function tell(cls,small,big,more){
  const c=el('div','','note '+cls);c.append(el('small',small),el('b',big));if(more)c.append(el('em',more))

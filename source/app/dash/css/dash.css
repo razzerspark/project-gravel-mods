@@ -73,3 +73,16 @@ dialog section{position:sticky;top:-1.4em;z-index:1;background:var(--bg)}
  #centre .value.long{font-size:min(11cqw,12cqh)}
  #tiles small{letter-spacing:.04em}
 }
+
+/* The live map, beside the readings or with the readings as a small strip under it */
+#split{display:flex;flex:1;min-height:320px}#split>#board{flex:1}
+#split.side{display:grid;grid-template-columns:1.25fr 1fr;gap:var(--gap)}
+#split.side #board{grid-template-columns:1fr;grid-template-rows:minmax(150px,1fr) auto}#split.side #hero{min-height:150px}#split.side #tiles{grid-auto-rows:auto}#split.side #hero{height:auto}#split.side #tiles{grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:8px}#split.side #tiles article,#split.side #tiles article:last-child{padding:.5em .8em;gap:.2em;grid-column:auto}#split.side #tiles .value{font-size:clamp(18px,3.2vh,34px)}#split.side #mapbox{position:sticky;top:8px;max-height:calc(100vh - 16px)}
+#split.big{display:grid;grid-template-rows:1fr auto;gap:var(--gap)}
+#split.big #board{display:block;min-height:0}#split.big #hero{display:none}#split.big #tiles{display:flex;gap:8px;overflow-x:auto}#split.big #tiles article{flex:1 0 118px;padding:.45em .8em;gap:.15em}#split.big #tiles .value{font-size:clamp(18px,2vw,30px)}#split.big #tiles meter{display:none}
+#mapbox{position:relative;border:1px solid var(--line);border-radius:9px;overflow:hidden;min-height:340px;background:#0d0f13}
+#map{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+#maphead{position:absolute;left:10px;top:10px;right:10px;display:flex;flex-wrap:wrap;gap:.3em .9em;align-items:baseline;pointer-events:none}
+#maphead b,#maphead span{background:#0d0f13e0;color:#f6f7f8;padding:.35em .7em;border-radius:5px}#maphead span{color:#72e6af;font-size:.86em}#maphead .plain{color:#ffcb02}
+#maptools{position:absolute;right:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-aspect-ratio:1/1),(max-width:760px){#split.side{grid-template-columns:1fr}#mapbox{min-height:42vh}}

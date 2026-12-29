@@ -1779,3 +1779,102 @@ It goes when they leave the zone.|Er geht weg, wenn man die Zone verlässt.|Il p
 STARTING...|STARTET ...|DÉMARRAGE...
 GAME RUNNING|SPIEL LÄUFT|JEU EN COURS
 Dirt Town has not started yet. Look at Steam, or try again.|Dirt Town ist noch nicht gestartet. Sieh in Steam nach oder versuch es noch mal.|Dirt Town n'a pas encore démarré. Regarde dans Steam ou réessaie.
+A player|Ein Spieler|Un joueur
+A guest|Ein Gast|Un invité
+{0} wants to see your map. Open Crew Sync.|{0} möchte deine Karte sehen. Öffne Crew Sync.|{0} veut voir ta carte. Ouvre Crew Sync.
+{0} wants to see your map|{0} möchte deine Karte sehen|{0} veut voir ta carte
+Open Players, Crew Sync to allow it.|Öffne Spieler, Crew Sync, um es zu erlauben.|Ouvre Joueurs, Crew Sync pour l'autoriser.
+The host could not do that.|Der Host konnte das nicht tun.|L'hôte n'a pas pu le faire.
+The host has locked the zones.|Der Host hat die Zonen gesperrt.|L'hôte a verrouillé les zones.
+The host could not read that.|Der Host konnte das nicht lesen.|L'hôte n'a pas pu lire cela.
+The host is on another site now.|Der Host ist jetzt auf einem anderen Gelände.|L'hôte est maintenant sur un autre site.
+Somebody else changed that zone. Try again.|Jemand anders hat diese Zone geändert. Versuch es noch mal.|Quelqu'un d'autre a modifié cette zone. Réessaie.
+{0} added the zone {1}|{0} hat die Zone {1} angelegt|{0} a ajouté la zone {1}
+{0} removed the zone {1}|{0} hat die Zone {1} entfernt|{0} a supprimé la zone {1}
+{0} changed the zone {1}|{0} hat die Zone {1} geändert|{0} a modifié la zone {1}
+The host's site could not be read.|Das Gelände des Hosts konnte nicht gelesen werden.|Le site de l'hôte n'a pas pu être lu.
+The host said no: {0}|Der Host hat abgelehnt: {0}|L'hôte a refusé : {0}
+The host did not answer. The zones are as the host has them.|Der Host hat nicht geantwortet. Die Zonen sind so, wie der Host sie hat.|L'hôte n'a pas répondu. Les zones sont celles de l'hôte.
+This is the plain map|Das ist die leere Karte|Ceci est la carte vide
+Get Crew Sync|Crew Sync holen|Obtenir Crew Sync
+Sync with the host|Mit dem Host abgleichen|Synchroniser avec l'hôte
+Unsync|Trennen|Désynchroniser
+Install the Crew Sync mod to see the host's map, zones and rules.|Installiere den Mod Crew Sync, um Karte, Zonen und Regeln des Hosts zu sehen.|Installe le mod Crew Sync pour voir la carte, les zones et les règles de l'hôte.
+Join somebody's game first.|Tritt zuerst einem Spiel bei.|Rejoins d'abord une partie.
+Not synced. The host has to allow Crew Sync before you see their map, zones and rules.|Nicht abgeglichen. Der Host muss Crew Sync erlauben, bevor du Karte, Zonen und Regeln siehst.|Non synchronisé. L'hôte doit autoriser Crew Sync avant que tu voies sa carte, ses zones et ses règles.
+Synced. You see what the host sees. Your own zones and settings are untouched.|Abgeglichen. Du siehst, was der Host sieht. Deine eigenen Zonen und Einstellungen bleiben, wie sie sind.|Synchronisé. Tu vois ce que voit l'hôte. Tes zones et réglages ne changent pas.
+Waiting for the host to let you in. They have to click ALLOW.|Warte auf den Host. Er muss auf ERLAUBEN klicken.|En attente de l'hôte. Il doit cliquer sur AUTORISER.
+The host does not share with you right now.|Der Host teilt gerade nicht mit dir.|L'hôte ne partage pas avec toi pour le moment.
+Looking for the host.|Suche den Host.|Recherche de l'hôte.
+No answer. The host has not switched sharing on, or does not have Crew Sync. I keep trying.|Keine Antwort. Der Host teilt nicht oder hat Crew Sync nicht. Ich versuche es weiter.|Pas de réponse. L'hôte ne partage pas ou n'a pas Crew Sync. Je continue d'essayer.
+The host was not found. Leave the game and join it again with this app's mods running.|Der Host wurde nicht gefunden. Verlasse das Spiel und tritt mit laufenden Mods noch mal bei.|Hôte introuvable. Quitte la partie et rejoins-la avec les mods de cette appli actifs.
+Steam could not keep the internet addresses hidden, so the line was closed.|Steam konnte die Internetadressen nicht verbergen, darum wurde die Verbindung geschlossen.|Steam n'a pas pu cacher les adresses internet, la liaison a donc été fermée.
+You and the host have different versions of Crew Sync. Update both.|Du und der Host habt verschiedene Versionen von Crew Sync. Aktualisiert beide.|Toi et l'hôte avez des versions différentes de Crew Sync. Mettez les deux à jour.
+One moment.|Einen Moment.|Un instant.
+Crew Sync|Crew Sync|Crew Sync
+You are a guest in this game. The host decides what you see.|Du bist Gast in diesem Spiel. Der Host entscheidet, was du siehst.|Tu es invité dans cette partie. L'hôte décide de ce que tu vois.
+Let your guests see your map, zones and rules on their own screen. You stay in control.|Zeig deinen Gästen Karte, Zonen und Regeln auf ihrem eigenen Bildschirm. Du behältst die Kontrolle.|Montre à tes invités ta carte, tes zones et tes règles sur leur écran. Tu gardes le contrôle.
+Crew Sync mod|Mod Crew Sync|Mod Crew Sync
+Host and guest both need it. Guests without it play on as always.|Host und Gast brauchen ihn beide. Gäste ohne ihn spielen weiter wie immer.|L'hôte et l'invité en ont besoin. Sans lui, les invités jouent comme d'habitude.
+Installed. It starts with the game.|Installiert. Er startet mit dem Spiel.|Installé. Il démarre avec le jeu.
+Running. It uses Steam's relays, so nobody sees anybody's internet address.|Läuft über die Server von Steam, darum sieht niemand die Internetadresse des anderen.|Actif. Il passe par les relais de Steam, personne ne voit l'adresse internet des autres.
+Installed, but it does not answer. Restart Dirt Town.|Installiert, antwortet aber nicht. Starte Dirt Town neu.|Installé, mais ne répond pas. Redémarre Dirt Town.
+Share with my guests|Mit meinen Gästen teilen|Partager avec mes invités
+Who gets in|Wer darf rein|Qui entre
+Ask me first|Erst fragen|Me demander
+Everybody|Alle|Tout le monde
+Off. Your guests see nothing of this.|Aus. Deine Gäste sehen nichts davon.|Désactivé. Tes invités ne voient rien.
+Each guest waits until you click ALLOW.|Jeder Gast wartet, bis du auf ERLAUBEN klickst.|Chaque invité attend que tu cliques sur AUTORISER.
+Every guest with the mod can sync.|Jeder Gast mit dem Mod kann abgleichen.|Tout invité avec le mod peut se synchroniser.
+What they see|Was sie sehen|Ce qu'ils voient
+Zones and rules always|Zonen und Regeln immer|Zones et règles toujours
+My map picture|Mein Kartenbild|Mon image de carte
+Where players and vehicles are|Wo Spieler und Fahrzeuge sind|Où sont joueurs et véhicules
+Who can change zones|Wer Zonen ändern darf|Qui peut modifier les zones
+Locked|Gesperrt|Verrouillé
+People I pick|Wen ich wähle|Ceux que je choisis
+Only you change zones. Guests can look.|Nur du änderst Zonen. Gäste können zusehen.|Toi seul modifies les zones. Les invités regardent.
+Switch it on for each player below.|Schalte es unten für jeden Spieler ein.|Active-le ci-dessous pour chaque joueur.
+Every synced guest can add, change and remove zones.|Jeder abgeglichene Gast kann Zonen anlegen, ändern und entfernen.|Tout invité synchronisé peut ajouter, modifier et supprimer des zones.
+Your guests|Deine Gäste|Tes invités
+Nobody is here. Start Dirt Town and host a game.|Niemand ist hier. Starte Dirt Town und hoste ein Spiel.|Personne ici. Lance Dirt Town et héberge une partie.
+Changes zones|Ändert Zonen|Modifie les zones
+Not synced|Nicht abgeglichen|Non synchronisé
+Sees your map|Sieht deine Karte|Voit ta carte
+Wants in|Möchte rein|Veut entrer
+Stopped|Gestoppt|Arrêté
+Allow|Erlauben|Autoriser
+Yes|Ja|Oui
+No|Nein|Non
+Synced with the host|Mit dem Host abgeglichen|Synchronisé avec l'hôte
+Not there yet|Noch nicht so weit|Pas encore prêt
+Open map|Karte öffnen|Ouvrir la carte
+The rules of this site show up here once you are synced.|Die Regeln dieses Geländes stehen hier, sobald du abgeglichen bist.|Les règles de ce site apparaissent ici une fois synchronisé.
+Rules on this site|Regeln auf diesem Gelände|Règles de ce site
+Lockdown: guests cannot spawn vehicles right now|Sperre: Gäste können gerade keine Fahrzeuge holen|Verrouillage : les invités ne peuvent pas faire apparaître de véhicules
+You can have {0} vehicle|Du darfst {0} Fahrzeug haben|Tu peux avoir {0} véhicule
+You can have {0} vehicles|Du darfst {0} Fahrzeuge haben|Tu peux avoir {0} véhicules
+No limit on your vehicles|Kein Limit für deine Fahrzeuge|Pas de limite pour tes véhicules
+The whole site holds {0} vehicles|Auf das ganze Gelände passen {0} Fahrzeuge|Le site entier accepte {0} véhicules
+Modded vehicles on the site: {0}|Mod-Fahrzeuge auf dem Gelände: {0}|Véhicules moddés sur le site : {0}
+Q brings: {0}|Q bringt: {0}|Q apporte : {0}
+{0} of {1} vehicles are allowed|{0} von {1} Fahrzeugen sind erlaubt|{0} véhicules sur {1} sont autorisés
+No spawning in: {0}|Keine Fahrzeuge holen in: {0}|Pas d'apparition dans : {0}
+Light vehicles only in: {0}|Nur leichte Fahrzeuge in: {0}|Véhicules légers seulement dans : {0}
+You may change the zones on the map|Du darfst die Zonen auf der Karte ändern|Tu peux modifier les zones sur la carte
+Zones are locked by the host|Der Host hat die Zonen gesperrt|Zones verrouillées par l'hôte
+Vehicles with rules|Fahrzeuge mit Regeln|Véhicules avec règles
+{0} at most|höchstens {0}|{0} au plus
+Every vehicle may be used.|Jedes Fahrzeug ist erlaubt.|Tous les véhicules sont autorisés.
+and {0} more|und {0} weitere|et {0} de plus
+Sync with the host to see the zones|Gleiche mit dem Host ab, um die Zonen zu sehen|Synchronise-toi avec l'hôte pour voir les zones
+Plain map|Leere Karte|Carte vide
+Host's map|Karte des Hosts|Carte de l'hôte
+This is the plain map. The host has to allow Crew Sync before you see more.|Das ist die leere Karte. Der Host muss Crew Sync erlauben, bevor du mehr siehst.|Ceci est la carte vide. L'hôte doit autoriser Crew Sync avant que tu en voies plus.
+The host has locked the zones. You can look around and zoom.|Der Host hat die Zonen gesperrt. Du kannst dich umsehen und zoomen.|L'hôte a verrouillé les zones. Tu peux te déplacer et zoomer.
+The Crew Sync mod has to run, here and at the host.|Der Mod Crew Sync muss laufen, hier und beim Host.|Le mod Crew Sync doit tourner, ici et chez l'hôte.
+Switch sharing on first.|Schalte zuerst das Teilen ein.|Active d'abord le partage.
+You are a guest. Crew Sync shows you the host's map|Du bist Gast. Crew Sync zeigt dir die Karte des Hosts|Tu es invité. Crew Sync te montre la carte de l'hôte
+Enjoying the app? It is free. If you like it, a small donation helps to keep it going.|Gefällt dir die App? Sie ist kostenlos. Eine kleine Spende hilft, dass es weitergeht.|L'appli te plaît ? Elle est gratuite. Un petit don aide à la faire continuer.
+Donate|Spenden|Faire un don
+Credits|Danke|Merci

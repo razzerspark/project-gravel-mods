@@ -36,7 +36,7 @@ partial class Window {
         bool wait = status.StartsWith("Restart") || status.StartsWith("The mods did not") || status.Contains("update") || status.Contains("changed"), simple = Core.On(Core.Set["simple"]); string say = busy || quiet ? status + (busy && progress > 0 ? ", " + progress + "%" : "") : Core.Game == "" ? "I could not find Dirt Town. Show me where it is in Settings." : l != null && l.Paused ? "The game is paused. This is how it was a moment ago." : host ? Core.SiteName(true) + ".  " + Lang.Of("Hosting for " + For_(l.Seconds)) : there ? "You are playing on your own." : l != null && l.State == "guest" ? "You are in somebody else's game. The rules count in a game you host." : status; Dot(e + 26, 116, busy ? Orange : Core.Game == "" ? Red : host ? Green : wait ? Orange : running ? Yellow : Green); N(say, text, 16.5f, White, e + 40, 116, 560);
         LaunchButton("home go", 1132, 100, 200, 32, 13.5f, false); Solid("home dash", "OPEN LIVE DASHBOARD", 1342, 100, 208, 32, 13.5f, () => { if (Core.Installed(Dash.ModId) == "") Go("dash"); else DashOpen(); });
 
-        const float top = 142, view = 720; var clip = g.Clip; int before = spots.Count; var inside = new RectangleF(250, top, 1306, view); g.SetClip(inside); float y = top + 2 - Off("home");
+        float top = 142, view = Core.Coffee == "" ? 720 : 664; var clip = g.Clip; int before = spots.Count; var inside = new RectangleF(250, top, 1306, view); g.SetClip(inside); float y = top + 2 - Off("home");
         var mine = Core.Book.Mods.Where(m => Core.Installed(m.Id) != "").ToList(); int old = Core.Old().Count + (Core.AppOld ? 1 : 0), ok = running ? mine.Count(m => now_.Loaded(m) && !now_.Refused(m)) : mine.Count, cars = there ? l.Machines.Count : 0, lying = there ? l.Machines.Count(Lies) : 0, most = 20; int own; if (have && int.TryParse(Core.GetIni("host_tools", "vehicles on the site") ?? "", out own) && own > 0) most = Math.Min(20, own);
         Fact("t players", 0, y, "nav_people", there ? l.Players.Count.ToString() : "-", "Players here", !there ? "Nobody is hosting" : guests == 0 ? "Only you" : guests == 1 ? "You and 1 guest" : "You and " + guests + " guests", guests > 0 ? Green : Yellow, () => Go(there ? "here" : "people"));
         Fact("t cars", 1, y, "truck", there ? cars + "/" + most : "-", "Vehicles out", !there ? "No site is loaded" : lying > 0 ? lying == 1 ? "1 has rolled over" : lying + " have rolled over" : cars >= most ? "The site is full" : l.Machines.Count(m => m.Driver >= 0) + " being driven", lying > 0 || there && cars >= most ? Orange : Yellow, () => Go("fleet"));
@@ -89,6 +89,13 @@ partial class Window {
         float x3 = x2 + third + 10; Part("MODS", x3, y, third, tall); Small("home mods", "OPEN", x3 + 338, y + 22, 68, () => Go("mods")); for (int i = 0; i < mine.Count && i < most3; i++) { float a = y + 42 + row / 2 + i * row; var m = mine[i]; bool fine = !running || now_.Loaded(m) && !now_.Refused(m); if (i > 0) Rule(x3 + 16, a - row / 2, x3 + third - 16, a - row / 2, Edge, 1); Dot(x3 + 23, a, fine ? Green : Orange); N(m.Name, bold, 15.5f, White, x3 + 38, a, 230); T(Core.Outdated(m) ? "Update ready" : "v" + Core.Installed(m.Id), text, 15, Core.Outdated(m) ? Orange : Grey, x3 + third - 16, a, 2); }
 
         y += tall + 6; float full = y + Off("home") - top; Keep(before, inside); g.Clip = clip; Bar("home", 1562, top, view, full, view);
+        if (Core.Coffee != "") ThanksStrip(256, 812, 1286, 52);
+    }
+    // small, but always there: who likes the app can keep it going
+    void ThanksStrip(float x, float y, float w, float h) {
+        float m = y + h / 2; Box(x, y, w, h, 12, Panel_, Yellow, 1.3f); g.DrawImage(Pic("logo"), x + 14, m - 19, 114, 38);
+        T("Enjoying the app? It is free. If you like it, a small donation helps to keep it going.", text, 17, White, x + 146, m, 0, 800);
+        Hollow("home credits", "CREDITS", x + w - 312, m - 18, 130, 36, 14.5f, () => Go("credits")); Solid("home donate", "DONATE", x + w - 168, m - 18, 152, 36, 14.5f, Donate);
     }
     void Toggle2(string id, bool on, float x, float middle, Action a) { Box(x, middle - 11, 42, 22, 6, on ? Hot(id) ? Bright : Yellow : Hot(id) ? Grey : Edge, null); using (var b = new SolidBrush(Dark)) g.FillRectangle(b, on ? x + 23 : x + 4, middle - 7, 15, 15); Spot_(id, x - 4, middle - 15, 50, 30, a); }
 }

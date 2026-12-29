@@ -27,7 +27,7 @@ static class Marks {
     public static bool IsArea(string k) { return k=="loading" || k=="dumping" || k=="work" || k=="keepout" || k=="boundary" || k==Zone; }
     public static int Least(string k) { return k=="marker"?1:IsArea(k)?3:2; }
     public static string[] Row(string k) { return Kinds.First(x => x[0]==k); }
-    public static List<MapMark> Of(string site) { List<MapMark> l; return All.TryGetValue(site??"",out l) ? l : new List<MapMark>(); }
+    public static List<MapMark> Of(string site) { if (Crew.Role=="guest") return new List<MapMark>(); List<MapMark> l; return All.TryGetValue(site??"",out l) ? l : new List<MapMark>(); }
     public static void Load() {
         var read=Files.Get<Dictionary<string,List<MapMark>>>(Store); Damaged=read==null && File.Exists(Store); if (Damaged) try { File.Copy(Store,Store+".damaged",true); } catch { }
         All=new Dictionary<string,List<MapMark>>(); if (read!=null) foreach (var s in read) if (s.Value!=null) All[s.Key]=s.Value.Where(m => m!=null && m.Good()).Take(Most).ToList();
@@ -107,7 +107,7 @@ partial class Window {
         var stamp=GridStampNow(); var corners=sketch.Select(p => p.ToArray()).ToList();
         AskLine("Name this place","Whoever comes into it reads this name in the game, exactly as you type it.","","ADD",s => {
             string name=Places.Tidy(s); if (name=="") throw new Oops("Give it a name, so that players know where they are.");
-            GridCommit(stamp,null,() => { GravelUndo.CheckCount(stamp.Site); var p=new Place { Site=stamp.Site,Name=name,Free=true }; p.Shape(corners); Places.All.Add(p); DrawStop(); gmAdding=false; gmPicked=p; });
+            GridCommit(stamp,null,() => { GravelUndo.CheckCount(stamp.Site); var p=new Place { Site=stamp.Site,Name=name,Free=true }; p.Shape(corners); Places.View.Add(p); DrawStop(); gmAdding=false; gmPicked=p; });
         },false,Places.NameMost);
     }
     // A drawing stays a plan until somebody asks for this. Then the zone takes its place, and Undo brings the drawing back.
@@ -115,7 +115,7 @@ partial class Window {
     void ZoneFrom(MapMark m) {
         Safe(() => {
             GridGuard(GridStampNow()); GravelUndo.CheckCount(gmSite); if (m.Points.Count>Place.MostCorners) throw new Oops("A zone can have up to 60 corners. This drawing has more, so draw it anew with NEW ZONE."); string site=gmSite,was=Marks.Copy(site); var p=new Place { Site=site,Name=m.Name==""?Lang.Of(Marks.Row(m.Kind)[3]):m.Name,Free=true,Colour=ZoneInk(m.Colour!=""?m.Colour:Marks.Row(m.Kind)[2]) }; p.Shape(m.Points);
-            gmUndo.Change(site,() => { Places.All.Add(p); Marks.All[site].Remove(m); Marks.Save(); },() => Marks.Put(site,was)); DrawStop(); gmDrawing=false; gmPicked=p; gm.Zones=true; GridDirty(); Look(true); Invalidate();
+            gmUndo.Change(site,() => { Places.View.Add(p); Marks.All[site].Remove(m); Marks.Save(); },() => Marks.Put(site,was)); DrawStop(); gmDrawing=false; gmPicked=p; gm.Zones=true; GridDirty(); Look(true); Invalidate();
         });
     }
     void ZonePanel() {

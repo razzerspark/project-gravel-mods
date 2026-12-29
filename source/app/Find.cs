@@ -19,6 +19,7 @@ class GravelHit {
             case "versions": return " update beta rollback downgrade version mise à jour aktualisieren revert previous";
             case "dash": return " telemetry speed tacho télémétrie second screen rpm gauges dashboard speedometer";
             case "settings": return " language sprache langue languages sprachen langues hotkeys shortcuts keys contrast animation";
+            case "crew": return " sync share guest guests host map zones rules teilen gast karte partager invité carte";
             case "cleanup": return " tidy despawn abandoned unused idle aufräumen nettoyage";
             case "fleet": return " rolled stuck flipped rescue protect send back rollover recover truck umgekippt retourné";
             case "say": return " chat welcome announce broadcast whisper private message nachricht bienvenue";

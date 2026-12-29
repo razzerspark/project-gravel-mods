@@ -64,6 +64,7 @@ class Book {                                              // mods.json: what the
 
 static partial class Core {
     public const string Version = "3.5.17";
+    public const string Coffee = "https://ko-fi.com/razzerspark82677";      // the donation page. Empty: no button anywhere
     public const string GitHub = "https://github.com/razzerspark", Discord = "https://discord.gg/dirttownhub";
     public const string PsychoPage = "https://github.com/blakeorlwnad/DirtTownMorePlayers", PsychoDownload = PsychoPage + "/releases/latest";
     // test versions have a list of mods and updates of their own, in beta/. Anybody can switch over on the Versions page; the setting is

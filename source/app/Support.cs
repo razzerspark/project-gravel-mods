@@ -9,7 +9,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 
 class SupportBundle {
-    static readonly string[] ids={"host_tools","vehicle_whitelist","zz_q_vehicle","force_despawn","site_paint","live_dash","blocked_attempts_log"};
+    static readonly string[] ids={"host_tools","vehicle_whitelist","zz_q_vehicle","force_despawn","site_paint","live_dash","crew_sync","blocked_attempts_log"};
     static readonly string[] probes={"Game folder","Game version","Mod loader","Installed mods","Other loaders","Hotkeys","Settings","Folder access","Disk space","Last backup","Workshop","Update list"};
     static readonly string[] faults={"IOException","UnauthorizedAccessException","InvalidDataException","ArgumentException","FileNotFoundException","NullReferenceException","InvalidOperationException","WebException","OutOfMemoryException","FormatException","TimeoutException","IndexOutOfRangeException","ObjectDisposedException"};
     readonly Dictionary<string,string> parts=new Dictionary<string,string>();

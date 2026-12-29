@@ -33,7 +33,7 @@ If one answer is no: make it simpler, make it optional, or leave it out. Say so 
 - Settings, saves, player lists, bans and the update from older versions must keep working.
 - Every new text needs a line in `source/lang/words.txt` in English, German and French.
 - The app must build with the C# 5 compiler that Windows brings along. No newer C#, no extra packages.
-- Mods work for the host only. Guests install nothing, except Live Dash if they want it.
+- Mods work for the host only. Guests install nothing, except Live Dash and Crew Sync if they want them.
 - Zones and messages never stop or slow down a driver.
 - Write like a gamer talking to a friend, not like office software.
 - Build it and run the checks (`source/build.bat test`) before you hand it over. Never change a check just to make it pass.

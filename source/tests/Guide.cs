@@ -18,7 +18,7 @@ static class GuideTests {
         foreach (var t in book.Topics) {
             RunTests.Ok("Guide "+t.Id+": complete",t.Title!="" && t.Purpose!="" && t.Words!="" && t.Steps.Count>1 && t.Notes.Count>0);
             RunTests.Ok("Guide "+t.Id+": its page",t.Page=="" || t.Page=="health" || pages.Contains(t.Page));
-            RunTests.Ok("Guide "+t.Id+": its mod",t.Mod=="" || Core.Book.Mods.Any(m => m.Id==t.Mod));
+            RunTests.Ok("Guide "+t.Id+": its mod",t.Mod=="" || File.Exists(Path.Combine(repo,"source","mods",t.Mod+".mod.toml")));      // a new mod is in the lists only from its release on
         }
         // a mod cannot be released without saying what changed in it
         // the newest entry is the mod as it is in source/mods (a beta can be ahead of the public list), and the released one is still told

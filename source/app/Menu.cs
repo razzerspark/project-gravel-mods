@@ -16,7 +16,7 @@ partial class Window {
         new Section("home", "Dashboard", "nav_home",
             "say","Messages", "zones","Zones", "cleanup","Cleanup", "rules","Limits and rules"),
         new Section("players", "Players", "nav_people",
-            "here","Here now", "people","All players", "groups","Groups"),
+            "here","Here now", "people","All players", "groups","Groups", "crew","Crew Sync"),
         new Section("fleet", "Vehicles", "truck",
             "fleet","Fleet", "cleanup","Cleanup", "dash","Live Dash"),
         new Section("rules", "Site rules", "nav_presets",
@@ -44,7 +44,7 @@ partial class Window {
         if (qFor != "" || listFor != "") return fromPage == "groups" ? "groups" : "people";
         switch (page) {
             case "person": return "people";
-            case "options": return "pick"; case "health": case "report": case "credits": return "help";
+            case "options": return "pick"; case "health": case "report": return "help";
             case "sites": case "compare": return "presets";
             default: return Route;
         }
@@ -52,7 +52,7 @@ partial class Window {
     Section ActiveSection() {
         string tool = SelectedTool();
         // Dashboard links are shortcuts, not the owners of these pages.
-        if (tool == "home" || tool == "help") return sections[0];
+        if (tool == "home" || tool == "help" || tool == "credits") return sections[0];
         return sections.Skip(1).FirstOrDefault(s => s.Children.Contains(tool)) ?? sections[0];
     }
     void SideMenu() { SideMenu(true); SideMenu(false); }
@@ -63,7 +63,7 @@ partial class Window {
         int i=0;
         foreach (Section item in VisibleSections()) {
             float y=184+44*i++;
-            bool on = item == active && tool != "help";
+            bool on = item == active && tool != "help" && tool != "credits";
             string id = "nav " + item.Id;
             if (on || Hot(id)) Box(15,y-20,209,40,12,on ? Yellow : Faint,null);
             var colour = on ? Dark : White;
@@ -75,7 +75,7 @@ partial class Window {
         if (SimpleMenu) Hollow("show tools","SHOW ALL TOOLS",16,398,207,41,15,ShowTools);
         float top=SimpleMenu ? 452 : 480;
         Rule(24,top,215,top,Edge);
-        if (tool != "help") {
+        if (tool != "help" && tool != "credits") {
             float y=top+24, step=active.Children.Length>12 ? 32 : 37, tall=step-3;
             for (int j=0; j<active.Children.Length; j+=2) {
                 string target=active.Children[j], id="tool "+target;
@@ -94,13 +94,27 @@ partial class Window {
         string tool = SelectedTool();
         if (trail.Count>0) Hollow("nav back","BACK",16,746,207,38,15,Back);
         Rule(24,796,215,796,Edge);
-        bool help=tool=="help";
-        if (help || Hot("nav help")) Box(15,803,209,41,12,help ? Yellow : Faint,null);
-        Icon_("nav_help",42,823,24,help ? Dark : White);
-        T("Help",bold,18,help ? Dark : White,67,823);
-        Spot_("nav help",15,803,209,41,()=>Go("help"));
-        Out("github","GitHub",868,Core.GitHub);
-        Out("discord","Discord",914,Core.Discord);
+        // everything that is not a tool, two in a row
+        Foot("nav help","Help","nav_help",0,820,tool=="help",false,()=>Go("help"));
+        Foot("nav credits","Credits","nav_people",1,820,tool=="credits",false,()=>Go("credits"));
+        Foot("github","GitHub","nav_github",0,862,false,false,()=>Safe(()=>Core.Open(Core.GitHub)));
+        Foot("discord","Discord","nav_discord",1,862,false,false,()=>Safe(()=>Core.Open(Core.Discord)));
+        if (Core.Coffee!="") Foot("nav donate","Donate","heart",2,907,false,true,Donate);
+    }
+    void Donate() { Safe(()=>Core.Open(Core.Coffee)); }
+    void Foot(string id,string t,string icon,int place,float y,bool on,bool gold,Action a) {      // place: 0 left, 1 right, 2 the whole row
+        float x=place==1 ? 121 : 15, w=place==2 ? 209 : 103; bool hot=Hot(id);
+        if (gold) Box(x,y-19,w,38,10,hot ? Faint : Dark,Yellow,1.5f); else if (on || hot) Box(x,y-19,w,38,10,on ? Yellow : Faint,null);
+        var c=on ? Dark : gold ? Yellow : White; float ix=place==2 ? 78 : x+18;
+        if (icon=="heart") Heart(ix,y,19,c); else Icon_(icon,ix,y,20,c);
+        T(t,bold,place==2 ? 17 : 15.5f,c,ix+(place==2 ? 20 : 15),y,0,place==2 ? 110 : 67);
+        Spot_(id,x,y-19,w,38,a);
+    }
+    void Heart(float x,float y,float size,Color c) {
+        float r=size/2; using (var p=new System.Drawing.Drawing2D.GraphicsPath()) using (var b=new SolidBrush(c)) {
+            p.AddBezier(x,y+r*.9f,x-r*1.7f,y-r*.2f,x-r*.8f,y-r*1.4f,x,y-r*.45f); p.AddBezier(x,y-r*.45f,x+r*.8f,y-r*1.4f,x+r*1.7f,y-r*.2f,x,y+r*.9f);
+            p.CloseFigure(); g.FillPath(b,p);
+        }
     }
     void ShowTools() {
         Safe(() => {
