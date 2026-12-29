@@ -1,1 +1,1 @@
-Test version. New: Crew Sync. Guests can see the host's map, zones and rules, if the host allows it. Host and guest both need the mod, and nobody has tried it in the real game yet, so tell us how it goes. Live Dash has a live map beside smaller readings. The front page has three big buttons. Thanks to Cory Warden!
+Test version. Project Gravel has a new logo and a new icon: in the top bar, the start animation, the credits and on Live Dash. Everything else is the same as in 3.5.18. Crew Sync still needs its first try between two PCs in the real game, so tell us how it goes.
