@@ -97,3 +97,4 @@ body.phone main>section:has(#message.alert){display:flex}
 body.stick{padding-left:calc(60px + env(safe-area-inset-left))}body.stick:has(#stickBlock.near){padding-left:calc(36px + env(safe-area-inset-left))}
 body.phone.stick #stickBlock{bottom:calc(71px + env(safe-area-inset-bottom))}
 @media(orientation:landscape) and (max-height:599px){body.phone.stick #stickBlock{bottom:0}}
+#hideRow{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:8px 8px 8px 12px;margin-top:16px}#hideRow>div{flex:1;font-weight:bold}#hideRow small{display:block;font-weight:400;font-size:13px;margin-top:3px;text-transform:none;letter-spacing:0}

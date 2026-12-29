@@ -16,7 +16,7 @@ const picks={
  Nothing:[]
 }
 const labelFor=k=>parts[k]||fields[k][0]
-const enabled=k=>!layout?.off.includes(k)
+const enabled=k=>!layout?.off.includes(k)&&!(k==='picture'&&storage('hidePicture'))      // hidden: for every vehicle, not only this one
 const canDraw=()=>enabled('picture')&&canShowPicture()
 // At first only what matters most for this vehicle, so that the screen is not full: eight readings, and what belongs to the grade sticks
 const defaults=()=>{
@@ -49,7 +49,7 @@ function loadLayout(){
 // What was picked in the PC app. It counts for every vehicle, until something is changed here again: the last change wins
 let pcLook=storage('pcLook'),asking=0
 function usePcLook(){
- storage('pcNo:'+type,pcLook.no)
+ storage('pcNo:'+type,pcLook.no);if(pcLook.on.includes('picture'))storage('hidePicture',false)
  layout={...defaults(),off:allChoices.filter(k=>!pcLook.on.includes(k)),size:pcLook.size,first:pcLook.first||null,big:pcLook.on.length===1&&pcLook.on[0]==='map'}
  if(keys.includes(layout.first))layout.order=[layout.first,...layout.order.filter(k=>k!==layout.first)]
  storage('custom:'+type,layout)
@@ -103,6 +103,7 @@ const switches=[],quick=[],sizes=[]
 function makeSwitch(name,list){
  const b=button('',()=>{
   const on=!list.every(enabled)
+  if(on&&list.includes('picture'))storage('hidePicture',false)
   setKeys(list,on)
   if(list.includes('map'))layout.big=on&&!keys.some(enabled)&&!enabled('picture')
   if(list.some(k=>keys.includes(k)))delete layout.count
@@ -117,6 +118,7 @@ function makeSwitch(name,list){
 }
 for(const [name,list] of Object.entries(picks)){
  const b=button(name,()=>{
+  if(list.includes('picture'))storage('hidePicture',false)
   layout={...defaults(),size:layout.size,off:allChoices.filter(k=>!list.includes(k)),big:name==='Just the map'}
   if(!['Everything','Nothing','Just the map'].includes(name))layout.order=[...new Set([...list.filter(k=>keys.includes(k)),...layout.order])]
   save()
@@ -127,6 +129,10 @@ for(const name of ['Small','Normal','Big']){
  const b=button(name,()=>{layout.size=name;save()})
  sizes.push(b);$('sizes').append(b)
 }
+// the quick way to no vehicle at all, at the top
+const hide=button('',()=>{const on=!!enabled('picture');storage('hidePicture',on);if(!on)setKeys(['picture'],true);save()})
+hide.className='switch';hide.setAttribute('role','switch');hide.setAttribute('aria-label','Hide vehicle image')
+{const row=el('div','','head'),label=el('div','Hide vehicle image');label.append(el('small','For every vehicle. Your readings get the room.'));row.id='hideRow';row.append(label,hide);$('picks').previousElementSibling.before(row)}
 const rows=[]
 for(const [name,list] of Object.entries(groups)){
  const group=el('div','','group'),head=el('div','','head'),body=el('div','','items'),amount=el('span')
@@ -167,9 +173,9 @@ function tellCount(){const n=allChoices.filter(enabled).length;$('count').textCo
 let lastEditor=''
 function refreshEditor(){
  if(!dialog.open)return
- const availability=JSON.stringify([layout,Object.keys(values).sort(),canShowPicture()])
+ const availability=JSON.stringify([layout,!!storage('hidePicture'),Object.keys(values).sort(),canShowPicture()])
  if(availability===lastEditor)return
- lastEditor=availability
+ lastEditor=availability;hide.setAttribute('aria-checked',String(!enabled('picture')))
  for(const {b,list} of switches){
   const n=list.filter(enabled).length
   b.setAttribute('aria-checked',String(n===list.length))
