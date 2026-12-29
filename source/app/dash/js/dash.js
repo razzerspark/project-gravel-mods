@@ -13,29 +13,6 @@ function storage(k,v){
 }
 let entry,placeKey='',current={},values={},identity='',type='',layout,tab='home',signature='',cards=[],session
 let previousPaint=-100,angle=0,target=0,raf=0,last=0,drawUntil=0,machine=false
-const defaults=()=>({count:7,order:[...new Set([...(Object.hasOwn(priority,type)?priority[type]:[]),...keys])],off:[]})
-function layoutMenu(){
- $('kind').textContent=type+' · First available reading takes the dial'
- const root=$('options'),count=el('select')
- for(let n=1;n<=keys.length;n++)count.add(new Option(n,n))
- count.value=layout.count;count.onchange=()=>{layout.count=+count.value;save()}
- root.replaceChildren('Large readings ',count)
- layout.order.forEach((k,i)=>{
-  const row=el('div','','choice'),lab=el('label'),check=el('input')
-  check.type='checkbox';check.checked=!layout.off.includes(k)
-  check.onchange=()=>{layout.off=check.checked?layout.off.filter(x=>x!==k):layout.off.concat(k);save()}
-  lab.append(check,' '+fields[k][0]);row.append(lab)
-  for(const d of [-1,1]){
-   const b=el('button',d<0?'↑':'↓');b.disabled=!layout.order[i+d]
-   b.onclick=()=>{layout.order.splice(i,1);layout.order.splice(i+d,0,k);save();layoutMenu()};row.append(b)
-  }
-  root.append(row)
- })
-}
-function save(){storage('layout:'+type,layout);signature='';render()}
-$('reset').onclick=()=>{layout=defaults();save();layoutMenu()}
-$('setup').onclick=()=>{layoutMenu();session?.settings();dialog.showModal()}
-$('close').onclick=()=>dialog.close()
 function schedule(){
  if(!raf&&tab==='home'&&identity&&!document.hidden)raf=requestAnimationFrame(draw)
 }
@@ -88,14 +65,32 @@ function readings(){
  }
  for(const w of current.warnings||[])row('Warning',w.label,'App',age)
 }
+function renderPlace(){
+ const placeSig=JSON.stringify([enabled("bar"),...places.map(k=>values[k])])
+ if(placeSig!==placeKey){placeKey=placeSig;$('place').replaceChildren();$('place').hidden=true
+ $('place').className=shade(values)
+ if(enabled('bar'))for(let k of places)if(k!==layout.first&&enabled(k)&&values[k]!=null&&k!=='zoneColour'&&!(k==='zoneRule'&&!values[k])){
+  const e=el('span');e.append(el('small',fields[k][0]),values[k]||noZone());$('place').append(e);$('place').hidden=false
+ }
+ }
+}
 function render(){
+ paintBlock();pinned.hidden=true;gradePanel.hidden=true;$('hero').hidden=false
+ $('split').hidden=tab!=='home'
  $('board').hidden=tab!=='home';$('list').hidden=tab!=='all';$('summary').hidden=tab!=='stats'
  for(let id of ['home','all','stats'])$(id).classList.toggle('on',tab===id)
- if(!identity){$('board').hidden=false;$('board').className='solo';$('list').replaceChildren();$('summary').replaceChildren();return}
+ if(!identity){$('split').classList.remove('empty');$('board').hidden=false;$('board').className='solo';$('list').replaceChildren();$('summary').replaceChildren();return}
+ renderPlace();refreshEditor()
  if(tab==='all')return readings()
  if(tab==='stats')return session?.show()
- const order=layout.order.filter(k=>!layout.off.includes(k)&&values[k]!=null).slice(0,layout.count)
- machine=!!(window.GravelMachines&&(values.pose||GravelMachines.moves(type,values)))
+ paintFirst()
+ const panel=paintGrade()
+ const order=availableTiles(panel)
+ machine=canDraw()
+ $('board').hidden=!order.length&&!machine
+ $('split').classList.toggle('empty',$('board').hidden)
+ $('hero').hidden=$('board').hidden
+
  const sig=JSON.stringify([order,machine])
  if(signature!==sig){
   signature=sig;cards=[];angle=target=0;last=0
@@ -113,7 +108,7 @@ function render(){
    }
    cards.push({k,num,max,meter,v})
   }
-  if(!order.length&&!machine)$('centre').textContent='No selected readings available'
+  
  }
  cards.forEach(({k,num,max,meter,v},i)=>{
   const x=values[k],s=typeof x==='number'?x.toFixed(k==='trip'?3:k==='rpm'?0:1):String(x)
@@ -128,6 +123,7 @@ const shade=v=>v.zone&&['yellow','green','blue','orange','red'].includes(v.zoneC
 const news=el('div','','news');news.setAttribute('role','status');$('split').before(news)
 let inName='',inSince=0,saidIn,wasZone,nextZone,zoneSince=0
 function tell(cls,small,big,more){
+ if(!enabled('messages'))return
  const c=el('div','','note '+cls);c.append(el('small',small),el('b',big));if(more)c.append(el('em',more))
  news.append(c);while(news.children.length>2)news.firstChild.remove()
  setTimeout(()=>c.classList.add('out'),5600);setTimeout(()=>c.remove(),6000)
@@ -157,32 +153,28 @@ function receive(s){
   $('centre').replaceChildren();$('tiles').replaceChildren();$('list').replaceChildren();$('summary').replaceChildren()
  }
  identity=next;current=s;values=Object.create(null)
+ if($('go-custom'))$('go-custom').disabled=!ok
  $('setup').disabled=!ok;$('link').className=ok&&!sim?'live':''
  if(!ok||changed){placeKey='';$('place').replaceChildren();$('place').hidden=true;$('message').className=''}
  if(!ok){
+  news.replaceChildren()
   $('link').textContent=(sim?'Preview · ':'')+status;$('name').textContent='Live Dash'
   $('centre').textContent=status;$('age').textContent='';$('message').textContent=s.reason||''
   tab='home';render();return
  }
- type=s.vehicle.type
+ type=s.vehicle.type;hearPc(s.look)
  if(changed){
-  layout=storage('layout:'+type)||defaults()
+  loadLayout()
   session=window.startTotals?.(type,sim)
  }
  for(const [k,v] of Object.entries(s.values||{})){
   if(Object.hasOwn(fields,k)&&fields[k][1]&&k!=='position'&&!Number.isFinite(v))continue
   if(typeof v==='string'||typeof v==='boolean'||Number.isFinite(v)||k==='pose'&&typeof v?.line==='string')values[k]=v
  }
+ if(values.gradeMode==='free')for(const k of gradeKeys)if(k!=='gradeMode')delete values[k]
  $('name').textContent=(s.vehicle.number?s.vehicle.number+' ':'')+(s.vehicle.name||type)
  $('link').textContent=sim?'Simulated data':s.state==='unsupported'?'Live · Custom':'Live'
  follow(s)
- const placeSig=JSON.stringify(places.map(k=>values[k]))
- if(placeSig!==placeKey){placeKey=placeSig;$('place').replaceChildren();$('place').hidden=true
- $('place').className=shade(values)
- for(let k of places)if(values[k]!=null&&k!=='zoneColour'&&!(k==='zoneRule'&&!values[k])){
-  const e=el('span');e.append(el('small',fields[k][0]),values[k]||noZone());$('place').append(e);$('place').hidden=false
- }
- }
  const warnings=[...(session?.tick(s.timestamp,values)||[]),...(Array.isArray(s.warnings)?s.warnings.map(w=>w?.label):[]),values.hint].filter(Boolean)
  $('message').textContent=warnings.join(' · ')
  $('message').classList.toggle('alert',!!warnings.length)
@@ -219,7 +211,7 @@ function startTotals(id,sim){
  function flush(){if(!sim)storage(key,tracker.total)}
  function settings(){
   const root=$('prefs')
-  root.replaceChildren(el('h2','Warnings and trips'),el('p','Leave limits blank to switch off. Use exact zone names.'))
+  root.replaceChildren(el('p','Leave limits blank to switch off. Use exact zone names.'))
   for(const [k,label] of Object.entries({speed:'Speed (km/h)',zone:'Zone for speed limit',zoneSpeed:'Zone limit (km/h)',incline:'Slope (°)',roll:'Lean (°)',loading:'Loading zone',dumping:'Dumping zone',sound:'Play sound'})){
    const row=el('label','','choice'),input=el('input')
    input.type=k==='sound'?'checkbox':['zone','loading','dumping'].includes(k)?'text':'number'
@@ -254,7 +246,7 @@ function startTotals(id,sim){
    const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({vehicle:id,simulation:sim,source:'Worked out',session:tracker.session,lifetime:tracker.total},null,2)],{type:'application/json'}))
    a.download='gravel-totals.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
   }
-  box.append(el('small','About these totals'),el('p','Session ends on reload or close. '+(sim?'Preview totals are temporary.':'Lifetime stays in this browser when storage works. Keep one dashboard open.')),el('p','Idle means stationary. Distance uses speed. Trips run from loading zone entry to dumping zone entry. Set zones and limits in Layout.'),exp)
+  box.append(el('small','About these totals'),el('p','Session ends on reload or close. '+(sim?'Preview totals are temporary.':'Lifetime stays in this browser when storage works. Keep one dashboard open.')),el('p','Idle means stationary. Distance uses speed. Trips run from loading zone entry to dumping zone entry. Set zones and limits in Warnings and trips.'),exp)
   root.append(box)
  }
  const api={settings,show,flush,break(){tracker.break();previous=[];flush()},tick(t,v){
@@ -270,6 +262,7 @@ $('stats').hidden=false
 addEventListener('pagehide',()=>session?.break())
 addEventListener('pointerdown',()=>{if(!audio&&storage((preview||current.simulation?'preview:':'drive:')+type+':settings')?.sound)enableAudio()},{once:false})
 
+function startDashboard(){
 if(preview){
  const root=$('test');root.hidden=false;root.append('Preview ')
  const select=el('select'),panel=el('details'),inputs=el('div')
@@ -279,8 +272,10 @@ if(preview){
  for(const k of ['excavator','articulated-dump-truck','wheel-loader','road-roller','bulldozer','pickup-truck','hooklift-truck','generic'])select.add(new Option(k,k))
  let mock={}
  const send=()=>receive({state:'active',vehicle:{type:select.value,name:select.value},timestamp:Date.now(),values:mock,simulation:true})
- for(const k of keys){
-  let e=el('input');e.placeholder=fields[k][0];e.type=fields[k][1]?'number':'text';e.oninput=()=>{if(!e.value)delete mock[k];else mock[k]=e.type==='number'?+e.value:e.value;send()};e.setAttribute("aria-label",e.placeholder);inputs.append(e)
+ for(const k of [...keys,...places.filter(k=>k!=='zoneColour')]){
+  let e=el('input');e.placeholder=fields[k][0];e.type=fields[k][1]&&k!=='position'?'number':'text';if(e.type==='number')e.step='any';if(k==='gradeMode')e.placeholder+=' (sticks, level, free)';e.oninput=()=>{if(!e.value)delete mock[k];else mock[k]=e.type==='number'?+e.value:e.value;send()};e.setAttribute("aria-label",fields[k][0]);inputs.append(e)
  }
  select.onchange=()=>{mock={};root.querySelectorAll('input').forEach(e=>e.value='');send()};send();setInterval(send,500)
 }else connect(receive)
+
+}

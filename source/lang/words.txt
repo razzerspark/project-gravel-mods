@@ -2034,3 +2034,22 @@ All our code is public. Give our GitHub link to your AI and ask it what this app
 COPY THE GITHUB LINK|GITHUB-LINK KOPIEREN|COPIER LE LIEN GITHUB
 The link is copied|Der Link ist kopiert|Le lien est copié
 It only shows, nobody can change anything with it. To undo it: switch it off at the top, then click TAKE THE RULE OUT OF WINDOWS here.|Es zeigt nur an, niemand kann damit etwas ändern. Zum Rückgängigmachen: oben ausschalten, dann hier auf REGEL AUS WINDOWS ENTFERNEN klicken.|Il ne fait qu'afficher, personne ne peut rien changer avec. Pour annuler : coupe-le en haut, puis clique ici sur RETIRER LA RÈGLE DE WINDOWS.
+CUSTOMISE MY DASHBOARD|MEIN DASHBOARD ANPASSEN|PERSONNALISER MON TABLEAU
+QUICK PICKS|SCHNELLWAHL|CHOIX RAPIDES
+EVERYTHING|ALLES|TOUT
+JUST THE MAP|NUR DIE KARTE|JUSTE LA CARTE
+DRIVING|FAHREN|CONDUIRE
+HAULING|TRANSPORT|TRANSPORT
+DIGGING|GRABEN|CREUSER
+GRADING|PLANIEREN|NIVELER
+GROUPS|GRUPPEN|GROUPES
+First on the screen|Zuerst auf dem Bildschirm|En premier à l'écran
+FIRST|ZUERST|D'ABORD
+SMALL|KLEIN|PETIT
+NORMAL|NORMAL|NORMAL
+BIG|GROSS|GRAND
+Put the mouse on anything to see what it is.|Fahr mit der Maus darüber, um zu sehen, was es ist.|Passe la souris dessus pour voir ce que c'est.
+Your phone changes while you click.|Dein Handy ändert sich, während du klickst.|Ton téléphone change pendant que tu cliques.
+Your phone gets this as soon as it is connected.|Dein Handy bekommt das, sobald es verbunden ist.|Ton téléphone le reçoit dès qu'il est connecté.
+Live Dash gets this the next time it is open.|Live Dash bekommt das, wenn es wieder offen ist.|Live Dash le reçoit à sa prochaine ouverture.
+For every vehicle. You can change it on the phone too: the last change counts.|Für jedes Fahrzeug. Du kannst es auch am Handy ändern: Die letzte Änderung zählt.|Pour chaque véhicule. Tu peux aussi le changer sur le téléphone : le dernier changement compte.

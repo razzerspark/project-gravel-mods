@@ -1,5 +1,26 @@
 [
  {
+  "Id": "3.6.3",
+  "Day": "2026-12-29",
+  "Beta": true,
+  "Withdrawn": false,
+  "Gap": false,
+  "Details": [
+   {
+    "Label": "New",
+    "Body": "CUSTOMISE MY DASHBOARD, on the phone page of the app and on the phone itself: a switch for every reading, quick picks from Everything to Nothing, three sizes, and your own styles on the phone. Each reading says what it is."
+   },
+   {
+    "Label": "New",
+    "Body": "Grade sticks on Live Dash (needs Live Dash 1.4): a big strip in the colour of the sticks you follow, CUT, FILL or ON GRADE in metres, level or freehand, and the nearest sticks for every vehicle. Not tried in the real game yet."
+   },
+   {
+    "Label": "Better",
+    "Body": "Live Dash starts with the eight readings that matter most for your vehicle, so the screen is not full."
+   }
+  ]
+ },
+ {
   "Id": "3.6.2",
   "Day": "2026-12-29",
   "Beta": true,

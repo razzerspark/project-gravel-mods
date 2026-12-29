@@ -158,6 +158,14 @@ Pick an arrow, a sign, your own words or your own picture. Then get out on foot 
 
 It works on your own network only, and only for who has scanned the code. A phone can only look, it cannot change anything. It is new and in the test versions for now: **Settings**, **Versions**. Not every phone has been tried yet.
 
+**Pick what you see.** Click **CUSTOMISE MY DASHBOARD** in the app, or **Customise** on the phone: a switch for every reading, quick picks, and your own styles. Every reading says what it is.
+
+<img src="images/live-dash-customise.png" alt="The Customise page in the app, and the phone beside it with the purple grade sticks and CUT 0.12 m" width="100%">
+
+<p align="center"><i>With sample numbers.</i></p>
+
+**Which stick are you on?** The strip at the side has the colour of the grade sticks you follow, and the phone says CUT, FILL or ON GRADE. New in the test versions, and not tried in the real game yet.
+
 On a second screen it opens in the browser of your PC. It only reads. What a vehicle does not have stays blank, and the game has no fuel, temperature or oil pressure to show.
 
 <img src="images/live-dash-browser.png" alt="The Live Dash page of the articulated hauler: speed, payload, gear, engine and slope" width="100%">

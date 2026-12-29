@@ -304,11 +304,14 @@
 - Starte das Spiel, öffne {Vehicles}, {Live Dash} und klicke auf {OPEN LIVE DASHBOARD}.
 - Zieh den Browser auf den zweiten Bildschirm und nimm dort den Vollbildknopf.
 - {PREVIEW} zeigt alle Ansichten mit erfundenen Zahlen, ohne das Spiel.
-- Im Browser wählst du mit dem Layout-Knopf, was zu sehen ist.
+- Im Browser wählst du mit dem Knopf „Customise“, was zu sehen ist.
 - Im Browser zeigt {Map} die Live-Karte neben kleineren Werten. Als Gast brauchst du Crew Sync, um mehr als dich selbst zu sehen.
 - Auf dem Handy oder Tablet: Klicke auf {USE MY PHONE} und scanne den Code mit der Kamera. Beide müssen im selben WLAN sein.
 - Beim ersten Mal fragt Windows einmal, ob Handys sich verbinden dürfen. Klicke auf JA.
 - Auf dem Handy hat MORE einen Knopf, der den Bildschirm anlässt.
+- {CUSTOMISE MY DASHBOARD} auf der Handy-Seite legt fest, was gezeigt wird, für alle Fahrzeuge. Fahr mit der Maus über einen Wert, um zu sehen, was er ist. Das Handy ändert sich sofort.
+- Auf dem Handy macht CUSTOMISE dasselbe und merkt sich eigene Ansichten unter einem Namen. Das ? sagt, was ein Wert ist.
+- Höhenstäbe: Der Streifen an der Seite hat die Farbe der Stäbe, denen du folgst. CUT heißt Boden abtragen, FILL heißt Boden auffüllen.
 ! Es zeigt Motor, Gang, Tempo, Ladung, Armwinkel, Neigung und deine Zone. Was ein Fahrzeug nicht hat, bleibt leer.
 ! Das Spiel hat keinen Tank, keine Temperatur und keinen Öldruck, also kann kein Mod sie zeigen.
 ! Das Handy zeigt nur an, niemand kann damit etwas ändern. Es geht nur in deinem eigenen Netzwerk.

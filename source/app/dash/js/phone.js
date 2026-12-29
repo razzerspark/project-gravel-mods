@@ -9,20 +9,25 @@ const which=()=>storage('map')?storage('mapBig')?'map':'both':'vehicle'
 const buttons={}
 function mark(){
  const now=tab==='home'?which():''
- for(const k in buttons)buttons[k].classList.toggle('on',k===(nav.classList.contains('open')||!now?'more':now))
+ for(const k in buttons)buttons[k].classList.toggle('on',k===(nav.classList.contains('open')||!now?'more':now==='both'?'vehicle':now))
  document.body.dataset.view=now||'page'
 }
 function show(k){
  nav.classList.remove('open')
- if(k!=='more'){tab='home';render();window.mapMode(k!=='vehicle',k==='map')}
+ if(k!=='more'){tab='home';$('split').hidden=false;window.mapMode(k!=='vehicle',k==='map');rememberMap();render()}
  mark()
 }
-for(const [k,t] of [['vehicle','Vehicle'],['map','Map'],['both','Both'],['more','More']]){
+for(const [k,t] of [['vehicle','Vehicle'],['map','Map'],['custom','Customise'],['more','More']]){
  const b=buttons[k]=el('button',t);b.id='go-'+k
- b.onclick=()=>{if(k==='more'){nav.classList.toggle('open');mark()}else show(k)}
+ b.onclick=()=>{if(k==='custom'){nav.classList.remove('open');mark();$('setup').click()}else if(k==='more'){nav.classList.toggle('open');mark()}else show(k)}
  dock.append(b)
 }
 document.body.append(dock)
+$('setup').hidden=true
+const both=el('button','Both')
+both.onclick=()=>show('both')
+nav.prepend(both)
+window.markDock=mark
 $('mapon').hidden=$('home').hidden=$('mapsmall').hidden=true
 nav.addEventListener('click',e=>{if(e.target!==awake){nav.classList.remove('open')}setTimeout(mark)})
 document.querySelector('main').addEventListener('click',()=>{if(nav.classList.contains('open')){nav.classList.remove('open');mark()}})
@@ -40,3 +45,5 @@ awake.onclick=async()=>{
 }
 mark()
 })()
+
+startDashboard()

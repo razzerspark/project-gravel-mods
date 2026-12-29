@@ -3,7 +3,7 @@ const fields={
  bedAngle:['Bed tip','°',90],gateAngle:['Tailgate angle','°',90],boomAngle:['Boom','°',90],stickAngle:['Stick','°',180],bucketTurn:['Bucket','°',180],slewAngle:['Slew','°'],
  bladeLift:['Blade lift','°',45],bladePitch:['Blade pitch','°',45],bladeTurn:['Blade angle','°',45],bladeTilt:['Blade tilt','°',45],armAngle:['Lift arms','°',90],bend:['Steering bend','°',45],
  hookSwing:['Hook swing','°'],hookSlide:['Hook slide','m'],hookLocked:['Hook locked',''],vibration:['Vibration',''],holdGrade:['Hold grade',''],tiltLock:['Tilt lock',''],holdHeight:['Grade height','m'],holdOffset:['Grade offset','m'],
- gradeDiff:['Off grade','m'],gradeGroup:['Stick group',''],gradeMode:['Following',''],gradeTilt:['Blade off grade','°'],nearGroup:['Nearest sticks',''],nearSticks:['To the sticks','m']
+ gradeDiff:['Cut or fill','m'],gradeGroup:['Stick colour',''],gradeMode:['What it follows',''],gradeTilt:['Blade tilt error','°'],nearGroup:['Nearest sticks',''],nearSticks:['Distance to sticks','m']
 }
 const priority={
  excavator:['rpm','engineLoad','boomAngle','stickAngle','bucketTurn','incline','roll','trackSpeed','throttle','speed'],

@@ -28,7 +28,7 @@ static partial class Dash {
     static readonly string[] Groups = { "Red", "Blue", "Yellow", "Green", "Black", "Purple", "Pink", "Cyan" }, Modes = { "free", "sticks", "level" };      // the game's own names and order
     static string Said(string key, double v) { if (key == "gradeGroup" || key == "nearGroup" || key == "gradeMode") { var l = key == "gradeMode" ? Modes : Groups; int i = (int)v; return "\"" + l[i >= 0 && i < l.Length ? i : 0] + "\""; } return YesNo.Contains(key) ? v == 0 ? "\"Off\"" : "\"On\"" : key == "gear" ? v < 1 ? "\"R\"" : "\"" + v.ToString("0", CultureInfo.InvariantCulture) + "\"" : key == "brake" ? v == 0 ? "\"Released\"" : "\"Set\"" : v.ToString("0.###", CultureInfo.InvariantCulture); }
     static readonly Dictionary<string, string> Kinds = new Dictionary<string, string> { { "html", "text/html; charset=utf-8" }, { "css", "text/css; charset=utf-8" }, { "js", "text/javascript; charset=utf-8" }, { "svg", "image/svg+xml" }, { "png", "image/png" } };
-    static readonly string[] Files = { "index.html", "preview.html", "css/dash.css", "js/vehicles.js", "js/adapter.js", "js/dash.js", "js/map.js", "js/phone.js", "assets/icon.svg", "assets/icon.png" };
+    static readonly string[] Files = { "index.html", "preview.html", "css/dash.css", "js/vehicles.js", "js/adapter.js", "js/dash.js", "js/map.js", "js/phone.js", "js/custom.js", "js/grade.js", "js/explain.js", "css/custom.css", "assets/icon.svg", "assets/icon.png" };
 
     public static volatile string Mine = "";                // "id <tab> number" of what the host drives, by the Vehicles page
     public class Shot { public string No; public object Pose; public string State = "waiting", Reason = "", Id = "", Name = "", Type = "", Json = ""; public long At; public Dictionary<string, double> Values = new Dictionary<string, double>(); public Dictionary<string, string> Where = new Dictionary<string, string>(); public bool Driving { get { return State == "active" || State == "unsupported"; } } }
@@ -128,7 +128,7 @@ static partial class Dash {
         var near = c.Zones.OrderBy(off).FirstOrDefault(); if (near != null) w["nearest"] = Cut(near.Name) + ", " + Math.Max(1, Math.Round(off(near))).ToString("0", CultureInfo.InvariantCulture) + " m"; w["zone"] = ""; return w;
     }
     static string Write(Shot s) {
-        var j = new JavaScriptSerializer(); var b = new StringBuilder("{\"state\":" + j.Serialize(s.State) + ",\"now\":" + Clock.ToString(CultureInfo.InvariantCulture)); if (s.Reason != "") b.Append(",\"reason\":" + j.Serialize(s.Reason)); b.Append(",\"timestamp\":" + s.At.ToString(CultureInfo.InvariantCulture));
+        var j = new JavaScriptSerializer(); var b = new StringBuilder("{\"state\":" + j.Serialize(s.State) + ",\"now\":" + Clock.ToString(CultureInfo.InvariantCulture) + (DashLook.No > 0 ? ",\"look\":" + DashLook.No.ToString(CultureInfo.InvariantCulture) : "")); if (s.Reason != "") b.Append(",\"reason\":" + j.Serialize(s.Reason)); b.Append(",\"timestamp\":" + s.At.ToString(CultureInfo.InvariantCulture));
         if (s.Driving) b.Append(",\"vehicle\":{\"type\":" + j.Serialize(s.Type) + ",\"name\":" + j.Serialize(s.Name) + (s.No == null ? "" : ",\"number\":" + j.Serialize(s.No)) + "},\"values\":{" + (s.Pose == null ? "" : "\"pose\":" + j.Serialize(s.Pose) + (s.Values.Count + s.Where.Count > 0 ? "," : "")) + string.Join(",", s.Values.Select(v => j.Serialize(v.Key) + ":" + Said(v.Key, v.Value)).Concat(s.Where.Select(v => j.Serialize(v.Key) + ":" + j.Serialize(v.Value))).ToArray()) + "}");
         return b.Append("}").ToString();                  // no "warnings": the game's warnings are not known, and the page says so
     }
@@ -170,6 +170,7 @@ static partial class Dash {
         if (path == "/" || path == "/live-dash" || path == "/live-dash/") { no(302, "Found", "Location: " + front + "/live-dash/index.html\r\n"); return; }
         if (path == "/api/live-dash/events") { if (h.TryGetValue("Sec-Fetch-Site", out v) && v != "same-origin" && v != "none") { no(403, "Forbidden", ""); return; } if (first[0] == "HEAD") { Reply(s, 200, "OK", "text/event-stream", null, true); return; } Stream_(s, phone); return; }
         if (path == "/api/live-dash/map") { Reply(s, 200, "OK", "application/json; charset=utf-8", Encoding.UTF8.GetBytes(map), first[0] == "HEAD"); return; }
+        if (path == "/api/live-dash/look") { Reply(s, 200, "OK", "application/json; charset=utf-8", Encoding.UTF8.GetBytes(DashLook.Json()), first[0] == "HEAD"); return; }
         if (path == "/api/live-dash/map.jpg") { var pic = Crew.DashPicture; if (pic == null || pic.Length == 0) no(404, "Not Found", ""); else Reply(s, 200, "OK", "image/jpeg", pic, first[0] == "HEAD"); return; }
         string name = path.StartsWith("/live-dash/") ? path.Substring(11) : ""; var body = Files.Contains(name) ? Core.Resource("dash/" + name) : null; if (body == null) { no(404, "Not Found", ""); return; }
         Reply(s, 200, "OK", Kinds[name.Substring(name.LastIndexOf('.') + 1)], body, first[0] == "HEAD");

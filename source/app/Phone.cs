@@ -208,6 +208,7 @@ partial class Window {
         Link("phone safe", "What does Windows ask, and is it safe?", 17, 1150, 606, () => PhoneTell("", null));
         // for the careful
         string note = Core.Installed(Dash.ModId) == "" ? "There is nothing to show yet: the Live Dash mod is not installed. It is one page back." : open ? "It only shows, nobody can change anything with it. To undo it: switch it off at the top, then click TAKE THE RULE OUT OF WINDOWS here." : "It only shows, nobody can change anything with it. It works on your own network only, and only for who has scanned the code."; Words(note, text, 17, Core.Installed(Dash.ModId) == "" ? Orange : Grey, 267, 838, 960);
+        Solid("phone look", "CUSTOMISE MY DASHBOARD", 267, 888, 520, 62, 21, () => Go("look"));
         if (open) Hollow("phone new", "NEW CODE", 1390, 832, 163, 46, 15, () => Ask("Make a new code?", "Every phone and tablet that is connected now is cut off and has to scan the new code.", "NEW CODE", () => { Dash.ChangeKey(); Look(true); }));
         else if (phoneRule) Hollow("phone forget", "TAKE THE RULE OUT OF WINDOWS", 1253, 832, 300, 46, 14, PhoneForget);
     }

@@ -1,13 +1,25 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=theme-color content=#0d0f13><meta name=apple-mobile-web-app-capable content=yes><meta name=mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-title content="Live Dash"><meta name=apple-mobile-web-app-status-bar-style content=black><title>Project Gravel • Live Dash</title><link rel=icon href=assets/icon.svg><link rel=apple-touch-icon href=assets/icon.png><link rel=stylesheet href=css/dash.css>
+<link rel=stylesheet href=css/custom.css>
 <header><strong><i>///</i> PROJECT <b>GRAVEL</b></strong><span id=link>Connecting</span>
-<nav><button id=home class=on>Dash</button><button id=all>All readings</button><button id=stats hidden>Totals</button><button id=mapon>Map</button><button id=setup>Layout</button><button id=theme>Day</button><button id=full>Fullscreen</button><a href=preview.html>Preview</a></nav></header>
+<nav><button id=home class=on>Dash</button><button id=all>All readings</button><button id=stats hidden>Totals</button><button id=mapon>Map</button><button id=setup>Customise</button><button id=theme>Day</button><button id=full>Fullscreen</button><a href=preview.html>Preview</a></nav></header>
 <div id=test hidden></div>
-<main>
+<div id=stickBlock hidden></div><main>
 <section><h1 id=name>Live Dash</h1><div id=message role=status></div></section>
 <div id=place hidden></div>
 <div id=split><div id=mapbox hidden><canvas id=map></canvas><div id=maphead><b id=mapname>Live map</b><span id=mapsay></span></div><div id=maptools><button id=mapme>Follow me</button><button id=mapfit>Fit</button><button id=mapout>–</button><button id=mapin>+</button><button id=mapsmall>Bigger map</button></div></div><div id=board><article id=hero><canvas></canvas><div id=centre></div></article><div id=tiles></div></div></div>
 <div id=list hidden></div><div id=summary hidden></div>
 <footer><span><b>///</b> LIVE DASH &nbsp; / &nbsp; READ ONLY</span><span id=note></span><span id=age></span></footer>
 </main>
-<dialog><section><h2>Layout</h2><button id=close>Done</button></section><p id=kind></p><div id=options></div><button id=reset>Reset layout</button><div id=prefs></div></dialog>
-<script src=js/vehicles.js></script><script src=js/adapter.js></script><script src=js/dash.js></script><script src=js/map.js></script><script src=js/phone.js></script></html>
+<dialog aria-labelledby="customTitle">
+<div id=scroll><div id=editor>
+<h2 id=customTitle>Customise</h2><p id=kind></p>
+<h3>Quick picks</h3><div id=picks></div>
+<h3>My styles</h3><div id=styles></div>
+<h3>Groups</h3><div id=groups></div>
+<h3>Size</h3><div id=sizes></div>
+<h3>First on the screen</h3><p id=first></p>
+<button id=reset>Reset layout</button>
+<details id=limits><summary>Warnings and trips</summary><div id=prefs></div></details>
+</div></div>
+<div id=finish><span id=count role=status></span><button id=close class=on>DONE</button></div></dialog>
+<script src=js/vehicles.js></script><script src=js/adapter.js></script><script src=js/dash.js></script><script src=js/grade.js></script><script src=js/explain.js></script><script src=js/custom.js></script><script src=js/map.js></script><script src=js/phone.js></script></html>
