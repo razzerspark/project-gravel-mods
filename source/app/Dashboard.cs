@@ -16,23 +16,25 @@ partial class Window {
     }
 
     void Frame() {
-        if (!Core.On(Core.Set["contrast"])) g.DrawImage(Pic("header"), 700, -34, 290, 126); if (intro == null) g.DrawImage(Pic("logo"), 18, 9, 216, 72);
-        spots.Add(new Spot { Id = "drag", At = new RectangleF(0, 0, W, 88), Drag = true });
-        for (int i = 0; i < 2; i++) { string id = new[] { "min", "close" }[i]; float x = 1497 + i * 44, cx = x + 22; Box(x, 0, 44, 34, 0, Hot(id) ? id == "close" ? Red : Faint : Dark, Edge, 1.3f); var c = Hot(id) ? White : Grey; if (i == 0) Rule(cx - 6, 17, cx + 6, 17, c, 1.8f); else { Rule(cx - 5, 12, cx + 5, 22, c, 1.8f); Rule(cx + 5, 12, cx - 5, 22, c, 1.8f); } Spot_(id, x, 0, 44, 34, i == 0 ? (Action)(() => WindowState = System.Windows.Forms.FormWindowState.Minimized) : Close); }
+        g.Bar_ = true;
+        if (!Core.On(Core.Set["contrast"])) { var all = g.Clip; g.SetClip(new RectangleF(0, 0, W, 88)); g.DrawImage(Pic("header"), 700, -34, 290, 126); g.Clip = all; } if (intro == null) g.DrawImage(Pic("logo"), 18, 9, 216, 72);
+        spots.Add(new Spot { Id = "drag", At = g.At(new RectangleF(0, 0, W, 88)), Drag = true });
+        for (int i = 0; i < 3; i++) { string id = new[] { "min", "full", "close" }[i]; float x = 1453 + i * 44, cx = x + 22; Box(x, 0, 44, 34, 0, Hot(id) ? id == "close" ? Red : Faint : Dark, Edge, 1.3f); var c = Hot(id) ? White : Grey; if (i == 0) Rule(cx - 6, 17, cx + 6, 17, c, 1.8f); else if (i == 1) { if (WindowState == System.Windows.Forms.FormWindowState.Maximized) { Box(cx - 3, 11, 9, 9, 0, null, c, 1.5f); Box(cx - 6, 14, 9, 9, 0, Hot(id) ? Faint : Dark, c, 1.5f); } else Box(cx - 5, 12, 10, 10, 0, null, c, 1.5f); } else { Rule(cx - 5, 12, cx + 5, 22, c, 1.8f); Rule(cx + 5, 12, cx - 5, 22, c, 1.8f); } Spot_(id, x, 0, 44, 34, i == 0 ? (Action)(() => WindowState = System.Windows.Forms.FormWindowState.Minimized) : i == 1 ? (Action)Biggest : Close); }
         Dot(268, 45, Core.Game == "" ? Red : running ? Yellow : Green); T(Core.Game == "" ? "Dirt Town not found" : running ? "Dirt Town is running" : "Dirt Town found", bold, 16.5f, White, 284, 45); if (eightKnown) { Dot(490, 45, eight ? Green : Red); T(eight ? "8 player mod is open" : "8 player mod is closed", text, 16, White, 506, 45); }
         if (game != null && game.State == "hosting" || locked) { Box(1052, 27, 170, 36, 9, locked ? Red : Hot("lockdown") ? Faint : Panel_, Red, 1.5f); Icon_("lock", 1074, 45, 18, locked ? Dark : Red); T(locked ? "END LOCKDOWN" : "LOCKDOWN", head, 14.5f, locked ? Dark : White, 1092, 45, 0, 124); Spot_("lockdown", 1052, 27, 170, 36, () => Safe(() => { Core.Locked = !locked; Look(true); })); }
-        Box(990,27,46,36,8,Hot("find global")?Faint:Dark,Edge);
-        Icon_("search",1013,45,19,White); Spot_("find global",990,27,46,36,StartFind);
+        Box(990,27,46,36,8,Hot("sizes")?Faint:Dark,Edge); { var whole=g.Fix(1013,45); float b_=T("A",bold,15,White,1001,47); T("A",bold,21,White,b_+1.5f,45); g.Transform=whole; } Spot_("sizes",990,27,46,36,ScreenSizes);
+        Box(935,27,46,36,8,Hot("find global")?Faint:Dark,Edge);
+        Icon_("search",958,45,19,White); Spot_("find global",935,27,46,36,StartFind);
         if (ready == "") Hollow("check", "CHECK FOR UPDATES", 1234, 22, 210, 46, 16, CheckAll, !busy); else { Solid("check", ready, 1234, 22, 210, 46, 16, CheckAll, !busy); Dot(1442, 29, Red); }
-        using (var b = new SolidBrush(Panel_)) g.FillRectangle(b, 0, 89, 239, H - 129); Rule(0, 88, W, 88, Edge, 2); Rule(239, 89, 239, H - 40, Edge, 2);
-        var was = g.Transform; int before = spots.Count; g.TranslateTransform(0, -64); SideMenu(true); g.Transform = was; for (int i = before; i < spots.Count; i++) { var r = spots[i].At; r.Y -= 64; spots[i].At = r; } before = spots.Count; g.TranslateTransform(0, -78); SideMenu(false); g.Transform = was; for (int i = before; i < spots.Count; i++) { var r = spots[i].At; r.Y -= 78; spots[i].At = r; }
-        if (game != null && game.State == "hosting" && Fleet.Pending.Count > 0) Solid("pending cleanup", "CLEANUP " + Math.Max(0, (int)Math.Ceiling((Fleet.Due - DateTime.UtcNow).TotalSeconds)) + " S", 870, 22, 170, 46, 16, () => Go("cleanup"));
-        if (Core.Beta) { Box(792, 31, 62, 28, 7, Yellow, null); T("BETA", head, 13.5f, Dark, 823, 45, 1); }
+        g.Bar_ = false; using (var b = new SolidBrush(Panel_)) g.FillRectangle(b, 0, 89, 239, H - 129); Rule(0, 88, W, 88, Edge, 2); Rule(239, 89, 239, H - 40, Edge, 2);
+        var was = g.Transform; g.TranslateTransform(0, -64); g.Side = true; SideMenu(true); g.Transform = was; g.TranslateTransform(0, -78); g.Side = true; SideMenu(false); g.Transform = was;
+        if (game != null && game.State == "hosting" && Fleet.Pending.Count > 0) Solid("pending cleanup", "CLEANUP " + Math.Max(0, (int)Math.Ceiling((Fleet.Due - DateTime.UtcNow).TotalSeconds)) + " S", 745, 22, 180, 46, 16, () => Go("cleanup"));
+        if (Core.Beta) { g.Bar_ = true; Box(792, 31, 62, 28, 7, Yellow, null); T("BETA", head, 13.5f, Dark, 823, 45, 1); } g.Bar_ = false;
     }
 
     void HomePage() {
         var l = game; bool have = Core.Installed("host_tools") != "", host = l != null && l.State == "hosting", there = host || l != null && l.State == "alone"; int guests = host ? l.Players.Count(p => p.Place != 0) : 0;
-        var s1 = g.Transform; g.TranslateTransform(256, 104); g.ScaleTransform(.7f, .7f); Slashes(0, 0); g.Transform = s1; float e = T("DASHBOARD", head, 27, White, 300, 115);
+        var s1 = g.Fix(256, 115); { var s2 = g.Transform; g.TranslateTransform(256, 104); g.ScaleTransform(.7f, .7f); Slashes(0, 0); g.Transform = s2; } float e = g.Page(T("DASHBOARD", head, 27, White, 300, 115), 115); g.Transform = s1;
         bool wait = status.StartsWith("Restart") || status.StartsWith("The mods did not") || status.Contains("update") || status.Contains("changed"), simple = Core.On(Core.Set["simple"]); string say = busy || quiet ? status + (busy && progress > 0 ? ", " + progress + "%" : "") : Core.Game == "" ? "I could not find Dirt Town. Show me where it is in Settings." : l != null && l.Paused ? "The game is paused. This is how it was a moment ago." : host ? Core.SiteName(true) + ".  " + Lang.Of("Hosting for " + For_(l.Seconds)) : there ? "You are playing on your own." : l != null && l.State == "guest" ? "You are in somebody else's game. The rules count in a game you host." : status; Dot(e + 26, 116, busy ? Orange : Core.Game == "" ? Red : host ? Green : wait ? Orange : running ? Yellow : Green); N(say, text, 17, White, e + 40, 116, 1500 - e);
 // the three things people come here for: big, at the same place, and each says how it stands
         LaunchButton("home go", 256, 140, 422, 48, 19, true);
@@ -111,5 +113,5 @@ partial class Window {
         if (ask > 0) { how = Lang.Fill(ask == 1 ? "{0} guest wants in" : "{0} guests want in", ask); tone = Yellow; } else { how = see == 0 ? "On" : Lang.Fill(see == 1 ? "{0} guest synced" : "{0} guests synced", see); tone = Green; }
         return false;
     }
-    void Toggle2(string id, bool on, float x, float middle, Action a) { Box(x, middle - 11, 42, 22, 6, on ? Hot(id) ? Bright : Yellow : Hot(id) ? Grey : Edge, null); using (var b = new SolidBrush(Dark)) g.FillRectangle(b, on ? x + 23 : x + 4, middle - 7, 15, 15); Spot_(id, x - 4, middle - 15, 50, 30, a); }
+    void Toggle2(string id, bool on, float x, float middle, Action a) { var was = g.Fix(x + 21, middle); Box(x, middle - 11, 42, 22, 6, on ? Hot(id) ? Bright : Yellow : Hot(id) ? Grey : Edge, null); using (var b = new SolidBrush(Dark)) g.FillRectangle(b, on ? x + 23 : x + 4, middle - 7, 15, 15); Spot_(id, x - 4, middle - 15, 50, 30, a); g.Transform = was; }
 }

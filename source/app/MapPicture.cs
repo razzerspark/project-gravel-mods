@@ -118,7 +118,7 @@ partial class Window {
     PointF cachedOrigin;
     double cachedScale;
     Size cachedSize;
-    static readonly RectangleF PinArea=new RectangleF(267,286,874,600);
+    RectangleF PinArea { get { return OnView(new RectangleF(267,286,874,600)); } }
     bool FitOkay { get { return alignment!=null && alignment.Scale>0; } }
     bool PinsOkay { get { return pinFit!=null && pinFit.Scale>0 && pinFit.Verdict!="wrong"; } }
     bool PictureLoose { get { return photo!=null && FitOkay && !photo.Checked; } }
@@ -345,15 +345,15 @@ partial class Window {
         LineUpTabs(false);
         Box(267,286,874,600,0,Dark,Edge);
         // drawn on a sheet of its own first, as sharp as the screen: a clip or a shift of the canvas is not the same everywhere
-        float sharp=Math.Max(.5f,Math.Min(3,Math.Abs(g.Transform.Elements[0])));
+        float sharp=Math.Max(.5f,Math.Min(3,scale));
         if (pinCache==null || pinSeen!=imageArea || pinSharp!=sharp) {
             if (pinCache!=null) pinCache.Dispose(); pinSeen=imageArea; pinSharp=sharp; pinCache=new Bitmap((int)Math.Ceiling(PinArea.Width*sharp),(int)Math.Ceiling(PinArea.Height*sharp),PixelFormat.Format32bppPArgb);
             Func<float,float,PointF> put=(x,y) => new PointF((x-PinArea.X)*sharp,(y-PinArea.Y)*sharp);
             using (var canvas=Graphics.FromImage(pinCache)) DrawPiece(canvas,put(imageArea.X,imageArea.Y),put(imageArea.Right,imageArea.Y),put(imageArea.X,imageArea.Bottom),new RectangleF(0,0,pinCache.Width,pinCache.Height));
         }
-        g.DrawImage(pinCache,new RectangleF(PinArea.X,PinArea.Y,pinCache.Width/sharp,pinCache.Height/sharp));
-        PinButtons();
-        var state=g.Save();
+        var flat=g.Plain(); g.DrawImage(pinCache,new RectangleF(PinArea.X,PinArea.Y,pinCache.Width/sharp,pinCache.Height/sharp));
+        g.Transform=flat; PinButtons();
+        var state=g.Save(); g.Plain();
         try {
             g.SetClip(PinArea,CombineMode.Intersect);
             for (int i=0;i<list.Count;i++) {
@@ -427,7 +427,7 @@ partial class Window {
     void DrawGridPhoto(RectangleF r) {
         if (siteImage==null || photo==null || !photo.Ready || !FitOkay) return;
         PointF origin=PhotoCorner(r,0,0);
-        float dx=origin.X-cachedOrigin.X,dy=origin.Y-cachedOrigin.Y,sharp=Math.Max(.5f,Math.Min(3,Math.Abs(g.Transform.Elements[0]))); int light=gm.Brightness+(handing?1000:0);
+        float dx=origin.X-cachedOrigin.X,dy=origin.Y-cachedOrigin.Y,sharp=Math.Max(.5f,Math.Min(3,scale)); int light=gm.Brightness+(handing?1000:0);
         Size size=new Size((int)r.Width+360,(int)r.Height+360);
         if (gridCache==null || gv.Scale!=cachedScale || size!=cachedSize || Math.Abs(dx)>178 || Math.Abs(dy)>178 || cacheLight!=light || sharp!=cachedSharp) {
             ClearGridCache();

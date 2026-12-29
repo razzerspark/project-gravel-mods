@@ -2053,3 +2053,17 @@ Your phone changes while you click.|Dein Handy ändert sich, während du klickst
 Your phone gets this as soon as it is connected.|Dein Handy bekommt das, sobald es verbunden ist.|Ton téléphone le reçoit dès qu'il est connecté.
 Live Dash gets this the next time it is open.|Live Dash bekommt das, wenn es wieder offen ist.|Live Dash le reçoit à sa prochaine ouverture.
 For every vehicle. You can change it on the phone too: the last change counts.|Für jedes Fahrzeug. Du kannst es auch am Handy ändern: Die letzte Änderung zählt.|Pour chaque véhicule. Tu peux aussi le changer sur le téléphone : le dernier changement compte.
+Size on your screen|Größe auf deinem Bildschirm|Taille sur ton écran
+SIZE ON YOUR SCREEN|GRÖSSE AUF DEINEM BILDSCHIRM|TAILLE SUR TON ÉCRAN
+Your changes show straight away.|Du siehst jede Änderung sofort.|Tu vois chaque changement tout de suite.
+Everything|Alles|Tout
+Text|Schrift|Texte
+MEDIUM|MITTEL|MOYEN
+LARGE|GROSS|GRAND
+LARGEST|AM GRÖSSTEN|LE PLUS GRAND
+FILL|FÜLLEND|REMPLIR
+Or press Ctrl and + or - at any time.|Oder drücke jederzeit Strg und + oder -.|Ou appuie à tout moment sur Ctrl et + ou -.
+BACK TO NORMAL|ZURÜCK AUF NORMAL|REVENIR À LA NORMALE
+MAKE IT A WINDOW|ALS FENSTER|EN FENÊTRE
+FILL THE SCREEN|BILDSCHIRM FÜLLEN|REMPLIR L'ÉCRAN
+Buttons|Knöpfe|Boutons

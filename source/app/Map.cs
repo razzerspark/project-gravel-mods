@@ -119,7 +119,10 @@ partial class Window {
     DateTime gmSaveAt;
     bool GridActive { get { return page == "zones" && gmOpen; } }
     bool GridIntro { get { return Crew.Role!="guest" && !gm.Used && !gmDrawing && !gmGame && !handing && !gmOptions && gmPicked == null && !gmAdding; } }
-    RectangleF GridRect { get { return new RectangleF(267,286,gmOptions || GridIntro || gmDrawing || gmAdding || gmGame || handing || (gmPicked != null && !gmFold) ? 874 : 1286,644); } }
+    // GridSheet: where the map lies on the sheet. GridRect: the same in the window, where a metre is as long across as it is up
+    RectangleF OnView(RectangleF r) { var a=sheet.At(r.X,r.Y-Up); var b=sheet.At(r.Right,r.Bottom-Up); return RectangleF.FromLTRB(a.X,a.Y+Up,b.X,b.Y+Up); }
+    RectangleF GridRect { get { return OnView(GridSheet); } }
+    RectangleF GridSheet { get { return new RectangleF(267,286,gmOptions || GridIntro || gmDrawing || gmAdding || gmGame || handing || (gmPicked != null && !gmFold) ? 874 : 1286,644); } }
     bool GridAllowed { get { return (Crew.Role!="guest" || Crew.Synced && Crew.MayEdit) && gmSite != "" && !gmBlocked && (!gm.Locked || Crew.Role=="guest") && !lining && !handing && !imageWaiting; } }
     static bool GridKnown(string s) { return !string.IsNullOrWhiteSpace(s) && s != "Unknown site"; }
     List<string> GridSites() {
@@ -278,7 +281,7 @@ partial class Window {
         }
         return best;
     }
-    bool GridBar(PointF q) { return GridRect.Contains(q) && (Crew.Role=="guest" && !Crew.Synced && CrewNoteAt.Contains(q) || (q.Y>=850 && q.X<1112) || (gm.Coordinates && q.Y>=790 && q.Y<=842 && q.X>GridRect.Right-330)); }
+    bool GridBar(PointF q) { return GridRect.Contains(q) && (Crew.Role=="guest" && !Crew.Synced && OnView(CrewNoteAt).Contains(q) || OnView(new RectangleF(267,850,845,80)).Contains(q) || (gm.Coordinates && OnView(new RectangleF(GridSheet.Right-330,790,330,52)).Contains(q))); }
     bool GridDown(PointF q) {
         if (previewMap!=null) return false;
         if (GridActive && ask==null && lining) return PinDown(q);
@@ -418,7 +421,7 @@ partial class Window {
             GridCancel();
             if (begin) { GravelUndo.CheckCount(gmSite); gm.Zones=true; gm.Used=true; gmAdding=true; drawKind=Marks.Zone; GridDirty(); }
         }),GridAllowed);
-        GridCanvas(r); if (Crew.Role=="guest" && !Crew.Synced) CrewNote(r);
+        GridCanvas(r); var rs=GridSheet; if (Crew.Role=="guest" && !Crew.Synced) CrewNote(rs);
         if (gmGame) GamePanel(); else if (gmDrawing) DrawPanel(); else if (gmAdding) ZonePanel(); else if (gmOptions || GridIntro || (gmPicked != null && !gmFold)) GridPanel();
         if (Crew.Role!="guest" && photo!=null && photo.Ready && FitOkay && !(gmFold && gmPicked!=null && !gmOptions)) Hollow("gm share","SHARE",1258,175,122,46,15,SharePicture,!busy && !imageWaiting && photo.Checked);
         if (Crew.Role=="guest") Hollow("gm crew","CREW SYNC",1124,175,256,46,15,() => Go("crew")); else if (!(gmFold && gmPicked!=null && !gmOptions)) { if (gmGame) Solid("gm game","IN GAME",1124,175,124,46,15,GridCancel); else Hollow("gm game","IN GAME",1124,175,124,46,15,() => { GridCancel(); gm.Used=true; gmGame=true; GridDirty(); }); }
@@ -430,8 +433,8 @@ partial class Window {
         GridLayer(760,"Names",gm.Names,() => gm.Names=!gm.Names);
         if (Crew.Role!="guest") GridLayer(918,"Drawings",gm.Drawings,() => { gm.Drawings=!gm.Drawings; DrawStop(); });
         if (gm.Coordinates && r.Contains(gmPoint)) {
-            Box(r.Right-326,792,316,48,6,Dark,Edge);
-            T(GridPosition(GravelView.Metres(gv.WX(r,gmPoint)),GravelView.Metres(gv.WZ(r,gmPoint))),bold,16,White,r.Right-20,816,2,296);
+            Box(rs.Right-326,792,316,48,6,Dark,Edge);
+            T(GridPosition(GravelView.Metres(gv.WX(r,gmPoint)),GravelView.Metres(gv.WZ(r,gmPoint))),bold,16,White,rs.Right-20,816,2,296);
         }
         string help = busy || quiet ? status : imageWaiting ? "Loading picture" : gmWarning!="" ? gmWarning : Crew.Role=="guest" && !Crew.Synced ? "This is the plain map. The host has to allow Crew Sync before you see more." : Crew.Role=="guest" && !Crew.MayEdit ? "The host has locked the zones. You can look around and zoom." : selfBusy && photo==null ? "Placing your map from your save." : SelfTold ? selfSay : gmBlocked ? "Host a game or close Dirt Town to edit." :
             gmSite=="" ? "Load a site once to start." : PictureLoose ? "Your picture is not lined up yet. Do that first in Map Options, or zones end up in the wrong place." : gm.Locked ? "Unlock zones in Map Options to edit." :
@@ -535,7 +538,7 @@ partial class Window {
 
     class GridLabel { public PointF At; public string Name; public bool Hover; }
     void GridCanvas(RectangleF r) {
-        var state=g.Save();
+        var state=g.Save(); g.Plain();
         try {
             g.SetClip(r,System.Drawing.Drawing2D.CombineMode.Intersect);
             Box(r.X,r.Y,r.Width,r.Height,0,Dark,Edge);
@@ -602,8 +605,8 @@ partial class Window {
             if (Crew.Role=="guest" && Crew.Placed && !(GridHasDots && GridGame.Players.Any(p => p.Place==GridMe))) { var q=gv.Screen(r,Crew.MyX,Crew.MyZ); if (r.Contains(q)) { GridDot(q.X,q.Y,8,Yellow); reserved.Add(new RectangleF(q.X-9,q.Y-9,18,18)); labels.Add(new GridLabel {At=q,Name=Lang.Of("You")}); } }
             DrawSketch(r);
             labels.AddRange(vehicleLabels);
-            if (!handing) reserved.Add(new RectangleF(267,849,852,81));
-            if (gm.Coordinates) reserved.Add(new RectangleF(r.Right-330,790,330,52));
+            if (!handing) reserved.Add(OnView(new RectangleF(267,849,852,81)));
+            if (gm.Coordinates) reserved.Add(OnView(new RectangleF(GridSheet.Right-330,790,330,52)));
             float length=(float)(step*gv.Scale);
             float w=Math.Max(136,length+24);
             reserved.Add(new RectangleF(r.Left+8,r.Bottom-138,w,48));

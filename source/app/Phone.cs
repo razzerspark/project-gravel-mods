@@ -185,8 +185,8 @@ partial class Window {
         // the code, as big as it gets
         const float x = 267, y = 232, w = 520, h = 588;
         if (qr != null) {
-            using (var b = new SolidBrush(Color.White)) g.FillRectangle(b, x, y, w, w); var was = g.SmoothingMode; g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.None; int n = qr.GetLength(0); float s = w / (n + 8);
-            using (var p = new System.Drawing.Drawing2D.GraphicsPath()) { for (int r = 0; r < n; r++) for (int c = 0; c < n; c++) if (qr[r, c]) { int more = 1; while (c + more < n && qr[r, c + more]) more++; p.AddRectangle(new RectangleF(x + (c + 4) * s, y + (r + 4) * s, more * s, s)); c += more - 1; } p.FillMode = System.Drawing.Drawing2D.FillMode.Winding; g.FillPath(Brushes.Black, p); } g.SmoothingMode = was;
+            var whole = g.Fix(x + w / 2, y + w / 2, true); using (var b = new SolidBrush(Color.White)) g.FillRectangle(b, x, y, w, w); var was = g.SmoothingMode; g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.None; int n = qr.GetLength(0); float s = w / (n + 8);
+            using (var p = new System.Drawing.Drawing2D.GraphicsPath()) { for (int r = 0; r < n; r++) for (int c = 0; c < n; c++) if (qr[r, c]) { int more = 1; while (c + more < n && qr[r, c + more]) more++; p.AddRectangle(new RectangleF(x + (c + 4) * s, y + (r + 4) * s, more * s, s)); c += more - 1; } p.FillMode = System.Drawing.Drawing2D.FillMode.Winding; g.FillPath(Brushes.Black, p); } g.SmoothingMode = was; g.Transform = whole;
             Box(x, y + w + 10, w, h - w - 10, 12, Panel_, on ? Green : Yellow, 2); Dot(x + 28, y + w + 39, on ? Green : Yellow); T(on ? Dash.Phones == 1 ? "Your phone is connected" : Lang.Fill("{0} phones are connected", Dash.Phones) : "Waiting for your phone...", bold, 22, White, x + 48, y + w + 39, 0, 450);
         } else {
             Box(x, y, w, h, 18, Panel_, Edge, 2); Icon_("nav_dash", x + w / 2, y + 150, 110, Yellow); bool busy_ = phoneStep == "look" || phoneStep == "windows";

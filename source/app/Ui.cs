@@ -46,7 +46,7 @@ partial class Window : Form {
     static Color Dark = Color.FromArgb(11, 12, 15), Panel_ = Color.FromArgb(38, 40, 45), Edge = Color.FromArgb(67, 70, 77), Yellow = Color.FromArgb(255, 186, 0), Bright = Color.FromArgb(255, 208, 77), White = Color.FromArgb(255, 248, 230), Grey = Color.FromArgb(160, 164, 171), Faint = Color.FromArgb(52, 55, 62), Green = Color.FromArgb(77, 184, 92), Red = Color.FromArgb(232, 85, 62), Orange = Color.FromArgb(245, 154, 27), GreenLine = Color.FromArgb(47, 122, 58), RedLine = Color.FromArgb(148, 54, 38), OrangeLine = Color.FromArgb(154, 92, 8);
     Face head, text, bold, sys;
     readonly Dictionary<string, Image> pics = new Dictionary<string, Image>();
-    float scale = 1, ox, oy; Graphics g;
+    float scale = 1; const float ox = 0, oy = 0; Canvas g; Spread sheet = new Spread();      // see Canvas.cs: the sheet fills the window
 
     class Spot { public RectangleF At; public string Id; public Action Do; public bool Drag; public string Bar; public float Knob; }
     readonly List<Spot> spots = new List<Spot>(); string hot = "", down = "";
@@ -74,7 +74,7 @@ partial class Window : Form {
         FontFamily f; try { f = new FontFamily(ui); } catch { f = FontFamily.GenericSansSerif; } sys = new Face(f);      // names of players: any alphabet
         float dpi = 1; using (var x = CreateGraphics()) dpi = x.DpiX / 96f;
         var area = Screen.PrimaryScreen.WorkingArea; float w = Math.Min(1320 * dpi, Math.Min(area.Width * .94f, area.Height * .94f * W / H)); ClientSize = new Size((int)w, (int)(w * H / W));
-        Contrast(Core.On(Core.Set["contrast"])); BackColor = Dark; Placed(); MakeBox(); MakeInk(); MakeNotes(); if (Core.Game != "" && Core.Book.Mods.Any(m => Core.Installed(m.Id) != "")) page = "home";      // with nothing installed yet, the mods come first
+        Contrast(Core.On(Core.Set["contrast"])); BackColor = Dark; Placed(); if (Core.On(Core.Set["maximised"])) WindowState = FormWindowState.Maximized; MakeBox(); MakeInk(); MakeNotes(); if (Core.Game != "" && Core.Book.Mods.Any(m => Core.Installed(m.Id) != "")) page = "home";      // with nothing installed yet, the mods come first
         Lang.Use(Core.Set["language"]); PatchStart(); StartIntro();
 #if TEST
         Shown += (a, b) => Tour();
@@ -83,7 +83,7 @@ partial class Window : Form {
         Shown += (a, b) => { ThreadPool.QueueUserWorkItem(o => { try { Core.More(); } catch { } try { Core.ScanMods(); Core.FreshTypes(); Core.CountShop(); BeginInvoke((Action)(() => { qMark = ""; Look(true); })); } catch { } }); Look(true); ResumePage(); if (Places.Damaged || Places.Unreadable) MessageBox.Show(this, Lang.Of(Places.Warning), "Project Gravel Mod Manager"); if (People.Damaged) Ask("Your player list was damaged", "I could not read either player list. Check your backups before editing players or loading a preset. Saving new rules will replace the old ones.", "OK", null); if (Core.Game == "") Ask("Dirt Town was not found", "I looked where Steam keeps its games and could not find Dirt Town. I can search your drives, which takes a few minutes, or you can show me the folder in Settings.", "SEARCH", FindIt); lookAt = DateTime.UtcNow; };
         Look(true);
     }
-    protected override CreateParams CreateParams { get { var c = base.CreateParams; c.Style |= 0x20000 | 0x80000; c.ClassStyle |= 8; return c; } }    // minimises from the taskbar
+    protected override CreateParams CreateParams { get { var c = base.CreateParams; c.Style |= 0x20000 | 0x80000 | 0x10000; c.ClassStyle |= 8; return c; } }    // minimises from the taskbar
 
     // ---- once a second: is the game running, did a file change
     string mark = "", qMark = ""; List<Core.Vehicle> qList = new List<Core.Vehicle>();
@@ -133,61 +133,60 @@ partial class Window : Form {
         if (i == null) return;
         Image q; string key = "tint " + i.GetHashCode() + " " + c.ToArgb();
         if (!pics.TryGetValue(key, out q)) {              // the white picture in that color
-            var n = new Bitmap(i.Width, i.Height, PixelFormat.Format32bppArgb); using (var s = new Bitmap(i)) for (int y = 0; y < s.Height; y++) for (int x = 0; x < s.Width; x++) n.SetPixel(x, y, Color.FromArgb(s.GetPixel(x, y).A, c.R, c.G, c.B)); pics[key] = q = n;
+            var n = new Bitmap(i.Width, i.Height, PixelFormat.Format32bppArgb); using (var s = Graphics.FromImage(n)) using (var how = new ImageAttributes()) { var m = new ColorMatrix(new[] { new float[] { 0, 0, 0, 0, 0 }, new float[] { 0, 0, 0, 0, 0 }, new float[] { 0, 0, 0, 0, 0 }, new float[] { 0, 0, 0, 1, 0 }, new[] { c.R / 255f, c.G / 255f, c.B / 255f, 0, 1 } }); how.SetColorMatrix(m); s.DrawImage(i, new Rectangle(0, 0, n.Width, n.Height), 0, 0, i.Width, i.Height, GraphicsUnit.Pixel, how); } pics[key] = q = n;
         }
-        float w = i.Width * k, h = i.Height * k; g.DrawImage(q, new RectangleF(cx - w / 2, cy - h / 2, w, h));
+        float w = i.Width * k, h = i.Height * k; g.Icon(q, cx, cy, w, h);
     }
     void Icon_(string n, float cx, float cy, float size, Color c) { var i = Pic(n); if (i != null) Pic(i, cx, cy, size / Math.Max(i.Width, i.Height), c); }
     static readonly StringFormat Tight = new StringFormat(StringFormat.GenericTypographic) { FormatFlags = StringFormatFlags.NoWrap | StringFormatFlags.NoClip | StringFormatFlags.MeasureTrailingSpaces }, Wrapped = new StringFormat(StringFormat.GenericTypographic) { FormatFlags = 0 };
-    float Raw(string s, Face f, float px) { return g.MeasureString(s, f.At(px), new PointF(0, 0), Tight).Width; }
+    float Raw(string s, Face f, float px) { return g.Wide(s, f, px, Tight); }
     float Wide(string s, Face f, float px) { s = Fit(s, f, ref px, 0); return Raw(s, f, px); }
     float T(string s, Face f, float px, Color c, float x, float middle, int align = 0, float room = 0) {     // align: 0 from x, 1 around x, 2 up to x; room: how wide it may get in another language
-        s = Fit(s, f, ref px, room); float w = Raw(s, f, px); if (align > 0) x -= align == 1 ? w / 2 : w;
-        using (var b = new SolidBrush(c)) g.DrawString(s, f.At(px), b, x, f.Top(px, middle), Tight); return x + w;
+        s = Fit(s, f, ref px, room); float w = Raw(s, f, px); if (align == 0 && room == 0 && w > 300) { float most = sheet.VW - 24, end = g.ViewX(x + w, middle); if (end > most) { px *= Math.Max(.7f, 1 - (end - most) / (w * g.Narrow)); w = Raw(s, f, px); } } g.Put(s, f, px, c, x, middle, align, Tight); return align == 0 ? x + w : align == 1 ? x + w / 2 : x;
     }
     Face For(string s, Face f) { foreach (char c in s) if (c >= 0x250 && c != '\u2026') return sys; return f; }      // a name in another alphabet
     string Cut(string s, Face f, float px, float most) { if (Raw(s, f, px) <= most) return s; while (s.Length > 1 && Raw(s + "...", f, px) > most) s = s.Substring(0, s.Length - 1); return s + "..."; }
-    void N(string s, Face f, float px, Color c, float x, float middle, float most) { f = For(s, f); s = Fit(s, f, ref px, most); s = Cut(s, f, px, most); using (var b = new SolidBrush(c)) g.DrawString(s, f.At(px), b, x, f.Top(px, middle), Tight); }
+    void N(string s, Face f, float px, Color c, float x, float middle, float most) { f = For(s, f); s = Fit(s, f, ref px, most); s = Cut(s, f, px, most); g.Put(s, f, px, c, x, middle, 0, Tight); }
     float Tall(string s, Face f, float px, float w) { s = FitTall(s, f, ref px, w); return RawTall(s, f, px, w); }
-    float RawTall(string s, Face f, float px, float w) { return g.MeasureString(s, f.At(px), new SizeF(w, 5000), Wrapped).Height; }
-    float Words(string s, Face f, float px, Color c, float x, float y, float w) { s = FitTall(s, f, ref px, w); float h = RawTall(s, f, px, w); using (var b = new SolidBrush(c)) g.DrawString(s, f.At(px), b, new RectangleF(x, y, w + 2, h + 10), Wrapped); return y + h; }
+    float RawTall(string s, Face f, float px, float w) { return g.Tall(s, f, px, w, Wrapped); }
+    float Words(string s, Face f, float px, Color c, float x, float y, float w) { s = FitTall(s, f, ref px, w); float h = RawTall(s, f, px, w); g.Words(s, f, px, c, x, y, w, h, Wrapped); return y + h; }
     static GraphicsPath Shape(float x, float y, float w, float h, float c) {
         var p = new GraphicsPath(); if (c <= 0) p.AddRectangle(new RectangleF(x, y, w, h)); else p.AddPolygon(new[] { new PointF(x, y), new PointF(x + w - c, y), new PointF(x + w, y + c), new PointF(x + w, y + h), new PointF(x + c, y + h), new PointF(x, y + h - c) }); return p;
     }
     void Box(float x, float y, float w, float h, float c, Color? fill, Color? line, float thick = 1.5f) {
-        using (var p = Shape(x, y, w, h, c)) { if (fill != null) using (var b = new SolidBrush(fill.Value)) g.FillPath(b, p); if (line != null) using (var e = new Pen(line.Value, thick) { LineJoin = LineJoin.Miter }) g.DrawPath(e, p); }
+        g.Box(x, y, w, h, c, fill, line, thick);
     }
-    void Rule(float x0, float y0, float x1, float y1, Color c, float thick = 1.5f) { using (var p = new Pen(c, thick)) g.DrawLine(p, x0, y0, x1, y1); }
+    void Rule(float x0, float y0, float x1, float y1, Color c, float thick = 1.5f) { g.Rule(x0, y0, x1, y1, c, thick); }
     void Dot(float x, float y, Color c) { using (var b = new SolidBrush(c)) g.FillEllipse(b, x - 6, y - 6, 12, 12); }
-    void Slashes(float x, float y) { using (var b = new SolidBrush(Yellow)) for (int i = 0; i < 3; i++) g.FillPolygon(b, new[] { new PointF(x + 13 + i * 15, y), new PointF(x + 23.5f + i * 15, y), new PointF(x + 10.5f + i * 15, y + 30), new PointF(x + i * 15, y + 30) }); }
+    void Slashes(float x, float y) { var was = g.Fix(x, y + 15); using (var b = new SolidBrush(Yellow)) for (int i = 0; i < 3; i++) g.FillPolygon(b, new[] { new PointF(x + 13 + i * 15, y), new PointF(x + 23.5f + i * 15, y), new PointF(x + 10.5f + i * 15, y + 30), new PointF(x + i * 15, y + 30) }); g.Transform = was; }
     bool Hot(string id) { return (hot == id || focus == id) && ask == null; }
-    void Spot_(string id, float x, float y, float w, float h, Action a) { spots.Add(new Spot { Id = id, At = new RectangleF(x, y, w, h), Do = a }); }
-    static void Less(ref float y, ref float h, ref float px) { if (h < 34) return; float n = (float)Math.Round(h * .74f); y += (h - n) / 2; h = n; px = Math.Max(13, px * .88f); }      // buttons are a quarter lower than the place kept for them
+    void Spot_(string id, float x, float y, float w, float h, Action a) { spots.Add(new Spot { Id = id, At = g.At(new RectangleF(x, y, w, h)), Do = a }); }
+    static void Less(ref float y, ref float h, ref float px) { if (h < 34) return; float n = (float)Math.Round(h * Buttons); y += (h - n) / 2; h = n; px = Math.Max(13, px * (.88f + (Buttons - .74f) * .46f)); }      // buttons are a quarter lower than the place kept for them
     void Solid(string id, string t, float x, float y, float w, float h, float px, Action a, bool on = true) { Less(ref y, ref h, ref px); Box(x, y, w, h, 9, !on ? Color.FromArgb(118, 92, 22) : Hot(id) ? Bright : Yellow, null); T(t, head, px, Dark, x + w / 2, y + h / 2, 1, w - 18); if (on) Spot_(id, x, y, w, h, a); else Explain(id,x,y,w,h); }
     void Hollow(string id, string t, float x, float y, float w, float h, float px, Action a, bool on = true) { Less(ref y, ref h, ref px); Box(x, y, w, h, 9, Hot(id) && on ? Faint : Dark, !on ? Edge : Hot(id) ? Yellow : White, 1.5f); T(t, head, px, on ? White : Grey, x + w / 2, y + h / 2, 1, w - 18); if (on) Spot_(id, x, y, w, h, a); else Explain(id,x,y,w,h); }
     void Link(string id, string t, float px, float x, float middle, Action a) { float w = Wide(t, text, px); var c = Hot(id) ? White : Grey; T(t, text, px, c, x, middle); Rule(x, middle + px * .62f, x + w, middle + px * .62f, c, 1); Spot_(id, x - 8, middle - 16, w + 16, 32, a); }
-    void Toggle(string id, bool on, float x, float y, Action a) { Box(x, y, 52, 27, 8, on ? Hot(id) ? Bright : Yellow : Hot(id) ? Grey : Edge, null); using (var b = new SolidBrush(Dark)) g.FillRectangle(b, on ? x + 28 : x + 5, y + 4, 19, 19); Spot_(id, x - 6, y - 6, 64, 39, a); }
+    void Toggle(string id, bool on, float x, float y, Action a) { var was = g.Fix(x + 26, y + 13.5f); Box(x, y, 52, 27, 8, on ? Hot(id) ? Bright : Yellow : Hot(id) ? Grey : Edge, null); using (var b = new SolidBrush(Dark)) g.FillRectangle(b, on ? x + 28 : x + 5, y + 4, 19, 19); Spot_(id, x - 6, y - 6, 64, 39, a); g.Transform = was; }
     float Chip(string t, float x, float middle, Color c, Color line) { float w = Wide(t, bold, 14) + 30; Box(x, middle - 14, w, 28, 0, Dark, line, 1.3f); T(t, bold, 14, c, x + 15, middle); return x + w; }
     void State(string t, float x, float middle, float w, Color c) { Box(x, middle - 14, w, 28, 0, Dark, Color.FromArgb(170, c), 1.3f); T(t, bold, 14, c, x + w / 2, middle, 1); }
-    void Title(string t, float end = 1553, bool sprayed = false) { var was = g.Transform; g.TranslateTransform(266, 188); g.ScaleTransform(.7f, .7f); Slashes(0, 0); g.Transform = was; float x = sprayed ? Sprayed(t, head, 29, 311, 199) : T(t, head, 29, White, 311, 199); if (end > x + 40) Rule(x + 28, 199, end, 199, Edge, 1.5f); }
+    void Title(string t, float end = 1553, bool sprayed = false) { var page_ = g.Fix(267, 199); var was = g.Transform; g.TranslateTransform(266, 188); g.ScaleTransform(.7f, .7f); Slashes(0, 0); g.Transform = was; float x = g.Page(sprayed ? Sprayed(t, head, 29, 311, 199) : T(t, head, 29, White, 311, 199), 199); g.Transform = page_; if (end > x + 40) Rule(x + 28, 199, end, 199, Edge, 1.5f); }
     void Tab(string id, string t, float x, float y, float w, float h, bool on, Action a) { float px = 15; Less(ref y, ref h, ref px); Box(x, y, w, h, 8, on ? Yellow : Hot(id) ? Faint : Panel_, on ? (Color?)null : Edge); T(t, head, px, on ? Dark : White, x + w / 2, y + h / 2, 1, w - 14); Spot_(id, x, y, w, h, a); }
     void Bar(string id, float x, float y, float h, float total, float view) {      // a scroll bar, and how far one can go
         if ((id=="workshop" && !shopRead) || (id=="backups" && copiesLoading)) return;
         longest[id] = Math.Max(0, total - view); if (Off(id)>longest[id]) { scroll[id]=longest[id]; Invalidate(); } if (total <= view) return;
-        float k = Math.Max(60, h * view / total); bool on = pulling == id || Hot("bar " + id); Box(x, y, 15, h, 0, Panel_, Edge, 1); Box(x, y + (h - k) * Off(id) / longest[id], 15, k, 0, on ? Bright : Yellow, null);
-        spots.Add(new Spot { Id = "bar " + id, At = new RectangleF(x - 4, y, 23, h), Bar = id, Knob = k });
+        float k = Math.Max(60, h * view / total); bool on = pulling == id || Hot("bar " + id); float bw = 15 / g.Narrow, bx = x + (15 - bw) / 2; Box(bx, y, bw, h, 0, Panel_, Edge, 1); Box(bx, y + (h - k) * Off(id) / longest[id], bw, k, 0, on ? Bright : Yellow, null);
+        spots.Add(new Spot { Id = "bar " + id, At = g.At(new RectangleF(x - 4, y, 23, h)), Bar = id, Knob = k * g.At(new RectangleF(x - 4, y, 23, h)).Height / h });
     }
     string pulling = ""; float pullTop, pullRoom, pullAt;       // the bar in hand: its top, how far its knob can go, where the hand holds it
     void Pull(float y) { float most; if (!longest.TryGetValue(pulling, out most) || pullRoom <= 0) return; scroll[pulling] = Math.Max(0, Math.Min(most, (y - pullAt - pullTop) / pullRoom * most)); Invalidate(); }
     float Off(string id) { float v; return scroll.TryGetValue(id, out v) ? v : 0; }
-    void Keep(int from, RectangleF inside) { for (int i = spots.Count - 1; i >= from; i--) { var r = RectangleF.Intersect(spots[i].At, inside); if (r.IsEmpty) spots.RemoveAt(i); else spots[i].At = r; } }     // nothing to click outside of a list
+    void Keep(int from, RectangleF inside) { inside = g.Stretch(inside); for (int i = spots.Count - 1; i >= from; i--) { var r = RectangleF.Intersect(spots[i].At, inside); if (r.IsEmpty) spots.RemoveAt(i); else spots[i].At = r; } }     // nothing to click outside of a list
 
     protected override void OnPaint(PaintEventArgs e) {
         if (!PaintIntro(e.Graphics)) PaintPage(e.Graphics);
     }
     void PaintPage(Graphics surface) {
-        g = surface; scale = Math.Min(ClientSize.Width / W, ClientSize.Height / H); if (scale <= 0) return; ox = (ClientSize.Width - W * scale) / 2; oy = (ClientSize.Height - H * scale) / 2;
-        g.Clear(Dark); g.TranslateTransform(ox, oy); g.ScaleTransform(scale, scale); g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = TextRenderingHint.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+        if (ClientSize.Width < 1 || ClientSize.Height < 1) return; sheet = Spread.Of(ClientSize, Sized("size", 1)); scale = sheet.Scale; Buttons = Sized("button size", .74f); Letters = Sized("text size", 1); g = new Canvas(surface, sheet);
+        g.Clear(Dark); surface.SmoothingMode = SmoothingMode.AntiAlias; surface.TextRenderingHint = TextRenderingHint.AntiAliasGridFit; surface.InterpolationMode = InterpolationMode.HighQualityBicubic; surface.PixelOffsetMode = PixelOffsetMode.HighQuality;
         if (finding) { PaintFind(); return; }
         reasonLine = ""; spots.Clear(); Frame(); first = spots.Count; var flat = g.Transform; if (page != "home") g.TranslateTransform(0, -Up);
         try {
@@ -197,14 +196,14 @@ partial class Window : Form {
             spots.Clear(); g.ResetClip(); g.ResetTransform();
             OpenPage("mods"); Ask("Hold on", error.Message, "OK", null); return;
         }
-        g.Transform = flat; if (page != "home") for (int i = first; i < spots.Count; i++) { var r = spots[i].At; r.Y -= Up; spots[i].At = r; }
+        g.Transform = flat;
         HintPaint(); Foot(); ReasonFoot(); if (ask != null) { Asking(); first = 0; } Ring();
         if (IsHandleCreated) BeginInvoke((Action)PlaceBox);
-        g.ResetTransform(); using (var p = new Pen(Edge)) g.DrawRectangle(p, 0, 0, ClientSize.Width - 1, ClientSize.Height - 1);
+        g.ResetTransform(); surface.PixelOffsetMode = PixelOffsetMode.Default; if (WindowState != FormWindowState.Maximized) using (var p = new Pen(Edge)) surface.DrawRectangle(p, 0, 0, ClientSize.Width - 1, ClientSize.Height - 1);
     }
     string qFor = "", listFor = ""; readonly HashSet<string> never = new HashSet<string>(StringComparer.OrdinalIgnoreCase); string fromPage = "groups";
     void OpenPage(string p) { GridClose(); patchOpen=false; if (page=="backups" || p=="backups") { spaceTurn++; copiesRead=false; } page = p; if (p=="backups") ReadCopies(); focus = ""; if (p=="health") ReadHealth(); if (p=="report") { if (problem=="") problem=Problem.Make(); EndSupport(); } carSession = carNo = ""; shownFor = ""; chosen.Clear(); part = "ALL"; if (p != "options") qFor = ""; listFor = ""; if (p == "workshop") ReadMods(); find = ""; box.Text = ""; scroll[p] = 0; catching = keyNote = ""; draft = p == "settings" ? new Dictionary<string, string>(Core.Set) : null; if (p == "settings") draft["game"] = Core.Game; if (p == "vehicles" || p == "rules" || p == "limits") { Safe(LoadList); if (page != p) return; } if (p == "pick") { choice = Core.ForQ(); from = "ALL"; } if (p == "pick" || p == "vehicles" || p == "rules" || p == "limits") Scan(); Look(true); }
-    void Foot() { using (var b = new SolidBrush(Dark)) g.FillRectangle(b, 0, H - 40, W, 40); Rule(0, H - 40, W, H - 40, Edge); T("Made by razzerspark", text, 16, Grey, W / 2, H - 19, 1); { string v = "v" + Core.Version + (Core.Beta ? " BETA" : ""); float w = Wide(v, bold, 15); T(v, bold, 15, Hot("version") ? White : Core.Beta ? Yellow : Grey, 1553, H - 19, 2); Rule(1553 - w, H - 9, 1553, H - 9, Hot("version") ? White : Edge, 1); Spot_("version", 1553 - w - 10, H - 38, w + 20, 36, () => Go("versions")); } }
+    void Foot() { using (var b = new SolidBrush(Dark)) g.FillRectangle(b, 0, H - 40, W, 40); Rule(0, H - 40, W, H - 40, Edge); T("Made by razzerspark", text, 16, Grey, sheet.BackX(sheet.VW / 2), H - 19, 1); { string v = "v" + Core.Version + (Core.Beta ? " BETA" : ""); float w = Wide(v, bold, 15); T(v, bold, 15, Hot("version") ? White : Core.Beta ? Yellow : Grey, 1553, H - 19, 2); Rule(1553 - w, H - 9, 1553, H - 9, Hot("version") ? White : Edge, 1); Spot_("version", 1553 - w - 10, H - 38, w + 20, 36, () => Go("versions")); } }
 
     // ---- Mods
     void ModsPage() {
@@ -263,7 +262,7 @@ partial class Window : Form {
     List<Core.Vehicle> choice = new List<Core.Vehicle>(); string find = "", from = "ALL", typing = "";
     static bool Has(Core.Vehicle v, string s) { foreach (var w in s.Split(' ')) if (w != "" && (v.Name + " " + v.From + " " + v.Id).IndexOf(w, StringComparison.CurrentCultureIgnoreCase) < 0) return false; return true; }
     void SearchBox(float x, float y, float w) {
-        y += 6; Spot_("search", x, y, w - 40, 34, () => box.Focus()); Box(x, y, w, 34, 0, Dark, find != "" ? Yellow : Edge, 2); Icon_("search", x + 22, y + 17, 17, Grey); boxAt = new RectangleF(x + 40, y + 1, w - 85, 32);
+        y += 6; Spot_("search", x, y, w - 40, 34, () => box.Focus()); Box(x, y, w, 34, 0, Dark, find != "" ? Yellow : Edge, 2); Icon_("search", x + 22, y + 17, 17, Grey); boxAt = g.Stretch(new RectangleF(x + 40, y + 1, w - 85, 32));
         if (find != "") { var c = Hot("clear") ? White : Grey; Rule(x + w - 28, y + 11, x + w - 16, y + 23, c, 2.2f); Rule(x + w - 16, y + 11, x + w - 28, y + 23, c, 2.2f); Spot_("clear", x + w - 40, y, 40, 34, () => { box.Text = ""; box.Focus(); }); }
     }
     // the place to type in: Windows' own text box, laid over the drawn one
@@ -279,8 +278,8 @@ partial class Window : Form {
     void PlaceBox() {
         bool show = !finding && (page == "versions" && patchOpen || page == "help" && helpTab > 0 || page == "pick" || page == "vehicles" || page == "limits" || page == "people" || page == "workshop" || page == "history" && events || page == "game" && fleetFind) && ask == null && boxAt.Width > 0;
         if (show) {
-            float px = Math.Max(8, 17.5f * scale); if (Math.Abs(px - boxPx) > .3f) { boxPx = px; box.Font = new Font(sys.Family, px, FontStyle.Regular, GraphicsUnit.Pixel); }
-            int w = (int)(boxAt.Width * scale), y = (int)(oy + (boxAt.Y - Up + boxAt.Height / 2) * scale - box.Height / 2f); var at = new Rectangle((int)(ox + boxAt.X * scale), y, w, box.Height); if (box.Bounds != at) box.Bounds = at;
+            float px = Math.Max(8, 17.5f * Letters * scale); if (Math.Abs(px - boxPx) > .3f) { boxPx = px; box.Font = new Font(sys.Family, px, FontStyle.Regular, GraphicsUnit.Pixel); }
+            int w = (int)(boxAt.Width * scale), y = (int)(oy + (boxAt.Y + boxAt.Height / 2) * scale - box.Height / 2f); var at = new Rectangle((int)(ox + boxAt.X * scale), y, w, box.Height); if (box.Bounds != at) box.Bounds = at;
         }
         PlaceInk();
         if (show != box.Visible) { box.Visible = show; if (show && !focus.StartsWith("nav ")) box.Focus(); else if (!ink.Visible) { ActiveControl = null; Focus(); } }
@@ -311,7 +310,7 @@ partial class Window : Form {
             using (var q = Shape(x + 11, y + 11, cw - 22, 183, 10)) {
                 using (var b = new SolidBrush(Dark)) g.FillPath(b, q);
                 if (pic != null) { g.DrawImage(pic, new RectangleF(x + 11, y + 11, cw - 22, 183), new RectangleF(32, 0, 415, 270), GraphicsUnit.Pixel); float r1 = x + cw - 10, b1 = y + 195; using (var b = new SolidBrush(Hot(id) ? Faint : Panel_)) { g.FillPolygon(b, new[] { new PointF(r1 - 12, y + 10), new PointF(r1, y + 10), new PointF(r1, y + 22) }); g.FillPolygon(b, new[] { new PointF(x + 10, b1 - 12), new PointF(x + 22, b1), new PointF(x + 10, b1) }); } }
-                else { var own = v.Modded ? null : Pic("stock_" + v.Id); Pic(own ?? Pic("truck"), x + cw / 2, y + 102, own == null ? .9f : .82f, own == null ? Grey : White); }
+                else { var own = v.Modded ? null : Pic("stock_" + v.Id); Pic(own ?? Pic("truck"), x + cw / 2, y + 102, (own == null ? .9f : .82f) * 250 / Math.Max(250, (own ?? Pic("truck")).Width), own == null ? Grey : White); }
                 using (var p = new Pen(Edge, 1.5f)) g.DrawPath(p, q);
             }
             if (on) { using (var b = new SolidBrush(Yellow)) g.FillPolygon(b, new[] { new PointF(x + 194, y), new PointF(x + cw - 16, y), new PointF(x + cw, y + 16), new PointF(x + cw, y + 37), new PointF(x + 183, y + 37) }); T("Q KEY", head, 15, Dark, x + 244, y + 20, 1); }
@@ -344,7 +343,7 @@ partial class Window : Form {
         T("Always on: it only goes on clear, flat, dry ground. With no room, the player is told so and nothing is spawned.", text, 17, Grey, 267, 868);
     }
     void Put_(string name, string value) { Safe(() => { Core.PutIni("zz_q_vehicle", name, value); Look(true); }); }
-    void Step(string id, bool plus, float x, float y, bool on, Action a) { Box(x + 4, y - 16, 32, 32, 7, Hot(id) && on ? Faint : Dark, !on ? Edge : Hot(id) ? Yellow : White); var c = on ? White : Edge; Rule(x + 13, y, x + 27, y, c, 2.4f); if (plus) Rule(x + 20, y - 7, x + 20, y + 7, c, 2.4f); if (on) Spot_(id, x, y - 20, 40, 40, a); else Explain(id,x,y-20,40,40); }
+    void Step(string id, bool plus, float x, float y, bool on, Action a) { var was = g.Fix(x + 20, y); Box(x + 4, y - 16, 32, 32, 7, Hot(id) && on ? Faint : Dark, !on ? Edge : Hot(id) ? Yellow : White); var c = on ? White : Edge; Rule(x + 13, y, x + 27, y, c, 2.4f); if (plus) Rule(x + 20, y - 7, x + 20, y + 7, c, 2.4f); if (on) Spot_(id, x, y - 20, 40, 40, a); else Explain(id,x,y-20,40,40); g.Transform = was; }
     void OpenLog() { Safe(() => { if (!File.Exists(Core.LogFile)) throw new Oops("There is no log yet. It begins the first time somebody is blocked."); Core.Open(Core.LogFile); }); }
 
     // ---- Vehicles (the whitelist)
@@ -426,7 +425,7 @@ partial class Window : Form {
 
     // ---- several vehicles at once
     readonly HashSet<string> chosen = new HashSet<string>(); string part = "ALL"; bool fleetFind;
-    void Tick(string id, bool on, float x, float y, Action a) { Box(x, y - 12, 24, 24, 4, on ? Yellow : Hot(id) ? Faint : Dark, on || Hot(id) ? Yellow : Grey, 1.6f); if (on) using (var p = new Pen(Dark, 2.6f)) g.DrawLines(p, new[] { new PointF(x + 6, y), new PointF(x + 10.5f, y + 5), new PointF(x + 18, y - 5) }); Spot_(id, x - 8, y - 20, 42, 40, a); }
+    void Tick(string id, bool on, float x, float y, Action a) { var was = g.Fix(x + 12, y); Box(x, y - 12, 24, 24, 4, on ? Yellow : Hot(id) ? Faint : Dark, on || Hot(id) ? Yellow : Grey, 1.6f); if (on) using (var p = new Pen(Dark, 2.6f)) g.DrawLines(p, new[] { new PointF(x + 6, y), new PointF(x + 10.5f, y + 5), new PointF(x + 18, y - 5) }); Spot_(id, x - 8, y - 20, 42, 40, a); g.Transform = was; }
     List<Core.Machine> Parts(Core.LiveGame l, Func<Core.Machine, bool> kept, Func<int, string> name) {      // the row above the list: which ones, and a search
         var here = new HashSet<int>(l.Players.Select(p => p.Place)); var sets = new Dictionary<string, List<Core.Machine>> { { "ALL", l.Machines }, { "UNUSED", l.Machines.Where(m => m.State != "used" && m.State != "moving" && m.Idle >= 600).ToList() }, { "ROLLED", l.Machines.Where(Lies).ToList() }, { "OWNER LEFT", l.Machines.Where(m => !here.Contains(m.Owner)).ToList() }, { "PROTECTED", l.Machines.Where(kept).ToList() } };
         float x = 288; foreach (var s in sets) { string k = s.Key, t = k + " " + s.Value.Count; float w = Wide(t, head, 15) + 40; Tab("part " + k, t, x, 368, w, 42, part == k, () => { part = k; scroll["game"] = 0; Look(true); }); x += w + 8; }
@@ -622,7 +621,7 @@ partial class Window : Form {
         Box(920, 554, 633, 318, 16, Panel_, Edge); T("OPTIONS", head, 24, White, 942, 582); string[][] opts = { new[] { "Look for updates by itself", "check on startup" }, new[] { "Count me: one more user, nothing else", "count me" }, new[] { "Back up saves before updating", "back up saves" }, new[] { "Let the host spawn anything", "host can spawn anything" }, new[] { "Simple mode: show only the basics", "simple" }, new[] { "High contrast", "contrast" }, new[] { "Start animation", "start animation" } };
         for (int i = 0; i < opts.Length; i++) { Option_(opts[i][0], opts[i][1], 613 + i * 33); if (i < opts.Length - 1) Rule(942, 629.5f + i * 33, 1530, 629.5f + i * 33, Edge); } T("Without a mouse: Tab, Enter and Esc. Ctrl+number for the menu, Ctrl+F to search.", text, 14.5f, Grey, 942, 843);
         bool changed = draft.Any(p => (p.Key == "game" ? Core.Game : Core.Set[p.Key]) != p.Value); T(keyNote != "" ? keyNote : changed ? "You have changes to save." : quiet ? status : "The key binds are for the host. They work while you play.", text, 17, changed || keyNote != "" ? Yellow : Grey, 267, 909);
-        Hollow("versions", "VERSIONS AND BETA", 960, 887, 218, 44, 15.5f, () => { Go("versions"); }); Hollow("reset", "RESET TO DEFAULTS", 1190, 887, 239, 44, 15.5f, () => { foreach (var d in Core.Defaults) if (d[0] != "game" && d[0] != "psycho" && d[0] != "window" && d[0] != "told" && d[0] != "beta" && d[0] != "language" && d[0] != "site done" && !Core.NotePart(d[0])) draft[d[0]] = d[1]; catching = keyNote = ""; Invalidate(); });
+        Hollow("versions", "VERSIONS AND BETA", 960, 887, 218, 44, 15.5f, () => { Go("versions"); }); Hollow("reset", "RESET TO DEFAULTS", 1190, 887, 239, 44, 15.5f, () => { foreach (var d in Core.Defaults) if (d[0] != "game" && d[0] != "psycho" && d[0] != "window" && d[0] != "maximised" && d[0] != "told" && d[0] != "beta" && d[0] != "language" && d[0] != "site done" && !Core.NotePart(d[0])) draft[d[0]] = d[1]; catching = keyNote = ""; Invalidate(); });
         Solid("save", "SAVE", 1440, 887, 113, 44, 16, () => Safe(() => { catching = keyNote = ""; var g0 = Core.Game; foreach (var p in draft) if (!Core.NotePart(p.Key) && p.Key != "told" && p.Key != "beta" && p.Key != "site done") Core.Set[p.Key] = p.Value; Core.Game = draft["game"]; if (g0 != Core.Game) Core.ReadBack(); foreach (var p in draft) if (!Core.NotePart(p.Key) && p.Key != "told" && p.Key != "beta" && p.Key != "site done") Core.Set[p.Key] = p.Value; Core.SaveSettings(); Core.PushSettings(); Colours(); Say("Saved."); }));
     }
     void Folder(string t, string path, float y, Action browse, string open) {
@@ -642,7 +641,7 @@ partial class Window : Form {
         if (n == "") return ""; return ((k & Keys.Control) != 0 ? "Ctrl+" : "") + ((k & Keys.Alt) != 0 ? "Alt+" : "") + ((k & Keys.Shift) != 0 ? "Shift+" : "") + n;
     }
     protected override bool ProcessCmdKey(ref Message m, Keys k) {
-        if (FindKeys(k)) return true; if (finding) return base.ProcessCmdKey(ref m,k);
+        if (SizeKeys(k) || FindKeys(k)) return true; if (finding) return base.ProcessCmdKey(ref m,k);
         var c = k & Keys.KeyCode; if (RoadKeys(k) || ByKeys(k)) return true;
         if (ask != null) { if (c == Keys.Escape) { ask = null; Invalidate(); } else if (c == Keys.Enter) { var q = ask; ask = null; Invalidate(); Answer(q); } else if (ask.Take != null) return base.ProcessCmdKey(ref m, k); return true; }
         if (GridKey(k)) return true;
@@ -694,8 +693,8 @@ partial class Window : Form {
     // ---- questions and work
     void Ask(string title, string t, string yes, Action a, string no = "CANCEL") { if (finding) StopFind(); ask = new Question { Title = title, Text = t, Yes = yes, No = a == null ? null : no, Do = a }; Invalidate(); }
     void Asking() {
-        using (var b = new SolidBrush(Color.FromArgb(178, 11, 12, 15))) g.FillRectangle(b, -2000, -2000, W + 4000, H + 4000); spots.Clear(); if (ask.Paint != null) { var own = ask; ask = null; own.Paint(own); ask = own; return; }
-        float line = ask.Take != null ? 62 : 0, h = Tall(ask.Text, text, 19, 660) + 176 + line, x = W / 2 - 361, y = H / 2 - h / 2; Box(x, y, 722, h, 20, Panel_, White, 2.4f); T(ask.Title.ToUpperInvariant(), head, 28, White, x + 28, y + 29); Rule(x + 1, y + 54, x + 721, y + 54, Yellow, 2); { float end = Words(ask.Text, text, 19, White, x + 28, y + 78, 660); if (ask.Take != null) { Box(x + 28, end + 12, 666, 46, 0, Dark, Yellow, 2); inkAt = new RectangleF(x + 42, end + 19, 638, 32); } }
+        g.Shade(Color.FromArgb(178, 11, 12, 15)); g.Fix(W / 2, H / 2); spots.Clear(); if (ask.Paint != null) { var own = ask; ask = null; own.Paint(own); ask = own; return; }
+        float line = ask.Take != null ? 62 : 0, h = Tall(ask.Text, text, 19, 660) + 176 + line, x = W / 2 - 361, y = H / 2 - h / 2; Box(x, y, 722, h, 20, Panel_, White, 2.4f); T(ask.Title.ToUpperInvariant(), head, 28, White, x + 28, y + 29); Rule(x + 1, y + 54, x + 721, y + 54, Yellow, 2); { float end = Words(ask.Text, text, 19, White, x + 28, y + 78, 660); if (ask.Take != null) { Box(x + 28, end + 12, 666, 46, 0, Dark, Yellow, 2); inkAt = g.At(new RectangleF(x + 42, end + 19, 638, 32)); } }
         var q = ask; float r = x + 694, w = Math.Max(150, Wide(q.Yes, head, 17) + (q.Also == null ? 90 : 44)), a = q.Also == null ? 0 : Wide(q.Also, head, 17) + 44; ask = null; if (a > 0) Hollow("ask also", q.Also, r - w - a - 12, y + h - 78, a, 50, 17, () => q.DoAlso()); Solid("ask yes", q.Yes, r - w, y + h - 78, w, 50, 17, () => Answer(q)); if (q.No != null) Hollow("ask no", q.No, a > 0 ? x + 28 : r - w - 174, y + h - 78, a > 0 ? 130 : 159, 50, 17, () => { }); ask = q;
     }
     void Safe(Action a) { try { a(); } catch (Oops e) { Ask("Hold on", e.Message, "OK", null); } catch (UnauthorizedAccessException e) { Problem.Note(e); Ask("Hold on", "Windows would not let me change that file. Is it open somewhere else?", "OK", null); } catch (IOException e) { Problem.Note(e); Ask("Hold on", "That file is in use, or the disk is full. Close Dirt Town and try again.", "OK", null); } catch (Exception e) { Problem.Note(e); Ask("Something went wrong", e.Message + "\n\nA report helps to find out why.", "MAKE A REPORT", OpenReport); } Invalidate(); }
@@ -739,7 +738,7 @@ partial class Window : Form {
         if (e.Clicks > 1 && (down.StartsWith("say del ") || down.StartsWith("del z"))) { down = ""; return; }
         if (focus != "") { focus = ""; Invalidate(); } if (s == null || s.Id != "search" && s.Id != "clear") if (box.Visible && box.Focused) { ActiveControl = null; Focus(); }
         if (s != null && s.Bar != null) { float y = Sheet(e.Location).Y, knob = s.At.Y + (s.At.Height - s.Knob) * Off(s.Bar) / Math.Max(1, longest[s.Bar]); pulling = s.Bar; pullTop = s.At.Y; pullRoom = s.At.Height - s.Knob; pullAt = y >= knob && y <= knob + s.Knob ? y - knob : s.Knob / 2; Pull(y); return; }
-        if (s != null && s.Drag) { try { ReleaseCapture(); SendMessage(Handle, 0xA1, (IntPtr)2, IntPtr.Zero); } catch { } }
+        if (s != null && s.Drag && e.Clicks > 1) { Biggest(); return; } if (s != null && s.Drag) { try { ReleaseCapture(); SendMessage(Handle, 0xA1, (IntPtr)2, IntPtr.Zero); } catch { } }
     }
     protected override void OnMouseUp(MouseEventArgs e) {
         if (e.Button != MouseButtons.Left) return; if (!finding && GridUp(OnPage(e.Location))) return; if (holding) { Drop_(); return; } if (pulling != "") { pulling = ""; Invalidate(); OnMouseMove(e); return; } var s = At(e.Location); if (s == null || s.Drag || s.Id != down || s.Do == null) return;
@@ -747,7 +746,7 @@ partial class Window : Form {
     }
     protected override void OnMouseWheel(MouseEventArgs e) {
         if (finding || GridWheel(e)) return;
-        var q = Sheet(e.Location); string id = page == "live" ? q.X < 683 ? "who" : "latest" : page == "help" ? q.X < 688 ? "guidelist" : "guide" : page == "person" ? "persongroups" : page == "groups" ? "grouplist" : page; float most; if (ask != null || !longest.TryGetValue(id, out most)) return;
+        var q = Sheet(e.Location); string id = page == "live" ? q.X < sheet.X(683, false) ? "who" : "latest" : page == "help" ? q.X < sheet.X(688, false) ? "guidelist" : "guide" : page == "person" ? "persongroups" : page == "groups" ? "grouplist" : page; float most; if (ask != null || !longest.TryGetValue(id, out most)) return;
         scroll[id] = Math.Max(0, Math.Min(most, Off(id) - e.Delta / 120f * 80)); Invalidate();
     }
     protected override void OnFormClosing(FormClosingEventArgs e) { if (busy && e.CloseReason == CloseReason.UserClosing && status.StartsWith("Installing")) { e.Cancel = true; return; } if (finding) StopFind(); RememberPage(); GridSave(); EndPreview(); ClearPhoto(); KeepPlace(); People.Flush(); Hours.Flush(); Journal.Close(); Hook.Close(); Dash.Stop(); Crew.Stop(); if (Dash.Wanted) Dash.Tell(false); if (tray != null) tray.Dispose(); base.OnFormClosing(e); }
@@ -756,13 +755,10 @@ partial class Window : Form {
             base.WndProc(ref m); long v = m.LParam.ToInt64(); var p = PointToClient(new Point((short)(v & 0xFFFF), (short)(v >> 16 & 0xFFFF))); int b = 4; bool l = p.X < b, r = p.X >= ClientSize.Width - b, t = p.Y < b, d = p.Y >= ClientSize.Height - b;
             int h = t ? l ? 13 : r ? 14 : 12 : d ? l ? 16 : r ? 17 : 15 : l ? 10 : r ? 11 : 0; if (h != 0) m.Result = (IntPtr)h; return;
         }
-        if (m.Msg == 0x214) {                             // and keep the shape
-            var r = (Box4)Marshal.PtrToStructure(m.LParam, typeof(Box4)); int e = m.WParam.ToInt32(), w = r.R - r.L, h = r.B - r.T;
-            if (e == 3 || e == 6) r.R = r.L + (int)(h * W / H); else if (e == 4 || e == 5) r.T = r.B - (int)(w * H / W); else r.B = r.T + (int)(w * H / W); Marshal.StructureToPtr(r, m.LParam, false); m.Result = (IntPtr)1; return;
-        }
-        if (m.Msg == 0x112 && (m.WParam.ToInt64() & 0xFFF0) == 0xF030) return;      // this window is never maximised: it keeps its shape, and on a second screen it went out of sight
         base.WndProc(ref m);
-        if (m.Msg == 0x5 && m.WParam.ToInt64() == 2 && IsHandleCreated) BeginInvoke((Action)(() => { if (!IsDisposed && WindowState == FormWindowState.Maximized) WindowState = FormWindowState.Normal; }));      // however it got there
+        if (m.Msg == 0x24) BiggestAt(Handle, ref m);      // asked by Windows: how big may you get, and where
+        if (m.Msg == 0x2E0) { var r = (Box4)Marshal.PtrToStructure(m.LParam, typeof(Box4)); if (WindowState == FormWindowState.Normal) Bounds = Rectangle.FromLTRB(r.L, r.T, r.R, r.B); Invalidate(); }      // moved to a screen with another scaling
+        if ((m.Msg == 0x5 && m.WParam.ToInt64() != 1 || m.Msg == 0x7E) && IsHandleCreated) BeginInvoke((Action)SeenToBe);      // another size, or a screen has come or gone
     }
     struct Box4 { public int L, T, R, B; }
     [DllImport("user32.dll")] static extern bool ReleaseCapture();
@@ -770,10 +766,9 @@ partial class Window : Form {
 }
 
 static class Program {
-    [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
     [STAThread] static void Main() {
         int code; if (Firewall.Errand(Environment.GetCommandLineArgs(), out code)) { Environment.Exit(code); return; }      // only the one rule in the Windows firewall, see Phone.cs
-        try { SetProcessDPIAware(); } catch { }
+        Window.Sharp();
         Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
         FileStream held;
         if (!OneCopy.Take(out held, OneCopy.Patience(Environment.GetCommandLineArgs()))) {

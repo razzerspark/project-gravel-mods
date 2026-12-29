@@ -58,7 +58,7 @@ partial class Window {
         Title("ZONES",830); GridTabs(); Hollow("hand leave","CANCEL",1390,175,163,46,16,() => EndHand(false));
         LineUpTabs(true); Hollow("hand fit","FIT",1002,230,88,46,16,() => { GridFit(true); });
         Step("gm minus",false,1098,253,true,() => GridZoom(.8)); Step("gm plus",true,1147,253,true,() => GridZoom(1.25));
-        GridCanvas(GridRect); var r=GridRect; float mx=r.X+r.Width/2,my=r.Y+r.Height/2; Rule(mx-14,my,mx+14,my,Yellow,2); Rule(mx,my-14,mx,my+14,Yellow,2);
+        GridCanvas(GridRect); var r=GridRect; var flat=g.Plain(); float mx=r.X+r.Width/2,my=r.Y+r.Height/2; Rule(mx-14,my,mx+14,my,Yellow,2); Rule(mx,my-14,mx,my+14,Yellow,2); g.Transform=flat;
         Box(1157,286,396,644,16,Panel_,Edge); T("MOUSE DRAGS",head,18,White,1176,316);
         Tab("hand picture","THE PICTURE",1176,334,175,44,handPicture,() => { handPicture=true; Invalidate(); }); Tab("hand map","THE MAP",1358,334,175,44,!handPicture,() => { handPicture=false; Invalidate(); });
         double wide=photo.Size*siteImage.Width;

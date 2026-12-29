@@ -71,7 +71,7 @@ partial class Window {
     }
     void Press() { var s = Reach().FirstOrDefault(x => x.Id == focus); if (s == null) return; if (ask != null) { ask = null; focus = ""; } string was = page; Invalidate(); s.Do(); if (page != was || ask != null) focus = ""; }
     void Ring() {                                         // drawn last, over everything
-        if (focus == "") return; var s = Reach().FirstOrDefault(x => x.Id == focus); if (s == null) return; focusAt = s.At; using (var p = new Pen(Dark, 7)) g.DrawRectangle(p, s.At.X - 3, s.At.Y - 3, s.At.Width + 6, s.At.Height + 6); using (var p = new Pen(White, 3)) g.DrawRectangle(p, s.At.X - 3, s.At.Y - 3, s.At.Width + 6, s.At.Height + 6);
+        if (focus == "") return; var s = Reach().FirstOrDefault(x => x.Id == focus); if (s == null) return; focusAt = s.At; g.ResetTransform(); g.Plain(); using (var p = new Pen(Dark, 7)) g.DrawRectangle(p, s.At.X - 3, s.At.Y - 3, s.At.Width + 6, s.At.Height + 6); using (var p = new Pen(White, 3)) g.DrawRectangle(p, s.At.X - 3, s.At.Y - 3, s.At.Width + 6, s.At.Height + 6);
     }
     bool ByKeys(Keys k) {                                 // true: it was one of these
         var c = k & Keys.KeyCode; bool ctrl = (k & Keys.Control) != 0, typing = ActiveControl != null; if (catching != "" || (k & Keys.Alt) != 0) return false;

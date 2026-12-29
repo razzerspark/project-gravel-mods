@@ -178,10 +178,9 @@ partial class Window {
         Title("OPEN A MAP FILE",1370); Hollow("preview cancel","CANCEL",1390,175,163,46,16,EndPreview);
         N(gmSite,bold,20,White,267,247,1200);
         Box(267,286,874,644,0,Dark,Edge);
-        var bmp=data.Picture; float scaleImage=Math.Min(874f/bmp.Width,644f/bmp.Height);
-        var rect=new RectangleF(704-bmp.Width*scaleImage/2,608-bmp.Height*scaleImage/2,bmp.Width*scaleImage,bmp.Height*scaleImage);
-        g.DrawImage(bmp,rect);
-        var saved=g.Save();
+        var room=OnView(new RectangleF(267,286,874,644)); var bmp=data.Picture; float scaleImage=Math.Min(room.Width/bmp.Width,room.Height/bmp.Height);
+        var rect=new RectangleF(room.X+room.Width/2-bmp.Width*scaleImage/2,room.Y+room.Height/2-bmp.Height*scaleImage/2,bmp.Width*scaleImage,bmp.Height*scaleImage);
+        var saved=g.Save(); g.Plain(); g.DrawImage(bmp,rect);
         try {
             g.SetClip(rect);
             foreach (var zone in data.Zones) {
