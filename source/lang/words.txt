@@ -327,7 +327,7 @@ Windows notes come while this app is open. What happens close together is put in
 With Q|Mit Q|Avec Q
 with the vehicles' names, so that they can get in|mit den Fahrzeugnamen, damit sie einsteigen können|avec le nom des véhicules, pour qu'ils puissent monter
 Without a mouse: Tab, Enter and Esc. Ctrl+number for the menu, Ctrl+F to search.|Ohne Maus: Tab, Enter und Esc. Strg+Zahl fürs Menü, Strg+F zum Suchen.|Sans souris : Tab, Entrée et Échap. Ctrl+chiffre pour le menu, Ctrl+F pour chercher.
-Without a number of its own, a group follows "For each player" in Site rules, Limits and rules.|Ohne eigenes Limit gilt „Für jeden Spieler“ unter Regeln → Limits und Regeln.|Sans limite propre, le groupe suit « Pour chaque joueur » dans Règles → Limites et règles.
+Without a number of its own, a group follows "For each player" in Site rules.|Ohne eigenes Limit gilt „Für jeden Spieler“ unter Regeln.|Sans limite propre, le groupe suit « Pour chaque joueur » dans Règles.
 Workshop mods|Workshop-Mods|Mods du Workshop
 Written while you host and this app is open. It stays on this PC.|Wird geschrieben, während du hostest und diese App offen ist. Bleibt auf diesem PC.|Écrit quand tu héberges et que l'appli est ouverte. Reste sur ce PC.
 You are not hosting a game right now.|Du hostest gerade kein Spiel.|Tu n'héberges pas de partie en ce moment.
@@ -1094,7 +1094,7 @@ Not known|Unbekannt|Inconnu
 OWNER LEFT|BESITZER WEG|PROPRIO PARTI
 None of them can go back now|Zurzeit kein Rückversand möglich|Aucun renvoi possible
 UNPROTECT|SCHUTZ AUFHEBEN|NE PLUS PROTÉGER
-These are protected by what you set under LIMITS AND RULES: all of your own, or all of their type. Change it there.|Unter LIMITS UND REGELN schützt du alle eigenen Fahrzeuge oder den ganzen Typ. Ändere das dort.|La protection de tes véhicules ou de tout le type se règle dans LIMITES ET RÈGLES. Modifie-la là-bas.
+These are protected by what you set under VEHICLE LIMITS, PROTECTED: all of your own, or all of their type. Change it there.|Unter FAHRZEUG-LIMITS, GESCHÜTZT schützt du alle eigenen Fahrzeuge oder den ganzen Typ. Ändere das dort.|La protection de tes véhicules ou de tout le type se règle dans LIMITES PAR VÉHICULE, PROTÉGÉS. Modifie-la là-bas.
 Send 1 vehicle back?|1 Fahrzeug zurückschicken?|Renvoyer 1 véhicule ?
 Just now|Gerade eben|À l’instant
 Not allowed|Nicht erlaubt|Interdit
@@ -1939,3 +1939,38 @@ Your pictures come here. Click OWN PICTURE and pick one, like your logo.|Hier ko
 Guests see the host's map, zones and rules.|Gäste sehen Karte, Zonen und Regeln des Hosts.|Les invités voient la carte, les zones et les règles de l'hôte.
 # mod update ready|# Mod-Update bereit|# mise à jour de mod prête
 # mod updates ready|# Mod-Updates bereit|# mises à jour de mods prêtes
+All rules|Alle Regeln|Toutes les règles
+Vehicle limits|Fahrzeug-Limits|Limites par véhicule
+Switches|Schalter|Interrupteurs
+Limits for one kind of vehicle are below, under VEHICLE LIMITS.|Limits für einzelne Fahrzeuge stehen unten bei FAHRZEUG-LIMITS.|Les limites par véhicule sont plus bas, sous LIMITES PAR VÉHICULE.
+Lockdown: guests cannot spawn|Lockdown: Gäste können nicht spawnen|Verrouillage : les invités ne font rien apparaître
+How many of each may be out in the game you host. A vehicle without a number has no limit.|Wie viele von jedem draußen sein dürfen, wenn du hostest. Ohne Zahl gibt es kein Limit.|Combien de chaque peuvent être sortis dans ta partie. Sans nombre, pas de limite.
+For each vehicle or type, and what is protected|Für jedes Fahrzeug oder jede Art, und was geschützt ist|Par véhicule ou par type, et ce qui est protégé
+No limits yet|Noch keine Limits|Aucune limite
+# vehicle with a limit|# Fahrzeug mit Limit|# véhicule avec limite
+# vehicles with a limit|# Fahrzeuge mit Limit|# véhicules avec limite
+Click a vehicle to allow or block it|Klick ein Fahrzeug an, um es zu erlauben oder zu sperren|Clique sur un véhicule pour l'autoriser ou le bloquer
+Not read yet|Noch nicht gelesen|Pas encore lu
+{0} allowed, {1} blocked|{0} erlaubt, {1} gesperrt|{0} autorisés, {1} bloqués
+What everybody gets with Q|Was alle mit Q bekommen|Ce que Q donne à tous
+What trusted and restricted players may do|Was vertraute und eingeschränkte Spieler dürfen|Ce que peuvent faire les joueurs de confiance ou restreints
+# groups|# Gruppen|# groupes
+Places where nothing or only light vehicles spawn|Orte, an denen nichts oder nur Leichtes spawnt|Lieux où rien ou seul du léger apparaît
+# zone is on|# Zone ist an|# zone est active
+# zones are on|# Zonen sind an|# zones sont actives
+Write to everybody, and welcome new players|Schreib allen und begrüße neue Spieler|Écris à tous et accueille les nouveaux
+Welcome is on|Begrüßung ist an|Accueil activé
+Welcome is off|Begrüßung ist aus|Accueil coupé
+Sends back what nobody uses|Schickt zurück, was niemand benutzt|Renvoie ce que personne n'utilise
+After {0} minutes|Nach {0} Minuten|Après {0} minutes
+Save all rules, load them, or hand them over|Alle Regeln speichern, laden oder weitergeben|Enregistre, charge ou transmets toutes les règles
+# saved|# gespeichert|# enregistrés
+Show all #|Alle # zeigen|Tout montrer (#)
+Kick from the game|Aus dem Spiel werfen|Exclure de la partie
+Kick|Kicken|Exclure
+Kick {0}?|{0} kicken?|Exclure {0} ?
+Kicking {0}|{0} wird gekickt|Exclusion de {0}
+They have been within 10 metres for {0}.|Die Person ist seit {0} im Umkreis von 10 Metern.|Cette personne est dans un rayon de 10 mètres depuis {0}.
+They leave your game now and see that the host removed them. They can join again. To keep them from spawning, use MANAGE.|Die Person verlässt jetzt dein Spiel und sieht, dass der Host sie entfernt hat. Sie kann wieder beitreten. Spawnen sperrst du über VERWALTEN.|La personne quitte ta partie et voit que l'hôte l'a retirée. Elle peut revenir. Pour bloquer ses spawns, utilise GÉRER.
+They have left already.|Die Person ist schon weg.|La personne est déjà partie.
+kicked|gekickt|exclu

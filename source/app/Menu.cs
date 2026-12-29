@@ -14,14 +14,14 @@ partial class Window {
     }
     static readonly Section[] sections = {
         new Section("home", "Dashboard", "nav_home",
-            "say","Messages", "zones","Zones", "cleanup","Cleanup", "rules","Limits and rules"),
+            "say","Messages", "zones","Zones", "cleanup","Cleanup", "rules","Site rules"),
         new Section("players", "Players", "nav_people",
             "here","Here now", "people","All players", "strengths","Strengths", "groups","Groups", "crew","Crew Sync"),
         new Section("fleet", "Vehicles", "truck",
             "fleet","Fleet", "cleanup","Cleanup", "dash","Live Dash"),
         new Section("rules", "Site rules", "nav_presets",
-            "rules","Limits and rules", "zones","Zones", "paint","Site Paint", "say","Messages",
-            "pick","Default Q", "vehicles","Allowed vehicles", "presets","Presets"),
+            "rules","All rules", "limits","Vehicle limits", "vehicles","Allowed vehicles", "pick","Default Q",
+            "zones","Zones", "paint","Site Paint", "say","Messages", "presets","Presets"),
         new Section("activity", "Activity", "nav_history",
             "live","Spawn log", "history","Sessions", "events","Events"),
         new Section("mods", "Mods", "nav_mods", "mods","Project Gravel", "workshop","Workshop"),
@@ -76,7 +76,7 @@ partial class Window {
         float top=SimpleMenu ? 452 : 480;
         Rule(24,top,215,top,Edge);
         if (tool != "help" && tool != "credits") {
-            float y=top+24, step=active.Children.Length>12 ? 32 : 37, tall=step-3;
+            float y=top+24, step=active.Children.Length>14 ? 30 : active.Children.Length>12 ? 32 : 37, tall=step-3;
             for (int j=0; j<active.Children.Length; j+=2) {
                 string target=active.Children[j], id="tool "+target;
                 if (SimpleMenu && (active.Id=="rules" || active.Id=="activity") && target!=tool) continue;

@@ -30,7 +30,7 @@ partial class Window {
     bool CanResume(string id) {
         if (id=="home" || id=="help" || id=="credits") return true;
         if (string.IsNullOrEmpty(id) || !VisibleSections().Any(section => section.Children.Where((v,i) => i%2==0).Contains(id))) return false;
-        if (SimpleMenu && (id=="zones" || id=="rules" || id=="say")) return false;
+        if (SimpleMenu && (id=="zones" || id=="rules" || id=="limits" || id=="say")) return false;
         if ((id=="fleet" || id=="here") && (game==null || game.State=="guest")) return false;
         if (id=="pick") return Core.Installed("zz_q_vehicle")!="";
         if (id=="vehicles") return Core.Installed("vehicle_whitelist")!="";
@@ -38,7 +38,7 @@ partial class Window {
         return true;
     }
     static bool HasQuery(string id) {
-        return new[]{"fleet","pick","vehicles","rules","people","workshop","events"}.Contains(id);
+        return new[]{"fleet","pick","vehicles","limits","people","workshop","events"}.Contains(id);
     }
     string LastScroll() { return page=="groups"?"grouplist":page; }
     void RememberPage() {

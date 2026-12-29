@@ -24,7 +24,8 @@ class GravelHit {
             case "cleanup": return " tidy despawn abandoned unused idle aufräumen nettoyage";
             case "fleet": return " rolled stuck flipped rescue protect send back rollover recover truck umgekippt retourné";
             case "say": return " chat welcome announce broadcast whisper private message nachricht bienvenue";
-            case "rules": return " limits cap maximum lockdown lockdown rules limite limit";
+            case "rules": return " limits cap maximum lockdown rules limite limit regeln règles switches";
+            case "limits": return " limits cap maximum protected type vehicle limit limite geschützt protégé";
             case "vehicles": return " blacklist whitelist allowed block vehicles liste freigabe";
             case "pick": return " dirt bike default bike motorrad moto";
             case "presets": return " preset load rules handover templates übergabe passation";
