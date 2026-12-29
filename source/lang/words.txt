@@ -1974,3 +1974,4 @@ They have been within 10 metres for {0}.|Die Person ist seit {0} im Umkreis von 
 They leave your game now and see that the host removed them. They can join again. To keep them from spawning, use MANAGE.|Die Person verlässt jetzt dein Spiel und sieht, dass der Host sie entfernt hat. Sie kann wieder beitreten. Spawnen sperrst du über VERWALTEN.|La personne quitte ta partie et voit que l'hôte l'a retirée. Elle peut revenir. Pour bloquer ses spawns, utilise GÉRER.
 They have left already.|Die Person ist schon weg.|La personne est déjà partie.
 kicked|gekickt|exclu
+Count me: one more user, nothing else|Zähl mich: ein Nutzer mehr, sonst nichts|Compte-moi : un utilisateur de plus, rien d'autre

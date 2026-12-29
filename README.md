@@ -8,7 +8,7 @@
 
 <p align="center"><b>A free Windows app that runs your Dirt Town game for you:</b><br>who is on site, what they drive, what they may spawn, and where to go.<br><b>Only the host needs it.</b> Your friends install nothing to play with you.</p>
 
-<p align="center"><a href="#what-you-can-do">What you can do</a> · <a href="#get-started">Get started</a> · <a href="#the-mods">The mods</a> · <a href="#see-it">See it</a> · <a href="#in-the-beta">In the beta</a> · <a href="#new-in-3514">New in 3.5.14</a> · <a href="#questions">Questions</a> · <a href="#report-a-bug">Report a bug</a> · <a href="#help-build-it">Help build it</a></p>
+<p align="center"><a href="#what-you-can-do">What you can do</a> · <a href="#get-started">Get started</a> · <a href="#the-mods">The mods</a> · <a href="#see-it">See it</a> · <a href="#new-in-36">New in 3.6</a> · <a href="#questions">Questions</a> · <a href="#report-a-bug">Report a bug</a> · <a href="#help-build-it">Help build it</a></p>
 
 ---
 
@@ -39,7 +39,7 @@
 
 **[Download Project Gravel Mod Manager](https://github.com/razzerspark/project-gravel-mods/raw/main/Project%20Gravel%20Mod%20Manager.exe)** for Windows. After that it finds updates by itself and asks before it installs one.
 
-<sub>Version 3.5.14, SHA-256 <code>f04277e4f539f84717be0dafc1cc465943eacd76c0b77df00988f3abebb03ece</code></sub>
+<sub>Version 3.6, SHA-256 <code>7a1a0f41b72f7187e7a99c4a36e8f7ade6f82b1a9106149d957b2bc8f5560b4d</code></sub>
 
 > [!NOTE]
 > Windows may show a blue "Windows protected your PC" box, because the app is new and not signed. **More info**, then **Run anyway** gets you past that one. Want to look first? All the code is in the [source](source) folder.
@@ -48,7 +48,7 @@
 
 ## The mods
 
-Seven small mods, and an eighth in the beta. Take one or take them all.
+Eight small mods. Take one or take them all.
 
 <table>
 <tr>
@@ -83,7 +83,7 @@ Seven small mods, and an eighth in the beta. Take one or take them all.
 </tr>
 <tr>
 <td width="96" align="center"><img src="images/icon-crew-sync.png" width="64" height="64" alt=""></td>
-<td width="190"><b>Crew Sync</b><br><i>only in the beta</i></td>
+<td width="190"><b>Crew Sync</b><br><i>new, early version</i></td>
 <td>Your guests see your map, zones and rules on their own screen, if you allow it. Host and guest both install this one.</td>
 </tr>
 <tr>
@@ -96,9 +96,6 @@ Seven small mods, and an eighth in the beta. Take one or take them all.
 ## See it
 
 <p align="center"><i>Every player in these pictures is made up.</i></p>
-
-> [!NOTE]
-> The pictures show the beta, with the new logo and front page. The normal download is still 3.5.14 and looks a little different. It gets all of this with version 3.6.
 
 ### Everything at a glance
 
@@ -134,7 +131,7 @@ Nothing may be spawned at the crusher, only light vehicles in the car park, and 
 
 <img src="images/zones.png" alt="The Zones page with three zones" width="100%">
 
-In the beta you also place zones on a map with the mouse, in any shape you like.
+You can also place zones on a map with the mouse, in any shape you like.
 
 <img src="images/zone-map.png" alt="The map with three zones, and where players and vehicles are" width="100%">
 
@@ -152,13 +149,13 @@ It only reads, and only on your own PC. What a vehicle does not have stays blank
 
 <p align="center"><i>With sample numbers.</i></p>
 
-In the beta there is a live map beside smaller readings:
+There is a live map beside smaller readings:
 
 <img src="images/live-dash-map.png" alt="Live Dash with the live map on the left and the excavator with its readings on the right" width="100%">
 
 <p align="center"><i>A sample site with sample numbers.</i></p>
 
-### Crew Sync, in the beta
+### Crew Sync
 
 Share your map, zones and rules with your guests. You decide who gets in and who may change zones, and you can stop it at any time. A guest's own zones and settings stay as they are.
 
@@ -240,9 +237,7 @@ Share your map, zones and rules with your guests. You decide who gets in and who
 
 <a name="try-the-beta"></a>
 
-## In the beta
-
-Version 3.5.21, for everybody who switched on test versions:
+## New in 3.6
 
 - **Crew Sync**, a new mod: guests see the host's map, zones and rules live. **It has not been tried between two PCs in the real game yet**, so please tell us how it goes
 - **A map for your zones:** place them with the mouse, in any shape. After you save, the game's own picture of your site lies under them
@@ -255,8 +250,9 @@ Version 3.5.21, for everybody who switched on test versions:
 - **Choose how long a zone's name stays**, 5 to 30 seconds
 - **Help** has a guide to every tool, with a search
 - **A new logo**
+- **The app counts its users**, and nothing about them. [How](#questions), and how to switch it off, is under Questions
 
-**Want it?** In the app, open **Settings**, then **Versions**, and switch on **Get test versions**. You can switch back at any time.
+**Close Dirt Town, update the app, then update your mods on the Mods page.** Crew Sync, AFK and kick have hardly been tried in the real game yet. If something goes wrong, go back under **Settings**, **Versions**, and tell us.
 
 ## New in 3.5.14
 
@@ -363,7 +359,6 @@ If something gives you trouble, switch that mod off, or go back to an earlier ve
 
 ## Coming next
 
-- **Version 3.6** for everybody, with everything from the beta
 - Site Paint made better: paint that stays on gravel, and paint on vehicles, if the game lets us
 - An easier app: fewer pages, and everything where you would look for it
 
@@ -379,12 +374,12 @@ You do not have to write code: testing, ideas, translations and pictures count a
 
 ## Questions
 
-<details><summary><b>Do my friends need it?</b></summary><br>No. Only the host installs it. The host's mods do nothing when you join somebody else's game. Live Dash is the exception: whoever wants it installs it, host or guest. So is Crew Sync in the beta: a guest who wants to see your map installs it too.</details>
+<details><summary><b>Do my friends need it?</b></summary><br>No. Only the host installs it. The host's mods do nothing when you join somebody else's game. Live Dash is the exception: whoever wants it installs it, host or guest. So is Crew Sync: a guest who wants to see your map installs it too.</details>
 <details><summary><b>How does Q Vehicle work?</b></summary><br>Everyone who presses Q gets the vehicle you picked instead of a dirt bike, one each. It appears on clear, flat ground a few steps away, and they are put in the driver's seat. Each player waits 5 seconds between vehicles, which you can change. If there is no safe spot, nothing spawns and the game says so.<br><br>Dirt bikes cannot be spawned from the menu either, and parked ones go back to the yard. The map must have the dirt bike unlocked, because the game checks that first. On maps with a sled, Q still calls the sled.</details>
 <details><summary><b>How does Force Despawn work?</b></summary><br>Stand beside a vehicle and press Delete to see which one it is and whose. Press it again within 6 seconds to remove it. "Send back" in the game's own list also goes through at once. It is for the host only, and it does not remove a vehicle with somebody in it.</details>
 <details><summary><b>What are the keys?</b></summary><br>F6 turns Q Vehicle on or off, F7 does the same for the whitelist, F8 shows blocked attempts, F11 is Lockdown, F9 reads your list again, Delete is for Force Despawn, and Site Paint uses F3 for the next stamp and F4 to paint. You can change them all in Settings. Q is the game's own key and stays as it is.</details>
 <details><summary><b>How do I play without my Workshop mods?</b></summary><br>Close Dirt Town and use the switch at the top of the Mods page. It uses the game's own list of mods that are off, so nothing is moved or deleted. Vehicles from those mods are missing from your sites until you switch them on again.</details>
-<details><summary><b>What does the app send over the internet?</b></summary><br>It asks GitHub for updates. Nothing else, unless you set up Discord messages yourself. Your player list, history and Live Dash stay on your PC.<br><br>Crew Sync, in the beta, sends your map, zones, rules and where players are to guests you allow, through Steam. It is off until you switch it on.</details>
+<details><summary><b>What does the app send over the internet?</b></summary><br>It asks GitHub for updates. To count how many people use it, it also fetches a tiny file from this GitHub page, once ever and once a day. GitHub only shows us how often that happened: no name, no account, nothing about your PC or your game. <b>Settings</b>, <b>Count me</b> switches it off. Nothing else is sent, unless you set up Discord messages yourself. Your player list, history and Live Dash stay on your PC.<br><br>Crew Sync sends your map, zones, rules and where players are to guests you allow, through Steam. It is off until you switch it on.</details>
 <details><summary><b>Are my saves safe?</b></summary><br>The app backs up your saves before it installs, updates or removes a mod, and keeps the last twenty. You can make your own and put them back on the Backups page.</details>
 <details><summary><b>Dirt Town updated and the mods stopped. What now?</b></summary><br>They switch off when the game changes, until I have updated them. Click CHECK FOR UPDATES later.</details>
 <details><summary><b>How do I remove it?</b></summary><br>Click Remove on each mod, then delete the app. To take the mod loader out too, delete <code>version.dll</code> in your Dirt Town folder. Leave it if other mods use it.</details>

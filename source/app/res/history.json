@@ -1,5 +1,22 @@
 [
  {
+  "Id": "3.6",
+  "Day": "2026-12-29",
+  "Beta": false,
+  "Withdrawn": false,
+  "Gap": false,
+  "Details": [
+   {
+    "Label": "New",
+    "Body": "For everybody: all that test versions got since 3.5.14. Crew Sync, zones on a map in any shape, paint folders and numbers, Strengths, AFK, kick, a live map on Live Dash, one page for the site rules, and a new logo."
+   },
+   {
+    "Label": "New",
+    "Body": "The app counts how many people use it: once ever and once a day it fetches a tiny file from our GitHub page. No name, no account, nothing about your PC or your game. Settings, COUNT ME, switches it off."
+   }
+  ]
+ },
+ {
   "Id": "3.5.21",
   "Day": "2026-12-29",
   "Beta": true,
