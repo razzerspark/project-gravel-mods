@@ -129,9 +129,9 @@ partial class Window {
 #else
     static readonly TimeSpan Every = TimeSpan.FromMinutes(30);
 #endif
-    int noted = -1;
+    int noted = -1; readonly DateTime countFrom = DateTime.UtcNow.AddSeconds(20);
     void Watch() {
-        Lookout(); BySite();
+        Lookout(); BySite(); if (DateTime.UtcNow > countFrom) Counter.Look(DateTime.UtcNow);
         if (Quiet.Tick()) Say("Quiet mode has ended"); Note.Tick();
         if (!running) problemRun = ""; else if (now_.LoaderRan && !now_.Starting && problemRun == "") {
             var bad = Core.Book.Mods.Where(m => Core.Installed(m.Id) != "" && (!now_.Loaded(m) || now_.Refused(m))).Select(m => m.Name).ToList(); if (bad.Count == 0) problemRun = "fine"; else if (problemAt == DateTime.MinValue) problemAt = DateTime.UtcNow; else if (DateTime.UtcNow - problemAt > TimeSpan.FromSeconds(20)) { problemRun = "told"; Note.Show("problem", bad.Count == 1 ? bad[0] + " did not start" : bad.Count + " mods did not start", bad.Count == 1 ? "Restart Dirt Town, or look at the Mods page." : string.Join(", ", bad.ToArray()) + ". Restart Dirt Town, or look at the Mods page."); }

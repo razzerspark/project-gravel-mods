@@ -63,7 +63,7 @@ class Book {                                              // mods.json: what the
 }
 
 static partial class Core {
-    public const string Version = "3.5.21";
+    public const string Version = "3.6";
     public const string Coffee = "https://ko-fi.com/razzerspark82677";      // the donation page. Empty: no button anywhere
     public const string GitHub = "https://github.com/razzerspark", Discord = "https://discord.gg/dirttownhub";
     public const string PsychoPage = "https://github.com/blakeorlwnad/DirtTownMorePlayers", PsychoDownload = PsychoPage + "/releases/latest";
@@ -88,7 +88,7 @@ static partial class Core {
     public static readonly string[][] Defaults = {
         new[] { "backup", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Dirt Town Backups") }, new[] { "game", "" }, new[] { "psycho", "" },
         new[] { "key q", "F6" }, new[] { "key whitelist", "F7" }, new[] { "key show", "F8" }, new[] { "key reload", "F9" }, new[] { "key despawn", "Delete" }, new[] { "key lockdown", "F11" }, new[] { "key stamp", "F3" }, new[] { "key paint", "F4" },
-        new[] { "check on startup", "true" }, new[] { "back up saves", "true" }, new[] { "tell the host", "true" }, new[] { "host can spawn anything", "false" },
+        new[] { "check on startup", "true" }, new[] { "count me", "true" }, new[] { "back up saves", "true" }, new[] { "tell the host", "true" }, new[] { "host can spawn anything", "false" },
         new[] { "notify", "false" }, new[] { "crew hint", "true" }, new[] { "simple", "false" }, new[] { "beta", "" }, new[] { "language", "" }, new[] { "window", "" }, new[] { "dash on", "false" }, new[] { "dash port", "8527" }, new[] { "cleanup on", "false" }, new[] { "cleanup minutes", "60" }, new[] { "cleanup keep", "3" }, new[] { "cleanup left", "true" }, new[] { "cleanup careful", "true" }, new[] { "cleanup warn", "true" },
         new[] { "quiet", "false" }, new[] { "tell joins", "false" }, new[] { "tell leaves", "false" }, new[] { "note gap", "8" }, new[] { "note join", "true" }, new[] { "note leave", "true" }, new[] { "note blocked", "true" }, new[] { "note spawn", "false" }, new[] { "note return", "false" }, new[] { "note cleanup", "true" }, new[] { "note lockdown", "true" }, new[] { "note session", "true" }, new[] { "note preset", "true" }, new[] { "site done", "" }, new[] { "contrast", "false" }, new[] { "start animation", "true" }, new[] { "note update", "true" }, new[] { "note problem", "true" }, new[] { "told", "0" } };
     // which settings of which mods a line of the Settings page stands for: setting, mod, the mod's own name for it
