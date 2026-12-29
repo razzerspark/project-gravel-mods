@@ -1,5 +1,18 @@
 [
  {
+  "Id": "3.6.3",
+  "Day": "2026-12-29",
+  "Beta": false,
+  "Withdrawn": false,
+  "Gap": false,
+  "Details": [
+   {
+    "Label": "New",
+    "Body": "Live Dash on your phone or tablet, now for everybody: click LIVE DASH on the Dashboard, then PHONE, and scan the code. The same as test version 3.6.2."
+   }
+  ]
+ },
+ {
   "Id": "3.6.2",
   "Day": "2026-12-29",
   "Beta": true,
