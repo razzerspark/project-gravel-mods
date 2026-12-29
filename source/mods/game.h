@@ -55,6 +55,8 @@ GAME kAtSpot = 0x10BAFC5;           // kSpot: in kBring
 GAME kAtPut = 0x10BB015;            // kPut: in kBring
 GAME kAtMayGo = 0x10BE705;          // kMayGo: in kSendBack
 GAME kAtListSendBack = 0x10BF8CA;   // kSendBack: from the game's own list
+GAME kDial = 0xC5ECD0;              // connects to another player: (link, Steam account) -> did it start
+GAME kAtDialHost = 0xC01EB4;        // kDial: a guest connects to the host. The other call of it goes to a guest: never take that one
 
 // ---- data: what lies where on a site (add it to the site's address)
 GAME kPhysics = 0x4A40;             // the physics of the site

@@ -8,7 +8,7 @@
 - Open {Dashboard}. Your site name and the players show up there.
 - Set your rules under {Site rules}. They count within a few seconds, so you never have to restart for them.
 ! Only the host needs the app. Your friends install nothing.
-! In somebody else's game your mods do nothing. Live Dash is the exception: it works for guests too.
+! In somebody else's game your mods do nothing. Live Dash and Crew Sync are the exceptions: they work for guests too.
 ! Keep the app open while you host. Cleanup, session reports and presets by site only work while it runs.
 @dashboard|home|host_tools
 = Dashboard
@@ -271,6 +271,19 @@
 - {SAVE AS WEB PAGE} or {SAVE AS TABLE} keeps a report as a file.
 ! It is written only while you host and the app is open.
 ! It stays on this PC. A saved report has the names of players in it, so think before you share it.
+@crewsync|crew|crew_sync
+= Crew Sync
+> Your guests see your map, zones and rules on their own screen, if you allow it.
+~ sync share guests map zones rules live together friends permission lock
+- Host and guest both install Crew Sync on the {Mods} page, then start the game.
+- Host: open {Players}, {Crew Sync} and switch on sharing.
+- Guest: join the game, open {Zones} and click {SYNC WITH THE HOST}.
+- Host: click {ALLOW} beside the name, or let everybody in.
+- Host: choose who can change zones: nobody, the people you pick, or everybody.
+! Until the host allows it, a guest sees the plain map with only their own spot.
+! {UNSYNC} stops it at any time. A guest's own zones and settings are never changed.
+! Guests never see Steam accounts or internet addresses. It runs through Steam's relays.
+! Guests see the rules, but only the host's game applies them.
 @livedash|dash|live_dash
 = Live Dash
 > The vehicle you drive, on your second screen.
@@ -280,6 +293,7 @@
 - Drag the browser to your second screen and use its fullscreen button.
 - {PREVIEW} shows every design with made-up numbers, without the game.
 - In the browser, the layout button picks what is shown.
+- In the browser, {Map} puts the live map beside smaller readings. As a guest you need Crew Sync to see more than yourself.
 ! It shows engine, gear, speed, payload, arm angles, slope and the zone you are in. What a vehicle does not have stays blank.
 ! The game has no fuel, temperature or oil pressure, so no mod can show them.
 ! It opens only on this PC, not on a phone.
@@ -438,6 +452,8 @@
 1.2|3.5.4|Slope and lean, and messages when you get in or cross a zone.
 1.1|3.5.3|RPM, gear, engine load, pedal, brake, the vehicle's name, your site and the zone.
 1.0|3.5|The first version: speed on a second screen.
+#crew_sync
+0.1|3.5.18|New: guests see the host’s map, zones and rules, when the host allows it.
 #blocked_attempts_log
 1.2|1.0|The first version in this app. It has not changed since.
 #site_paint

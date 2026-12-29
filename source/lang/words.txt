@@ -561,16 +561,7 @@ See it on GitHub|Auf GitHub ansehen|Voir sur GitHub
 MOD LOADER|MOD-LOADER|CHARGEUR DE MODS
 Loader page|Zur Loader-Seite|Page du chargeur
 Testers|Tester|Testeurs
-Founder of the Dirt Town Community Hub & Lead Tester|Gründer des Dirt Town Community Hub und Haupttester|Fondateur du Dirt Town Community Hub et testeur principal
-For his continuous stream of ideas, suggestions, testing and feedback. Many of the features you see today, along with countless improvements and bug fixes, came from his contributions.|Für seine ständigen Ideen, Vorschläge, Tests und Rückmeldungen. Viele der heutigen Funktionen und unzählige Verbesserungen und Fehlerkorrekturen gehen auf ihn zurück.|Pour son flot continu d’idées, de suggestions, de tests et de retours. Beaucoup des fonctions actuelles, et d’innombrables améliorations et corrections, viennent de lui.
-Tester & Ideas Contributor|Tester und Ideengeber|Tests et idées
-For helping with testing and suggesting a way to guide drivers around worksites — an idea that eventually became the in-game paint feature.|Für die Hilfe beim Testen und den Vorschlag, Fahrer über Baustellen zu leiten. Daraus wurden später die Bodenmarkierungen im Spiel.|Pour son aide aux tests et l’idée de guider les conducteurs sur les chantiers, devenue ensuite la peinture dans le jeu.
-For helping with testing and bringing antivirus warnings to our attention, allowing us to address them in later versions.|Für die Hilfe beim Testen und die Hinweise auf Virenwarnungen, die wir so in späteren Versionen angehen konnten.|Pour son aide aux tests et le signalement d’alertes antivirus, que nous avons ainsi pu traiter dans les versions suivantes.
-O.L & TYtheTITAN|O.L & TYtheTITAN|O.L & TYtheTITAN
-For taking the time to test the application and its mods in real multiplayer sessions, helping us identify issues and improve the experience.|Dafür, dass sie sich Zeit genommen haben, die App und ihre Mods in echten Mehrspielerrunden zu testen und Probleme zu finden.|Pour avoir pris le temps de tester l’application et ses mods dans de vraies parties multijoueurs et de repérer les problèmes.
 The Community|Die Community|La communauté
-Our Wonderful Test Dummies|Unsere wunderbaren Versuchskaninchen|Nos merveilleux cobayes
-To everyone who jumped into a game, tried something new, broke something and told us about it. We may not know all your names, but every contribution mattered. Thank you for helping shape Project Gravel.|Danke fürs Mitspielen, Ausprobieren und Melden von Fehlern. Auch wenn wir nicht jeden Namen kennen, zählt jeder Beitrag. Danke, dass du Project Gravel mitgestaltest.|Merci d’avoir joué, essayé de nouvelles choses et signalé ce qui a cassé. Même si on ne connaît pas chaque nom, chaque retour compte. Merci de contribuer à Project Gravel.
 Creator and developer of Project Gravel Mod Manager and its mods, built with assistance from Claude and ChatGPT.|Schöpfer und Entwickler von Project Gravel Mod Manager und seinen Mods, gebaut mit Unterstützung von Claude und ChatGPT.|Créateur et développeur de Project Gravel Mod Manager et de ses mods, réalisés avec l’aide de Claude et ChatGPT.
 Fabinext & veilednet|Fabinext & veilednet|Fabinext & veilednet
 Project Gravel’s mods are powered by Fabinext’s Dirt Town Community Loader, building upon the original work of veilednet.|Die Mods von Project Gravel laufen mit dem Dirt Town Community Loader von Fabinext, der auf der Arbeit von veilednet aufbaut.|Les mods de Project Gravel utilisent le Dirt Town Community Loader de Fabinext, basé sur le travail original de veilednet.
@@ -1779,3 +1770,134 @@ It goes when they leave the zone.|Er geht weg, wenn man die Zone verlässt.|Il p
 STARTING...|STARTET ...|DÉMARRAGE...
 GAME RUNNING|SPIEL LÄUFT|JEU EN COURS
 Dirt Town has not started yet. Look at Steam, or try again.|Dirt Town ist noch nicht gestartet. Sieh in Steam nach oder versuch es noch mal.|Dirt Town n'a pas encore démarré. Regarde dans Steam ou réessaie.
+A player|Ein Spieler|Un joueur
+A guest|Ein Gast|Un invité
+{0} wants to see your map. Open Crew Sync.|{0} möchte deine Karte sehen. Öffne Crew Sync.|{0} veut voir ta carte. Ouvre Crew Sync.
+{0} wants to see your map|{0} möchte deine Karte sehen|{0} veut voir ta carte
+Open Players, Crew Sync to allow it.|Öffne Spieler, Crew Sync, um es zu erlauben.|Ouvre Joueurs, Crew Sync pour l'autoriser.
+The host could not do that.|Der Host konnte das nicht tun.|L'hôte n'a pas pu le faire.
+The host has locked the zones.|Der Host hat die Zonen gesperrt.|L'hôte a verrouillé les zones.
+The host could not read that.|Der Host konnte das nicht lesen.|L'hôte n'a pas pu lire cela.
+The host is on another site now.|Der Host ist jetzt auf einem anderen Gelände.|L'hôte est maintenant sur un autre site.
+Somebody else changed that zone. Try again.|Jemand anders hat diese Zone geändert. Versuch es noch mal.|Quelqu'un d'autre a modifié cette zone. Réessaie.
+{0} added the zone {1}|{0} hat die Zone {1} angelegt|{0} a ajouté la zone {1}
+{0} removed the zone {1}|{0} hat die Zone {1} entfernt|{0} a supprimé la zone {1}
+{0} changed the zone {1}|{0} hat die Zone {1} geändert|{0} a modifié la zone {1}
+The host's site could not be read.|Das Gelände des Hosts konnte nicht gelesen werden.|Le site de l'hôte n'a pas pu être lu.
+The host said no: {0}|Der Host hat abgelehnt: {0}|L'hôte a refusé : {0}
+The host did not answer. The zones are as the host has them.|Der Host hat nicht geantwortet. Die Zonen sind so, wie der Host sie hat.|L'hôte n'a pas répondu. Les zones sont celles de l'hôte.
+This is the plain map|Das ist die leere Karte|Ceci est la carte vide
+Get Crew Sync|Crew Sync holen|Obtenir Crew Sync
+Sync with the host|Mit dem Host abgleichen|Synchroniser avec l'hôte
+Unsync|Trennen|Désynchroniser
+Install the Crew Sync mod to see the host's map, zones and rules.|Installiere den Mod Crew Sync, um Karte, Zonen und Regeln des Hosts zu sehen.|Installe le mod Crew Sync pour voir la carte, les zones et les règles de l'hôte.
+Join somebody's game first.|Tritt zuerst einem Spiel bei.|Rejoins d'abord une partie.
+Not synced. The host has to allow Crew Sync before you see their map, zones and rules.|Nicht abgeglichen. Der Host muss Crew Sync erlauben, bevor du Karte, Zonen und Regeln siehst.|Non synchronisé. L'hôte doit autoriser Crew Sync avant que tu voies sa carte, ses zones et ses règles.
+Synced. You see what the host sees. Your own zones and settings are untouched.|Abgeglichen. Du siehst, was der Host sieht. Deine eigenen Zonen und Einstellungen bleiben, wie sie sind.|Synchronisé. Tu vois ce que voit l'hôte. Tes zones et réglages ne changent pas.
+Waiting for the host to let you in. They have to click ALLOW.|Warte auf den Host. Er muss auf ERLAUBEN klicken.|En attente de l'hôte. Il doit cliquer sur AUTORISER.
+The host does not share with you right now.|Der Host teilt gerade nicht mit dir.|L'hôte ne partage pas avec toi pour le moment.
+Looking for the host.|Suche den Host.|Recherche de l'hôte.
+No answer. The host has not switched sharing on, or does not have Crew Sync. I keep trying.|Keine Antwort. Der Host teilt nicht oder hat Crew Sync nicht. Ich versuche es weiter.|Pas de réponse. L'hôte ne partage pas ou n'a pas Crew Sync. Je continue d'essayer.
+The host was not found. Leave the game and join it again with this app's mods running.|Der Host wurde nicht gefunden. Verlasse das Spiel und tritt mit laufenden Mods noch mal bei.|Hôte introuvable. Quitte la partie et rejoins-la avec les mods de cette appli actifs.
+Steam could not keep the internet addresses hidden, so the line was closed.|Steam konnte die Internetadressen nicht verbergen, darum wurde die Verbindung geschlossen.|Steam n'a pas pu cacher les adresses internet, la liaison a donc été fermée.
+You and the host have different versions of Crew Sync. Update both.|Du und der Host habt verschiedene Versionen von Crew Sync. Aktualisiert beide.|Toi et l'hôte avez des versions différentes de Crew Sync. Mettez les deux à jour.
+One moment.|Einen Moment.|Un instant.
+Crew Sync|Crew Sync|Crew Sync
+You are a guest in this game. The host decides what you see.|Du bist Gast in diesem Spiel. Der Host entscheidet, was du siehst.|Tu es invité dans cette partie. L'hôte décide de ce que tu vois.
+Let your guests see your map, zones and rules on their own screen. You stay in control.|Zeig deinen Gästen Karte, Zonen und Regeln auf ihrem eigenen Bildschirm. Du behältst die Kontrolle.|Montre à tes invités ta carte, tes zones et tes règles sur leur écran. Tu gardes le contrôle.
+Crew Sync mod|Mod Crew Sync|Mod Crew Sync
+Host and guest both need it. Guests without it play on as always.|Host und Gast brauchen ihn beide. Gäste ohne ihn spielen weiter wie immer.|L'hôte et l'invité en ont besoin. Sans lui, les invités jouent comme d'habitude.
+Installed. It starts with the game.|Installiert. Er startet mit dem Spiel.|Installé. Il démarre avec le jeu.
+Running. It uses Steam's relays, so nobody sees anybody's internet address.|Läuft über die Server von Steam, darum sieht niemand die Internetadresse des anderen.|Actif. Il passe par les relais de Steam, personne ne voit l'adresse internet des autres.
+Installed, but it does not answer. Restart Dirt Town.|Installiert, antwortet aber nicht. Starte Dirt Town neu.|Installé, mais ne répond pas. Redémarre Dirt Town.
+Share with my guests|Mit meinen Gästen teilen|Partager avec mes invités
+Who gets in|Wer darf rein|Qui entre
+Ask me first|Erst fragen|Me demander
+Everybody|Alle|Tout le monde
+Off. Your guests see nothing of this.|Aus. Deine Gäste sehen nichts davon.|Désactivé. Tes invités ne voient rien.
+Each guest waits until you click ALLOW.|Jeder Gast wartet, bis du auf ERLAUBEN klickst.|Chaque invité attend que tu cliques sur AUTORISER.
+Every guest with the mod can sync.|Jeder Gast mit dem Mod kann abgleichen.|Tout invité avec le mod peut se synchroniser.
+What they see|Was sie sehen|Ce qu'ils voient
+Zones and rules always|Zonen und Regeln immer|Zones et règles toujours
+My map picture|Mein Kartenbild|Mon image de carte
+Where players and vehicles are|Wo Spieler und Fahrzeuge sind|Où sont joueurs et véhicules
+Who can change zones|Wer Zonen ändern darf|Qui peut modifier les zones
+Locked|Gesperrt|Verrouillé
+People I pick|Wen ich wähle|Ceux que je choisis
+Only you change zones. Guests can look.|Nur du änderst Zonen. Gäste können zusehen.|Toi seul modifies les zones. Les invités regardent.
+Switch it on for each player below.|Schalte es unten für jeden Spieler ein.|Active-le ci-dessous pour chaque joueur.
+Every synced guest can add, change and remove zones.|Jeder abgeglichene Gast kann Zonen anlegen, ändern und entfernen.|Tout invité synchronisé peut ajouter, modifier et supprimer des zones.
+Your guests|Deine Gäste|Tes invités
+Nobody is here. Start Dirt Town and host a game.|Niemand ist hier. Starte Dirt Town und hoste ein Spiel.|Personne ici. Lance Dirt Town et héberge une partie.
+Changes zones|Ändert Zonen|Modifie les zones
+Not synced|Nicht abgeglichen|Non synchronisé
+Sees your map|Sieht deine Karte|Voit ta carte
+Wants in|Möchte rein|Veut entrer
+Stopped|Gestoppt|Arrêté
+Allow|Erlauben|Autoriser
+Yes|Ja|Oui
+No|Nein|Non
+Synced with the host|Mit dem Host abgeglichen|Synchronisé avec l'hôte
+Not there yet|Noch nicht so weit|Pas encore prêt
+Open map|Karte öffnen|Ouvrir la carte
+The rules of this site show up here once you are synced.|Die Regeln dieses Geländes stehen hier, sobald du abgeglichen bist.|Les règles de ce site apparaissent ici une fois synchronisé.
+Rules on this site|Regeln auf diesem Gelände|Règles de ce site
+Lockdown: guests cannot spawn vehicles right now|Sperre: Gäste können gerade keine Fahrzeuge holen|Verrouillage : les invités ne peuvent pas faire apparaître de véhicules
+You can have {0} vehicle|Du darfst {0} Fahrzeug haben|Tu peux avoir {0} véhicule
+You can have {0} vehicles|Du darfst {0} Fahrzeuge haben|Tu peux avoir {0} véhicules
+No limit on your vehicles|Kein Limit für deine Fahrzeuge|Pas de limite pour tes véhicules
+The whole site holds {0} vehicles|Auf das ganze Gelände passen {0} Fahrzeuge|Le site entier accepte {0} véhicules
+Modded vehicles on the site: {0}|Mod-Fahrzeuge auf dem Gelände: {0}|Véhicules moddés sur le site : {0}
+Q brings: {0}|Q bringt: {0}|Q apporte : {0}
+{0} of {1} vehicles are allowed|{0} von {1} Fahrzeugen sind erlaubt|{0} véhicules sur {1} sont autorisés
+No spawning in: {0}|Keine Fahrzeuge holen in: {0}|Pas d'apparition dans : {0}
+Light vehicles only in: {0}|Nur leichte Fahrzeuge in: {0}|Véhicules légers seulement dans : {0}
+You may change the zones on the map|Du darfst die Zonen auf der Karte ändern|Tu peux modifier les zones sur la carte
+Zones are locked by the host|Der Host hat die Zonen gesperrt|Zones verrouillées par l'hôte
+Vehicles with rules|Fahrzeuge mit Regeln|Véhicules avec règles
+{0} at most|höchstens {0}|{0} au plus
+Every vehicle may be used.|Jedes Fahrzeug ist erlaubt.|Tous les véhicules sont autorisés.
+and {0} more|und {0} weitere|et {0} de plus
+Sync with the host to see the zones|Gleiche mit dem Host ab, um die Zonen zu sehen|Synchronise-toi avec l'hôte pour voir les zones
+Plain map|Leere Karte|Carte vide
+Host's map|Karte des Hosts|Carte de l'hôte
+This is the plain map. The host has to allow Crew Sync before you see more.|Das ist die leere Karte. Der Host muss Crew Sync erlauben, bevor du mehr siehst.|Ceci est la carte vide. L'hôte doit autoriser Crew Sync avant que tu en voies plus.
+The host has locked the zones. You can look around and zoom.|Der Host hat die Zonen gesperrt. Du kannst dich umsehen und zoomen.|L'hôte a verrouillé les zones. Tu peux te déplacer et zoomer.
+The Crew Sync mod has to run, here and at the host.|Der Mod Crew Sync muss laufen, hier und beim Host.|Le mod Crew Sync doit tourner, ici et chez l'hôte.
+Switch sharing on first.|Schalte zuerst das Teilen ein.|Active d'abord le partage.
+You are a guest. Crew Sync shows you the host's map|Du bist Gast. Crew Sync zeigt dir die Karte des Hosts|Tu es invité. Crew Sync te montre la carte de l'hôte
+Enjoying the app? It is free. If you like it, a small donation helps to keep it going.|Gefällt dir die App? Sie ist kostenlos. Eine kleine Spende hilft, dass es weitergeht.|L'appli te plaît ? Elle est gratuite. Un petit don aide à la faire continuer.
+Donate|Spenden|Faire un don
+Credits|Danke|Merci
+Opens in your browser|Öffnet im Browser|S'ouvre au navigateur
+Waiting for the host|Warte auf den Host|En attente de l'hôte
+{0} guest wants in|{0} Gast möchte rein|{0} invité veut entrer
+{0} guests want in|{0} Gäste möchten rein|{0} invités veulent entrer
+{0} guest synced|{0} Gast abgeglichen|{0} invité synchronisé
+{0} guests synced|{0} Gäste abgeglichen|{0} invités synchronisés
+Live Dash|Live Dash|Live Dash
+Contributing Developer & Lead Tester|Mitentwickler und Haupttester|Développeur contributeur et testeur principal
+Helps decide what goes into each update and writes code for it, such as the map that lines itself up and zones in any shape. Founder of the Dirt Town Community Hub.|Entscheidet mit, was in jedes Update kommt, und schreibt Code dafür, etwa die Karte, die sich selbst ausrichtet, und Zonen in jeder Form. Gründer des Dirt Town Community Hub.|Aide à choisir le contenu de chaque mise à jour et en écrit du code, comme la carte qui s'aligne seule et les zones de toute forme. Fondateur du Dirt Town Community Hub.
+His own app:|Seine eigene App:|Sa propre appli :
+TESTERS AND IDEAS|TESTER UND IDEEN|TESTEURS ET IDÉES
+Testing, and the idea that became Site Paint|Tests und die Idee, aus der die Bodenmarkierungen wurden|Tests, et l'idée devenue Marquage au sol
+Testing, and telling us about antivirus warnings|Tests und Hinweise auf Virenwarnungen|Tests, et signalement des alertes antivirus
+Testing in real multiplayer sessions|Tests in echten Mehrspieler-Runden|Tests dans de vraies parties multijoueurs
+Our wonderful test dummies: everybody who tried something, broke it and told us|Unsere wunderbaren Test-Dummies: alle, die etwas probiert, kaputt gemacht und gemeldet haben|Nos merveilleux cobayes : tous ceux qui ont essayé, cassé et raconté
+This is another game. Click SYNC again if you want to see this host's map.|Das ist ein anderes Spiel. Klick noch mal auf ABGLEICHEN, wenn du die Karte dieses Hosts sehen willst.|C'est une autre partie. Clique à nouveau sur SYNCHRONISER pour voir la carte de cet hôte.
+Put my zones back|Meine Zonen zurück|Remettre mes zones
+Put your zones back?|Deine Zonen zurückholen?|Remettre tes zones ?
+The zones of {0} go back to how they were before guests changed them. What you changed there since then goes too.|Die Zonen von {0} werden wieder so, wie sie waren, bevor Gäste sie geändert haben. Was du dort seitdem geändert hast, geht auch verloren.|Les zones de {0} redeviennent comme avant les changements des invités. Tes propres changements depuis sont perdus aussi.
+Put back|Zurückholen|Remettre
+Your zones are back|Deine Zonen sind zurück|Tes zones sont de retour
+You joined a game. Try Crew Sync?|Du bist in einem Spiel. Crew Sync probieren?|Tu as rejoint une partie. Essayer Crew Sync ?
+See the host's map, zones and rules live.|Sieh Karte, Zonen und Regeln des Hosts live.|Vois la carte, les zones et les règles en direct.
+Sync|Abgleichen|Synchro
+Try Crew Sync|Crew Sync testen|Essayer Crew Sync
+Download Crew Sync?|Crew Sync herunterladen?|Télécharger Crew Sync ?
+It shows guests the host's map, zones and rules. It is made by us, and it changes nothing in your own world. Dirt Town has to be closed for a moment.|Es zeigt Gästen Karte, Zonen und Regeln des Hosts. Es ist von uns und ändert nichts in deiner eigenen Welt. Dirt Town muss dafür kurz geschlossen sein.|Il montre aux invités la carte, les zones et les règles de l'hôte. Il est fait par nous et ne change rien dans ton monde. Dirt Town doit être fermé un instant.
+Download and turn on|Laden und einschalten|Télécharger et activer
+Crew Sync is ready. Start Dirt Town.|Crew Sync ist bereit. Starte Dirt Town.|Crew Sync est prêt. Lance Dirt Town.
+Suggest it when I join a game|Vorschlagen, wenn ich beitrete|Le proposer quand je rejoins
+Not now|Nicht jetzt|Pas maintenant
+Don't ask again|Nicht mehr fragen|Ne plus demander

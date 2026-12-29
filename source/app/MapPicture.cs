@@ -137,6 +137,11 @@ partial class Window {
     void ClearGridCache() { if (gridCache!=null) { gridCache.Dispose(); gridCache=null; } }
     void ReadPhoto() {
         ClearPhoto();
+        if (Crew.Role=="guest") {
+            gmPictureNo=Crew.PictureNo; var c=Crew.Synced ? Crew.Site.Picture : null; if (c==null || Crew.Picture==null) return; Bitmap b=null;
+            try { b=GravelPhoto.Decode(Crew.Picture,false,4096); if (b.Width!=c.W || b.Height!=c.H) throw new InvalidDataException(); } catch { if (b!=null) b.Dispose(); return; }
+            siteImage=b; photo=new GravelPhoto { Ready=true,Checked=true,CX=c.CX,CZ=c.CZ,Size=c.Size,Turn=c.Turn,Mirrored=c.Mirrored }; MakeSmaller(); LayNow(); GridFit(false); return;
+        }
         GravelPhoto value;
         if (gmSite!="" && gm.Photos.TryGetValue(gmSite,out value) && value!=null) PhotoWorker(value,null);
     }
@@ -145,7 +150,7 @@ partial class Window {
     void ChoosePhoto() { OpenMapFile("Choose a picture of your site, taken from above","Pictures (PNG, JPG)|*.png;*.jpg;*.jpeg|Pictures and shared maps|*.png;*.jpg;*.jpeg;*.gravelmap"); }
     void OpenShared() { OpenMapFile("Open a picture of your site or a shared map","Pictures and shared maps (PNG, JPG, gravelmap)|*.png;*.jpg;*.jpeg;*.gravelmap|Pictures (PNG, JPG)|*.png;*.jpg;*.jpeg|Shared maps (gravelmap)|*.gravelmap"); }
     void OpenMapFile(string title,string filter) {
-        if (busy || gmSite=="" || imageWaiting || gmBlocked || gm.Locked) return;
+        if (busy || gmSite=="" || imageWaiting || gmBlocked || gm.Locked || Crew.Role=="guest") return;
         if (mapFolder=="" || !Directory.Exists(mapFolder)) mapFolder=Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
         using (var dlg=new OpenFileDialog { Title=Lang.Of(title),Filter=filter,Multiselect=false,InitialDirectory=mapFolder,RestoreDirectory=true }) {
             if (dlg.ShowDialog(this)!=DialogResult.OK) return;
@@ -332,7 +337,7 @@ partial class Window {
 
     void PinPage() {
         var list=photo.Pins;
-        var zones=Places.All.Where(p => p.Site==gmSite).ToList();
+        var zones=Places.View.Where(p => p.Site==gmSite).ToList();
         int worst=pinFit==null ? -1 : list.IndexOf(list.OrderByDescending(pinFit.Off).First());
         bool wrong=list.Count>=3 && !PinsOkay;
         Title("ZONES",830); GridTabs();

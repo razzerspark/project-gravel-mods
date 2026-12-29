@@ -9,7 +9,7 @@
 ```
 
 - **The app** finds the game, installs the loader and the mods, and is where the host clicks.
-- **The mods** run inside the game. Only the host needs them. Live Dash is for anybody who wants it.
+- **The mods** run inside the game. Only the host needs them. Live Dash and Crew Sync are for anybody who wants them.
 - **They talk through text files** in the mod folders. The app writes what the host wants, the mod writes what is going on.
 - **Updates:** the app reads `mods.json` on `main`, downloads what is newer and checks its fingerprint (SHA-256).
 
@@ -45,6 +45,7 @@
 | `Paint.cs`, `Picture.cs` | Site Paint |
 | `Versions.cs` | Going back to an older version, and test versions |
 | `Lang.cs` | The languages |
+| `Crew.cs`, `CrewPage.cs` | Crew Sync: what the host shares, who may see it, who may change zones |
 | `Credits.cs` | Who we thank |
 
 ## The mods
@@ -56,6 +57,7 @@
 | `vehicle_whitelist.cpp` | Only the vehicles on the list can be spawned |
 | `force_despawn.cpp` | The host removes empty vehicles without asking |
 | `live_dash.cpp` | Reads the vehicle you drive |
+| `crew_sync.cpp`, `crew_line.h` | Carries the host's map, zones and rules to guests who may see them, over Steam's relays |
 | `site_paint.cpp` | Paint on the ground |
 | `blocked_attempts_log.cpp` | Who tried to spawn what |
 

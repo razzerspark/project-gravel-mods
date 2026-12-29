@@ -8,7 +8,7 @@
 - Öffne {Dashboard}. Dort erscheinen der Name deiner Karte und die Spieler.
 - Stelle deine Regeln unter {Site rules} ein. Sie gelten nach wenigen Sekunden, ein Neustart ist nicht nötig.
 ! Nur der Host braucht die App. Deine Freunde installieren nichts.
-! In fremden Spielen machen deine Mods nichts. Ausnahme ist Live Dash: Das geht auch für Gäste.
+! In fremden Spielen machen deine Mods nichts. Ausnahmen sind Live Dash und Crew Sync: Die gehen auch für Gäste.
 ! Lass die App beim Hosten offen. Aufräumen, Berichte und Presets je Ort laufen nur, solange sie offen ist.
 @dashboard|home|host_tools
 = Dashboard
@@ -271,6 +271,19 @@
 - {SAVE AS WEB PAGE} oder {SAVE AS TABLE} speichert einen Bericht als Datei.
 ! Geschrieben wird nur, während du hostest und die App offen ist.
 ! Es bleibt auf diesem PC. In einem gespeicherten Bericht stehen Spielernamen, also überlege vor dem Teilen.
+@crewsync|crew|crew_sync
+= Crew Sync
+> Deine Gäste sehen Karte, Zonen und Regeln auf ihrem eigenen Bildschirm, wenn du es erlaubst.
+~ sync abgleichen teilen gäste karte zonen regeln live freunde erlaubnis sperren
+- Host und Gast installieren beide Crew Sync auf der Seite {Mods} und starten dann das Spiel.
+- Host: Öffne {Players}, {Crew Sync} und schalte das Teilen ein.
+- Gast: Tritt dem Spiel bei, öffne {Zones} und klicke auf {SYNC WITH THE HOST}.
+- Host: Klicke neben dem Namen auf {ALLOW} oder lass alle rein.
+- Host: Wähle, wer Zonen ändern darf: niemand, wen du aussuchst, oder alle.
+! Bis der Host es erlaubt, sieht ein Gast die leere Karte und nur sich selbst.
+! {UNSYNC} beendet es jederzeit. Die eigenen Zonen und Einstellungen eines Gastes ändern sich nie.
+! Gäste sehen nie Steam-Konten oder Internetadressen. Es läuft über die Server von Steam.
+! Gäste sehen die Regeln, aber nur das Spiel des Hosts setzt sie durch.
 @livedash|dash|live_dash
 = Live Dash
 > Das Fahrzeug, das du fährst, auf deinem zweiten Bildschirm.
@@ -280,6 +293,7 @@
 - Zieh den Browser auf den zweiten Bildschirm und nimm dort den Vollbildknopf.
 - {PREVIEW} zeigt alle Ansichten mit erfundenen Zahlen, ohne das Spiel.
 - Im Browser wählst du mit dem Layout-Knopf, was zu sehen ist.
+- Im Browser zeigt {Map} die Live-Karte neben kleineren Werten. Als Gast brauchst du Crew Sync, um mehr als dich selbst zu sehen.
 ! Es zeigt Motor, Gang, Tempo, Ladung, Armwinkel, Neigung und deine Zone. Was ein Fahrzeug nicht hat, bleibt leer.
 ! Das Spiel hat keinen Tank, keine Temperatur und keinen Öldruck, also kann kein Mod sie zeigen.
 ! Es öffnet sich nur auf diesem PC, nicht auf dem Handy.
@@ -438,6 +452,8 @@
 1.2|3.5.4|Steigung und Neigung und Hinweise beim Einsteigen oder an einer Zone.
 1.1|3.5.3|Drehzahl, Gang, Motorlast, Pedal, Bremse, der Name des Fahrzeugs, dein Ort und die Zone.
 1.0|3.5|Die erste Version: das Tempo auf einem zweiten Bildschirm.
+#crew_sync
+0.1|3.5.18|Neu: Gäste sehen Karte, Zonen und Regeln des Hosts, wenn der Host es erlaubt.
 #blocked_attempts_log
 1.2|1.0|Die erste Version in dieser App. Seitdem unverändert.
 #site_paint

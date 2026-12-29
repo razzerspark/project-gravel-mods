@@ -8,7 +8,7 @@ using System.Linq;
 using ProjectGravel;
 
 partial class Window {
-    void Small(string id, string t, float x, float middle, float w, Action a, bool on = true, Color? line = null) { Box(x, middle - 14, w, 28, 7, Hot(id) && on ? Faint : Dark, !on ? Edge : Hot(id) ? Yellow : line ?? Grey, 1.3f); T(t, head, 12.5f, on ? White : Grey, x + w / 2, middle, 1, w - 10); if (on) Spot_(id, x, middle - 14, w, 28, a); else Explain(id,x,middle-14,w,28); }
+    void Small(string id, string t, float x, float middle, float w, Action a, bool on = true, Color? line = null) { Box(x, middle - 15, w, 30, 7, Hot(id) && on ? Faint : Dark, !on ? Edge : Hot(id) ? Yellow : line ?? Grey, 1.3f); T(t, head, 13.5f, on ? White : Grey, x + w / 2, middle, 1, w - 10); if (on) Spot_(id, x, middle - 15, w, 30, a); else Explain(id,x,middle-15,w,30); }
     void Part(string t, float x, float y, float w, float h) { Box(x, y, w, h, 12, Panel_, Edge, 1.3f); T(t, head, 17, White, x + 16, y + 22); Rule(x + 16, y + 42, x + w - 16, y + 42, Edge, 1.2f); }
     void Fact(string id, int i, float y, string icon, string value, string label, string under, Color tone, Action a) {
         const float w = 314, h = 62; float x = 256 + i * (w + 10); Box(x, y, w, h, 12, Hot(id) ? Faint : Panel_, Hot(id) ? Yellow : Edge, 1.3f); Icon_(icon, x + 34, y + 31, icon == "truck" ? 40 : 26, tone);
@@ -33,10 +33,13 @@ partial class Window {
     void HomePage() {
         var l = game; bool have = Core.Installed("host_tools") != "", host = l != null && l.State == "hosting", there = host || l != null && l.State == "alone"; int guests = host ? l.Players.Count(p => p.Place != 0) : 0;
         var s1 = g.Transform; g.TranslateTransform(256, 104); g.ScaleTransform(.7f, .7f); Slashes(0, 0); g.Transform = s1; float e = T("DASHBOARD", head, 27, White, 300, 115);
-        bool wait = status.StartsWith("Restart") || status.StartsWith("The mods did not") || status.Contains("update") || status.Contains("changed"), simple = Core.On(Core.Set["simple"]); string say = busy || quiet ? status + (busy && progress > 0 ? ", " + progress + "%" : "") : Core.Game == "" ? "I could not find Dirt Town. Show me where it is in Settings." : l != null && l.Paused ? "The game is paused. This is how it was a moment ago." : host ? Core.SiteName(true) + ".  " + Lang.Of("Hosting for " + For_(l.Seconds)) : there ? "You are playing on your own." : l != null && l.State == "guest" ? "You are in somebody else's game. The rules count in a game you host." : status; Dot(e + 26, 116, busy ? Orange : Core.Game == "" ? Red : host ? Green : wait ? Orange : running ? Yellow : Green); N(say, text, 16.5f, White, e + 40, 116, 560);
-        LaunchButton("home go", 1132, 100, 200, 32, 13.5f, false); Solid("home dash", "OPEN LIVE DASHBOARD", 1342, 100, 208, 32, 13.5f, () => { if (Core.Installed(Dash.ModId) == "") Go("dash"); else DashOpen(); });
+        bool wait = status.StartsWith("Restart") || status.StartsWith("The mods did not") || status.Contains("update") || status.Contains("changed"), simple = Core.On(Core.Set["simple"]); string say = busy || quiet ? status + (busy && progress > 0 ? ", " + progress + "%" : "") : Core.Game == "" ? "I could not find Dirt Town. Show me where it is in Settings." : l != null && l.Paused ? "The game is paused. This is how it was a moment ago." : host ? Core.SiteName(true) + ".  " + Lang.Of("Hosting for " + For_(l.Seconds)) : there ? "You are playing on your own." : l != null && l.State == "guest" ? "You are in somebody else's game. The rules count in a game you host." : status; Dot(e + 26, 116, busy ? Orange : Core.Game == "" ? Red : host ? Green : wait ? Orange : running ? Yellow : Green); N(say, text, 17, White, e + 40, 116, 1500 - e);
+// the three things people come here for: big, at the same place, and each says how it stands
+        LaunchButton("home go", 256, 140, 422, 48, 19, true);
+        bool dash = Core.Installed(Dash.ModId) != ""; Big("home dash", "nav_dash", "LIVE DASH", dash ? "Opens in your browser" : "Not installed", 688, Grey, Edge, () => { if (dash) DashOpen(); else Go("dash"); });
+        string how; Color tone; bool join = CrewShort(out how, out tone); Big("home crew", "nav_people", "CREW SYNC", how, 1120, tone, tone == Grey ? Edge : tone, () => CrewOpen(join));
 
-        const float top = 142, view = 720; var clip = g.Clip; int before = spots.Count; var inside = new RectangleF(250, top, 1306, view); g.SetClip(inside); float y = top + 2 - Off("home");
+        float top = 196, view = Core.Coffee == "" ? 666 : 618; var clip = g.Clip; int before = spots.Count; var inside = new RectangleF(250, top, 1306, view); g.SetClip(inside); float y = top + 2 - Off("home");
         var mine = Core.Book.Mods.Where(m => Core.Installed(m.Id) != "").ToList(); int old = Core.Old().Count + (Core.AppOld ? 1 : 0), ok = running ? mine.Count(m => now_.Loaded(m) && !now_.Refused(m)) : mine.Count, cars = there ? l.Machines.Count : 0, lying = there ? l.Machines.Count(Lies) : 0, most = 20; int own; if (have && int.TryParse(Core.GetIni("host_tools", "vehicles on the site") ?? "", out own) && own > 0) most = Math.Min(20, own);
         Fact("t players", 0, y, "nav_people", there ? l.Players.Count.ToString() : "-", "Players here", !there ? "Nobody is hosting" : guests == 0 ? "Only you" : guests == 1 ? "You and 1 guest" : "You and " + guests + " guests", guests > 0 ? Green : Yellow, () => Go(there ? "here" : "people"));
         Fact("t cars", 1, y, "truck", there ? cars + "/" + most : "-", "Vehicles out", !there ? "No site is loaded" : lying > 0 ? lying == 1 ? "1 has rolled over" : lying + " have rolled over" : cars >= most ? "The site is full" : l.Machines.Count(m => m.Driver >= 0) + " being driven", lying > 0 || there && cars >= most ? Orange : Yellow, () => Go("fleet"));
@@ -44,7 +47,7 @@ partial class Window {
         Fact("t mods", 3, y, "nav_mods", ok + "/" + mine.Count, running ? "Mods running" : "Mods installed", old > 0 ? old == 1 ? "1 update ready" : old + " updates ready" : ok < mine.Count ? "Restart Dirt Town" : "Everything is fine", old > 0 || ok < mine.Count ? Orange : Yellow, () => Go("mods"));
 
         // the buttons one needs most, in one row
-        y += 72; Box(256, y, 1286, 48, 12, Panel_, Edge, 1.3f); float m1 = y + 24; T("Limit per player", bold, 15.5f, White, 274, m1, 0, 120); { int n; if (!int.TryParse(Core.GetIni("host_tools", Most[0][0]), out n) || n <= 0) n = -1; Small("home less", "-", 400, m1, 32, () => Rule_(Most[0][0], Math.Max(0, n <= 1 ? 0 : n - 1).ToString()), n > 0); T(n < 0 ? "No limit" : n.ToString(), bold, 16, n < 0 ? Grey : Yellow, 470, m1, 1); Small("home plus", "+", 508, m1, 32, () => Rule_(Most[0][0], (n < 0 ? 1 : n + 1).ToString())); }
+        y += 70; Box(256, y, 1286, 48, 12, Panel_, Edge, 1.3f); float m1 = y + 24; T("Limit per player", bold, 15.5f, White, 274, m1, 0, 120); { int n; if (!int.TryParse(Core.GetIni("host_tools", Most[0][0]), out n) || n <= 0) n = -1; Small("home less", "-", 400, m1, 32, () => Rule_(Most[0][0], Math.Max(0, n <= 1 ? 0 : n - 1).ToString()), n > 0); T(n < 0 ? "No limit" : n.ToString(), bold, 16, n < 0 ? Grey : Yellow, 470, m1, 1); Small("home plus", "+", 508, m1, 32, () => Rule_(Most[0][0], (n < 0 ? 1 : n + 1).ToString())); }
         var q = qList.FirstOrDefault(z => z.Id == qNow); float e2 = T("Default Q", bold, 15.5f, White, 572, m1) + 12; N(q == null ? qNow : q.Name, bold, 16, Yellow, e2, m1, 800 - e2); Small("home q", "CHANGE", 812, m1, 84, () => Tool("pick"));
         Small("home say", "MESSAGE ALL", 928, m1, 126, () => Write(-1, ""), guests > 0 && !Older("1.5")); Small("home zone", "NEW ZONE HERE", 1064, m1, 144, NewZone, host && !Older("1.3")); Small("home presets", "PRESETS", 1218, m1, 92, () => Go("presets")); Small("home paint", "SITE PAINT", 1320, m1, 108, () => Go("paint")); Small("home clean", "CLEANUP", 1438, m1, 92, () => Go("cleanup"));
 
@@ -53,7 +56,7 @@ partial class Window {
         if (!have) {
             Part("SEE WHO IS IN YOUR GAME", 256, y, 780, tall); Words("Host Tools shows the players and vehicles of the game you host. It also has the lockdown, limits and spawn bans.", text, 16, White, 272, y + 56, 740); var m = Core.Find("host_tools"); if (m != null) Solid("get host_tools", "INSTALL HOST TOOLS", 272, y + 112, 230, 44, 15, () => Do(new[] { m }), !busy);
         } else if (!there) {
-            Part("YOUR LAST SESSION", 256, y, 780, tall);
+            tall = 198; lines = 4; Part("YOUR LAST SESSION", 256, y, 780, tall);
             if (homeOf == null || homeReport == null) Words("Nothing here yet. Host a game with this app open: this shows who is in it, and afterwards how it went.", text, 16, Grey, 272, y + 56, 740);
             else {
                 var r = homeReport; if (!simple) Small("home report", "FULL REPORT", 906, y + 22, 114, () => { picked = homeOf.Id; Go("history"); }); N(homeOf.SiteName, bold, 17, White, 272, y + 62, 300); T(Day(homeOf.StartUtc), text, 15.5f, Grey, 1020, y + 62, 2);
@@ -82,13 +85,38 @@ partial class Window {
         }
 
         // zones, rules and mods
-        y += tall + 10; string site = there ? Core.SiteName() : ""; var zones = Places.All.OrderByDescending(p => p.Site == site).ThenBy(p => p.Name).ToList(); int most3 = Math.Max(7, Math.Min(10, Math.Max(zones.Count, mine.Count))); tall = 42 + most3 * row + 8; const float third = 422;
-        Part("ZONES", 256, y, third, tall); Small("home zones", "OPEN", 594, y + 22, 68, () => Go("zones")); if (zones.Count == 0) T("No zones yet.", text, 15.5f, Grey, 272, y + 42 + row / 2);
-        for (int i = 0; i < zones.Count && i < most3; i++) { float a = y + 42 + row / 2 + i * row; var p = zones[i]; if (i > 0) Rule(272, a - row / 2, 662, a - row / 2, Edge, 1); N(p.Name, bold, 15.5f, p.On ? White : Grey, 272, a, 180); T(p.Free ? "Anything" : p.Light ? "Light only" : "Nothing", text, 15, p.Free ? Green : p.Light ? Orange : Red, 468, a); Toggle2("on zone " + i, p.On, 620, a, () => Safe(() => { p.On = !p.On; Places.Save(); Look(true); })); }
-        float x2 = 256 + third + 10; Part("RULES", x2, y, third, tall); Small("home rules", "OPEN", x2 + 338, y + 22, 68, () => Go("rules")); { Func<string, string> n = k => { int v; return int.TryParse(Core.GetIni("host_tools", k) ?? "0", out v) && v > 0 ? v.ToString() : "No limit"; }; string[] a1 = { "For each player", "For the whole site", "Modded vehicles", "Vehicles with a limit", "Blocked vehicles", "Cleanup" }, b1 = { n("vehicles per player"), n("vehicles on the site"), n("modded vehicles"), homeLimits.ToString(), homeBlocked.ToString(), Core.On(Core.Set["cleanup on"]) ? "On" : "Off" }; for (int i = 0; i < 6; i++) { float a = y + 42 + row / 2 + i * row; if (i > 0) Rule(x2 + 16, a - row / 2, x2 + third - 16, a - row / 2, Edge, 1); T(a1[i], text, 15.5f, White, x2 + 16, a); T(b1[i], bold, 15.5f, b1[i] == "No limit" || b1[i] == "Off" || b1[i] == "0" ? Grey : Yellow, x2 + third - 16, a, 2); } }
-        float x3 = x2 + third + 10; Part("MODS", x3, y, third, tall); Small("home mods", "OPEN", x3 + 338, y + 22, 68, () => Go("mods")); for (int i = 0; i < mine.Count && i < most3; i++) { float a = y + 42 + row / 2 + i * row; var m = mine[i]; bool fine = !running || now_.Loaded(m) && !now_.Refused(m); if (i > 0) Rule(x3 + 16, a - row / 2, x3 + third - 16, a - row / 2, Edge, 1); Dot(x3 + 23, a, fine ? Green : Orange); N(m.Name, bold, 15.5f, White, x3 + 38, a, 230); T(Core.Outdated(m) ? "Update ready" : "v" + Core.Installed(m.Id), text, 15, Core.Outdated(m) ? Orange : Grey, x3 + third - 16, a, 2); }
+        y += tall + 10; string site = there ? Core.SiteName() : ""; var zones = Places.All.OrderByDescending(p => p.Site == site).ThenBy(p => p.Name).ToList(); int most3 = Math.Max(7, Math.Min(10, Math.Max(zones.Count, mine.Count))); const float line = 28; tall = 42 + most3 * line + 8; const float third = 422;
+        Part("ZONES", 256, y, third, tall); Small("home zones", "OPEN", 594, y + 22, 68, () => Go("zones")); if (zones.Count == 0) T("No zones yet.", text, 15.5f, Grey, 272, y + 42 + line / 2);
+        for (int i = 0; i < zones.Count && i < most3; i++) { float a = y + 42 + line / 2 + i * line; var p = zones[i]; if (i > 0) Rule(272, a - line / 2, 662, a - line / 2, Edge, 1); N(p.Name, bold, 15.5f, p.On ? White : Grey, 272, a, 180); T(p.Free ? "Anything" : p.Light ? "Light only" : "Nothing", text, 15, p.Free ? Green : p.Light ? Orange : Red, 468, a); Toggle2("on zone " + i, p.On, 620, a, () => Safe(() => { p.On = !p.On; Places.Save(); Look(true); })); }
+        float x2 = 256 + third + 10; Part("RULES", x2, y, third, tall); Small("home rules", "OPEN", x2 + 338, y + 22, 68, () => Go("rules")); { Func<string, string> n = k => { int v; return int.TryParse(Core.GetIni("host_tools", k) ?? "0", out v) && v > 0 ? v.ToString() : "No limit"; }; string[] a1 = { "For each player", "For the whole site", "Modded vehicles", "Vehicles with a limit", "Blocked vehicles", "Cleanup" }, b1 = { n("vehicles per player"), n("vehicles on the site"), n("modded vehicles"), homeLimits.ToString(), homeBlocked.ToString(), Core.On(Core.Set["cleanup on"]) ? "On" : "Off" }; for (int i = 0; i < 6; i++) { float a = y + 42 + line / 2 + i * line; if (i > 0) Rule(x2 + 16, a - line / 2, x2 + third - 16, a - line / 2, Edge, 1); T(a1[i], text, 15.5f, White, x2 + 16, a); T(b1[i], bold, 15.5f, b1[i] == "No limit" || b1[i] == "Off" || b1[i] == "0" ? Grey : Yellow, x2 + third - 16, a, 2); } }
+        float x3 = x2 + third + 10; Part("MODS", x3, y, third, tall); Small("home mods", "OPEN", x3 + 338, y + 22, 68, () => Go("mods")); for (int i = 0; i < mine.Count && i < most3; i++) { float a = y + 42 + line / 2 + i * line; var m = mine[i]; bool fine = !running || now_.Loaded(m) && !now_.Refused(m); if (i > 0) Rule(x3 + 16, a - line / 2, x3 + third - 16, a - line / 2, Edge, 1); Dot(x3 + 23, a, fine ? Green : Orange); N(m.Name, bold, 15.5f, White, x3 + 38, a, 230); T(Core.Outdated(m) ? "Update ready" : "v" + Core.Installed(m.Id), text, 15, Core.Outdated(m) ? Orange : Grey, x3 + third - 16, a, 2); }
 
         y += tall + 6; float full = y + Off("home") - top; Keep(before, inside); g.Clip = clip; Bar("home", 1562, top, view, full, view);
+        if (Core.Coffee != "") ThanksStrip(256, 820, 1286, 44);
+    }
+    // one of the three big buttons: what it opens, and how that stands
+    void Big(string id, string icon, string t, string how, float x, Color tone, Color line, Action a) {
+        const float y = 140, w = 422, h = 48; bool hot = Hot(id); Box(x, y, w, h, 13, hot ? Faint : Panel_, hot ? Yellow : line, 2); Icon_(icon, x + 30, y + 24, 25, hot ? Yellow : White);
+        float e = T(t, head, 19, White, x + 54, y + 24, 0, 190); T(how, bold, 15.5f, tone, x + w - 20, y + 24, 2, x + w - 34 - e); Spot_(id, x, y, w, h, a);
+    }
+    // Crew Sync in two or three words. True: one click asks the host to let you in
+    bool CrewShort(out string how, out Color tone) {
+        tone = Grey; if (Core.Installed(Crew.ModId) == "") { how = "Not installed"; return false; }
+        if (Crew.Role == "guest") {
+            if (!Crew.Join) { how = "Sync with the host"; tone = Yellow; return Crew.Alive; }
+            how = Crew.Synced ? "Synced with the host" : Crew.Link == "waiting" ? "Waiting for the host" : "Not there yet"; tone = Crew.Synced ? Green : Orange; return false;
+        }
+        if (!Crew.Set.Share) { how = "Off"; return false; }
+        if (running && !Crew.Alive) { how = "Restart Dirt Town"; tone = Orange; return false; }
+        var l = Crew.Guests(game); int ask = l.Count(x => x.On && x.State == "wait"), see = l.Count(x => x.On && x.State == "yes");
+        if (ask > 0) { how = Lang.Fill(ask == 1 ? "{0} guest wants in" : "{0} guests want in", ask); tone = Yellow; } else { how = see == 0 ? "On" : Lang.Fill(see == 1 ? "{0} guest synced" : "{0} guests synced", see); tone = Green; }
+        return false;
+    }
+    // small, but always there: who likes the app can keep it going
+    void ThanksStrip(float x, float y, float w, float h) {
+        float m = y + h / 2, bx = x + w - 156; bool hot = Hot("home donate"); Box(x, y, w, h, 12, Panel_, Edge, 1.3f); g.DrawImage(Pic("logo"), x + 14, m - 17, 102, 34);
+        T("Enjoying the app? It is free. If you like it, a small donation helps to keep it going.", text, 17, White, x + 134, m, 0, 960);
+        Box(bx, m - 16, 146, 32, 9, hot ? Faint : Dark, Yellow, 1.5f); Heart(bx + 26, m, 17, Yellow); T("Donate", bold, 16.5f, Yellow, bx + 42, m, 0, 96); Spot_("home donate", bx, m - 16, 146, 32, Donate);
     }
     void Toggle2(string id, bool on, float x, float middle, Action a) { Box(x, middle - 11, 42, 22, 6, on ? Hot(id) ? Bright : Yellow : Hot(id) ? Grey : Edge, null); using (var b = new SolidBrush(Dark)) g.FillRectangle(b, on ? x + 23 : x + 4, middle - 7, 15, 15); Spot_(id, x - 4, middle - 15, 50, 30, a); }
 }

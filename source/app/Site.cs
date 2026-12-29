@@ -84,6 +84,9 @@ class Place { public string Site = "", Name = ""; public int X, Z, R = 30; publi
 static class Places {
     public static List<Place> All = new List<Place>(); static string sent = "";
     public static bool Damaged, Unreadable;
+    // What the map shows and changes. As a guest that is the host's list, or none: it never gets into the own file, and the own zones never into it
+    public static List<Place> View { get { return Crew.Shown ?? All; } set { if (Crew.Shown == null) All = value; else Crew.Shown = value; } }
+    public static void SaveView() { if (Crew.Shown == null) Save(); else Crew.AskHost(); }
     static bool fromBackup, copied; static DateTime lookAgain;
     public const string Busy = "I couldn't read your zones. Close anything using them. I keep trying, and zone changes and cleanup wait until then.";
     public const string Broken = "Your zones file is damaged. I kept a copy of it in the app's folder. You can make new zones. Cleanup waits until you do.";

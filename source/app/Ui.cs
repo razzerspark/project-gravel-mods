@@ -79,7 +79,7 @@ partial class Window : Form {
 #if TEST
         Shown += (a, b) => Tour();
 #endif
-        DashStart(); tick.Tick += (a, b) => Look(false); tick.Start();
+        Crew.Open = () => gm; Crew.Say = Say; DashStart(); tick.Tick += (a, b) => Look(false); tick.Start();
         Shown += (a, b) => { ThreadPool.QueueUserWorkItem(o => { try { Core.More(); } catch { } try { Core.ScanMods(); Core.FreshTypes(); Core.CountShop(); BeginInvoke((Action)(() => { qMark = ""; Look(true); })); } catch { } }); Look(true); ResumePage(); if (Places.Damaged || Places.Unreadable) MessageBox.Show(this, Lang.Of(Places.Warning), "Project Gravel Mod Manager"); if (People.Damaged) Ask("Your player list was damaged", "I could not read either player list. Check your backups before editing players or loading a preset. Saving new rules will replace the old ones.", "OK", null); if (Core.Game == "") Ask("Dirt Town was not found", "I looked where Steam keeps its games and could not find Dirt Town. I can search your drives, which takes a few minutes, or you can show me the folder in Settings.", "SEARCH", FindIt); lookAt = DateTime.UtcNow; };
         Look(true);
     }
@@ -89,7 +89,7 @@ partial class Window : Form {
     string mark = "", qMark = ""; List<Core.Vehicle> qList = new List<Core.Vehicle>();
     void Look(bool now) {
         try {
-            try { if (Dash.Wanted) Dash.Know(Core.SiteName(), Places.All); } catch { }      // first, so that nothing below can keep the zones off the dashboard
+            try { if (Dash.Wanted) { bool crew = Crew.Synced; Dash.Know(crew ? Crew.Site.Site : Core.SiteName(), crew ? Crew.Shown : Places.All, crew); } } catch { }      // first, so that nothing below can keep the zones off the dashboard
             now_ = Core.Now(); running = now_.Running; build = Core.Game == "" ? "" : Core.Build();
             string m = running + build + Core.Game; { string go = launch.Now(running, DateTime.UtcNow); m += go; if (go == LaunchState.Starting) m += DateTime.UtcNow.Second; if (go == LaunchState.Late) { launch.Clear(); Say("Dirt Town has not started yet. Look at Steam, or try again."); } }
             foreach (var x in Core.Book.Mods) { m += "|" + Core.Installed(x.Id); if (x.Switch != "") m += Core.GetIni(x.Id, x.Switch); }
@@ -100,6 +100,7 @@ partial class Window : Form {
             m += "|" + (game == null ? "" : game.State + game.Paused);
             if (Fleet.Pending.Count > 0) m += "|cleanup" + DateTime.Now.Second;
             if (game != null || !running) Fleet.Push(game); BakeGameMap(); Helping(); Journal.Look(game, running); Watch(); if (page == "notes") m += "|" + Quiet.On + Quiet.Minutes; if (page == "card") m += "|" + Core.Locked; if (page == "history" || page == "backups" || page == "discordset") m += "|" + Journal.Changes + Hook.Problem; if (page == "cleanup" || page == "zones" || page == "say" || page == "game" || page == "people" || page == "person") m += "|" + DateTime.Now.Second / 2;
+            Crew.Look(game, running); m += HintLook(); if (page == "crew") m += "|" + Crew.Mark() + DateTime.UtcNow.Second / 2; m += Crew.Role + Crew.Link; if (Dash.Wanted) Dash.Map(Crew.DashMap(game));
             if (GridActive) GridRefresh(false); else if (gmDirty && DateTime.UtcNow >= gmSaveAt) GridSave();
             if (page == "paint") m += "|" + DateTime.UtcNow.Second; if (page == "live") { tries = allTime ? Core.AllTime() : Core.ThisGame(); m += "|" + allTime + tries.Count; }
             if (page == "home") { HomeRead(now); m += "|" + homeKey + homeNo + progress + (game == null ? 0 : DateTime.Now.Second / 2 + 1); }
@@ -119,6 +120,7 @@ partial class Window : Form {
             if (now_.Starting) return "Dirt Town is starting";
             if (running && !now_.LoaderRan) return "The mods did not start with the game";
             if (mine.Any(m => !now_.Loaded(m))) return running ? "Restart Dirt Town to use the new mods" : "Start Dirt Town to use the mods";
+            if (running && Crew.Role == "guest") return Crew.Synced ? "Synced with the host" : "You are a guest. Crew Sync shows you the host's map";
             if (running) return "Your mods are running";
         }
         if (n == 0 && !Core.Book.Mods.Any(m => Core.Installed(m.Id) != "")) return "Click INSTALL on a mod to begin";
@@ -189,21 +191,20 @@ partial class Window : Form {
         if (finding) { PaintFind(); return; }
         reasonLine = ""; spots.Clear(); Frame(); first = spots.Count; var flat = g.Transform; if (page != "home") g.TranslateTransform(0, -Up);
         try {
-        if (page == "home") HomePage(); else if (page == "dash") DashPage(); else if (page == "health") HealthPage(); else if (page == "report") ReportPage(); else if (page == "credits") CreditsPage(); else if (page == "mods") ModsPage(); else if (page == "live") LivePage(); else if (page == "game") GamePage(); else if (page == "rules") RulesPage(); else if (page == "people") PeoplePage(); else if (page == "person") PersonPage(); else if (page == "groups") GroupsPage(); else if (page == "history") HistoryPage(); else if (page == "workshop") WorkshopPage(); else if (page == "backups") BackupsPage(); else if (page == "presets") PresetsPage(); else if (page == "cleanup") CleanupPage(); else if (page == "zones") ZonesPage(); else if (page == "paint") SitePaintPage(); else if (page == "say") SayPage(); else if (page == "discordset") DiscordPage(); else if (page == "notes") NotesPage(); else if (page == "card") CardPage(); else if (page == "compare") ComparePage(); else if (page == "sites") SitesPage(); else if (page == "versions") VersionsPage(); else if (page == "settings") SettingsPage(); else if (page == "vehicles") VehiclesPage(); else if (page == "pick") PickPage(); else if (page == "options") OptionsPage(); else HelpPage();
+        if (page == "home") HomePage(); else if (page == "dash") DashPage(); else if (page == "health") HealthPage(); else if (page == "report") ReportPage(); else if (page == "credits") CreditsPage(); else if (page == "mods") ModsPage(); else if (page == "live") LivePage(); else if (page == "game") GamePage(); else if (page == "rules") RulesPage(); else if (page == "people") PeoplePage(); else if (page == "person") PersonPage(); else if (page == "groups") GroupsPage(); else if (page == "history") HistoryPage(); else if (page == "workshop") WorkshopPage(); else if (page == "backups") BackupsPage(); else if (page == "presets") PresetsPage(); else if (page == "cleanup") CleanupPage(); else if (page == "zones") ZonesPage(); else if (page == "crew") CrewPage(); else if (page == "paint") SitePaintPage(); else if (page == "say") SayPage(); else if (page == "discordset") DiscordPage(); else if (page == "notes") NotesPage(); else if (page == "card") CardPage(); else if (page == "compare") ComparePage(); else if (page == "sites") SitesPage(); else if (page == "versions") VersionsPage(); else if (page == "settings") SettingsPage(); else if (page == "vehicles") VehiclesPage(); else if (page == "pick") PickPage(); else if (page == "options") OptionsPage(); else HelpPage();
         } catch (Oops error) {
             // A protection list can also be read while drawing the fleet or cleanup.
             spots.Clear(); g.ResetClip(); g.ResetTransform();
             OpenPage("mods"); Ask("Hold on", error.Message, "OK", null); return;
         }
         g.Transform = flat; if (page != "home") for (int i = first; i < spots.Count; i++) { var r = spots[i].At; r.Y -= Up; spots[i].At = r; }
-        Foot(); ReasonFoot(); if (ask != null) { Asking(); first = 0; } Ring();
+        HintPaint(); Foot(); ReasonFoot(); if (ask != null) { Asking(); first = 0; } Ring();
         if (IsHandleCreated) BeginInvoke((Action)PlaceBox);
         g.ResetTransform(); using (var p = new Pen(Edge)) g.DrawRectangle(p, 0, 0, ClientSize.Width - 1, ClientSize.Height - 1);
     }
     string qFor = "", listFor = ""; readonly HashSet<string> never = new HashSet<string>(StringComparer.OrdinalIgnoreCase); string fromPage = "groups";
     void OpenPage(string p) { GridClose(); patchOpen=false; if (page=="backups" || p=="backups") { spaceTurn++; copiesRead=false; } page = p; if (p=="backups") ReadCopies(); focus = ""; if (p=="health") ReadHealth(); if (p=="report") { if (problem=="") problem=Problem.Make(); EndSupport(); } carSession = carNo = ""; shownFor = ""; chosen.Clear(); part = "ALL"; if (p != "options") qFor = ""; listFor = ""; if (p == "workshop") ReadMods(); find = ""; box.Text = ""; scroll[p] = 0; catching = keyNote = ""; draft = p == "settings" ? new Dictionary<string, string>(Core.Set) : null; if (p == "settings") draft["game"] = Core.Game; if (p == "vehicles" || p == "rules") { Safe(LoadList); if (page != p) return; } if (p == "pick") { choice = Core.ForQ(); from = "ALL"; } if (p == "pick" || p == "vehicles" || p == "rules") Scan(); Look(true); }
     void Foot() { using (var b = new SolidBrush(Dark)) g.FillRectangle(b, 0, H - 40, W, 40); Rule(0, H - 40, W, H - 40, Edge); T("Made by razzerspark", text, 16, Grey, W / 2, H - 19, 1); { string v = "v" + Core.Version + (Core.Beta ? " BETA" : ""); float w = Wide(v, bold, 15); T(v, bold, 15, Hot("version") ? White : Core.Beta ? Yellow : Grey, 1553, H - 19, 2); Rule(1553 - w, H - 9, 1553, H - 9, Hot("version") ? White : Edge, 1); Spot_("version", 1553 - w - 10, H - 38, w + 20, 36, () => Go("versions")); } }
-    void Out(string id, string t, float y, string to) { var c = Hot(id) ? Yellow : White; Icon_("nav_" + id, 44, y, 24, c); T(t, text, 18, c, 72, y); Icon_("out", 203, y - 1, 17, Hot(id) ? Yellow : Grey); Spot_(id, 15, y - 23, 209, 46, () => Safe(() => Core.Open(to))); }
 
     // ---- Mods
     void ModsPage() {
@@ -669,7 +670,6 @@ partial class Window : Form {
         Box(1008, 562, 545, 166, 16, Panel_, Edge); T("SOMETHING BROKE?", head, 22, White, 1030, 591); Words("A problem report shows what went wrong. Names and accounts are taken out, and you see all of it before you send it.", text, 16.5f, White, 1030, 611, 500); Solid("report", "MAKE A REPORT", 1030, 670, 230, 44, 16, OpenReport); Hollow("guide help", "TOOL GUIDE", 1274, 670, 200, 44, 16, () => HelpTab(1));
         FeedbackBox(738);
         T("Still stuck? Ask on Discord.", bold, 18, White, 1009, 254); Solid("ask", "OPEN DISCORD", 1310, 231, 243, 46, 16, () => Safe(() => Core.Open(Core.Discord)));
-        Hollow("credits", "CREDITS", 1393, 908, 160, 40, 16, () => Go("credits"));
     }
 
     // ---- questions and work
@@ -731,7 +731,7 @@ partial class Window : Form {
         var q = Sheet(e.Location); string id = page == "live" ? q.X < 683 ? "who" : "latest" : page == "help" ? q.X < 688 ? "guidelist" : "guide" : page == "person" ? "persongroups" : page == "groups" ? "grouplist" : page; float most; if (ask != null || !longest.TryGetValue(id, out most)) return;
         scroll[id] = Math.Max(0, Math.Min(most, Off(id) - e.Delta / 120f * 80)); Invalidate();
     }
-    protected override void OnFormClosing(FormClosingEventArgs e) { if (busy && e.CloseReason == CloseReason.UserClosing && status.StartsWith("Installing")) { e.Cancel = true; return; } if (finding) StopFind(); RememberPage(); GridSave(); EndPreview(); ClearPhoto(); KeepPlace(); People.Flush(); Journal.Close(); Hook.Close(); Dash.Stop(); if (Dash.Wanted) Dash.Tell(false); if (tray != null) tray.Dispose(); base.OnFormClosing(e); }
+    protected override void OnFormClosing(FormClosingEventArgs e) { if (busy && e.CloseReason == CloseReason.UserClosing && status.StartsWith("Installing")) { e.Cancel = true; return; } if (finding) StopFind(); RememberPage(); GridSave(); EndPreview(); ClearPhoto(); KeepPlace(); People.Flush(); Journal.Close(); Hook.Close(); Dash.Stop(); Crew.Stop(); if (Dash.Wanted) Dash.Tell(false); if (tray != null) tray.Dispose(); base.OnFormClosing(e); }
     protected override void WndProc(ref Message m) {
         if (m.Msg == 0x84 && WindowState == FormWindowState.Normal) {      // the edges: resize
             base.WndProc(ref m); long v = m.LParam.ToInt64(); var p = PointToClient(new Point((short)(v & 0xFFFF), (short)(v >> 16 & 0xFFFF))); int b = 4; bool l = p.X < b, r = p.X >= ClientSize.Width - b, t = p.Y < b, d = p.Y >= ClientSize.Height - b;

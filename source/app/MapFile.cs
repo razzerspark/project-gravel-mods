@@ -210,7 +210,7 @@ partial class Window {
     }
     void ImportShared(bool replace) {
         var data=previewMap;
-        if (busy || data==null || gmSite!=data.Site || imageWaiting) return;
+        if (busy || data==null || gmSite!=data.Site || imageWaiting || Crew.Role=="guest") return;
         var stamp=previewStamp;
         Safe(() => {
             GridGuard(stamp);

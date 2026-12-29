@@ -27,7 +27,7 @@ static class Dash {
     static readonly string[] More = { "payloadTonnes", "bedAngle", "gateAngle", "boomAngle", "stickAngle", "bucketTurn", "slewAngle", "bladeLift", "bladePitch", "bladeTurn", "bladeTilt", "armAngle", "bend", "hookSwing", "hookSlide", "holdHeight", "holdOffset" }, YesNo = { "vibration", "holdGrade", "tiltLock", "hookLocked" };
     static string Said(string key, double v) { return YesNo.Contains(key) ? v == 0 ? "\"Off\"" : "\"On\"" : key == "gear" ? v < 1 ? "\"R\"" : "\"" + v.ToString("0", CultureInfo.InvariantCulture) + "\"" : key == "brake" ? v == 0 ? "\"Released\"" : "\"Set\"" : v.ToString("0.###", CultureInfo.InvariantCulture); }
     static readonly Dictionary<string, string> Kinds = new Dictionary<string, string> { { "html", "text/html; charset=utf-8" }, { "css", "text/css; charset=utf-8" }, { "js", "text/javascript; charset=utf-8" }, { "svg", "image/svg+xml" } };
-    static readonly string[] Files = { "index.html", "preview.html", "css/dash.css", "js/vehicles.js", "js/adapter.js", "js/dash.js", "assets/icon.svg" };
+    static readonly string[] Files = { "index.html", "preview.html", "css/dash.css", "js/vehicles.js", "js/adapter.js", "js/dash.js", "js/map.js", "assets/icon.svg" };
 
     public static volatile string Mine = "";                // "id <tab> number" of what the host drives, by the Vehicles page
     public class Shot { public string No; public object Pose; public string State = "waiting", Reason = "", Id = "", Name = "", Type = "", Json = ""; public long At; public Dictionary<string, double> Values = new Dictionary<string, double>(); public Dictionary<string, string> Where = new Dictionary<string, string>(); public bool Driving { get { return State == "active" || State == "unsupported"; } } }
@@ -40,6 +40,7 @@ static class Dash {
     public static bool Wanted { get { return Core.On(Core.Set["dash on"]); } }
     public static int Port { get { int p; return int.TryParse(Core.Set["dash port"], out p) && p >= 1024 && p <= 65535 ? p : 8527; } }
     public static string Url(string page = "index.html") { return "http://127.0.0.1:" + Port + "/live-dash/" + page; }
+    static volatile string map = "{\"state\":\"off\"}"; public static void Map(string json) { map = json; }      // the live map, once a second (Crew.DashMap)
     static string ReadingsFile { get { return Path.Combine(Core.ModDir(ModId), "now.txt"); } }
 
     // ---- on and off
@@ -97,10 +98,11 @@ static class Dash {
     }
     static string NameOf(string id) { string n; return names.TryGetValue(id, out n) && n != "" && !n.Equals(id, StringComparison.OrdinalIgnoreCase) ? n : Tidy(id); }
     static string Tidy(string id) { string t = Regex.Replace(id.Replace('_', ' ').Trim(), @"\S*\d\S*", m => m.Value.ToUpperInvariant()); return t == "" ? id : char.ToUpperInvariant(t[0]) + t.Substring(1); }      // a name nobody gave us: "hauler_l30d" is Hauler L30D
+    public static volatile bool Guest;                    // somebody else hosts, as far as the Live Dash mod can say
     static Shot Look(bool game, bool mod, long gameSince, ref long inSince) {
-        var s = new Shot { At = Clock }; if (!game) { inSince = 0; return s; }
+        var s = new Shot { At = Clock }; if (!game || !mod) Guest = false; if (!game) { inSince = 0; return s; }
         if (!mod) { s.State = "unavailable"; s.Reason = "The Live Dash mod is not installed"; return s; }
-        Block b = null; try { b = Read(ReadingsFile); } catch { } long now = Clock;
+        Block b = null; try { b = Read(ReadingsFile); } catch { } long now = Clock; Guest = b != null && now - b.At <= OldAfter && b.Who == "guest";
         if (b == null || now - b.At > OldAfter || b.At > now + 1000) {
             if (last.Driving && b == null && now - last.At < 1000) return last;      // caught in the middle of a write: the next look is in a tenth of a second
             inSince = 0; if (now - gameSince < 90000) { s.Reason = "Dirt Town is starting"; return s; } s.State = "unavailable"; s.Reason = "The Live Dash mod is not answering. Restart Dirt Town."; return s;
@@ -111,13 +113,13 @@ static class Dash {
         s.Id = IdOf(b.Vehicle); s.Name = NameOf(s.Id); string type; bool known = DesignOf(s.Id, b.Kind, out type); s.State = known ? "active" : "unsupported"; s.Type = known ? type : s.Id; s.Pose = b.Pose; s.Values = b.Values; s.Where = WhereIs(b); if (b.Who != "guest") { var mine = Mine.Split('\t'); s.No = mine.Length == 2 && mine[0].Equals(s.Id, StringComparison.OrdinalIgnoreCase) ? mine[1] : ""; } return s;
     }
     // ---- where that is: the site, the spot and the zone, by the zones of the Zones page
-    class Chart { public string Site = ""; public Place[] Zones = new Place[0]; } static volatile Chart chart = new Chart();
-    public static void Know(string site, IEnumerable<Place> all) { site = site == "Unknown site" ? "" : site ?? ""; chart = new Chart { Site = site, Zones = site == "" ? new Place[0] : all.Where(p => p.On && p.Site == site).Select(p => new Place { Name = p.Name, X = p.X, Z = p.Z, R = p.R, Free = p.Free, Light = p.Light, Colour = Places.ColourOf(p), Points = p.Points }).ToArray() }; }
+    class Chart { public string Site = ""; public Place[] Zones = new Place[0]; public bool Crew; } static volatile Chart chart = new Chart();
+    public static void Know(string site, IEnumerable<Place> all, bool crew = false) { site = site == "Unknown site" ? "" : site ?? ""; chart = new Chart { Crew = crew, Site = site, Zones = site == "" ? new Place[0] : all.Where(p => p.On && p.Site == site).Select(p => new Place { Name = p.Name, X = p.X, Z = p.Z, R = p.R, Free = p.Free, Light = p.Light, Colour = Places.ColourOf(p), Points = p.Points }).ToArray() }; }
     static string Cut(string t) { t = Regex.Replace(t, @"\p{C}", " ").Trim(); return t.Length > 60 ? t.Substring(0, 60) : t; }
     static Dictionary<string, string> WhereIs(Block b) {
         var w = new Dictionary<string, string>(); if (b.X == null || b.Z == null) { if (b.Values.ContainsKey("speed")) w["hint"] = "Old Live Dash mod still running. Update it on the Mods page, then restart Dirt Town"; return w; }      // 1.0 sends no spot, all later ones do
         var c = chart; double x = b.X.Value, z = b.Z.Value; if (c.Site != "") w["site"] = Cut(c.Site); w["position"] = x.ToString("0", CultureInfo.InvariantCulture) + ", " + z.ToString("0", CultureInfo.InvariantCulture);
-        if (b.Who == "guest") { w["zone"] = ""; w["zoneRule"] = "Zones are on the host's dashboard"; return w; }       // a guest's own zones say nothing about the host's site
+        if (b.Who == "guest" && !c.Crew) { w.Remove("site"); w["zone"] = ""; w["zoneRule"] = "Sync with the host to see the zones"; return w; }       // a guest's own zones say nothing about the host's site
         if (c.Site == "" || c.Zones.Length == 0) { w["zone"] = ""; w["zoneRule"] = c.Site == "" ? "Waiting for the site name" : "No zones set on this site"; return w; }
         Func<Place, double> off = p => p.Off(x, z); Func<Place, int> strict = p => p.Free ? 2 : p.Light ? 1 : 0;
         var here = c.Zones.Where(p => off(p) <= 0).OrderBy(strict).ThenBy(p => p.Ground()).FirstOrDefault();      // where two meet, the closed one counts, as in the game
@@ -165,6 +167,8 @@ static class Dash {
         if (first[0] != "GET" && first[0] != "HEAD") { no(405, "Method Not Allowed", "Allow: GET, HEAD\r\n"); return; }
         string path = first[1].Split('?')[0]; if (path == "/" || path == "/live-dash" || path == "/live-dash/") { no(302, "Found", "Location: /live-dash/index.html\r\n"); return; }
         if (path == "/api/live-dash/events") { if (h.TryGetValue("Sec-Fetch-Site", out v) && v != "same-origin" && v != "none") { no(403, "Forbidden", ""); return; } if (first[0] == "HEAD") { Reply(s, 200, "OK", "text/event-stream", null, true); return; } Stream_(s); return; }
+        if (path == "/api/live-dash/map") { Reply(s, 200, "OK", "application/json; charset=utf-8", Encoding.UTF8.GetBytes(map), first[0] == "HEAD"); return; }
+        if (path == "/api/live-dash/map.jpg") { var pic = Crew.DashPicture; if (pic == null || pic.Length == 0) no(404, "Not Found", ""); else Reply(s, 200, "OK", "image/jpeg", pic, first[0] == "HEAD"); return; }
         string name = path.StartsWith("/live-dash/") ? path.Substring(11) : ""; var body = Files.Contains(name) ? Core.Resource("dash/" + name) : null; if (body == null) { no(404, "Not Found", ""); return; }
         Reply(s, 200, "OK", Kinds[name.Substring(name.LastIndexOf('.') + 1)], body, first[0] == "HEAD");
     }

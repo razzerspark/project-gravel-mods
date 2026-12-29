@@ -51,6 +51,7 @@ static class RunTests
             Own("Support",SupportTests.Run);
             Own("Reasons",ReasonTests.Run);
             Own("Launch button",LaunchTests.Run);
+            Own("Crew Sync",CrewTests.Run);
             Own("Find",FinderTests.Run);
             Own("Space used",()=>SpaceUsedTests.Run(temp));
             Own("What players download", () => DownloadTests.Run(repo));

@@ -66,7 +66,18 @@ jobs:
           [IO.File]::WriteAllText($core, ($text -replace 'Version = "[\d.]+"', 'Version = "99.0"'))
           $readme = [IO.File]::ReadAllText("README.md"); [IO.File]::WriteAllText("README.md", $readme + "`n## New in 99.0`n`n- rehearsal`n")
           [IO.File]::WriteAllText("source/NEWS.txt", "A rehearsal.")
+          # a mod that only test versions have so far goes into the list for everybody by hand first, so the rehearsal does that too
+          $list = Get-Content mods.json -Raw | ConvertFrom-Json; $have = @($list.mods | ForEach-Object { $_.id })
+          foreach ($m in (Get-Content beta/mods.json -Raw | ConvertFrom-Json).mods) { if ($have -notcontains $m.id) { $m.version = "0.0"; $list.mods += $m; Write-Host "new for everybody: $($m.id)" } }
+          [IO.File]::WriteAllText("$PWD/mods.json", ($list | ConvertTo-Json -Depth 20))
           cmd /c "source\build.bat release"; if ($LASTEXITCODE -ne 0) { exit 1 }
           if ((Get-Content mods.json -Raw | ConvertFrom-Json).app.version -ne "99.0" -or -not (Test-Path "files/app-99.0.exe")) { throw "no release came out" }
           cmd /c "source\build.bat game C:\nowhere"; if ($LASTEXITCODE -ne 2) { throw "the finder of places does not start" }
           exit 0
+  crew:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Crew Sync between a pretend host and pretend guests, with rubbish on the line
+        run: g++ -std=c++17 -fsanitize=address,undefined -Isource/mods source/tests/crew/crew_test.cpp -o crew_test && ./crew_test

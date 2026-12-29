@@ -73,7 +73,7 @@ static class Release
             if (news == S(app, "news")) throw new Stop("source/NEWS.txt still holds the news of " + S(app, "version") + ".");
             // the one that is out now becomes the first to go back to
             var before = new Dictionary<string, object> { { "version", S(app, "version") }, { "day", S(app, "day") }, { "news", S(app, "news") }, { "file", S(app, "file") }, { "sha256", S(app, "sha256") } };
-            before["mods"] = All(list["mods"]).ToDictionary(m => S(m, "id"), m => (object)new Dictionary<string, object> { { "version", S(m, "version") }, { "file", S(m, "file") }, { "sha256", S(m, "sha256") } });
+            before["mods"] = All(list["mods"]).Where(m => S(m, "version") != "0.0").ToDictionary(m => S(m, "id"), m => (object)new Dictionary<string, object> { { "version", S(m, "version") }, { "file", S(m, "file") }, { "sha256", S(m, "sha256") } });
             list["older"] = new object[] { before }.Concat(All(list["older"]).Where(o => S(o, "version") != version).Cast<object>()).Where(o => !Withdrawn.Contains(S((Dictionary<string, object>)o, "version"))).Take(30).ToList();
             list["number"] = number;
             list["app"] = new Dictionary<string, object> { { "version", version }, { "day", DateTime.Now.ToString("d MMMM yyyy", CultureInfo.InvariantCulture) }, { "news", news }, { "file", "files/app-" + version + ".exe" }, { "sha256", new string('0', 64) } };
