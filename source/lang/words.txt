@@ -1866,7 +1866,6 @@ The host has locked the zones. You can look around and zoom.|Der Host hat die Zo
 The Crew Sync mod has to run, here and at the host.|Der Mod Crew Sync muss laufen, hier und beim Host.|Le mod Crew Sync doit tourner, ici et chez l'hôte.
 Switch sharing on first.|Schalte zuerst das Teilen ein.|Active d'abord le partage.
 You are a guest. Crew Sync shows you the host's map|Du bist Gast. Crew Sync zeigt dir die Karte des Hosts|Tu es invité. Crew Sync te montre la carte de l'hôte
-Enjoying the app? It is free. If you like it, a small donation helps to keep it going.|Gefällt dir die App? Sie ist kostenlos. Eine kleine Spende hilft, dass es weitergeht.|L'appli te plaît ? Elle est gratuite. Un petit don aide à la faire continuer.
 Donate|Spenden|Faire un don
 Credits|Danke|Merci
 Opens in your browser|Öffnet im Browser|S'ouvre au navigateur
