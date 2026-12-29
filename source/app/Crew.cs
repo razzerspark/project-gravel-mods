@@ -79,7 +79,7 @@ static class Crew {
     // what the host set
     static Kept kept; public static Kept Set { get { if (kept == null) { kept = Files.Get<Kept>(Files.In("crew.json")) ?? new Kept(); if (kept.People == null) kept.People = new List<Person>(); kept.People.RemoveAll(p => p == null || p.Steam == null || p.Steam.Length != 17); if (!new[] { "ask", "all" }.Contains(kept.Mode)) kept.Mode = "ask"; if (!new[] { "nobody", "pick", "all" }.Contains(kept.Zones)) kept.Zones = "nobody"; } return kept; } }
     public static void Save() { Files.Put(Files.In("crew.json"), Files.Json().Serialize(Set)); again = true; }
-    public static void Fresh() { kept = null; }
+    public static void Fresh() { kept = null; before = null; looked = false; outSite = Now = siteText = dotsText = ""; sentPicture = null; }
     // what a guest has
     public static bool Join; public static CrewSite Site; public static Core.LiveGame Dots; public static byte[] Picture; public static int PictureNo; public static string Told = ""; public static bool Synced { get { return Role == "guest" && Link == "synced" && Site != null; } }
     public static bool Basic { get { return Role == "guest" && !Synced; } }      // a guest who sees nothing of the host: an empty map with only the own spot
@@ -111,7 +111,7 @@ static class Crew {
     public static void Look(Core.LiveGame game, bool running) {
         bool visits = game != null && game.State == "guest";      // without the mod, Host Tools or Live Dash may still know it
         if (Core.Game == "" || Core.Installed(ModId) == "") { Role = visits ? "guest" : ""; Link = ""; Alive = MayEdit = Placed = Join = false; Drop(); return; }
-        ReadNow(running); if (!Alive && visits) Role = "guest"; string run = game == null ? "" : game.Run; if (run != lastRun && run != "") { lastRun = run; answers.Clear(); }
+        ReadNow(running); if (!Alive && visits) Role = "guest"; if (Role == "guest" && Link == "moved" && Join) { Join = false; Say(Lang.Of("This is another game. Click SYNC again if you want to see this host's map.")); } string run = game == null ? "" : game.Run; if (run != lastRun && run != "") { lastRun = run; answers.Clear(); }
         var t = new StringBuilder("crew\t1\n"); bool host = game != null && (game.State == "hosting" || game.State == "alone");
         if (Role == "guest") Guest_(t); else { Join = false; Drop(); if (Set.Share && host) Host(game, t); }
         t.Append("end\n"); string s = t.ToString(); if (s == wrote && !again && DateTime.UtcNow - wroteAt < TimeSpan.FromSeconds(5)) return;
@@ -130,15 +130,17 @@ static class Crew {
     }
     static readonly HashSet<string> told = new HashSet<string>();
     static void Host(Core.LiveGame g, StringBuilder t) {
-        string site = Core.SiteName(); t.Append("share\ton\n"); if (site == "Unknown site") site = "";
+        string site = Core.SiteName(true); if (site == "Unknown site") site = "";      // looked up now: a remembered name may be that of the last world
         foreach (var x in Guests(g)) { t.Append("guest\t" + x.Steam + "\t" + x.State + "\t" + (x.Edit ? "1" : "0") + "\n"); if (x.On && x.State == "wait" && told.Add(g.Run + x.Steam)) { Say(Lang.Fill("{0} wants to see your map. Open Crew Sync.", x.Name)); Note.Show("join", Lang.Fill("{0} wants to see your map", x.Name), "Open Players, Crew Sync to allow it."); } }
         foreach (var a in asked) if (!answers.Any(w => w[0] == a[0] && w[1] == a[1])) { bool ok; string say; try { say = Grant(a[0], a[2], site); ok = true; } catch (Oops e) { ok = false; say = e.Message; } catch { ok = false; say = "The host could not do that."; } answers.Add(new[] { a[0], a[1], ok ? "ok" : "no", say }); }
         while (answers.Count > 80) answers.RemoveAt(0); foreach (var w in answers) t.Append("answer\t" + string.Join("\t", w) + "\n");
-        if (site == "") return; Show(site); var s = new CrewSite { Site = site, Zones = Places.All.Where(p => p.Site == site).ToList(), Picture = Set.Picture && PictureSite == site ? Laid : null, Rules = RulesNow() };
+        if (site == "") return; Now = site; Show(site); var s = new CrewSite { Site = site, Zones = Places.All.Where(p => p.Site == site).ToList(), Picture = Set.Picture && PictureSite == site ? Laid : null, Rules = RulesNow() };
         string a1 = CrewPaper.Write(s), a2 = Set.Dots ? CrewPaper.Dots(g) : "[1,[],[]]";
         try { if (a1 != siteText || !File.Exists(At("out_site.txt"))) { Put("out_site.txt", Plain.GetBytes(a1)); siteText = a1; } if (a2 != dotsText || !File.Exists(At("out_dots.txt"))) { Put("out_dots.txt", Plain.GetBytes(a2)); dotsText = a2; }
-            var j = s.Picture == null ? new byte[0] : Jpeg; if (j != null && (j != sentPicture || !File.Exists(At("out_map.jpg")))) { Put("out_map.jpg", j); sentPicture = j; } } catch { }
+            var j = s.Picture == null ? new byte[0] : Jpeg; if (j != null && (j != sentPicture || !File.Exists(At("out_map.jpg")))) { Put("out_map.jpg", j); sentPicture = j; } outSite = site; } catch { }
+        if (outSite == site) t.Append("share\ton\n");      // never before what lies there is about this world
     }
+    static string outSite = ""; public static string Now = "";      // Now: the site that is shared
     static byte[] sentPicture; static CrewRules rules = new CrewRules(); static DateTime rulesAt;
     public static CrewRules RulesNow() {
         if (DateTime.UtcNow - rulesAt < TimeSpan.FromSeconds(3)) { rules.Locked = Core.Locked; return rules; } rulesAt = DateTime.UtcNow; var r = new CrewRules { Locked = Core.Locked }; Func<string, int> n = k => { int v; return int.TryParse(Core.GetIni("host_tools", k) ?? "0", out v) && v > 0 && v < 9999 ? v : 0; };
@@ -151,9 +153,21 @@ static class Crew {
     internal static string Grant(string steam, string text, string here) {
         var who = Of(steam); if (!EditOf(who)) throw new Oops("The host has locked the zones."); string site, what, key; Place p; try { CrewPaper.Wish(text, out site, out what, out key, out p); } catch (InvalidDataException) { throw new Oops("The host could not read that."); }
         if (site != here || here == "") throw new Oops("The host is on another site now."); var old = what == "add" ? null : Places.All.FirstOrDefault(z => z.Site == site && CrewPaper.Key(z) == key); if (what != "add" && old == null) throw new Oops("Somebody else changed that zone. Try again."); string name = who == null || who.Name == "" ? "A guest" : who.Name;
+        if (what == "add" && Places.All.Any(z => z.Site == site && CrewPaper.Key(z) == CrewPaper.Key(p))) return "Done"; Keep(site);
         if (what == "add") { if (Places.All.Count(z => z.Site == site) >= CrewPaper.MostZones) throw new Oops("There are 60 zones on this site already."); Places.All.Add(p); }
         else if (what == "del") Places.All.Remove(old); else { old.Name = p.Name; old.X = p.X; old.Z = p.Z; old.R = p.R; old.On = p.On; old.Free = p.Free; old.Light = p.Light; old.Keep = p.Keep; old.Colour = p.Colour; old.Seconds = p.Seconds; old.Points = p.Points; }
         Places.Save(); Say(Lang.Fill(what == "add" ? "{0} added the zone {1}" : what == "del" ? "{0} removed the zone {1}" : "{0} changed the zone {1}", name, (p ?? old).Name)); return "Done";
+    }
+
+    // how the zones were before guests changed any: once for each game, so that the host can always go back
+    public class Before { public string Site = "", Run = ""; public List<Place> Zones = new List<Place>(); }
+    static Before before; static bool looked; public static Before Was { get { if (!looked) { looked = true; before = Files.Get<Before>(Files.In("crew-zones.json")); if (before != null && (before.Site == null || before.Zones == null)) before = null; } return before; } }
+    static void Keep(string site) {
+        if (Was != null && Was.Site == site && Was.Run == lastRun) return; var b = new Before { Site = site, Run = lastRun, Zones = Places.All.Where(z => z.Site == site).Select(Copy).ToList() };
+        try { Files.Put(Files.In("crew-zones.json"), Files.Json().Serialize(b)); } catch { throw new Oops("The host could not do that."); } before = b;      // no way back: no change
+    }
+    public static void PutBack() {
+        var b = Was; if (b == null) return; Places.All.RemoveAll(z => z.Site == b.Site); Places.All.AddRange(b.Zones.Where(z => z != null && z.Site == b.Site && !string.IsNullOrWhiteSpace(z.Name)).Select(z => { if (z.Points != null) { if (Place.Fine(z.Points)) z.Shape(z.Points); else z.Points = null; } return z; })); Places.Save(); before = null; again = true; try { File.Delete(Files.In("crew-zones.json")); } catch { }
     }
 
     // ---- the picture, small enough to send, for guests and for the dashboard
@@ -174,7 +188,8 @@ static class Crew {
     }
 
     // ---- a guest
-    static void Drop() { Site = null; Dots = null; Picture = null; shown = null; base_ = new List<Place>(); open.Clear(); wishes.Clear(); heard.Clear(); foreach (var f in new[] { "in_site.txt", "in_dots.txt", "in_map.jpg" }) stamps.Remove(f); }
+    public static int Turn;                               // counts the lines to a host: what was undone or held on one is nothing on the next
+    static void Drop() { if (Site != null) Turn++; Site = null; Dots = null; Picture = null; shown = null; base_ = new List<Place>(); open.Clear(); wishes.Clear(); heard.Clear(); foreach (var f in new[] { "in_site.txt", "in_dots.txt", "in_map.jpg" }) stamps.Remove(f); }
     static void Guest_(StringBuilder t) {
         if (Join) t.Append("join\t1\n"); if (!Join || Link != "synced") { Drop(); return; } byte[] b;
         try { if (Get("in_site.txt", CrewPaper.Most, out b)) { Site = CrewPaper.Read(new UTF8Encoding(false, true).GetString(b)); siteNew = true; } } catch (Exception) { if (Site == null) Told = "The host's site could not be read."; }
@@ -203,7 +218,7 @@ static class Crew {
         CrewSite s = null; Core.LiveGame dots = null; string state = "off", why = ""; int no = 0; CrewPicture pic = null; int me = -1;
         if (Synced) { state = "synced"; s = new CrewSite { Site = Site.Site, Zones = shown ?? Site.Zones }; dots = Dots; me = MyPlace; pic = Picture == null ? null : Site.Picture; no = PictureNo; }
         else if (Role == "guest" || game != null && game.State == "guest") { state = "basic"; why = Core.Installed(ModId) == "" ? "none" : !Join ? "ask" : Link; }
-        else if (game != null) { string site = Core.SiteName(); if (site != "Unknown site") { Show(site); state = "host"; s = new CrewSite { Site = site, Zones = Places.All.Where(p => p.Site == site).ToList() }; if (PictureSite == site) { pic = Laid; no = JpegNo; } } dots = game; me = 0; }
+        else if (game != null) { string site = Core.SiteName(true); if (site != "Unknown site") { Show(site); state = "host"; s = new CrewSite { Site = site, Zones = Places.All.Where(p => p.Site == site).ToList() }; if (PictureSite == site) { pic = Laid; no = JpegNo; } } dots = game; me = 0; }
         var o = new Dictionary<string, object> { { "state", state }, { "why", why }, { "site", s == null ? "" : s.Site } }; if (Placed) o["me"] = new[] { MyX, MyZ };
         o["zones"] = s == null ? new object[0] : s.Zones.Where(p => p.On).Select(p => (object)new Dictionary<string, object> { { "n", p.Name }, { "c", Places.ColourOf(p) }, { "x", p.X }, { "z", p.Z }, { "r", p.R }, { "p", p.Points }, { "w", p.Free ? 2 : p.Light ? 1 : 0 } }).ToArray();
         o["people"] = dots == null ? new object[0] : dots.Players.Select(p => { var car = dots.Machines.FirstOrDefault(m => m.Driver == p.Place); return (object)new Dictionary<string, object> { { "n", p.Name }, { "x", car == null ? p.X : car.X }, { "z", car == null ? p.Z : car.Z }, { "me", p.Place == me }, { "car", car == null ? "" : car.Name } }; }).ToArray();

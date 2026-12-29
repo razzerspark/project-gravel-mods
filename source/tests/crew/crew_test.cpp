@@ -61,6 +61,15 @@ int main() {
     { Play p; p.Host("guest\t201\tyes\t0\n"); p.h.Set("out_site.txt", "abc"); p.Join(0); p.Run(6); Ok("on", p.g[0]->Has("synced")); p.alive = false; p.Run(230); Ok("the apps were closed: nothing is shared any more", !p.h.ear && !p.g[0]->f.count("in_site.txt")); }
     { Play p; p.h.canHear = false; p.Host(""); p.Run(3); Ok("Steam says no: said so", p.h.Has("link\ttrouble")); }
     { Play p; p.wg[0].placed = true; p.wg[0].me = 1; p.wg[0].x = -12.6; p.wg[0].z = 7.2; p.Run(1); Ok("where I am", p.g[0]->Has("me\t1\t-13\t7")); }
+    // from one game to the next: nothing goes along
+    { Play p; Side h2(p.w, 300); Crew H2(h2, h2); World w2; w2.role = 1; w2.guests.push_back(201); h2.Set("me.txt", "crew\t1\nshare\ton\nguest\t201\tyes\t1\nend\n"); h2.Set("out_site.txt", "other"); auto both = [&](int n) { while (n--) { if (p.t % 5000 == 0) h2.f["me.txt"].second = ++h2.clock; p.Run(1); H2.Step(w2, p.t); } };
+      p.Host("guest\t201\tyes\t1\n"); p.h.Set("out_site.txt", "first"); p.Join(0, "ask\t7\tadd\tA\n"); both(8); Ok("synced with the first host", p.g[0]->f["in_site.txt"].first == "first");
+      p.wg[0].host = 300; both(100); Ok("straight into another game: not synced there by itself", !p.g[0]->Has("synced") && !h2.Has("guest\t201") && !h2.Has("asked")); Ok("nothing of the first host is left", !p.g[0]->f.count("in_site.txt")); Ok("the app is told", p.g[0]->Has("link\tmoved"));
+      p.g[0]->Set("me.txt", "crew\t1\nend\n"); both(3); p.Join(0); both(8); Ok("after a new click it works", p.g[0]->f["in_site.txt"].first == "other");
+      p.wg[0].role = 0; p.wg[0].host = 0; both(2); p.wg[0].role = 2; p.wg[0].host = 100; both(100); Ok("through the menu, faster than the app looks: the same", !p.g[0]->Has("synced") && p.g[0]->Has("link\tmoved")); }
+    { Play p; p.Host("guest\t201\tyes\t0\n"); p.h.Set("out_site.txt", "old world"); p.Join(0); p.Run(6); p.alive = false; p.wh.role = 0; p.Run(5); p.g[0]->f.erase("in_site.txt"); p.wh.role = 1; p.Run(30); Ok("the host's next world: the old map is not shown there", !p.g[0]->f.count("in_site.txt") && !p.h.ear);
+      p.h.Set("out_site.txt", "new world"); p.Host("guest\t201\tyes\t0\n"); p.Join(0); p.Run(5); p.Host("guest\t201\tyes\t0\n"); p.Join(0); p.Run(150); Ok("once the app has seen the new one, it is", p.g[0]->f["in_site.txt"].first == "new world"); }
+    { Wire w; Side s(w, 100); s.Set("me.txt", "crew\t1\nshare\ton\nguest\t201\tyes\t1\nend\n"); Crew c(s, s); World x; x.role = 1; c.Step(x, 1000); c.Step(x, 1100); Ok("what the app wrote before the last game counts no more", !s.ear); }
     Ok("plain text", Clean("Tip Area ÄÖ 日本 😀", 200, false)); Ok("no line breaks", !Clean("a\nb", 9, true)); Ok("no direction marks", !Clean("a\xE2\x80\xAE" "b", 9, true)); Ok("no broken letters", !Clean("a\xC3", 9, true) && !Clean("\xC0\x80", 9, true) && !Clean("\xED\xA0\x80", 9, true)); Ok("not too long", !Clean("abcd", 3, true));
     printf("%d good, %d bad\n", good, bad); return bad ? 1 : 0;
 }

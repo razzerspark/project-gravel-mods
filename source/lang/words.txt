@@ -1884,3 +1884,9 @@ Testing, and the idea that became Site Paint|Tests und die Idee, aus der die Bod
 Testing, and telling us about antivirus warnings|Tests und Hinweise auf Virenwarnungen|Tests, et signalement des alertes antivirus
 Testing in real multiplayer sessions|Tests in echten Mehrspieler-Runden|Tests dans de vraies parties multijoueurs
 Our wonderful test dummies: everybody who tried something, broke it and told us|Unsere wunderbaren Test-Dummies: alle, die etwas probiert, kaputt gemacht und gemeldet haben|Nos merveilleux cobayes : tous ceux qui ont essayé, cassé et raconté
+This is another game. Click SYNC again if you want to see this host's map.|Das ist ein anderes Spiel. Klick noch mal auf ABGLEICHEN, wenn du die Karte dieses Hosts sehen willst.|C'est une autre partie. Clique à nouveau sur SYNCHRONISER pour voir la carte de cet hôte.
+Put my zones back|Meine Zonen zurück|Remettre mes zones
+Put your zones back?|Deine Zonen zurückholen?|Remettre tes zones ?
+The zones of {0} go back to how they were before guests changed them. What you changed there since then goes too.|Die Zonen von {0} werden wieder so, wie sie waren, bevor Gäste sie geändert haben. Was du dort seitdem geändert hast, geht auch verloren.|Les zones de {0} redeviennent comme avant les changements des invités. Tes propres changements depuis sont perdus aussi.
+Put back|Zurückholen|Remettre
+Your zones are back|Deine Zonen sind zurück|Tes zones sont de retour

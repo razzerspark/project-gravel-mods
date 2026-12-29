@@ -232,7 +232,7 @@ partial class Window {
             if (asked && was!=null) Safe(() => gmUndo.Change(site,() => { },() => { gm.Photos[site]=was; if (!gm.ByHand.Contains(site)) gm.ByHand.Add(site); GridDirty(); GridSave(); ReadPhoto(); }));
         }
         gm.Used=true; GridDirty(); GridSave();
-        if (!GridActive || gmSite!=site) return; var picture=new Bitmap(flat); ClearPhoto(); photo=gm.Photos[site]; siteImage=picture; MakeSmaller(); FitPins(); FramePins(); LayNow(); if (!again) ShowPicture(); Invalidate();
+        if (!GridActive || gmSite!=site || Crew.Role=="guest") return; var picture=new Bitmap(flat); ClearPhoto(); photo=gm.Photos[site]; siteImage=picture; MakeSmaller(); FitPins(); FramePins(); LayNow(); if (!again) ShowPicture(); Invalidate();
     }
     void SelfAsk() {
         string site=gmSite; if (photo==null || photo.Auto) { MapItself(site,true); return; }

@@ -87,6 +87,8 @@ class Crew {
     int line = 0; bool up = false, greeted = false, edit = false; std::string link = "off"; Steam dialled = 0; uint64_t dialAt = 0, dialSince = 0; int tries = 0;
     struct { uint32_t rev = 0, total = 0; std::string all; bool open = false; } inbox[kDocs]; bool got[kDocs] = {}; uint32_t sentAsk = 0; std::deque<Answer> heard;
     std::string wrote; uint64_t wroteAt = 0; bool wrotten = false;
+    // each game stands for itself: what was wanted in the last one does not count in the next
+    int role = -1; uint64_t hostSince = 0; Steam promised = 0;
 
     // the app writes it anew every few seconds. When it is closed, nothing is shared or asked for any more
     void ReadMe(uint64_t now) {
@@ -126,7 +128,8 @@ class Crew {
     void Host(const World& w, uint64_t now) {
         if (line || up) HangUp(kWhyBye);
         link = "off";
-        if (!share) { if (listening) StopSharing(kWhyOff); return; }
+        // a new world: only what the app has written since it could see that world. Until then it may still speak of the old one
+        if (!share || meAt < hostSince) { if (listening) StopSharing(kWhyOff); for (auto& q : docs) q = Doc(); return; }
         if (!listening && now >= listenAt) { listening = net.Listen(); if (!listening) listenAt = now + 10000; }
         for (int d = 0; d < kDocs; d++) { std::string all; if (shelf.Read(kOut[d], all, docs[d].stamp, kMost[d]) && all != docs[d].all) { docs[d].all.swap(all); docs[d].rev++; } }
         auto here = [&](Steam s) { for (Steam g : w.guests) if (g == s) return true; return false; };
@@ -192,8 +195,11 @@ class Crew {
     }
     void Guest_(const World& w, uint64_t now) {
         if (listening || !lines.empty()) StopSharing(kWhyBye);
-        if (!join) { if (line) HangUp(kWhyBye); link = "off"; tries = 0; dialAt = 0; heard.clear(); sentAsk = 0; return; }
+        if (!join) { if (line) HangUp(kWhyBye); link = "off"; tries = 0; dialAt = 0; heard.clear(); sentAsk = 0; promised = 0; return; }
+        // the click on SYNC was meant for one host. Another one needs a new click
+        if (promised && w.host && promised != w.host) { if (line) HangUp(kWhyBye); Forget(); heard.clear(); link = "moved"; return; }
         if (!w.host) { if (line) HangUp(kWhyBye); link = "nohost"; return; }
+        promised = w.host;
         if (dialled != w.host) { if (line) HangUp(kWhyBye); dialled = w.host; tries = 0; dialAt = 0; }
         Net::Event e;
         while (net.Next(e)) {
@@ -219,8 +225,9 @@ class Crew {
         if (shelf.Write("now.txt", t)) { wrote = t; wroteAt = now; wrotten = true; }
     }
 public:
-    Crew(Net& n, Shelf& s) : net(n), shelf(s) { for (auto k : kIn) shelf.Drop(k); }
+    Crew(Net& n, Shelf& s) : net(n), shelf(s) { for (auto k : kIn) shelf.Drop(k); shelf.Drop("me.txt"); }      // the app writes it anew within seconds
     void Step(const World& w, uint64_t now) {             // ten times a second, always from the same thread
+        if (w.role != role) { if (w.role == 1 && role >= 0) hostSince = now + 3000; role = w.role; }
         ReadMe(now);
         if (w.role == 1) Host(w, now); else if (w.role == 2) Guest_(w, now);
         else { if (listening || !lines.empty()) StopSharing(kWhyBye); if (line) HangUp(kWhyBye); link = "off"; dialled = 0; heard.clear(); sentAsk = 0; Net::Event e; while (net.Next(e)) if (e.state != 4) net.Close(e.line, kWhyBye); }

@@ -78,7 +78,7 @@ static partial class Core {
     static string BookFile { get { return Beta ? "mods-beta.json" : "mods.json"; } }
     static string Root = "https://raw.githubusercontent.com/razzerspark/project-gravel-mods/main/"; static string Base { get { return Root + (Beta ? "beta/" : ""); } }
     public static string Home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Project Gravel");
-    static string SavesRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Dirt Town");
+    internal static string SavesRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Dirt Town");
 #pragma warning disable 649
     static string SteamTest;
 #pragma warning restore 649

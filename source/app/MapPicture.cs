@@ -150,7 +150,7 @@ partial class Window {
     void ChoosePhoto() { OpenMapFile("Choose a picture of your site, taken from above","Pictures (PNG, JPG)|*.png;*.jpg;*.jpeg|Pictures and shared maps|*.png;*.jpg;*.jpeg;*.gravelmap"); }
     void OpenShared() { OpenMapFile("Open a picture of your site or a shared map","Pictures and shared maps (PNG, JPG, gravelmap)|*.png;*.jpg;*.jpeg;*.gravelmap|Pictures (PNG, JPG)|*.png;*.jpg;*.jpeg|Shared maps (gravelmap)|*.gravelmap"); }
     void OpenMapFile(string title,string filter) {
-        if (busy || gmSite=="" || imageWaiting || gmBlocked || gm.Locked) return;
+        if (busy || gmSite=="" || imageWaiting || gmBlocked || gm.Locked || Crew.Role=="guest") return;
         if (mapFolder=="" || !Directory.Exists(mapFolder)) mapFolder=Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
         using (var dlg=new OpenFileDialog { Title=Lang.Of(title),Filter=filter,Multiselect=false,InitialDirectory=mapFolder,RestoreDirectory=true }) {
             if (dlg.ShowDialog(this)!=DialogResult.OK) return;
