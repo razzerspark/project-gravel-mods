@@ -80,6 +80,13 @@ static class MoreChecks {
             File.WriteAllText(data,frame.Replace("host","guest"));
             var guest=reader.Invoke(null,new object[]{data});
             Expect("Guest zone hidden",((Dictionary<string,string>)where.Invoke(null,new object[]{guest}))["zone"]=="");
+            // what the mod says about the grade sticks, as the page gets it
+            var said=typeof(Dash).GetMethod("Said",BindingFlags.NonPublic|BindingFlags.Static); Func<string,double,string> say=(k,v)=>(string)said.Invoke(null,new object[]{k,v});
+            Expect("Stick groups",string.Join(" ",Enumerable.Range(0,8).Select(i=>say("gradeGroup",i)).ToArray())=="\"Red\" \"Blue\" \"Yellow\" \"Green\" \"Black\" \"Purple\" \"Pink\" \"Cyan\"" && say("nearGroup",5)=="\"Purple\"");
+            Expect("What the blade follows",say("gradeMode",0)=="\"free\"" && say("gradeMode",1)=="\"sticks\"" && say("gradeMode",2)=="\"level\""); Expect("Cut and fill",say("gradeDiff",.12)=="0.12" && say("gradeDiff",-.08)=="-0.08");
+            string grade="more1\t7\ngradeMode\t1.000\ngradeGroup\t5.000\ngradeDiff\t-0.080\nsecret\t1.000\nend\t7\n"; File.WriteAllText(data,frame.Replace("end\t7","vehicle\tdozer\nend\t7").PadRight(4608)+grade.PadRight(1536));
+            var values=(Dictionary<string,double>)reader.ReturnType.GetField("Values").GetValue(reader.Invoke(null,new object[]{data}));
+            Expect("Grade readings arrive",values["gradeMode"]==1 && values["gradeGroup"]==5 && values["gradeDiff"]==-.08 && !values.ContainsKey("secret"));
             File.WriteAllText(data,frame.Replace("end\t7","end\t8"));
             Expect("Torn frame",reader.Invoke(null,new object[]{data})==null);
         }

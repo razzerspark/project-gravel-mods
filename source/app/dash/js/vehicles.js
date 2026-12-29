@@ -2,7 +2,8 @@ const fields={
  speed:['Travel speed','km/h',100],rpm:['Engine speed','rpm',3000],gear:['Gear',''],engineLoad:['Engine load','%',100],throttle:['Pedal','%',100],brake:['Parking brake',''],trip:['Trip','km'],trackSpeed:['Track speed','km/h',40],incline:['Slope','°',45],roll:['Lean','°',45],grade:['Grade','%',100],site:['Site',''],position:['Position','m'],zone:['Zone',''],nearest:['Nearest zone',''],zoneRule:['Zone rule',''],zoneColour:['Zone colour',''],payloadTonnes:['Payload','t'],material:['Material',''],
  bedAngle:['Bed tip','°',90],gateAngle:['Tailgate angle','°',90],boomAngle:['Boom','°',90],stickAngle:['Stick','°',180],bucketTurn:['Bucket','°',180],slewAngle:['Slew','°'],
  bladeLift:['Blade lift','°',45],bladePitch:['Blade pitch','°',45],bladeTurn:['Blade angle','°',45],bladeTilt:['Blade tilt','°',45],armAngle:['Lift arms','°',90],bend:['Steering bend','°',45],
- hookSwing:['Hook swing','°'],hookSlide:['Hook slide','m'],hookLocked:['Hook locked',''],vibration:['Vibration',''],holdGrade:['Hold grade',''],tiltLock:['Tilt lock',''],holdHeight:['Grade height','m'],holdOffset:['Grade offset','m']
+ hookSwing:['Hook swing','°'],hookSlide:['Hook slide','m'],hookLocked:['Hook locked',''],vibration:['Vibration',''],holdGrade:['Hold grade',''],tiltLock:['Tilt lock',''],holdHeight:['Grade height','m'],holdOffset:['Grade offset','m'],
+ gradeDiff:['Off grade','m'],gradeGroup:['Stick group',''],gradeMode:['Following',''],gradeTilt:['Blade off grade','°'],nearGroup:['Nearest sticks',''],nearSticks:['To the sticks','m']
 }
 const priority={
  excavator:['rpm','engineLoad','boomAngle','stickAngle','bucketTurn','incline','roll','trackSpeed','throttle','speed'],
