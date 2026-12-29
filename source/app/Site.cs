@@ -212,6 +212,13 @@ static class Fleet {
             m.Id == original.Id && m.State != "used" && m.Driver < 0)
             .Select(m => (station ? "station" : "right") + "\t" + serial));
     }
+    // the game's own kick, from Host Tools 1.14 on. The account goes along: the place may belong to somebody else by the time it is read
+    public static bool CanKick(Core.LiveGame g) { return g != null && g.State == "hosting" && !g.Paused && g.Can.Contains(" kick "); }
+    public static void Kick(Core.LiveGame g, int place) {
+        var who = g.Players.FirstOrDefault(p => p.Place == place && p.Place != 0 && !string.IsNullOrEmpty(p.Steam)); if (who == null) throw new Oops("They have left already.");
+        Order(g, current => CanKick(current) && current.Players.Any(p => p.Place == place && p.Steam == who.Steam) ? new[] { "kick\t" + place + "\t" + who.Steam } : new string[0]);
+        Journal.Add("restriction", who.Name, "", "", "ok", "kicked", "Host");
+    }
     public static void Tell(Core.LiveGame g, int place, string text) {
         var recipient = g.Players.FirstOrDefault(p => p.Place == place);
         Order(g, current => {

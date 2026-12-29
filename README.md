@@ -116,6 +116,18 @@ It follows their Steam account, so a new name does not help. You can keep a note
 
 <img src="images/player.png" alt="The page of one player: their group, and how long to stop them spawning" width="100%">
 
+### All your rules on one page
+
+The limits and switches you use most are at the top. Every button below says how it stands.
+
+<img src="images/site-rules.png" alt="Site rules: limits, switches, and buttons to vehicle limits, allowed vehicles, zones, cleanup and more" width="100%">
+
+### Who is good at what
+
+The hours everybody really drove in your games, and who is AFK. It stays on your PC.
+
+<img src="images/strengths.png" alt="Strengths: the vehicles each player drove most, and for how long" width="100%">
+
 ### Zones
 
 Nothing may be spawned at the crusher, only light vehicles in the car park, and the cleanup leaves the parking row alone. A zone never stops anybody from driving.
@@ -171,9 +183,9 @@ Share your map, zones and rules with your guests. You decide who gets in and who
 
 <img src="images/vehicles.png" alt="Allowed vehicles, a page of the app" width="100%">
 
-**Limits and rules:** for each player, each kind or the whole site.
+**Vehicle limits:** for one vehicle or a whole type.
 
-<img src="images/limits.png" alt="Limits and rules, a page of the app" width="100%">
+<img src="images/limits.png" alt="Vehicle limits, a page of the app" width="100%">
 
 **Groups:** moderators, a digger crew, whatever fits.
 
@@ -230,12 +242,14 @@ Share your map, zones and rules with your guests. You decide who gets in and who
 
 ## In the beta
 
-Version 3.5.20, for everybody who switched on test versions:
+Version 3.5.21, for everybody who switched on test versions:
 
 - **Crew Sync**, a new mod: guests see the host's map, zones and rules live. **It has not been tried between two PCs in the real game yet**, so please tell us how it goes
 - **A map for your zones:** place them with the mouse, in any shape. After you save, the game's own picture of your site lies under them
 - **Site Paint has folders**, with numbers for bays and vehicles
 - **Strengths:** who drove what in your games, and for how long. Whoever stands still for an hour shows as AFK
+- **Kick a player from the app**, after a question. Not tried in the real game yet
+- **Site rules on one page**, and a Dashboard that fits on one screen
 - **Live Dash** has a live map beside smaller readings
 - **A new front page** with three big buttons: launch, Live Dash and Crew Sync
 - **Choose how long a zone's name stays**, 5 to 30 seconds

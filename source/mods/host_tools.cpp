@@ -203,6 +203,9 @@ static uint64_t g_small[512];
 static int g_zones, g_smalls, g_lights, g_orders;
 enum { kBack, kRight, kToStation };
 static struct { uint32_t serial; int what; } g_orderOf[128];
+// "kick <tab> player <tab> Steam account" in orders.txt: that player is sent out of the game with the game's own kick, if it is still the same one
+static struct { int player; uint64_t steam; ULONGLONG until; } g_kick;
+static bool g_canKick;
 // "say <tab> player, -1 for all <tab> text" in orders.txt too. A guest sees a line for five seconds, so it is said three times: the
 // same line again only stays longer. welcome.txt: "welcome <tab> text" for everybody who joins.
 struct Say { char text[176]; ULONGLONG next; int left; };
@@ -318,6 +321,12 @@ static void Files() {
                 if (tab == end) { if (*a >= '0' && *a <= '9' && g_orders < 128) g_orderOf[g_orders++] = { (uint32_t)Digits(a, end), kBack }; return; }
                 const int what = k == 5 && !memcmp(a, "right", 5) ? kRight : k == 7 && !memcmp(a, "station", 7) ? kToStation : kBack;
                 if (what != kBack) { if (g_orders < 128) g_orderOf[g_orders++] = { (uint32_t)Digits(tab + 1, end), what }; return; }
+                if (k == 4 && !memcmp(a, "kick", 4)) {
+                    const char* who = tab + 1;
+                    while (who < end && *who != '\t') who++;
+                    if (who < end && who == tab + 2) g_kick = { tab[1] - '0', Digits(who + 1, end), GetTickCount64() + 5000 };
+                    return;
+                }
                 if (k != 3 || memcmp(a, "say", 3)) return;
                 const char* text = tab + 1;
                 while (text < end && *text != '\t') text++;
@@ -538,7 +547,7 @@ static void Live(uintptr_t site, ULONGLONG now) {
     if (site != g_site) { g_site = site; g_since = now; memset(g_seen, 0, sizeof g_seen); memset(g_joined, 0, sizeof g_joined); memset(g_who, 0, sizeof g_who); }
     size_t at = Head(online ? "hosting" : "alone", On("lockdown"));
     at = No(at, (int64_t)((now - g_since) / 1000));
-    at = Add(g_text, sizeof g_text, AddNo(g_text, sizeof g_text, Tab(at), g_run), "\r\ncan\tshapes\ttimes\r\n");      // what the mod manager may ask of this Host Tools besides
+    at = Add(g_text, sizeof g_text, AddNo(g_text, sizeof g_text, Tab(at), g_run), g_canKick ? "\r\ncan\tshapes\ttimes\tkick\r\n" : "\r\ncan\tshapes\ttimes\r\n");      // what the mod manager may ask of this Host Tools besides
 
     int people = 0, fleet = 0;
 
@@ -1023,7 +1032,29 @@ static void Map(uintptr_t site, ULONGLONG now) {
     ReleaseSRWLockExclusive(&gamemap::g_lock);
 }
 static void Frame(uintptr_t site) { gamemap::Frame(site); card::Frame(site); }
+// The game asks this in every picture, between two steps, on its main thread: where a kick from its own menu runs as well.
+typedef void (*FriendsFn)(void*, unsigned char);
+typedef bool (*KickFn)(void*, uintptr_t, int, bool);
+static FriendsFn g_friends;
+static uintptr_t g_ticked;                                // the site of the last step, and when that was
+static ULONGLONG g_tickedAt;
+static void Friends(void* session, unsigned char on) {
+    g_friends(session, on);
+    if (!g_kick.until) return;
+    const auto k = g_kick;
+    const ULONGLONG now = GetTickCount64();
+    int me = -1;
+    const bool host = ml->Session(&me) && me == 0;
+    if (host && g_ticked && now - g_tickedAt > 1000 && now < k.until) return;      // a pause: a moment more
+    g_kick = {};
+    const char* why = !host ? "you do not host" : now >= k.until || !g_ticked || now - g_tickedAt > 1000 ? "the game stood still" : k.player < 1 || k.player > 7 || k.steam >> 32 != 0x01100001 ? "no such player" :
+        *(const uint64_t*)(g_ticked + kSteamIds + 8 * (uintptr_t)k.player) != k.steam ? "they have left already" : !session || *((const unsigned char*)session + 0x1BBC) != 1 ? "the game is not ready" : nullptr;
+    if (!why && !Game<KickFn>(kKick)(session, g_ticked, k.player, false)) why = "the game said no";
+    ml->Log(kMod, why ? "kick of player %d: not done, %s" : "player %d was kicked%s", k.player, why ? why : "");
+    ml->Toast(why ? "Nobody was kicked. Please check again" : "The player was kicked");
+}
 static void Tick(uintptr_t site) {
+    g_ticked = site; g_tickedAt = GetTickCount64();
     if (ml->KeyPressed(kMod, "map key") && !Guest()) ml->SetSetting(kMod, "map", On("map") ? "false" : "true");
     if (ml->KeyPressed(kMod, "display key")) ml->SetSetting(kMod, "host display", On("host display") ? "false" : "true");
     if (ml->KeyPressed(kMod, "lockdown key") && !Guest()) {
@@ -1104,6 +1135,8 @@ extern "C" __attribute__((externally_visible)) BOOL WINAPI DllMain(HINSTANCE h, 
         Starts(kCatalog, "\x41\x57\x41\x56\x41\x55\x41\x54\x55\x57\x56\x53\x48\x81\xEC\x68", 16) && Starts(kMayMove, "\x53\x48\x83\xEC\x20\x49\x89\xC8\x80\xB9\xBA\x63\x01\x00\x00\x75", 16) && Starts(kSize, "\x41\x57\x41\x56\x41\x55\x41\x54\x55\x57\x56\x53\x48\x81\xEC\x58", 16) && Starts(kSearch, "\x41\x54\x55\x57\x56\x53\x48\x81\xEC\xB0\x00\x00\x00\xC5\xF8\x11", 16) && Starts(kPut, "\x57\x56\x53\x48\x81\xEC\x90\x00\x00\x00\xC5\xF8\x11\xB4\x24\x80", 16) && Starts(kStation, "\x41\x56\x55\x57\x56\x53\x48\x81\xEC\x10\x01\x00\x00\xC5\xF8\x11", 16) && Starts(kPose, "\x53\x48\x83\xEC\x20\x48\x8B\x42\x28\x48\x8B\x50\x38\x44\x89\x44", 16) && Starts(kFree, "\xE9\xAB\x58\xCD\xFF\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90\x90", 16) && Starts(kAnswer, "\x41\x57\x41\x56\x41\x55\x41\x54\x55\x57\x56\x53\x48\x81\xEC\x48", 16) &&
         ml->HookCall(kMod, kAtOrder, kCheck, (void*)&Order, (void**)&g_order) && ml->HookCall(kMod, kAtMayGo, kMayGo, (void*)&MayGo, (void**)&g_mayGo) &&
         ml->Subscribe(kMod, ML_TICK, (void*)&Tick);
+    g_canKick = ok && Starts(kKick, "\x41\x57\x41\x56\x55\x57\x56\x53\x48\x81\xEC\xE8\x00\x00\x00\x0F\xB6\x81\xBC\x1B\x00\x00", 22) && Starts(kFriends, "\x53\x48\x83\xEC\x20\x38\x91\x14\x13\x00\x00", 11) &&
+        ml->HookCall(kMod, kAtFriends, kFriends, (void*)&Friends, (void**)&g_friends);      // all else works without it
     if (ok) ml->Subscribe(kMod, ML_FRAME, (void*)&Frame);      // without it the loader's card is used
     ml->Log(kMod, ok ? "ON: watching the game you host, limits and lockdown ready" : "OFF: this game is not as expected");
     return TRUE;

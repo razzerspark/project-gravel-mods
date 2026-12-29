@@ -59,6 +59,10 @@ partial class Window {
     bool StillNote(string key, float x, float middle, float most, float px = 16) {
         int s = Hours.StillFor(key, DateTime.UtcNow); if (s < Hours.Warn) return false; N(Lang.Fill(s >= Hours.Away ? "AFK for {0}" : "Still for {0}", Lang.Of(For_(s))), bold, px, s >= Hours.Away ? Red : Orange, x, middle, most); return true;
     }
+    void AskKick(Core.LiveGame l, int place) {
+        var p = l.Players.FirstOrDefault(z => z.Place == place); if (p == null) return; int s = Hours.StillFor(p.Steam, DateTime.UtcNow);
+        Ask(Lang.Fill("Kick {0}?", p.Name), (s >= Hours.Warn ? Lang.Fill("They have been within 10 metres for {0}.", Lang.Of(For_(s))) + " " : "") + Lang.Of("They leave your game now and see that the host removed them. They can join again. To keep them from spawning, use MANAGE."), "KICK", () => Safe(() => { Fleet.Kick(l, place); Say(Lang.Fill("Kicking {0}", p.Name)); }));
+    }
     void StrengthsPage() {
         Title("STRENGTHS"); T("Who is good at what, from the time they really drove in your games.", text, 18, White, 267, 251);
         var here = new HashSet<string>(game == null || game.State != "hosting" ? new string[0] : game.Players.Select(p => Hours.Key(p)).Where(k => k != "")); var all = Hours.Book.People.ToList();
@@ -73,7 +77,7 @@ partial class Window {
             if (!on || !StillNote(key, 290, y + 88, 320)) T(on ? "Here now" : "Last here: " + Ago(p.Seen), text, 16, on ? Green : Grey, 290, y + 88, 0, 320);
             var by = p.By.Values.OrderByDescending(d => d.Seconds).Take(3).ToList(); double most = by.Count == 0 ? 1 : Math.Max(1, by[0].Seconds);
             for (int n = 0; n < by.Count; n++) { float m = y + 27 + n * 31; N(by[n].Name, text, 17, White, 640, m, 205); Box(855, m - 6, 300, 12, 0, Dark, null); Box(855, m - 6, by[n].Seconds < 60 ? 6 : Math.Max(6, (float)(300 * by[n].Seconds / most)), 12, 0, n == 0 ? Yellow : Grey, null); T(Span(by[n].Seconds), bold, 16.5f, White, 1172, m, 0, 110); } if (by.Count == 0) T("Has not driven yet", text, 17, Grey, 640, y + 58);
-            T(Lang.Fill("{0} in your games", Lang.Of(Span(p.Here))), bold, 16.5f, White, 1531, y + 27, 2, 235); if (p.Still > 0) T(Lang.Fill("AFK so far: {0}", Lang.Of(Span(p.Still))), text, 15.5f, Grey, 1531, y + 53, 2, 235); if (key != Hours.Host && People.Find(key) != null) Mine("strong " + key, key, 1395, y + 88);
+            T(Lang.Fill("{0} in your games", Lang.Of(Span(p.Here))), bold, 16.5f, White, 1531, y + 27, 2, 235); if (p.Still > 0) T(Lang.Fill("AFK so far: {0}", Lang.Of(Span(p.Still))), text, 15.5f, Grey, 1531, y + 53, 2, 235); if (key != Hours.Host && People.Find(key) != null) { Mine("strong " + key, key, 1395, y + 88); var seat = on && away && Fleet.CanKick(game) ? game.Players.FirstOrDefault(q => q.Steam == key) : null; if (seat != null) { var l0 = game; string kid = "kick " + key; Box(1290, y + 74, 95, 28, 7, Hot(kid) ? Red : Dark, Red); T("KICK", head, 14, Hot(kid) ? Dark : White, 1337, y + 88, 1); Spot_(kid, 1290, y + 70, 95, 36, () => AskKick(l0, seat.Place)); } }
         }
         Keep(before, inside); g.Clip = old; Bar("strengths", 1562, top, view, l.Count * step - 9, view);
         T("Counts while you host with this app open, and stays on this PC. AFK: within 10 metres for an hour. Digging on one spot can look the same.", text, 16, Grey, 267, 898, 0, 1286);

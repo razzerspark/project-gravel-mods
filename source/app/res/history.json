@@ -1,5 +1,30 @@
 [
  {
+  "Id": "3.5.21",
+  "Day": "2026-12-29",
+  "Beta": true,
+  "Withdrawn": false,
+  "Gap": false,
+  "Details": [
+   {
+    "Label": "New",
+    "Body": "Kick a player out of your game from the app, after a question. On their page, and on Strengths when they are AFK. Needs Host Tools 1.14. Not tried in the real game yet."
+   },
+   {
+    "Label": "Better",
+    "Body": "Site rules is one page: the three limits, the switches, and a button to everything else that says how it stands."
+   },
+   {
+    "Label": "Better",
+    "Body": "Limits for single vehicles and types have a page of their own, Vehicle limits."
+   },
+   {
+    "Label": "Better",
+    "Body": "The Dashboard fits on one screen while you host: five vehicles, rolled ones first, and one click to all of them."
+   }
+  ]
+ },
+ {
   "Id": "3.5.20",
   "Day": "2026-12-29",
   "Beta": true,

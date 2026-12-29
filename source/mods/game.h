@@ -33,6 +33,8 @@ GAME kPose = 0x4B4180;              // how a body lies: (out, physics, body)
 GAME kFree = 0x1CFA970;             // gives memory back to the game
 GAME kLayPaint = 0xD7B6B0;          // lays paint for one step: (context, step)
 GAME kClearPaint = 0xD2B330;        // takes the paint off: (site)
+GAME kKick = 0xC15C30;             // the host sends a player out of the game: (session, site, player, ban) -> did it happen
+GAME kFriends = 0xBF63F0;          // may friends join: (session, a byte). A small thing that the game asks in every picture, so it tells us where the session is
 GAME kIsDigger = 0xD0E8E0;          // these six: is this machine one of that kind: (site, machine) -> the machine, or null
 GAME kIsDozer = 0xD11920;
 GAME kIsLoader = 0xD0CF70;
@@ -55,6 +57,7 @@ GAME kAtSpot = 0x10BAFC5;           // kSpot: in kBring
 GAME kAtPut = 0x10BB015;            // kPut: in kBring
 GAME kAtMayGo = 0x10BE705;          // kMayGo: in kSendBack
 GAME kAtListSendBack = 0x10BF8CA;   // kSendBack: from the game's own list
+GAME kAtFriends = 0x974362;         // kFriends: in every picture, on the thread that the game itself kicks on
 GAME kDial = 0xC5ECD0;              // connects to another player: (link, Steam account) -> did it start
 GAME kAtDialHost = 0xC01EB4;        // kDial: a guest connects to the host. The other call of it goes to a guest: never take that one
 

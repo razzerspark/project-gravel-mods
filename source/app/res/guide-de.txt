@@ -33,7 +33,7 @@
 - {CLEAR THE LIST} nimmt alle aus {All players}, die gerade nicht da sind. Niemand wird vergessen, und wer wiederkommt, steht wieder da.
 - Unten kannst du dir eine Notiz machen. Nur du siehst sie.
 ! Eine Sperre gilt für das Steam-Konto, ein neuer Name hilft also nicht.
-! Die Person bleibt im Spiel und kann fahren, was schon draußen ist. Das ist kein Rauswurf: Die App kann niemanden aus deinem Spiel entfernen.
+! Die Person bleibt im Spiel und kann fahren, was schon draußen ist. Rauswerfen kannst du sie auf ihrer Seite mit {KICK FROM THE GAME}. Sie kann wieder beitreten. Das braucht Host Tools 1.14.
 ! Sie erfährt, warum und wie lange. Eine Sperre auf Zeit läuft auch ab, wenn die App zu ist.
 ! Die Liste bleibt auf deinem PC und wird nirgendwohin gesendet.
 @strengths|strengths|host_tools
@@ -94,12 +94,12 @@
 - Schalte {Clean up by itself} ein oder nimm einmalig {SEND THESE BACK NOW}.
 ! Nie angerührt werden: besetzte, fahrende und geschützte Fahrzeuge und solche in einer Zone mit {No cleanup}.
 ! Es läuft nur, solange die App offen ist.
-@limits|rules|host_tools
-= Limits und Regeln
+@limits|limits|host_tools
+= Fahrzeug-Limits
 > Wie viele Fahrzeuge zugleich draußen sein dürfen.
 ~ höchstens maximum pro spieler mod begrenzen anzahl
-- Öffne {Site rules}, dann {Limits and rules}.
-- Stelle das Höchste ein: je Spieler, für Mod-Fahrzeuge und für die ganze Karte.
+- Öffne {Site rules}. Dort steht das Limit für jeden Spieler, für Mod-Fahrzeuge und für die ganze Karte.
+- Klick dort auf {VEHICLE LIMITS} für ein Fahrzeug oder eine ganze Art.
 - {EACH VEHICLE} setzt eine Zahl für ein Fahrzeug, zum Beispiel zwei Bagger.
 - {BY TYPE} setzt eine Zahl für eine ganze Art, egal welches Modell.
 - {PROTECTED} schützt deine eigenen Fahrzeuge oder eine ganze Art vor dem Zurückschicken.
@@ -445,6 +445,7 @@
 #vehicle_whitelist
 1.2|1.0|Die erste Version in dieser App. Seitdem unverändert.
 #host_tools
+1.14|3.5.21|Wirf einen Spieler aus der App heraus aus dem Spiel, mit dem Kick des Spiels.
 1.13|3.5.17|Zonen in jeder Form, und Namen, die bis zu 30 Sekunden bleiben. Gemacht von Cory Warden.
 1.12|3.5.16|Deine Karte im Spiel: Bild, Zonen, Zeichnungen und alle darauf. Aus, bis du sie einschaltest.
 1.11|3.5.11|Nur der Fahrer sieht die Hinweise zu Zonen und Fahrzeugen. Host und Mitfahrer bekommen sie nicht mehr.
