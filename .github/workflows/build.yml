@@ -36,6 +36,15 @@ jobs:
             if ($app.MainWindowHandle -eq 0) { throw "$file shows no window" }
             Write-Host "$file $((Get-Item $copy).VersionInfo.FileVersion): open, window '$($app.MainWindowTitle)'"; Stop-Process -Id $app.Id; Start-Sleep -Seconds 1
           }
+      - name: The app lets phones in through the Windows firewall, and shuts it again
+        shell: powershell
+        run: |
+          $copy = "$env:TEMP\phone try.exe"; Copy-Item "source/out/Project Gravel DEV.exe" $copy -Force; $rule = "Project Gravel: Live Dash on your phone"
+          $a = Start-Process $copy -ArgumentList "--let-phones-in" -PassThru -Wait; $r = @(Get-NetFirewallRule -DisplayName $rule -ErrorAction SilentlyContinue)
+          Write-Host "code $($a.ExitCode), rules $($r.Count)"; if ($a.ExitCode -ne 0 -or $r.Count -ne 1) { throw "no rule was written" }
+          Write-Host "from: $(($r | Get-NetFirewallAddressFilter).RemoteAddress), for: $(($r | Get-NetFirewallApplicationFilter).Program)"
+          $a = Start-Process $copy -ArgumentList "--keep-phones-out" -PassThru -Wait
+          if ($a.ExitCode -ne 0 -or @(Get-NetFirewallRule -DisplayName $rule -ErrorAction SilentlyContinue).Count -ne 0) { throw "the rule is still there" }
       - name: The window can always be seen and is never maximised
         shell: powershell
         run: |

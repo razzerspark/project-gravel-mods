@@ -8,7 +8,7 @@
 
 <p align="center"><b>A free Windows app that runs your Dirt Town game for you:</b><br>who is on site, what they drive, what they may spawn, and where to go.<br><b>Only the host needs it.</b> Your friends install nothing to play with you.</p>
 
-<p align="center"><a href="#what-you-can-do">What you can do</a> · <a href="#get-started">Get started</a> · <a href="#the-mods">The mods</a> · <a href="#see-it">See it</a> · <a href="#new-in-36">New in 3.6</a> · <a href="#questions">Questions</a> · <a href="#report-a-bug">Report a bug</a> · <a href="#help-build-it">Help build it</a></p>
+<p align="center"><a href="#what-you-can-do">What you can do</a> · <a href="#get-started">Get started</a> · <a href="#the-mods">The mods</a> · <a href="#see-it">See it</a> · <a href="#new-in-36">New in 3.6</a> · <a href="#is-it-safe-the-honest-answer">Is it safe?</a> · <a href="#questions">Questions</a> · <a href="#report-a-bug">Report a bug</a> · <a href="#help-build-it">Help build it</a></p>
 
 ---
 
@@ -156,7 +156,7 @@ Pick an arrow, a sign, your own words or your own picture. Then get out on foot 
 
 <img src="images/live-dash-scan.png" alt="The page in the app with the code to scan and three steps" width="100%">
 
-It works on your own network only, and only for who has scanned the code. A phone can only look, it cannot change anything. This is new in the test version 3.6.1, and has not been tried on every phone yet.
+It works on your own network only, and only for who has scanned the code. A phone can only look, it cannot change anything. It is new and in the test versions for now: **Settings**, **Versions**. Not every phone has been tried yet.
 
 On a second screen it opens in the browser of your PC. It only reads. What a vehicle does not have stays blank, and the game has no fuel, temperature or oil pressure to show.
 
@@ -379,6 +379,10 @@ If something gives you trouble, switch that mod off, or go back to an earlier ve
 
 Plans can change. Tell us what you want on [Discord](https://discord.gg/dirttownhub).
 
+## Want to use some of this?
+
+Go for it: look around, learn from it and borrow a feature for your own mod. A credit would be nice. Just please don't re-upload the whole app with your own name or donation link on it. We worked hard on this.
+
 ## Help build it
 
 You do not have to write code: testing, ideas, translations and pictures count as much. **Whoever helps is thanked by name.**
@@ -386,6 +390,20 @@ You do not have to write code: testing, ideas, translations and pictures count a
 - [How to send a change](CONTRIBUTING.md)
 - [How it fits together](docs/HOW-IT-WORKS.md)
 - [Build it yourself](docs/BUILD.md), with a double-click
+
+## Is it safe? The honest answer
+
+**Windows or your antivirus might complain about this app.** Here is why:
+
+- **It isn't signed.** Certificates cost money, and this is a free app made for fun. So Windows may say "unknown publisher" or show its blue box
+- **The mods load into the game.** That is how mods work, but some malware does it too, so an antivirus can be wary
+- **Live Dash on your phone needs a firewall rule**, so Windows asks you first. Don't use the phone feature and it never asks
+
+**We don't want your data.** No accounts and no ads. The app counts how many people use it, without knowing who, and you can switch that off in Settings.
+
+**Don't take our word for it.** All the code is here. Read it, [build it yourself](docs/BUILD.md), or give this link to your AI and ask it what the app does.
+
+If your antivirus finds a threat, don't force it. Tell us on [Discord](https://discord.gg/dirttownhub) and we'll look into it.
 
 ## Questions
 

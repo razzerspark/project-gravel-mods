@@ -91,6 +91,8 @@ static class Firewall {
     static void Put(object o, string name, object v) { o.GetType().InvokeMember(name, Of | BindingFlags.SetProperty, null, o, new[] { v }); }
     static object Do(object o, string name, params object[] with) { return o.GetType().InvokeMember(name, Of | BindingFlags.InvokeMethod, null, o, with); }
     static object New(string id) { return Activator.CreateInstance(Type.GetTypeFromProgID(id, true)); }
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] static extern int GetLongPathName(string from, StringBuilder to, int room);
+    public static string Me { get { string exe = Application.ExecutablePath; if (Windows) try { var b = new StringBuilder(1024); int n = GetLongPathName(exe, b, b.Capacity); if (n > 0 && n < b.Capacity) return b.ToString(); } catch { } return exe; } }      // the firewall refuses a short name like NAME~1
     static bool Windows { get { return Environment.OSVersion.Platform == PlatformID.Win32NT; } }
     static bool Ours(object rule, string exe) { try { var a = Get(rule, "ApplicationName") as string; return !string.IsNullOrEmpty(a) && string.Equals(Environment.ExpandEnvironmentVariables(a), exe, StringComparison.OrdinalIgnoreCase) && (int)Get(rule, "Direction") == In; } catch { return false; } }
 
@@ -119,10 +121,10 @@ static class Firewall {
     public const string OpenWord = "--let-phones-in", ShutWord = "--keep-phones-out";
     public static bool Errand(string[] args, out int code) {
         code = 0; bool open = Array.IndexOf(args, OpenWord) >= 0; if (!open && Array.IndexOf(args, ShutWord) < 0) return false;
-        try { Write(Application.ExecutablePath, open); } catch { code = 1; } return true;
+        try { Write(Me, open); } catch { code = 1; } return true;
     }
     public static bool Ask(bool open) {                   // true: Windows did it. Waits for the click, so never call it from the window itself
-        try { using (var p = Process.Start(new ProcessStartInfo(Application.ExecutablePath, open ? OpenWord : ShutWord) { UseShellExecute = true, Verb = "runas" })) return p != null && p.WaitForExit(60000) && p.ExitCode == 0; }
+        try { using (var p = Process.Start(new ProcessStartInfo(Me, open ? OpenWord : ShutWord) { UseShellExecute = true, Verb = "runas" })) return p != null && p.WaitForExit(60000) && p.ExitCode == 0; }
         catch (System.ComponentModel.Win32Exception) { return false; }      // NO was clicked
     }
 }
@@ -135,23 +137,46 @@ partial class Window {
 
     void PhoneAgain() {                                   // on from last time: only where Windows lets it, so that nothing pops up at the start
         if (!Dash.PhoneWanted || !Dash.Serving || Dash.PhoneOpen || phoneStep != "") return; phoneStep = "look"; var way = Firewall.Way.Unknown;
-        PhoneThread(() => way = Firewall.Look(Application.ExecutablePath), () => { phoneStep = way == Firewall.Way.Missing || way == Firewall.Way.Blocked ? "no" : ""; if (phoneStep == "" && Dash.PhoneWanted && Dash.Serving) try { Dash.PhoneStart(); } catch (Oops) { phoneStep = "no"; } Look(true); });
+        PhoneThread(() => way = Firewall.Look(Firewall.Me), () => { phoneStep = way == Firewall.Way.Missing || way == Firewall.Way.Blocked ? "no" : ""; if (phoneStep == "" && Dash.PhoneWanted && Dash.Serving) try { Dash.PhoneStart(); } catch (Oops) { phoneStep = "no"; } Look(true); });
     }
     void PhoneOn() {                                      // one click: it asks Windows only if it has to
         if (phoneStep == "look" || phoneStep == "windows") return; Safe(() => {
             if (!Dash.Serving) DashOn(true); phoneStep = "look"; Look(true); var way = Firewall.Way.Unknown;
-            PhoneThread(() => way = Firewall.Look(Application.ExecutablePath), () => { phoneStep = ""; if (way == Firewall.Way.Missing || way == Firewall.Way.Blocked) PhoneWindows(); else PhoneGo(); });
+            PhoneThread(() => way = Firewall.Look(Firewall.Me), () => { phoneStep = ""; if (way == Firewall.Way.Missing || way == Firewall.Way.Blocked) PhoneWindows(); else PhoneGo(); });
         });
     }
     void PhoneWindows() {
-        phoneStep = "no"; Ask("Please allow the connection", "In the next window from Windows, click YES. It lets phones and tablets on your own Wi-Fi open Live Dash, nothing else, and it does not install anything.", "OK, ASK ME", () => {
+        phoneStep = "no"; PhoneTell("OK, ASK ME", () => {
             phoneStep = "windows"; Look(true); bool yes = false; PhoneThread(() => yes = Firewall.Ask(true), () => { phoneStep = yes ? "" : "no"; if (yes) PhoneGo(); else Look(true); });
         });
     }
-    void PhoneGo() { Safe(() => { phoneStep = ""; Dash.PhoneStart(); PhoneKeep(true); }); PhoneThread(() => { bool r = Firewall.HasRule(Application.ExecutablePath); phoneRule = r; }, () => Look(true)); Look(true); }
-    void PhoneOff() { Dash.PhoneStop(); phoneStep = ""; PhoneKeep(false); PhoneThread(() => { bool r = Firewall.HasRule(Application.ExecutablePath); phoneRule = r; }, () => Look(true)); Look(true); }
+    // what the yes to Windows does, and what it does not. Shown before Windows asks, and whenever somebody wants to know
+    void PhoneTell(string yes, Action go) {
+        if (finding) StopFind(); ask = new Question { Title = "Please allow the connection", Do = go, Paint = q => {
+            string[][] say = { new[] { "What it does", "Windows will ask you to click YES. That lets your phone talk to this PC over your own Wi-Fi. Nothing gets installed." },
+                new[] { "Is it safe?", "At home, yes. Your phone can only look. It cannot touch your files or your game, and nothing on it gets sent to us." },
+                new[] { "Keep in mind", "Do not use it on public Wi-Fi, and do not share your code. Anyone on your Wi-Fi who has it can see your map and the names of the players." },
+                new[] { "Unknown publisher?", "Windows says that because we have not paid for a certificate. This app is free." },
+                new[] { "Don't trust us? Fair enough", "All our code is public. Give our GitHub link to your AI and ask it what this app does." } };
+            const float w = 860, room = w - 84; float h = 172; foreach (var p in say) h += 27 + Tall(p[1], text, 18, room) + 13; float x = W / 2 - w / 2, y = H / 2 - h / 2; Box(x, y, w, h, 20, Panel_, White, 2.4f); T(q.Title.ToUpperInvariant(), head, 28, White, x + 28, y + 29); Rule(x + 1, y + 54, x + w - 1, y + 54, Yellow, 2); float at = y + 82;
+            for (int i = 0; i < say.Length; i++) { Dot(x + 34, at, i == 1 ? Green : i == 2 ? Orange : Yellow); T(say[i][0], bold, 20, White, x + 54, at); at = Words(say[i][1], text, 18, White, x + 54, at + 15, room) + 25; }
+            if (q.Do != null) { Solid("ask yes", yes, x + w - 268, y + h - 74, 240, 54, 18, () => Answer(q)); Hollow("ask no", "NOT NOW", x + 28, y + h - 74, 170, 54, 17, () => { }); } else Solid("ask yes", "OK", x + w - 198, y + h - 74, 170, 54, 18, () => { });
+            Hollow("ask copy", "COPY THE GITHUB LINK", x + (q.Do != null ? 214 : 28), y + h - 74, 270, 54, 17, () => { try { Clipboard.SetText("https://github.com/razzerspark/project-gravel-mods"); Say("The link is copied"); } catch { } ask = q; Invalidate(); }); } }; Invalidate();
+    }
+    // LIVE DASH on the Dashboard: where should it open?
+    void DashWhere() {
+        if (finding) StopFind(); ask = new Question { Title = "Live Dash: where?", Do = () => DashOpen(), Paint = q => {
+            const float w = 820, h = 372; float x = W / 2 - w / 2, y = H / 2 - h / 2; Box(x, y, w, h, 20, Panel_, White, 2.4f); T(q.Title.ToUpperInvariant(), head, 28, White, x + 28, y + 31); Rule(x + 1, y + 60, x + w - 1, y + 60, Yellow, 2);
+            bool hot_ = Hot("ask close"); Box(x + w - 68, y + 10, 42, 42, 8, hot_ ? Faint : Dark, hot_ ? Yellow : Edge); using (var p = new Pen(White, 3)) { g.DrawLine(p, x + w - 55, y + 23, x + w - 39, y + 39); g.DrawLine(p, x + w - 39, y + 23, x + w - 55, y + 39); } Spot_("ask close", x + w - 72, y + 6, 50, 50, () => { });
+            Action<string, string, string, float, bool, Action> big = (id, name, small, left, phone, go) => {
+                bool hot2 = Hot(id); Box(left, y + 86, 372, 258, 18, hot2 ? Bright : Yellow, null); float cx = left + 186, cy = y + 168; using (var p = new Pen(Dark, 7) { LineJoin = System.Drawing.Drawing2D.LineJoin.Round }) { if (phone) { g.DrawRectangle(p, cx - 30, cy - 52, 60, 104); g.DrawLine(p, cx - 9, cy + 38, cx + 9, cy + 38); } else { g.DrawRectangle(p, cx - 72, cy - 50, 144, 84); g.DrawLine(p, cx, cy + 34, cx, cy + 50); g.DrawLine(p, cx - 34, cy + 52, cx + 34, cy + 52); } }
+                T(name, head, 32, Dark, cx, y + 262, 1, 340); T(small, bold, 17, Dark, cx, y + 302, 1, 345); Spot_(id, left, y + 86, 372, 258, go); };
+            big("ask phone", "PHONE", "Or tablet. Scan a code", x + 28, true, PhoneCode); big("ask yes", "DESKTOP", "In the browser of this PC", x + w - 400, false, () => DashOpen()); } }; Invalidate();
+    }
+    void PhoneGo() { Safe(() => { phoneStep = ""; Dash.PhoneStart(); PhoneKeep(true); }); PhoneThread(() => { bool r = Firewall.HasRule(Firewall.Me); phoneRule = r; }, () => Look(true)); Look(true); }
+    void PhoneOff() { Dash.PhoneStop(); phoneStep = ""; PhoneKeep(false); PhoneThread(() => { bool r = Firewall.HasRule(Firewall.Me); phoneRule = r; }, () => Look(true)); Look(true); }
     void PhoneCode() { if (page != "phone") Go("phone"); if (!Dash.PhoneOpen) PhoneOn(); }
-    void PhoneForget() { PhoneThread(() => { Firewall.Ask(false); bool r = Firewall.HasRule(Application.ExecutablePath); phoneRule = r; }, () => { Say(phoneRule ? "Windows still has the rule" : "The rule in Windows is gone"); }); }
+    void PhoneForget() { PhoneThread(() => { Firewall.Ask(false); bool r = Firewall.HasRule(Firewall.Me); phoneRule = r; }, () => { Say(phoneRule ? "Windows still has the rule" : "The rule in Windows is gone"); }); }
 
     void PhonePage() {
         bool open = Dash.PhoneOpen, on = open && Dash.Phones > 0; string url = Dash.PhoneUrl; if (url != qrFor) { qrFor = url; qr = url == "" ? null : Qr.Make(url); }
@@ -180,8 +205,9 @@ partial class Window {
         Hollow("phone windows", "ASK WINDOWS AGAIN", 832, 752, 250, 52, 15, PhoneWindows, phoneStep != "look" && phoneStep != "windows"); if (Dash.Homes > 1) Hollow("phone other", "TRY ANOTHER CODE", 1094, 752, 232, 52, 15, () => { Dash.NextPlace(); Look(true); Say("This is another code. Scan it."); });
         if (url != "") Hollow("phone copy", "COPY THE LINK", 1338, 752, 194, 52, 15, () => { try { Clipboard.SetText(Dash.PhoneUrl); Say("The link is copied. It only works on your own Wi-Fi."); } catch { } });
 
+        Link("phone safe", "What does Windows ask, and is it safe?", 17, 1150, 606, () => PhoneTell("", null));
         // for the careful
-        string note = Core.Installed(Dash.ModId) == "" ? "There is nothing to show yet: the Live Dash mod is not installed. It is one page back." : "It only shows, nobody can change anything with it. It works on your own network only, and only for who has scanned the code."; Words(note, text, 17, Core.Installed(Dash.ModId) == "" ? Orange : Grey, 267, 838, 960);
+        string note = Core.Installed(Dash.ModId) == "" ? "There is nothing to show yet: the Live Dash mod is not installed. It is one page back." : open ? "It only shows, nobody can change anything with it. To undo it: switch it off at the top, then click TAKE THE RULE OUT OF WINDOWS here." : "It only shows, nobody can change anything with it. It works on your own network only, and only for who has scanned the code."; Words(note, text, 17, Core.Installed(Dash.ModId) == "" ? Orange : Grey, 267, 838, 960);
         if (open) Hollow("phone new", "NEW CODE", 1390, 832, 163, 46, 15, () => Ask("Make a new code?", "Every phone and tablet that is connected now is cut off and has to scan the new code.", "NEW CODE", () => { Dash.ChangeKey(); Look(true); }));
         else if (phoneRule) Hollow("phone forget", "TAKE THE RULE OUT OF WINDOWS", 1253, 832, 300, 46, 14, PhoneForget);
     }

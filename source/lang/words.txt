@@ -1866,7 +1866,6 @@ The host has locked the zones. You can look around and zoom.|Der Host hat die Zo
 The Crew Sync mod has to run, here and at the host.|Der Mod Crew Sync muss laufen, hier und beim Host.|Le mod Crew Sync doit tourner, ici et chez l'hôte.
 Switch sharing on first.|Schalte zuerst das Teilen ein.|Active d'abord le partage.
 You are a guest. Crew Sync shows you the host's map|Du bist Gast. Crew Sync zeigt dir die Karte des Hosts|Tu es invité. Crew Sync te montre la carte de l'hôte
-Enjoying the app? It is free. If you like it, a small donation helps to keep it going.|Gefällt dir die App? Sie ist kostenlos. Eine kleine Spende hilft, dass es weitergeht.|L'appli te plaît ? Elle est gratuite. Un petit don aide à la faire continuer.
 Donate|Spenden|Faire un don
 Credits|Danke|Merci
 Opens in your browser|Öffnet im Browser|S'ouvre au navigateur
@@ -2013,4 +2012,25 @@ The rule in Windows is gone|Die Regel in Windows ist weg|La règle dans Windows 
 Windows still has the rule|Die Regel ist noch in Windows|La règle est encore dans Windows
 Please allow the connection|Bitte erlaube die Verbindung|Autorise la connexion
 OK, ASK ME|OK, FRAG MICH|OK, DEMANDE-MOI
-In the next window from Windows, click YES. It lets phones and tablets on your own Wi-Fi open Live Dash, nothing else, and it does not install anything.|Klicke im nächsten Fenster von Windows auf JA. Es lässt nur Handys und Tablets in deinem eigenen WLAN Live Dash öffnen und installiert nichts.|Dans la prochaine fenêtre de Windows, clique sur OUI. Seuls les téléphones et tablettes de ton propre Wi-Fi peuvent alors ouvrir Live Dash, et rien n'est installé.
+LIVE DASH: WHERE?|LIVE DASH: WO?|LIVE DASH : OÙ ?
+PHONE|HANDY|TÉLÉPHONE
+DESKTOP|DESKTOP|ORDINATEUR
+Or tablet. Scan a code|Oder Tablet. Code scannen|Ou tablette. Scanne un code
+In the browser of this PC|Im Browser dieses PCs|Dans le navigateur de ce PC
+Phone or this PC|Handy oder dieser PC|Téléphone ou ce PC
+NOT NOW|NICHT JETZT|PAS MAINTENANT
+PLEASE ALLOW THE CONNECTION|BITTE ERLAUBE DIE VERBINDUNG|AUTORISE LA CONNEXION
+What it does|Was es macht|Ce que ça fait
+Is it safe?|Ist es sicher?|Est-ce sûr ?
+Unknown publisher?|Unbekannter Herausgeber?|Éditeur inconnu ?
+What does Windows ask, and is it safe?|Was fragt Windows, und ist das sicher?|Que demande Windows, et est-ce sûr ?
+Windows will ask you to click YES. That lets your phone talk to this PC over your own Wi-Fi. Nothing gets installed.|Windows bittet dich, auf JA zu klicken. Damit kann dein Handy über dein eigenes WLAN mit diesem PC reden. Es wird nichts installiert.|Windows te demande de cliquer sur OUI. Ton téléphone peut alors parler à ce PC par ton propre Wi-Fi. Rien n'est installé.
+At home, yes. Your phone can only look. It cannot touch your files or your game, and nothing on it gets sent to us.|Zu Hause ja. Dein Handy kann nur zusehen. Es kommt nicht an deine Dateien oder dein Spiel, und nichts davon wird an uns geschickt.|Chez toi, oui. Ton téléphone peut seulement regarder. Il ne touche ni à tes fichiers ni à ton jeu, et rien ne nous est envoyé.
+Keep in mind|Denk daran|À savoir
+Do not use it on public Wi-Fi, and do not share your code. Anyone on your Wi-Fi who has it can see your map and the names of the players.|Nutze es nicht in öffentlichem WLAN und teile deinen Code nicht. Wer in deinem WLAN ist und ihn hat, sieht deine Karte und die Namen der Spieler.|Ne l'utilise pas sur un Wi-Fi public et ne partage pas ton code. Qui est sur ton Wi-Fi et l'a peut voir ta carte et les noms des joueurs.
+Windows says that because we have not paid for a certificate. This app is free.|Das sagt Windows, weil wir kein Zertifikat bezahlt haben. Diese App ist kostenlos.|Windows le dit parce que nous n'avons pas payé de certificat. Cette appli est gratuite.
+Don't trust us? Fair enough|Du traust uns nicht? Verständlich|Tu ne nous fais pas confiance ? Normal
+All our code is public. Give our GitHub link to your AI and ask it what this app does.|Unser ganzer Code ist öffentlich. Gib deiner KI unseren GitHub-Link und frag sie, was diese App macht.|Tout notre code est public. Donne notre lien GitHub à ton IA et demande-lui ce que fait cette appli.
+COPY THE GITHUB LINK|GITHUB-LINK KOPIEREN|COPIER LE LIEN GITHUB
+The link is copied|Der Link ist kopiert|Le lien est copié
+It only shows, nobody can change anything with it. To undo it: switch it off at the top, then click TAKE THE RULE OUT OF WINDOWS here.|Es zeigt nur an, niemand kann damit etwas ändern. Zum Rückgängigmachen: oben ausschalten, dann hier auf REGEL AUS WINDOWS ENTFERNEN klicken.|Il ne fait qu'afficher, personne ne peut rien changer avec. Pour annuler : coupe-le en haut, puis clique ici sur RETIRER LA RÈGLE DE WINDOWS.

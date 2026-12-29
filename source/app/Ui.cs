@@ -54,7 +54,7 @@ partial class Window : Form {
 
     // what is going on
     bool busy; string status = ""; int progress = 100; bool running; Core.Report now_ = new Core.Report(); string build = ""; bool quiet;
-    class Question { public string Title, Text, Yes, No, Also; public Action Do, DoAlso; public Action<string> Take; }
+    class Question { public Action<Question> Paint; public string Title, Text, Yes, No, Also; public Action Do, DoAlso; public Action<string> Take; }
     Question ask;
     string qNow = "";
     Dictionary<string, string> draft; string catching = "", keyNote = "";
@@ -694,7 +694,7 @@ partial class Window : Form {
     // ---- questions and work
     void Ask(string title, string t, string yes, Action a, string no = "CANCEL") { if (finding) StopFind(); ask = new Question { Title = title, Text = t, Yes = yes, No = a == null ? null : no, Do = a }; Invalidate(); }
     void Asking() {
-        using (var b = new SolidBrush(Color.FromArgb(178, 11, 12, 15))) g.FillRectangle(b, -2000, -2000, W + 4000, H + 4000); spots.Clear();
+        using (var b = new SolidBrush(Color.FromArgb(178, 11, 12, 15))) g.FillRectangle(b, -2000, -2000, W + 4000, H + 4000); spots.Clear(); if (ask.Paint != null) { var own = ask; ask = null; own.Paint(own); ask = own; return; }
         float line = ask.Take != null ? 62 : 0, h = Tall(ask.Text, text, 19, 660) + 176 + line, x = W / 2 - 361, y = H / 2 - h / 2; Box(x, y, 722, h, 20, Panel_, White, 2.4f); T(ask.Title.ToUpperInvariant(), head, 28, White, x + 28, y + 29); Rule(x + 1, y + 54, x + 721, y + 54, Yellow, 2); { float end = Words(ask.Text, text, 19, White, x + 28, y + 78, 660); if (ask.Take != null) { Box(x + 28, end + 12, 666, 46, 0, Dark, Yellow, 2); inkAt = new RectangleF(x + 42, end + 19, 638, 32); } }
         var q = ask; float r = x + 694, w = Math.Max(150, Wide(q.Yes, head, 17) + (q.Also == null ? 90 : 44)), a = q.Also == null ? 0 : Wide(q.Also, head, 17) + 44; ask = null; if (a > 0) Hollow("ask also", q.Also, r - w - a - 12, y + h - 78, a, 50, 17, () => q.DoAlso()); Solid("ask yes", q.Yes, r - w, y + h - 78, w, 50, 17, () => Answer(q)); if (q.No != null) Hollow("ask no", q.No, a > 0 ? x + 28 : r - w - 174, y + h - 78, a > 0 ? 130 : 159, 50, 17, () => { }); ask = q;
     }
