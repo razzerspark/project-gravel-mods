@@ -30,11 +30,23 @@
 - Choisis un groupe à gauche. Il décide de ce que le joueur peut faire.
 - Pour bloquer ses spawns, choisis une durée à droite : dix minutes, une heure, un jour, une semaine, ta propre durée, jusqu’à la fermeture du jeu ou jusqu’à ce que tu l’autorises.
 - Pour arrêter avant, ouvre la même page et autorise-le à nouveau.
+- {CLEAR THE LIST} retire de {All players} tous ceux qui ne sont pas là. Personne n’est oublié, et qui revient réapparaît.
 - En bas, tu peux écrire une note. Toi seul la vois.
 ! Un blocage suit le compte Steam, changer de nom n’aide donc pas.
 ! Le joueur reste dans ta partie et peut conduire ce qui est déjà sorti. Ce n’est pas une exclusion : l’appli ne peut pas sortir quelqu’un de ta partie.
 ! On lui dit pourquoi et pour combien de temps. Un blocage à durée finit aussi quand l’appli est fermée.
 ! La liste reste sur ton PC et n’est envoyée nulle part.
+@strengths|strengths|host_tools
+= Points forts
+> Vois qui a conduit quoi dans tes parties, et combien de temps.
+~ heures temps conduite talent conducteur rang meilleur afk inactif absent immobile
+- Héberge une partie avec l’appli ouverte. Le temps compte tout seul.
+- Ouvre {Players}, puis {Strengths}. Ceux qui sont là sont en haut.
+- Les barres montrent les trois véhicules les plus conduits.
+- La ligne sous le nom vient de ces heures, comme le chef conducteur d’un véhicule.
+! Après 15 minutes dans un rayon de 10 mètres, un joueur est immobile, après une heure il est AFK, en rouge. Creuser sur place peut y ressembler, alors regarde d’abord.
+! Le compte commence avec la version 3.5.20. Les anciennes parties n’y sont pas.
+! Tout reste sur ton PC. Oublier un joueur efface aussi ses heures.
 @groups|groups|host_tools
 = Groupes
 > Donne plus de droits à tes amis et moins aux inconnus.
@@ -182,7 +194,7 @@
 > Peins des flèches, des panneaux, des mots et des images au sol.
 ~ tampon flèche panneau route pochoir logo texte F3 F4 peinture
 - Héberge une partie avec Site Paint. Ouvre {Site rules}, puis {Site Paint}.
-- Choisis un tampon. Les flèches sous la liste en montrent d’autres.
+- Choisis un dossier en haut : flèches, mots, nombres, lignes et signes, ou les tiens. Puis choisis un tampon.
 - Choisis la taille et la couleur, puis une seule fois ou tous les 10, 20 ou 30 mètres.
 - Clique sur {USE STAMP}.
 - Dans le jeu, descends et reste à pied. Regarde dans la direction de la flèche.
@@ -301,7 +313,7 @@
 ! Après une mise à jour du mod, redémarre Dirt Town. Sinon l’ancien continue de tourner.
 @mods|mods|
 = Installer et mettre à jour les mods
-> Obtenir, mettre à jour, activer et retirer les sept mods.
+> Obtenir, mettre à jour, activer et retirer les mods.
 ~ installer désinstaller loader version.dll mise à jour antivirus
 - Ferme Dirt Town et ouvre {Mods}.
 - Clique sur {INSTALL} ou {UPDATE} pour un mod. Le premier installe aussi le chargeur dont tous ont besoin.

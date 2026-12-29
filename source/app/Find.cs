@@ -11,6 +11,7 @@ class GravelHit {
     public string Terms="";
     public static string Aliases(string id) {
         switch (id) {
+            case "strengths": return " hours time driven operator skill afk idle stunden fahrzeit untätig heures conduite inactif";
             case "people": return " kick ban unban block stop player timeout sperren bann bannen entsperren rauswurf ausschließen exclure bannir bloquer expulser débloquer";
             case "groups": return " ban permissions trusted restricted roles rights trusted players trusted group freunde rechte vertrauen confiance rôles autorisations";
             case "zones": return " zone map karte carte plan grid picture pins coordinates landmark raster grille";

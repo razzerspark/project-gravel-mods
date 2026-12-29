@@ -30,11 +30,23 @@
 - Wähle links eine Gruppe. Sie bestimmt, was der Spieler darf.
 - Um das Spawnen zu sperren, wähle rechts eine Dauer: zehn Minuten, eine Stunde, einen Tag, eine Woche, eine eigene Zeit, bis das Spiel zu ist oder bis du es wieder erlaubst.
 - Früher beenden: Öffne dieselbe Seite und erlaube das Spawnen wieder.
+- {CLEAR THE LIST} nimmt alle aus {All players}, die gerade nicht da sind. Niemand wird vergessen, und wer wiederkommt, steht wieder da.
 - Unten kannst du dir eine Notiz machen. Nur du siehst sie.
 ! Eine Sperre gilt für das Steam-Konto, ein neuer Name hilft also nicht.
 ! Die Person bleibt im Spiel und kann fahren, was schon draußen ist. Das ist kein Rauswurf: Die App kann niemanden aus deinem Spiel entfernen.
 ! Sie erfährt, warum und wie lange. Eine Sperre auf Zeit läuft auch ab, wenn die App zu ist.
 ! Die Liste bleibt auf deinem PC und wird nirgendwohin gesendet.
+@strengths|strengths|host_tools
+= Stärken
+> Sieh, wer in deinen Spielen was gefahren ist und wie lange.
+~ stunden zeit gefahren können fahrer rang beste afk untätig weg steht firma
+- Hoste ein Spiel mit offener App. Die Zeit zählt von selbst.
+- Öffne {Players}, dann {Strengths}. Wer gerade da ist, steht oben.
+- Die Balken zeigen die drei Fahrzeuge, die jemand am meisten gefahren ist.
+- Die Zeile unter dem Namen kommt aus diesen Stunden, etwa der Chef-Fahrer eines Fahrzeugs.
+! Nach 15 Minuten im Umkreis von 10 Metern steht jemand still, nach einer Stunde ist er AFK, in Rot. Wer an einer Stelle gräbt, kann genauso aussehen, also schau erst nach.
+! Gezählt wird seit Version 3.5.20. Ältere Spiele fehlen.
+! Es bleibt auf deinem PC. Wer einen Spieler vergisst, löscht auch seine Stunden.
 @groups|groups|host_tools
 = Gruppen
 > Gib Freunden mehr Rechte und Fremden weniger.
@@ -182,7 +194,7 @@
 > Male Pfeile, Schilder, Wörter und Bilder auf den Boden.
 ~ stempel pfeil schild markierung straße schablone logo text F3 F4 farbe
 - Hoste ein Spiel mit Site Paint. Öffne {Site rules}, dann {Site Paint}.
-- Wähle einen Stempel. Die Pfeile unter der Liste zeigen weitere.
+- Wähle oben einen Ordner: Pfeile, Wörter, Zahlen, Linien und Zeichen oder deine eigenen. Dann wähle einen Stempel.
 - Wähle Größe und Farbe und ob er einmal oder alle 10, 20 oder 30 Meter gemalt wird.
 - Klicke auf {USE STAMP}.
 - Steig im Spiel aus und stell dich hin. Schau in die Richtung, in die der Pfeil zeigen soll.
@@ -301,7 +313,7 @@
 ! Starte Dirt Town neu, wenn du den Mod aktualisiert hast. Sonst läuft der alte weiter.
 @mods|mods|
 = Mods installieren und aktualisieren
-> Die sieben Mods holen, aktualisieren, schalten und entfernen.
+> Die Mods holen, aktualisieren, schalten und entfernen.
 ~ installieren entfernen loader version.dll update schalter virenschutz
 - Schließe Dirt Town und öffne {Mods}.
 - Klicke bei einem Mod auf {INSTALL} oder {UPDATE}. Beim ersten kommt auch der Mod-Loader mit, den alle brauchen.
