@@ -2200,7 +2200,7 @@ to|bis|à
 Site and zone|Baustelle und Zone|Chantier et zone
 Cut or fill, big|Abtrag oder Auftrag, groß|Déblai ou remblai, grand
 Where you are, in one line.|Wo du bist, in einer Zeile.|Où tu es, en une ligne.
-CUT, FILL or ON GRADE in big letters, and which sticks it is about.|CUT, FILL oder ON GRADE in großen Buchstaben, und um welche Pflöcke es geht.|CUT, FILL ou ON GRADE en grandes lettres, et de quels piquets il s’agit.
+CUT, FILL or ON GRADE in big letters. It says which sticks, too.|CUT, FILL oder ON GRADE in großen Buchstaben. Auch, welche Pflöcke.|CUT, FILL ou ON GRADE en grandes lettres. Il dit aussi quels piquets.
 BIG PIECES|GROSSE TEILE|GRANDS BLOCS
 Gravel|Schotter|Gravier
 Ice|Eis|Glace
@@ -2217,3 +2217,8 @@ MINIMAL|WENIG|MINIMAL
 BIG TEXT|GROSSE SCHRIFT|GRANDS CHIFFRES
 ENGINE|MOTOR|MOTEUR
 SLOPE|NEIGUNG|PENTE
+READINGS|WERTE|VALEURS
+EDIT PAGE|SEITE ÄNDERN|MODIFIER
+WHAT DO YOU WANT TO SEE?|WAS WILLST DU SEHEN?|QUE VEUX-TU VOIR ?
+Click to switch on. Click again to switch off.|Klick: an. Noch ein Klick: aus.|Clique : activé. Encore : désactivé.
+On the phone picture you can drag it somewhere else, or pull its yellow corner.|Auf dem Handybild kannst du es verschieben oder an der gelben Ecke ziehen.|Sur l’image du téléphone, tu peux le déplacer ou tirer son coin jaune.

@@ -8,7 +8,7 @@
 
 <p align="center"><b>A free Windows app that runs your Dirt Town game for you:</b><br>who is on site, what they drive, what they may spawn, and where to go.<br><b>Only the host needs it.</b> Your friends install nothing to play with you.</p>
 
-<p align="center"><a href="#what-you-can-do">What you can do</a> · <a href="#get-started">Get started</a> · <a href="#the-mods">The mods</a> · <a href="#see-it">See it</a> · <a href="#new-in-363">New in 3.6.3</a> · <a href="#is-it-safe-the-honest-answer">Is it safe?</a> · <a href="#questions">Questions</a> · <a href="#report-a-bug">Report a bug</a> · <a href="#help-build-it">Help build it</a></p>
+<p align="center"><a href="#what-you-can-do">What you can do</a> · <a href="#get-started">Get started</a> · <a href="#the-mods">The mods</a> · <a href="#see-it">See it</a> · <a href="#new-in-368">New in 3.6.8</a> · <a href="#is-it-safe-the-honest-answer">Is it safe?</a> · <a href="#questions">Questions</a> · <a href="#report-a-bug">Report a bug</a> · <a href="#help-build-it">Help build it</a></p>
 
 ---
 
@@ -40,7 +40,7 @@
 
 **[Download Project Gravel Mod Manager](https://github.com/razzerspark/project-gravel-mods/raw/main/Project%20Gravel%20Mod%20Manager.exe)** for Windows. After that it finds updates by itself and asks before it installs one.
 
-<sub>Version 3.6.3, SHA-256 <code>c79b237ac07e8092d4ccaf71d6fe1ea831039a27d2247962a3ad2cff5d2bf755</code></sub>
+<sub>Version 3.6.8, SHA-256 <code>a5a64d04487a379b13a9ec8c0b075b68161dd8be31130e99789f6ce58c9d29b9</code></sub>
 
 > [!NOTE]
 > Windows may show a blue "Windows protected your PC" box, because the app is new and not signed. **More info**, then **Run anyway** gets you past that one. Want to look first? All the code is in the [source](source) folder.
@@ -158,13 +158,13 @@ Pick an arrow, a sign, your own words or your own picture. Then get out on foot 
 
 It works on your own network only, and only for who has scanned the code. A phone can only look, it cannot change anything. It is new, and not every phone has been tried yet.
 
-**Make it yours (new in the test versions).** Click **CUSTOMISE MY DASHBOARD** in the app: drag tiles about, pick colours and warnings, use a true black or a night look, and share your design with a code. Your phone changes while you click.
+**Make it yours.** Click **CUSTOMISE MY DASHBOARD** in the app: one click switches a reading on, one more switches it off. Drag tiles about, pick colours and warnings, use a true black or a night look, and share your design with a code. Your phone changes while you click.
 
 <img src="images/live-dash-customise.png" alt="My dashboard in the app, and four phones with different designs" width="100%">
 
 <p align="center"><i>With sample numbers.</i></p>
 
-**Which stick are you on?** A line around the screen has the colour of the grade sticks you follow, and the phone says CUT, FILL or ON GRADE. New in the test versions, and not tried in the real game yet.
+**Which stick are you on?** A line around the screen has the colour of the grade sticks you follow, and the phone says CUT, FILL or ON GRADE. It is new and has barely been tried in the real game yet.
 
 On a second screen it opens in the browser of your PC. It only reads. What a vehicle does not have stays blank, and the game has no fuel, temperature or oil pressure to show.
 
@@ -259,6 +259,16 @@ Share your map, zones and rules with your guests. You decide who gets in and who
 </details>
 
 <a name="try-the-beta"></a>
+
+## New in 3.6.8
+
+- **My dashboard.** Choose in the app what your phone or tablet shows: one click on, one click off. Colours, warnings, true black, night looks, and a code to share it with friends
+- **Payload wrong on a modded vehicle?** Say what it shows and what is really in there, and Live Dash shows it right
+- **Grade sticks on Live Dash:** which colour you follow, and CUT, FILL or ON GRADE in metres. Update **Live Dash** to 1.4 on the Mods page. **They have barely been tried in the real game yet**, so please tell us how it goes
+- **A big window shows more**, and maximise is back. **AA** at the top changes the size of everything
+- **No more empty vehicle pictures** on Live Dash: you see a photo, an outline or the name
+
+Not every phone and tablet has been tried yet. Does yours not like it? Tell us which one and what it shows.
 
 ## New in 3.6.3
 

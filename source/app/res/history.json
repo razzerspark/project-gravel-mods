@@ -1,5 +1,38 @@
 [
  {
+  "Id": "3.6.8",
+  "Day": "2026-12-30",
+  "Beta": false,
+  "Withdrawn": false,
+  "Gap": false,
+  "Details": [
+   {
+    "Label": "New",
+    "Body": "My dashboard, for everybody: choose in the app what your phone or tablet shows, and it changes while you click. Under Vehicles, On your phone."
+   },
+   {
+    "Label": "Better",
+    "Body": "My dashboard is much simpler: one list, one click on and one click off. What you switch on again comes back where it was."
+   },
+   {
+    "Label": "New",
+    "Body": "Colours, warnings, true black and night looks, own designs for a vehicle, a payload that can be put right, and designs to share by code or picture. All that was in test versions 3.6.5 to 3.6.7."
+   },
+   {
+    "Label": "New",
+    "Body": "Grade sticks on Live Dash (needs Live Dash 1.4): which colour you follow, and CUT, FILL or ON GRADE in metres. Barely tried in the real game yet."
+   },
+   {
+    "Label": "Better",
+    "Body": "A big window shows more, and maximise is back. The AA button at the top changes the size of everything, the text and the buttons."
+   },
+   {
+    "Label": "Fixed",
+    "Body": "No empty vehicle picture on Live Dash any more, and a map with a zone called A / B can be shared."
+   }
+  ]
+ },
+ {
   "Id": "3.6.7",
   "Day": "2026-12-30",
   "Beta": true,
