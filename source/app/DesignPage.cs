@@ -226,4 +226,22 @@ partial class Window {
             }
         } finally { g = old; sheet = oldSheet; dTab = tab_; dCard = false; } return pic;
     }
+
+#if TEST
+    // clicks every tile where its name was really drawn, at many sizes of the window, and pulls its corner
+    internal static void ClickTiles(Action<string, bool> ok) {
+        using (var w = new Window()) { w.intro = null; w.page = "look"; w.dTab = "design"; w.WindowState = FormWindowState.Normal; w.MinimumSize = Size.Empty;
+            Action<float, float, int> hand = (x, y, how) => { var e = new MouseEventArgs(MouseButtons.Left, 1, (int)x, (int)y, 0); if (how == 0) w.OnMouseDown(e); else if (how == 1) w.OnMouseMove(e); else w.OnMouseUp(e); };
+            foreach (var z in new[] { new Size(1585, 910), new Size(1000, 640), new Size(1366, 728), new Size(1920, 1032), new Size(2560, 1392), new Size(3440, 1392), new Size(1200, 1100) }) foreach (bool lying in new[] { false, true }) foreach (string size in new[] { "1", ".7" }) {
+                Core.Set["size"] = size; w.ask = null; w.dLying = lying; w.dPage = 0; w.dSel = ""; w.ClientSize = z; string at = z.Width + "x" + z.Height + (lying ? " lying" : "") + " size " + size; var wrong = new List<string>(); int tried = 0;
+                using (var b = new Bitmap(z.Width, z.Height)) using (var on = Graphics.FromImage(b)) {
+                    Action draw = () => { Canvas.Seen = new List<KeyValuePair<string, RectangleF>>(); w.OnPaint(new PaintEventArgs(on, new Rectangle(Point.Empty, z))); }; draw(); float edge = w.sheet.X(740, false) * w.scale; var seen = Canvas.Seen.Where(q => q.Value.Right < edge).ToList();
+                    foreach (var t in w.DTiles(w.DNow).Where(q => !DashDesigns.IsPart(q.k)).ToList()) { var label = seen.FirstOrDefault(q => q.Key == DashDesigns.Name(t.k).ToUpperInvariant()).Value; if (label.Width <= 0) { wrong.Add(t.k + " not drawn"); continue; } tried++; float x = label.X + label.Width / 2, y = label.Y + label.Height / 2; hand(x, y, 0); hand(x, y, 2); if (w.dSel != t.k) wrong.Add(t.k + " gave " + w.dSel); }
+                    ok("click " + at + (wrong.Count > 0 ? ": " + string.Join(", ", wrong.ToArray()) : ""), wrong.Count == 0 && tried > 3);
+                    w.dSel = "speed"; draw(); var r = w.dRects.First(q => q.Key == "speed").Value; float cx = (r.Right - 7) * w.scale, cy = (r.Bottom - 7) * w.scale, by = w.dCell * w.scale; hand(cx, cy, 0); hand(cx + by / 2, cy, 1); hand(cx + by, cy, 1); hand(cx + by, cy, 2); ok("corner " + at, w.dSel == "speed" && w.DTiles(w.DNow).First(q => q.k == "speed").w == 2); DashDesigns.Undo();
+                }
+            } Canvas.Seen = null;
+        }
+    }
+#endif
 }
