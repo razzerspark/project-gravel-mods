@@ -108,6 +108,7 @@ function readings(){
   const [label,unit]=Object.hasOwn(fields,k)?fields[k]:[k,k==='Feed time'?'ms UTC':'']
   row(label,(v===''?noZone():typeof v==='object'?JSON.stringify(v):v)+' '+unit,['State','Feed time','Vehicle type','Vehicle name'].includes(k)?'App':source(k),age)
  }
+ if(gameLoad!==null)row('Payload as the game says it',gameLoad+' t','Game',age)
  for(const w of current.warnings||[])row('Warning',w.label,'App',age)
 }
 function renderPlace(){
@@ -120,6 +121,7 @@ function renderPlace(){
  }
 }
 function render(){
+ if(window.showDesign?.()){refreshEditor();return}
  paintBlock();pinned.hidden=true;gradePanel.hidden=true;$('hero').hidden=false
  $('split').hidden=tab!=='home'
  $('board').hidden=tab!=='home';$('list').hidden=tab!=='all';$('summary').hidden=tab!=='stats'
@@ -183,6 +185,12 @@ function follow(s){
  const before=wasZone;wasZone=zone
  if(values.zone)tell(shade(values),'Area entered',values.zone,values.zoneRule);else if(before&&before[0]!=='\n')tell('c-yellow','Area left',before.split('\n')[0])
 }
+// a modded vehicle that says 20 t and means 28: put right for the eye only. Totals, trips and limits keep the game's own number
+let gameLoad=null
+function fixLoad(f){
+ gameLoad=null
+ if(f&&Number.isFinite(f.k)&&f.k>0&&f.k!==1&&Number.isFinite(values.payloadTonnes)){gameLoad=values.payloadTonnes;values.payloadTonnes=+(gameLoad*f.k).toFixed(2)}
+}
 function receive(s){
  if(s.state==='idle'){inName='';saidIn=undefined;wasZone=nextZone=undefined}
  const sim=preview||s.simulation===true
@@ -207,7 +215,7 @@ function receive(s){
   $('centre').textContent=status;$('age').textContent='';$('message').textContent=s.reason||''
   tab='home';render();return
  }
- type=s.vehicle.type;hearPc(s.look);hearStill(s.vehicle.picture)
+ type=s.vehicle.type;hearPc(s.look);window.hearDesign?.(s.design);hearStill(s.vehicle.picture)
  if(changed){
   loadLayout()
   session=window.startTotals?.(type,sim)
@@ -221,6 +229,7 @@ function receive(s){
  $('link').textContent=sim?'Simulated data':s.state==='unsupported'?'Live · Custom':'Live'
  follow(s)
  const warnings=[...(session?.tick(s.timestamp,values)||[]),...(Array.isArray(s.warnings)?s.warnings.map(w=>w?.label):[]),values.hint].filter(Boolean)
+ fixLoad(s.vehicle.fix)
  $('message').textContent=warnings.join(' · ')
  $('message').classList.toggle('alert',!!warnings.length)
  $('age').textContent='Updated '+new Date(s.timestamp).toLocaleTimeString('en-GB')
@@ -316,11 +325,13 @@ if(preview){
  root.append(select,panel)
  for(const k of ['excavator','articulated-dump-truck','wheel-loader','road-roller','bulldozer','pickup-truck','hooklift-truck','generic'])select.add(new Option(k,k))
  let mock={}
- const send=()=>receive({state:'active',vehicle:{type:select.value,name:select.value},timestamp:Date.now(),values:mock,simulation:true})
+ let own=false
+ const try_=el('button','My design, with moving numbers');try_.onclick=()=>{own=!own;try_.classList.toggle('on',own);window.tryDesign?.(own);send()};select.before(try_)
+ const send=()=>receive({state:'active',vehicle:{type:select.value,name:select.value,id:select.value,fix:own?{k:1,full:32}:undefined},timestamp:Date.now(),values:own?window.sampleValues():mock,simulation:true})
  for(const k of [...keys,...places.filter(k=>k!=='zoneColour')]){
   let e=el('input');e.placeholder=fields[k][0];e.type=fields[k][1]&&k!=='position'?'number':'text';if(e.type==='number')e.step='any';if(k==='gradeMode')e.placeholder+=' (sticks, level, free)';e.oninput=()=>{if(!e.value)delete mock[k];else mock[k]=e.type==='number'?+e.value:e.value;send()};e.setAttribute("aria-label",fields[k][0]);inputs.append(e)
  }
- select.onchange=()=>{mock={};root.querySelectorAll('input').forEach(e=>e.value='');send()};send();setInterval(send,500)
+ select.onchange=()=>{mock={};root.querySelectorAll('input').forEach(e=>e.value='');send()};send();setInterval(send,250)
 }else connect(receive)
 
 }

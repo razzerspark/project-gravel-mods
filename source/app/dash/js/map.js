@@ -2,7 +2,8 @@
 (()=>{
 const box=$('mapbox'),cv=$('map'),c=cv.getContext('2d'),shades={yellow:'#ffcb02',green:'#4db85c',blue:'#4a90e2',orange:'#f59a1b',red:'#e8553e'}
 let data={state:'off',zones:[],people:[],cars:[]},view={x:0,z:0,k:1},fitted='',pic=null,picNo='',timer=0,grab=null,asked=false
-const on=()=>!!storage('map'),big=()=>!!storage('mapBig'),follow=()=>storage('mapFollow')!==false
+let forced=null      // a design decides itself where the map is
+const on=()=>forced??!!storage('map'),big=()=>!!storage('mapBig'),follow=()=>storage('mapFollow')!==false
 const why={none:'Get the Crew Sync mod in the app to see the host’s map',ask:'Plain map. Click SYNC in the app. The host has to allow it first',waiting:'Plain map. Waiting for the host to let you in',refused:'Plain map. The host does not share with you right now',closed:'Plain map. The host has not switched sharing on',searching:'Plain map. Looking for the host'}
 function me(){                                            // ten times a second from the readings, else once a second with the map
  const p=typeof values.position==='string'?values.position.split(',').map(Number):null
@@ -69,10 +70,11 @@ async function ask(){
  asked=true;try{const r=await fetch('../api/live-dash/map');if(r.ok)take(await r.json())}catch{take({state:'off'})}finally{asked=false}
 }
 function layout(){
- const o=on();box.hidden=!o;$('mapon').classList.toggle('on',o);$('split').className=o?big()?'big':'side':'';$('mapsmall').textContent=big()?'Bigger readings':'Bigger map';$('mapme').classList.toggle('on',follow())
+ const o=on();box.hidden=!o;if(forced!==null){$('mapme').classList.toggle('on',follow());if(o){ask();requestAnimationFrame(()=>{fitted='';paint()})}return}$('mapon').classList.toggle('on',o);$('split').className=o?big()?'big':'side':'';$('mapsmall').textContent=big()?'Bigger readings':'Bigger map';$('mapme').classList.toggle('on',follow())
  if(o){ask();requestAnimationFrame(()=>{fitted='';paint()})}
 }
 function zoom(by,u=cv.clientWidth/2,v=cv.clientHeight/2){const a=ground(u,v);view.k=Math.max(.02,Math.min(12,view.k*by));const b=ground(u,v);view.x+=a[0]-b[0];view.z+=a[1]-b[1];paint()}
+window.mapHere=o=>{if(o===forced)return;forced=o;layout()}
 window.mapMode=(o,b)=>{storage('map',o);storage('mapBig',b);layout()}      // phone.js
 $('mapon').onclick=()=>{storage('map',!on());if(on()&&tab!=='home'){tab='home';render()}layout()}
 $('mapsmall').onclick=()=>{storage('mapBig',!big());layout()}

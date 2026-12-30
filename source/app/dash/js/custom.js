@@ -16,7 +16,7 @@ const picks={
  Nothing:[]
 }
 const labelFor=k=>parts[k]||fields[k][0]
-const enabled=k=>!layout?.off.includes(k)&&!(k==='picture'&&storage('hidePicture'))      // hidden: for every vehicle, not only this one
+const enabled=k=>window.dashDesign?.()?k==='messages'?dashDesign().messages:k==='stickBlock'?dashDesign().grade==='strip':k==='totals':!layout?.off.includes(k)&&!(k==='picture'&&storage('hidePicture'))      // hidden: for every vehicle, not only this one
 const canDraw=()=>enabled('picture')&&canShowPicture()
 // At first only what matters most for this vehicle, so that the screen is not full: eight readings, and what belongs to the grade sticks
 const defaults=()=>{

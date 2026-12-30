@@ -23,8 +23,10 @@ for(const [k,t] of [['vehicle','Vehicle'],['map','Map'],['custom','Customise'],[
  dock.append(b)
 }
 document.body.append(dock)
+// with a design from the PC its pages are here instead
+const pageTabs=$('tabs');new MutationObserver(()=>{for(const b of dock.querySelectorAll('.tab'))b.remove();[...pageTabs.children].forEach((t,i)=>{const b=el('button',t.textContent,'tab'+(t.classList.contains('on')&&tab==='home'?' on':''));b.onclick=()=>{nav.classList.remove('open');if(tab!=='home'){tab='home';render()}pageTabs.children[i]?.click();mark()};buttons.more.before(b)})}).observe(pageTabs,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})
 $('setup').hidden=true
-const both=el('button','Both')
+const both=el('button','Both');both.id='both'
 both.onclick=()=>show('both')
 nav.prepend(both)
 window.markDock=mark
