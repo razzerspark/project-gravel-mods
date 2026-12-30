@@ -9,12 +9,12 @@ using System.Windows.Forms;
 
 partial class Window {
     static float Buttons = .74f; static float Letters = 1;      // how much of its place a button takes, and how much bigger than normal the text is
-    static readonly string[] SizeOf = { ".7", ".8", ".9", "1" }, SizeName = { "SMALL", "MEDIUM", "LARGE", "FILL" };
+    static readonly string[] SizeOf = { ".8", "1", "1.2", "1.5" }, SizeName = { "SMALL", "NORMAL", "LARGE", "FILL" };
     static readonly string[] TextOf = { "1", "1.07", "1.14" }, TextName = { "NORMAL", "LARGE", "LARGEST" };
     static readonly string[] ButtonOf = { ".74", ".87", "1" }, ButtonName = { "NORMAL", "LARGE", "LARGEST" };
     static float Sized(string what, float normal) { string s; float v; return Core.Set.TryGetValue(what, out s) && float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out v) && v >= .5f && v <= 1.5f ? v : normal; }
     void Size_(string what, string to) { Core.Set[what] = to; if (draft != null) draft[what] = to; boxPx = inkPx = 0; try { Core.SaveSettings(); } catch { } Invalidate(); }
-    void SizeStep(int by) { int i = Array.IndexOf(SizeOf, Core.Set["size"]); if (i < 0) i = SizeOf.Length - 1; i = Math.Max(0, Math.Min(SizeOf.Length - 1, i + by)); Size_("size", SizeOf[i]); }
+    void SizeStep(int by) { int i = Array.IndexOf(SizeOf, Core.Set["size"]); if (i < 0) i = 1; i = Math.Max(0, Math.Min(SizeOf.Length - 1, i + by)); Size_("size", SizeOf[i]); }
 
     // the small page behind the button with the letters
     void ScreenSizes() {
@@ -55,6 +55,9 @@ partial class Window {
     static void OwnPixels() {                             // sharp on every screen, also when two of them have a different scaling in Windows
         try { if (SetProcessDpiAwarenessContext((IntPtr)(-4))) return; } catch { } try { SetProcessDPIAware(); } catch { }
     }
+    // 1 on an ordinary screen, 1.5 where Windows shows everything half as big again
+    float Ordinary(Graphics on) { float dpi = 0; try { if (IsHandleCreated) dpi = GetDpiForWindow(Handle); } catch { } if (dpi < 48) dpi = on.DpiX; return Math.Max(.75f, Math.Min(4, dpi / 96)); }
+    [DllImport("user32.dll")] static extern int GetDpiForWindow(IntPtr w);
     internal static void Sharp() { OwnPixels(); }
     [StructLayout(LayoutKind.Sequential)] struct Monitor_ { public int Size; public Box4 All, Work; public int Flags; }
     [StructLayout(LayoutKind.Sequential)] struct Largest { public int A, B, W, H, X, Y, C, D, E, F; }

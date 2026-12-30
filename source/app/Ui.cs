@@ -185,7 +185,7 @@ partial class Window : Form {
         if (!PaintIntro(e.Graphics)) PaintPage(e.Graphics);
     }
     void PaintPage(Graphics surface) {
-        if (ClientSize.Width < 1 || ClientSize.Height < 1) return; sheet = Spread.Of(ClientSize, Sized("size", 1)); scale = sheet.Scale; Buttons = Sized("button size", .74f); Letters = Sized("text size", 1); g = new Canvas(surface, sheet);
+        if (ClientSize.Width < 1 || ClientSize.Height < 1) return; sheet = Spread.Of(ClientSize, Sized("size", 1), Ordinary(surface)); scale = sheet.Scale; Buttons = Sized("button size", .74f); Letters = Sized("text size", 1); g = new Canvas(surface, sheet);
         g.Clear(Dark); surface.SmoothingMode = SmoothingMode.AntiAlias; surface.TextRenderingHint = TextRenderingHint.AntiAliasGridFit; surface.InterpolationMode = InterpolationMode.HighQualityBicubic; surface.PixelOffsetMode = PixelOffsetMode.HighQuality;
         if (finding) { PaintFind(); return; }
         reasonLine = ""; spots.Clear(); Frame(); first = spots.Count; var flat = g.Transform; if (page != "home") g.TranslateTransform(0, -Up);
@@ -208,11 +208,11 @@ partial class Window : Form {
     // ---- Mods
     void ModsPage() {
         bool shop = Core.ShopAll > 0 || Core.ShopOff; Title("MODS", shop ? 1130 : 1553); var l = Core.Book.Mods.OrderBy(m => m.Id == "zz_q_vehicle" ? 0 : m.Id == Crew.ModId ? 1 : 2).ToList();
-        if (shop) { bool off = Core.ShopOn == 0; T("Workshop mods", bold, 19, White, 1478, 188, 2); T(off ? "Off. Nothing was deleted" : Core.ShopOn == Core.ShopAll ? "All " + Core.ShopAll + " are on" : Core.ShopOn + " of " + Core.ShopAll + " are on", text, 16, off ? Orange : Grey, 1478, 212, 2); Toggle("shop", !off, 1498, 184, () => { if (!busy) Shop(off); }); } T("Made by us", head, 19, Yellow, 268, 244); T("Project Gravel, by razzerspark", text, 16, Grey, 268 + Wide("Made by us", head, 19) + 14, 244); const float top = 260, view = 432, step = 108; float all = (l.Count + 1) / 2 * step - 8;
-        var old = g.Clip; var inside = new RectangleF(262, top, 1296, view); g.SetClip(inside); int before = spots.Count;
-        for (int i = 0; i < l.Count; i++) { float y = top + 1 + i / 2 * step - Off("mods"); if (y > top + view || y + step < top) continue; Card(l[i], i % 2 == 0 ? 267 : 920, y); }
-        if (l.Count % 2 == 1) { float y = top + 1 + l.Count / 2 * step - Off("mods"); using (var q = Shape(920, y, 633, 100, 14)) using (var e = new Pen(Edge, 2) { DashStyle = DashStyle.Dash }) g.DrawPath(e, q); T("MORE MODS ON THE WAY", head, 19, Grey, 1236, y + 39, 1); T("They show up here by themselves.", text, 16, Grey, 1236, y + 65, 1); }
-        Keep(before, inside); g.Clip = old; Bar("mods", 1562, top, view, all, view);
+        if (shop) { bool off = Core.ShopOn == 0; T("Workshop mods", bold, 19, White, 1478, 188, 2); T(off ? "Off. Nothing was deleted" : Core.ShopOn == Core.ShopAll ? "All " + Core.ShopAll + " are on" : Core.ShopOn + " of " + Core.ShopAll + " are on", text, 16, off ? Orange : Grey, 1478, 212, 2); Toggle("shop", !off, 1498, 184, () => { if (!busy) Shop(off); }); } T("Made by us", head, 19, Yellow, 268, 244); T("Project Gravel, by razzerspark", text, 16, Grey, 268 + Wide("Made by us", head, 19) + 14, 244); const float top = 260, step = 108; float view = 432 * sheet.KY, room = 1286 * sheet.KX; int cols = Math.Max(2, (int)(room / 600)); float all = (l.Count + cols - 1) / cols * step - 8;
+        var old = g.Clip; var inside = new RectangleF(262, top, 1296, 432); g.SetClip(inside); int before = spots.Count; var list = g.Transform; Action<int> place = i => { g.Transform = list; g.Part(267, 633, sheet.X(267, false) + i % cols * ((room + 20) / cols), (room + 20) / cols - 20, top); };
+        for (int i = 0; i < l.Count; i++) { float y = top + 1 + i / cols * step - Off("mods"); if (y > top + view || y + step < top) continue; place(i); Card(l[i], 267, y); }
+        if (l.Count % cols > 0) { place(l.Count); float y = top + 1 + l.Count / cols * step - Off("mods"); using (var q = Shape(267, y, 633, 100, 14)) using (var e = new Pen(Edge, 2) { DashStyle = DashStyle.Dash }) g.DrawPath(e, q); T("MORE MODS ON THE WAY", head, 19, Grey, 583, y + 39, 1); T("They show up here by themselves.", text, 16, Grey, 583, y + 65, 1); }
+        g.Transform = list; Keep(before, inside); g.Clip = old; Bar("mods", 1562, top, 432, all, view);
         // somebody else's mod
         Box(267, 706, 1286, 98, 14, Panel_, Yellow, 1.6f); using (var b = new SolidBrush(Yellow)) g.FillPolygon(b, new[] { new PointF(267, 706), new PointF(497, 706), new PointF(480, 730), new PointF(267, 730) }); T("NOT MADE BY US", head, 13, Dark, 284, 718.5f, 0, 190);
         T("Dirt Town More Players", bold, 21, White, 288, 750); { float to = T("Lets the host allow up to 8 players.", text, 16, White, 288, 778); T("Created by PSYCHO. Separate mod, installed on its own.", text, 15, Grey, to + 12, 778); }
@@ -302,10 +302,10 @@ partial class Window : Form {
         string his = qFor == "" ? "" : People.OwnQ(qFor), eff = qFor == "" ? qNow : People.Q(qFor); if (qFor == "") Hollow("q options", "OPTIONS", 1214, 175, 164, 46, 16, () => Go("options")); else Hollow("q usual", "AS USUAL", 1214, 175, 164, 46, 16, () => Safe(() => { People.SetQ(qFor, ""); Look(true); }), his != ""); Hollow("pick back", "BACK", 1390, 175, 163, 46, 16, Back);
         var l = choice.Where(v => (from == "ALL" || v.Modded == (from == "MODS")) && Has(v, find)).OrderByDescending(v => v.Modded).ToList(); var now = choice.FirstOrDefault(v => string.Equals(v.Id, eff, StringComparison.OrdinalIgnoreCase) || string.Equals(v.Name, eff, StringComparison.OrdinalIgnoreCase));
         float e = T(qFor == "" ? "Q brings:" : "Q for " + Cut(People.Name(qFor), bold, 19, 300) + ":", For(qFor == "" ? "" : People.Name(qFor), bold), 19, White, 267, 248) + 16; N(now == null ? qFor == "" ? "nothing chosen yet" : eff == "" ? "the usual one" : eff : now.Name + (qFor != "" && his == "" ? ", as their group" : "") + (qFor != "" && People.Blocked(qFor).Contains(now.Id) ? ". Their vehicle list blocks it!" : ""), bold, 19, Yellow, e, 248, 700); T(typing != "" ? typing : l.Count == 1 ? "1 vehicle" : l.Count + " vehicles", text, 17, Grey, 1519, 249, 2);
-        const float top = 275, view = 669, cw = 303, ch = 226, k5 = .795f; var inside = new RectangleF(262, top, 1262, view); Bar("pick", 1538, 278, 649, (l.Count + 4) / 5 * ch + 6, view); var old = g.Clip; int before = spots.Count; g.SetClip(inside);
-        if (l.Count == 0 && typing == "") T(find != "" ? "Nothing matches your search." : "No vehicle mods found. Get some from the Workshop, on the game's MODS page.", text, 18, Grey, 267, 300);
+        const float top = 275, cw = 303; float view = 669 * sheet.KY, room = 1262 * sheet.KX; int cols = Math.Max(5, (int)(room / 250)); float cell = room / cols, k5 = .795f * cell / 253, ch = 226 * cell / 253; var inside = new RectangleF(262, top, 1262, 669); Bar("pick", 1538, 278, 649, (l.Count + cols - 1) / cols * ch + 6, view); var old = g.Clip; int before = spots.Count; g.SetClip(inside);
+        if (l.Count == 0 && typing == "") T(find != "" ? "Nothing matches your search." : "No vehicle mods found. Get some from the Workshop, on the game's MODS page.", text, 18, Grey, 267, 300); var list = g.Part(267, room, sheet.X(267, false), room, top);
         for (int i = 0; i < l.Count; i++) {
-            float x = 267 + i % 5 * 253, y = top + 3 + i / 5 * ch - Off("pick"); if (y + ch < top || y > top + view) continue; var v = l[i]; string id = "q " + v.Id; bool on = v == now; var plain = g.Transform; g.TranslateTransform(x, y); g.ScaleTransform(k5, k5); g.TranslateTransform(-x, -y);      // drawn as before, a fifth smaller
+            float x = 267 + i % cols * cell, y = top + 3 + i / cols * ch - Off("pick"); if (y + ch < top || y > top + view) continue; var v = l[i]; string id = "q " + v.Id; bool on = v == now; var plain = g.Transform; g.TranslateTransform(x, y); g.ScaleTransform(k5, k5); g.TranslateTransform(-x, -y);      // drawn as before, a fifth smaller
             Box(x, y, cw, 265, 16, Hot(id) ? Faint : Panel_, on || Hot(id) ? Yellow : Edge, on ? 4 : 1.5f); var pic = Photo(v.Picture);
             using (var q = Shape(x + 11, y + 11, cw - 22, 183, 10)) {
                 using (var b = new SolidBrush(Dark)) g.FillPath(b, q);
@@ -317,7 +317,7 @@ partial class Window : Form {
             N(v.Name, bold, 21, White, x + 18, y + 217, cw - 34); N(!v.Modded ? "Dirt Town" : v.From == "" ? "From a mod" : v.From, text, 18, Grey, x + 18, y + 244, cw - 34); g.Transform = plain;
             Spot_(id, x, y, cw * k5, 265 * k5, () => Safe(() => { if (qFor != "") People.SetQ(qFor, v.Id); else Core.PutIni("zz_q_vehicle", "q vehicle", v.Id); Look(true); }));
         }
-        Keep(before, inside); g.Clip = old;
+        g.Transform = list; Keep(before, inside); g.Clip = old;
     }
 
     // ---- how Q works: written at once, the mod reads it while the game runs
@@ -351,17 +351,17 @@ partial class Window : Form {
         bool mine = listFor != ""; Title("ALLOWED", 0); if (mine) Hollow("list drop", People.Find(listFor) != null ? "AS THEIR GROUP" : "CLEAR THIS LIST", 1240, 281 - 53, 313, 44, 15, () => Safe(() => { People.DropList(listFor); LoadList(); Look(true); }), People.OwnList(listFor)); SearchBox(640, 175, 332); Hollow("white all", "ALLOW ALL", 986, 175, 175, 46, 16, () => White_(true)); Hollow("white none", "BLOCK ALL", 1174, 175, 175, 46, 16, () => White_(false)); Hollow("white back", "BACK", 1362, 175, 191, 46, 16, Back);
         if (mine) { string n0 = People.Name(listFor); N("For " + n0 + ": " + white.Count(v => v.Allowed) + " allowed, " + white.Count(v => !v.Allowed) + " blocked. " + (People.OwnList(listFor) ? "" : People.Find(listFor) != null ? "The same as their group." : ""), bold, 18, Yellow, 267, 252, 940); } else T(find != "" ? "ALLOW ALL and BLOCK ALL change only what your search shows." : "Click a vehicle to allow or block it. It counts within two seconds, even while you host.", text, 18, White, 267, 252);
         if (!mine) T(white.Count(v => v.Allowed) + " allowed, " + white.Count(v => !v.Allowed) + " blocked", bold, 18, Yellow, 1553, 252, 2);
-        const float top = 281, view = 663, step = 62; var old = g.Clip; var inside = new RectangleF(262, top, 1262, view);
-        var l = white.Where(v => Has(v, find)).ToList(); Bar("vehicles", 1538, 285, 642, (l.Count + 2) / 3 * step + 6, view); int before = spots.Count; g.SetClip(inside);
-        if (l.Count == 0) T("Nothing matches your search.", text, 18, Grey, 267, 306);
+        const float top = 281, step = 62; float view = 663 * sheet.KY, room = 1262 * sheet.KX; int cols = Math.Max(3, (int)(room / 380)); var old = g.Clip; var inside = new RectangleF(262, top, 1262, 663);
+        var l = white.Where(v => Has(v, find)).ToList(); Bar("vehicles", 1538, 285, 642, (l.Count + cols - 1) / cols * step + 6, view); int before = spots.Count; g.SetClip(inside);
+        if (l.Count == 0) T("Nothing matches your search.", text, 18, Grey, 267, 306); var list = g.Transform;
         for (int i = 0; i < l.Count; i++) {
-            float x = 267 + i % 3 * 422, y = top + 4 + i / 3 * step - Off("vehicles"); if (y + step < top || y > top + view) continue; var v = l[i]; string id = "v " + v.Id; const float w = 408, h = 52;
+            const float x = 267; float y = top + 4 + i / cols * step - Off("vehicles"); if (y + step < top || y > top + view) continue; g.Transform = list; g.Part(x, 408, sheet.X(267, false) + i % cols * (room / cols), room / cols - 12, top); var v = l[i]; string id = "v " + v.Id; const float w = 408, h = 52;
             Box(x, y, w, h, 12, Hot(id) ? Faint : Panel_, Hot(id) ? Yellow : Edge); Box(x + 14, y + 11, 30, 30, 5, v.Allowed ? Yellow : Red, null);
             using (var p = new Pen(Dark, 2.6f)) if (v.Allowed) g.DrawLines(p, new[] { new PointF(x + 22, y + 26), new PointF(x + 27, y + 32), new PointF(x + 37, y + 21) }); else { g.DrawLine(p, x + 23, y + 20, x + 35, y + 32); g.DrawLine(p, x + 35, y + 20, x + 23, y + 32); }
             N(v.Name, bold, 17, v.Allowed ? White : Grey, x + 58, y + 26, v.Allowed ? 316 : 230); if (!v.Allowed) T(mine && never.Contains(v.Id) ? "For all" : "Blocked", bold, 15.5f, Red, x + w - 20, y + 26, 2); if (mine && never.Contains(v.Id)) continue;
             Spot_(id, x, y, w, h, () => Safe(() => { v.Allowed = !v.Allowed; KeepList(); Look(true); }));
         }
-        Keep(before, inside); g.Clip = old;
+        g.Transform = list; Keep(before, inside); g.Clip = old;
     }
     void White_(bool on) { Safe(() => { foreach (var v in white.Where(z => Has(z, find) && (listFor == "" || !never.Contains(z.Id)))) v.Allowed = on; KeepList(); Look(true); }); }
     void KeepList() { if (listFor == "") Core.SaveWhitelist(white); else People.SetBlocked(listFor, white.Where(v => !v.Allowed && !never.Contains(v.Id)).Select(v => v.Id)); }
@@ -398,12 +398,12 @@ partial class Window : Form {
         Func<int, string> name = p => { if (p < 0) return "Nobody"; var q = l.Players.FirstOrDefault(z => z.Place == p); return q != null ? q.Name : p == 0 ? "You" : "Player " + p; };
         Box(267, 355, 1286, 565, 16, Panel_, Edge); var keep = Core.Kept(l); var kinds_ = Core.KeptKinds(); bool allMine = Core.On(Core.GetIni("host_tools", "protect my vehicles") ?? "false"); Func<Core.Machine, bool> safe_ = z => keep.Contains(z.Serial) || allMine && z.Owner == 0 || Fleet.ByKind(z, kinds_);
         chosen.IntersectWith(l.Machines.Select(z => z.Serial)); if (!fleet) chosen.Clear(); var cars = l.Machines; fleetFind = fleet && nv > 0; if (fleetFind) cars = Parts(l, safe_, name);
-        float head_ = fleetFind ? 437 : 385, top = fleetFind ? 462 : 410, view = (fleetFind ? 446 : 498) - (chosen.Count > 0 ? 62 : 0); const float row = 44; int n = fleet ? cars.Count : np;
+        float head_ = fleetFind ? 437 : 385, top = fleetFind ? 462 : 410, high = (fleetFind ? 446 : 498) - (chosen.Count > 0 ? 62 : 0), view = high * sheet.KY; const float row = 44; int n = fleet ? cars.Count : np;
         string[] heads = fleet ? new[] { "", "No.", "Vehicle", "Owner", "Driver", "Status", "Out for", "Send it back", "" } : new[] { "Player", "In your game", "Driving", "Vehicles owned", "Steam account", "" }; float[] at = fleet ? new[] { 288f, 332, 404, 602, 744, 885, 990, 1085, 1395 } : new[] { 288f, 590, 740, 1020, 1175, 1385 };
         for (int i = 0; i < heads.Length; i++) T(heads[i], bold, 16, Grey, at[i], head_); Rule(288, head_ + 23, 1531, head_ + 23, Edge);
         if (fleetFind && n > 0) { bool all = cars.All(z => chosen.Contains(z.Serial)); Tick("pick all", all, at[0], head_, () => { if (all) chosen.ExceptWith(cars.Select(z => z.Serial)); else chosen.UnionWith(cars.Select(z => z.Serial)); Look(true); }); }
         if (n == 0) T(fleetFind ? "No vehicle fits." : fleet ? "No vehicles yet." : "Nobody yet. You are playing on your own.", text, 17, Grey, 288, top + 26);
-        var old = g.Clip; var inside = new RectangleF(270, top, 1262, view); int before = spots.Count; g.SetClip(inside);
+        var old = g.Clip; var inside = new RectangleF(270, top, 1262, high); int before = spots.Count; g.SetClip(inside); var list = g.Rows(top);
         for (int i = 0; i < n; i++) {
             float y = top + row / 2 + i * row - Off("game"); if (y < top - row || y > top + view + row) continue; Rule(288, y + row / 2, 1531, y + row / 2, Edge);
             if (fleet) {
@@ -420,7 +420,7 @@ partial class Window : Form {
                 if (p.Place == 0) T("You", text, 17, Grey, at[4], y); else if (p.Steam == "") T("Not known", text, 17, Grey, at[4], y); else { string s = p.Steam; Link("steam " + s, "Open Steam profile", 16.5f, at[4], y, () => Safe(() => Core.Open("https://steamcommunity.com/profiles/" + s))); Mine("person " + s, s, at[5], y); }
             }
         }
-        Keep(before, inside); g.Clip = old; Bar("game", 1534, top, view, n * row, view); if (chosen.Count > 0) Chosen(l, safe_, name);
+        g.Transform = list; Keep(before, inside); g.Clip = old; Bar("game", 1534, top, high, n * row, view); if (chosen.Count > 0) Chosen(l, safe_, name);
     }
 
     // ---- several vehicles at once
@@ -465,14 +465,14 @@ partial class Window : Form {
         var sets = new Dictionary<string, List<ProjectGravel.PlayerRecord>> { { "ALL", find != "" ? all : all.Where(p => !Hours.IsHidden(p.Key)).ToList() }, { "HERE NOW", all.Where(p => here.Contains(p.Key)).ToList() }, { "TRUSTED", all.Where(p => p.GroupId == People.Groups[0]).ToList() }, { "STOPPED", all.Where(p => People.Ban(p.Key) != null).ToList() } };
         float tx = 267; foreach (var s in sets) { string k = s.Key; Tab("some " + k, k + " " + s.Value.Count, tx, 279, 160, 46, some == k, () => { some = k; scroll["people"] = 0; Invalidate(); }); tx += 168; } SearchBox(1246, 279, 307); { int off = all.Count(p => Hours.IsHidden(p.Key)); if (off > 0) Link("show people", Lang.Fill("Show {0} more", off), 16.5f, tx + 14, 302, () => { Hours.ShowAll(); Look(true); }); }
         var l = sets[some].Where(p => find.Split(' ').All(w => (p.Name + " " + p.Key + " " + People.Title(p.GroupId) + " " + p.Note).IndexOf(w, StringComparison.CurrentCultureIgnoreCase) >= 0)).OrderByDescending(p => here.Contains(p.Key)).ThenByDescending(p => here.Contains(p.Key) ? DateTime.MaxValue : p.Seen ?? DateTime.MinValue).ThenBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(p => p.Key, StringComparer.Ordinal).ToList();      // those who are here keep their places, or one would click on somebody else
-        Box(267, 337, 1286, 583, 16, Panel_, Edge); const float top = 392, view = 516, row = 44; float[] at = { 311, 660, 860, 1200, 1385 }; string[] heads = { "Player", "Group", "Spawning", "Last here" }; for (int i = 0; i < heads.Length; i++) T(heads[i], bold, 16, Grey, at[i], 367); Rule(288, 390, 1531, 390, Edge);
+        Box(267, 337, 1286, 583, 16, Panel_, Edge); const float top = 392, row = 44; float view = 516 * sheet.KY; float[] at = { 311, 660, 860, 1200, 1385 }; string[] heads = { "Player", "Group", "Spawning", "Last here" }; for (int i = 0; i < heads.Length; i++) T(heads[i], bold, 16, Grey, at[i], 367); Rule(288, 390, 1531, 390, Edge);
         if (l.Count == 0) T(some == "ALL" && find == "" && all.Count > 0 ? "The list is clear. Whoever joins shows up here again." : all.Count == 0 ? "Nobody yet. Players show up here once they join a game you host, while this app is open." : find != "" ? "Nobody matches your search." : some == "HERE NOW" ? "Nobody is in your game right now." : some == "TRUSTED" ? "You have not trusted anybody yet. Click MANAGE on a player." : "Nobody is stopped.", text, 17, Grey, 288, 420);
-        var old = g.Clip; var inside = new RectangleF(270, top, 1262, view); int before = spots.Count; g.SetClip(inside);
+        var old = g.Clip; var inside = new RectangleF(270, top, 1262, 516); int before = spots.Count; g.SetClip(inside); var list = g.Rows(top);
         for (int i = 0; i < l.Count; i++) {
             float y = top + row / 2 + i * row - Off("people"); if (y < top - row || y > top + view + row) continue; var p = l[i]; Rule(288, y + row / 2, 1531, y + row / 2, Edge); if (here.Contains(p.Key)) Dot(294, y, Green);
             bool noted = !string.IsNullOrEmpty(p.Note); N(p.Name, bold, 18, White, at[0], noted ? y - 10 : y, 330); if (noted) N(p.Note, text, 15, Grey, at[0], y + 13, 330); Swatch(p.GroupId, at[1], y); N(People.Title(p.GroupId), text, 17, White, at[1] + 20, y, 170); Spawning(p.Key, p.GroupId, at[2], y, 325); T(here.Contains(p.Key) ? "In your game" : Ago(p.Seen), text, 17, here.Contains(p.Key) ? Green : White, at[3], y); Mine("person " + p.Key, p.Key, at[4], y);
         }
-        Keep(before, inside); g.Clip = old; Bar("people", 1534, top, view, l.Count * row, view);
+        g.Transform = list; Keep(before, inside); g.Clip = old; Bar("people", 1534, top, 516, l.Count * row, view);
     }
     void PersonPage() {
         var p = People.Find(who); if (p == null) { page = "people"; PeoplePage(); return; } var b = People.Ban(who); var live = game != null && game.State == "hosting" ? game.Players.FirstOrDefault(z => z.Steam == who) : null; string key = who;
