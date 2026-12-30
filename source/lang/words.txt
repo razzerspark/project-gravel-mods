@@ -2252,3 +2252,165 @@ Your iPad is connected|Dein iPad ist verbunden|Ton iPad est connecté
 Waiting for your iPad...|Warte auf dein iPad...|En attente de ton iPad...
 USE MY IPAD|IPAD NUTZEN|SUR MON IPAD
 Phone, iPad or this PC|Handy, iPad oder dieser PC|Téléphone, iPad ou ce PC
+A FRIEND WITH THE APP|EIN FREUND MIT DER APP|UN AMI AVEC L'APPLI
+A FRIEND WITHOUT THE APP|EIN FREUND OHNE DIE APP|UN AMI SANS L'APPLI
+AFK means not moved for|AFK heißt nicht bewegt seit|AFK veut dire immobile depuis
+Checked. Wages come out of this.|Geprüft. Der Lohn kommt hier heraus.|Vérifié. Les salaires sortent d'ici.
+Choose a job|Job wählen|Choisir un métier
+Click YES at DO YOU WANT TO BE PAID?|Klicke JA bei MÖCHTEST DU BEZAHLT WERDEN?|Clique OUI à VEUX-TU ÊTRE PAYÉ ?
+Click the amount to type your own.|Klicke auf den Betrag, um ihn zu tippen.|Clique sur le montant pour le taper.
+Crushing|Brechen|Concassage
+DO YOU WANT TO BE PAID?|MÖCHTEST DU BEZAHLT WERDEN?|VEUX-TU ÊTRE PAYÉ ?
+Digging on one spot can look the same.|Graben an einer Stelle kann genauso aussehen.|Creuser sur place peut y ressembler.
+Dirt Town keeps your friend's money in their own game, on their own PC. You can't reach into it from yours, not even as the host. The app on their PC has to put the money in, after they said yes.|Dirt Town bewahrt das Geld deines Freundes in seinem eigenen Spiel auf, auf seinem PC. Von deinem PC kommst du nicht heran, auch nicht als Host. Die App auf seinem PC muss das Geld hineinlegen, nachdem er Ja gesagt hat.|Dirt Town garde l'argent de ton ami dans son propre jeu, sur son PC. Tu ne peux pas y toucher depuis le tien, même en étant l'hôte. L'appli sur son PC doit y mettre l'argent, après son oui.
+Download Project Gravel. It is free.|Lade Project Gravel herunter. Es ist gratis.|Télécharge Project Gravel. C'est gratuit.
+Dozing|Planieren|Bulldozer
+EARNED|VERDIENT|GAGNÉ
+ENABLE PAYING PLAYERS|SPIELER BEZAHLEN|PAYER LES JOUEURS
+Each player gets|Jeder Spieler bekommt|Chaque joueur reçoit
+Earned|Verdient|Gagné
+Earned so far|Bisher verdient|Gagné jusqu'ici
+Everybody has their own piggy bank|Jeder hat sein eigenes Sparschwein|Chacun a sa propre tirelire
+Excavating|Baggern|Creusement
+FAIR ENOUGH, PAY ME|ALLES KLAR, BEZAHL MICH|D'ACCORD, PAYE-MOI
+Front loading|Laden|Chargement
+GET CREW SYNC|CREW SYNC HOLEN|OBTENIR CREW SYNC
+GET YOUR FRIEND PAID|SO WIRD DEIN FREUND BEZAHLT|FAIRE PAYER TON AMI
+General work|Allgemeine Arbeit|Travaux divers
+Getting paid|Bezahlt werden|Être payé
+Getting started|Los geht's|Pour commencer
+Has not said yes to pay|Hat noch nicht Ja gesagt|N'a pas encore dit oui
+Hauling|Transport|Transport
+Hooklift driving|Hakenlift fahren|Camion ampliroll
+Host a game with Crew Sync running, and pay starts by itself.|Hoste ein Spiel mit laufendem Crew Sync, dann geht es von selbst los.|Héberge une partie avec Crew Sync actif, et la paye démarre toute seule.
+How do I pay my crew, and how do they get it?|Wie bezahle ich meine Crew, und wie bekommt sie es?|Comment payer mon équipe, et comment le reçoit-elle ?
+How much each payday?|Wie viel pro Zahltag?|Combien à chaque paye ?
+I could not read that. Write a whole number, like # or #. Nothing was changed.|Das konnte ich nicht lesen. Schreib eine ganze Zahl, wie # oder #. Es wurde nichts geändert.|Je n'ai pas pu lire. Écris un nombre entier, comme # ou #. Rien n'a changé.
+In the app: Players, Crew Sync, SYNC WITH THE HOST.|In der App: Spieler, Crew Sync, MIT HOST ABGLEICHEN.|Dans l'appli : Joueurs, Crew Sync, SYNCHRONISER.
+Is this app really free?|Ist diese App wirklich gratis?|Cette appli est-elle vraiment gratuite ?
+Is {0} on a lunch break?|Macht {0} Mittagspause?|{0} est en pause déjeuner ?
+Is {0} on a lunch break? Look in All players.|Macht {0} Mittagspause? Schau unter Alle Spieler.|{0} est en pause déjeuner ? Regarde dans Tous les joueurs.
+It comes out of your own money.|Er kommt aus deinem eigenen Geld.|Il sort de ton propre argent.
+It is a wage for doing a job, not a money glitch. The money comes out of your own balance. Please do not use it to boost numbers: that ruins the experience. Some players like to earn it all themselves, so it is always their choice.|Es ist ein Lohn für einen Job, kein Geldtrick. Das Geld kommt aus deinem eigenen Konto. Bitte benutze es nicht, um Zahlen hochzutreiben: Das verdirbt den Spaß. Manche verdienen lieber alles selbst, also entscheidet das immer jeder für sich.|C'est un salaire pour un travail, pas une triche. L'argent sort de ton propre solde. Ne t'en sers pas pour gonfler les chiffres : cela gâche le jeu. Certains aiment tout gagner eux-mêmes, c'est donc toujours leur choix.
+It is a wage for doing a job, not a money glitch. The money stays yours in your other games too, so it can spoil the fun of earning it. Please do not use it to boost your money. You can say no at any time.|Es ist ein Lohn für einen Job, kein Geldtrick. Das Geld gehört dir auch in deinen anderen Spielen, das kann den Spaß am Verdienen verderben. Bitte benutze es nicht, um dein Geld hochzutreiben. Du kannst jederzeit Nein sagen.|C'est un salaire pour un travail, pas une triche. L'argent reste à toi dans tes autres parties aussi, ce qui peut gâcher le plaisir de le gagner. Ne t'en sers pas pour gonfler ton argent. Tu peux dire non à tout moment.
+JOBS|JOBS|MÉTIERS
+Job|Job|Métier
+Jobs|Jobs|Métiers
+KEEP PAYING|WEITER ZAHLEN|CONTINUER
+Kept on this PC only, with this PC's own clock.|Nur auf diesem PC, mit der Uhr dieses PCs.|Gardé sur ce PC seulement, avec son horloge.
+Last pay did not arrive|Letzter Lohn kam nicht an|Dernière paye non reçue
+Leaning on a shovel|Auf die Schaufel gelehnt|Appuyé sur sa pelle
+Live Dash on a second screen|Live Dash auf einem zweiten Bildschirm|Live Dash sur un deuxième écran
+Look in the game: is this what you have? Nobody is paid until you say yes.|Schau ins Spiel: Hast du genau so viel? Vorher wird niemand bezahlt.|Regarde dans le jeu : est-ce bien ce que tu as ? Personne n'est payé avant ton oui.
+Lunch break, {0}|Mittagspause, {0}|Pause déjeuner, {0}
+MY PAY|MEIN LOHN|MA PAYE
+NO THANKS|NEIN DANKE|NON MERCI
+NO, IT IS WRONG|NEIN, STIMMT NICHT|NON, C'EST FAUX
+Next pay in {0}|Nächster Lohn in {0}|Paye dans {0}
+No app. Why?|Keine App. Warum?|Pas d'appli. Pourquoi ?
+No. Their pay pauses by itself, and goes on when they move.|Nein. Ihr Lohn pausiert von selbst und geht weiter, wenn sie sich bewegen.|Non. Leur paye s'arrête toute seule et reprend quand ils bougent.
+Nobody is there to put it in|Keiner da, der es hineinlegt|Personne pour l'y mettre
+No. Only the host installs the mods, and friends play with you as always. A friend needs the app only to see your map on their own screen, to be paid, or for Live Dash.|Nein. Nur der Host installiert die Mods, und Freunde spielen mit dir wie immer. Ein Freund braucht die App nur, um deine Karte auf seinem Bildschirm zu sehen, bezahlt zu werden oder für Live Dash.|Non. Seul l'hôte installe les mods, et tes amis jouent avec toi comme toujours. Un ami n'a besoin de l'appli que pour voir ta carte sur son écran, être payé, ou pour Live Dash.
+Not enough money|Nicht genug Geld|Pas assez d'argent
+Not moved for {0}, and still paid. Nothing changes until you choose.|Nicht bewegt seit {0} und wird weiter bezahlt. Es ändert sich nichts, bis du wählst.|Immobile depuis {0}, et toujours payé. Rien ne change avant ton choix.
+Not paid|Kein Lohn|Pas payé
+Not paid, and not given back|Nicht bezahlt und nicht zurück|Ni payé, ni rendu
+Nothing yet.|Noch nichts.|Rien encore.
+OPEN CREW SYNC|CREW SYNC ÖFFNEN|OUVRIR CREW SYNC
+Off until you say yes. It is for role play: please do not use it to boost your money.|Aus, bis du Ja sagst. Es ist fürs Rollenspiel: Bitte nicht, um dein Geld hochzutreiben.|Désactivé avant ton oui. C'est pour le jeu de rôle : ne gonfle pas ton argent avec.
+Off. Nobody is paid.|Aus. Niemand wird bezahlt.|Désactivé. Personne n'est payé.
+Old app. Why?|Alte App. Warum?|Vieille appli. Pourquoi ?
+On. A job and a salary are in Players, All players.|An. Job und Lohn stehen unter Spieler, Alle Spieler.|Activé. Métier et salaire sont dans Joueurs, Tous les joueurs.
+Open Crew Sync|Crew Sync öffnen|Ouvrir Crew Sync
+Open Jobs|Jobs öffnen|Ouvrir Métiers
+Open Mods|Mods öffnen|Ouvrir Mods
+Open Mods and install Crew Sync.|Öffne Mods und installiere Crew Sync.|Ouvre Mods et installe Crew Sync.
+Open Players, All players to pause their pay.|Öffne Spieler, Alle Spieler, um den Lohn anzuhalten.|Ouvre Joueurs, Tous les joueurs pour suspendre sa paye.
+Open Site rules, then Jobs, and switch it on. A friend needs this app and Crew Sync too: they join your game, sync with you, and say yes to being paid. The Tool guide has every step.|Öffne Regeln, dann Jobs, und schalte es ein. Ein Freund braucht diese App und Crew Sync auch: Er tritt deinem Spiel bei, gleicht mit dir ab und sagt Ja zum Lohn. In der Anleitung steht jeder Schritt.|Ouvre Règles, puis Métiers, et active-le. Un ami a aussi besoin de cette appli et de Crew Sync : il rejoint ta partie, se synchronise et dit oui à la paye. Le guide donne chaque étape.
+PAID OUT AS HOST|ALS HOST BEZAHLT|PAYÉ COMME HÔTE
+PAID OUT SO FAR|BISHER BEZAHLT|PAYÉ JUSQU'ICI
+PAUSE PAY|LOHN ANHALTEN|SUSPENDRE
+PAY PLAYERS WHEN AFK|SPIELER BEI AFK BEZAHLEN|PAYER LES JOUEURS AFK
+Paid by {0}|Bezahlt von {0}|Payé par {0}
+Paid out so far|Bisher bezahlt|Payé jusqu'ici
+Pay for {0}|Lohn für {0}|Paye de {0}
+Pay for {0} is paused until they move|Lohn für {0} pausiert bis zur nächsten Bewegung|La paye de {0} est suspendue jusqu'à ce qu'il bouge
+Pay goes through Crew Sync. Install it first.|Der Lohn läuft über Crew Sync. Installiere es zuerst.|La paye passe par Crew Sync. Installe-le d'abord.
+Pay the players in your game, for role play. Everybody chooses for themselves whether they want it.|Bezahle die Spieler in deinem Spiel, fürs Rollenspiel. Jeder entscheidet selbst, ob er das möchte.|Paye les joueurs de ta partie, pour le jeu de rôle. Chacun choisit s'il le veut.
+Pay waits: look first if your money is right.|Der Lohn wartet: Prüfe zuerst, ob dein Geld stimmt.|La paye attend : vérifie d'abord ton argent.
+Pay your crew, for role play|Bezahle deine Crew, fürs Rollenspiel|Paye ton équipe, pour le jeu de rôle
+Paused. Go on?|Pausiert. Weiter?|En pause. Reprendre ?
+Players see it beside the money you pay them. Leave it empty for your Steam name.|Spieler sehen ihn neben dem Geld, das du zahlst. Leer lassen für deinen Steam-Namen.|Les joueurs le voient à côté de l'argent que tu verses. Laisse vide pour ton nom Steam.
+Playing in your game|In deinem Spiel mitspielen|Jouer dans ta partie
+Right now|Gerade|En ce moment
+Rolling|Walzen|Compactage
+SWITCH IT ON|EINSCHALTEN|ACTIVER
+Salary|Lohn|Salaire
+Screening|Sieben|Criblage
+Seeing your map, zones and rules|Karte, Zonen und Regeln sehen|Voir ta carte, tes zones et tes règles
+Sharing is off in Crew Sync, so nobody can say yes.|Das Teilen in Crew Sync ist aus, also kann niemand Ja sagen.|Le partage est coupé dans Crew Sync, personne ne peut donc dire oui.
+So no money moves. They play on as always.|Also fließt kein Geld. Er spielt weiter wie immer.|Donc l'argent ne bouge pas. Il joue comme toujours.
+Somebody you pay has stopped moving|Jemand, den du bezahlst, bewegt sich nicht mehr|Quelqu'un que tu payes ne bouge plus
+Start Dirt Town and join your game.|Starte Dirt Town und tritt deinem Spiel bei.|Lance Dirt Town et rejoins ta partie.
+Suggested|Vorschlag|Suggéré
+Switch pay on under Site rules, Jobs.|Schalte den Lohn unter Regeln, Jobs ein.|Active la paye dans Règles, Métiers.
+Sync with a host who pays, and say yes to pay on Crew Sync.|Gleiche mit einem Host ab, der zahlt, und sag in Crew Sync Ja.|Synchronise-toi avec un hôte qui paye, et dis oui dans Crew Sync.
+THIS APP IS COMPLETELY FREE|DIESE APP IST KOMPLETT GRATIS|CETTE APPLI EST ENTIÈREMENT GRATUITE
+The app has to stay open while they play.|Die App muss beim Spielen offen bleiben.|L'appli doit rester ouverte pendant le jeu.
+The host|Der Host|L'hôte
+The host needs a newer Crew Sync before they can pay you.|Der Host braucht ein neueres Crew Sync, um dich zu bezahlen.|L'hôte a besoin d'un Crew Sync plus récent pour te payer.
+The link could not be copied. Try again.|Der Link konnte nicht kopiert werden. Versuch es noch mal.|Le lien n'a pas pu être copié. Réessaie.
+The link is copied. Paste it to your friend.|Der Link ist kopiert. Schick ihn deinem Freund.|Le lien est copié. Colle-le à ton ami.
+The money on these pages is in-game money in Dirt Town, never real money. There is nothing to buy.|Das Geld auf diesen Seiten ist Geld im Spiel Dirt Town, nie echtes Geld. Es gibt nichts zu kaufen.|L'argent de ces pages est celui du jeu Dirt Town, jamais du vrai. Il n'y a rien à acheter.
+Their app puts it in|Seine App legt es hinein|Son appli l'y met
+Their money is kept in their own game, so only their app can add it.|Sein Geld liegt in seinem eigenen Spiel, nur seine App kann etwas dazulegen.|Son argent est dans son propre jeu, seule son appli peut en ajouter.
+Then pay stays off|Dann bleibt der Lohn aus|Alors la paye reste coupée
+They said yes, so the money goes in.|Er hat Ja gesagt, also kommt das Geld an.|Il a dit oui, donc l'argent arrive.
+This host does not pay. You can play here just the same.|Dieser Host zahlt nicht. Du kannst hier trotzdem ganz normal spielen.|Cet hôte ne paye pas. Tu peux quand même jouer ici.
+This is for role play|Das ist fürs Rollenspiel|C'est pour le jeu de rôle
+This week|Diese Woche|Cette semaine
+To be paid, a player needs Project Gravel on their own PC.|Um bezahlt zu werden, braucht ein Spieler Project Gravel auf seinem PC.|Pour être payé, un joueur a besoin de Project Gravel sur son PC.
+Today|Heute|Aujourd'hui
+Vehicle rules, limits and lockdown|Fahrzeugregeln, Limits und Sperre|Règles, limites et verrouillage
+WHAT YOU EARNED IT FROM|WOMIT DU ES VERDIENT HAST|D'OÙ VIENT TON ARGENT
+WHAT YOU PAID FOR|WOFÜR DU BEZAHLT HAST|CE QUE TU AS PAYÉ
+WHO NEEDS THE APP?|WER BRAUCHT DIE APP?|QUI A BESOIN DE L'APPLI ?
+WHO PAID YOU|WER DICH BEZAHLT HAT|QUI T'A PAYÉ
+WHO YOU PAID|WEN DU BEZAHLT HAST|QUI TU AS PAYÉ
+WHY CAN'T EVERYBODY BE PAID?|WARUM KANN NICHT JEDER BEZAHLT WERDEN?|POURQUOI PAS TOUT LE MONDE ?
+Wants pay|Will Lohn|Veut être payé
+Who got paid|Wer bezahlt wurde|Qui a été payé
+Whoever wants it|Wer möchte|Qui veut
+Whole dollars each payday. # means not paid. Leave it empty for the same as everybody.|Ganze Dollar pro Zahltag. # heißt kein Lohn. Leer lassen für denselben Lohn wie alle.|Dollars entiers à chaque paye. # veut dire pas payé. Laisse vide pour faire comme tout le monde.
+Whole dollars, for example # or #. It comes out of your own money in the game.|Ganze Dollar, zum Beispiel # oder #. Es kommt aus deinem eigenen Geld im Spiel.|Dollars entiers, par exemple # ou #. Cela sort de ton propre argent dans le jeu.
+YES, IT MATCHES|JA, ES STIMMT|OUI, C'EST BON
+YOUR MONEY IN THE GAME|DEIN GELD IM SPIEL|TON ARGENT DANS LE JEU
+YOUR NAME ON THE PAYSLIP|DEIN NAME AUF DEM LOHNZETTEL|TON NOM SUR LA FICHE DE PAYE
+YOUR PC|DEIN PC|TON PC
+Yes, all of it. There is nothing to buy and nothing to unlock. The money on the pay pages is in-game money in Dirt Town, never real money. The Donate button is there if you want to say thanks.|Ja, komplett. Es gibt nichts zu kaufen und nichts freizuschalten. Das Geld auf den Lohnseiten ist Geld im Spiel Dirt Town, nie echtes Geld. Den Spendenknopf gibt es, falls du Danke sagen möchtest.|Oui, entièrement. Il n'y a rien à acheter ni à débloquer. L'argent des pages de paye est de l'argent du jeu Dirt Town, jamais du vrai. Le bouton de don est là si tu veux dire merci.
+Yes, until you leave. Your job: {0}. Next pay: {1}|Ja, bis du gehst. Dein Job: {0}. Nächster Lohn: {1}|Oui, jusqu'à ton départ. Ton métier : {0}. Prochaine paye : {1}
+Yes. You get a lunch break alert, and only you can pause their pay.|Ja. Du wirst bei einer Mittagspause gefragt, und nur du hältst den Lohn an.|Oui. Tu es prévenu d'une pause déjeuner, et toi seul peux suspendre la paye.
+Yesterday|Gestern|Hier
+You and your friend|Du und dein Freund|Toi et ton ami
+You are on a lunch break. Your pay goes on when you move.|Du machst Mittagspause. Dein Lohn geht weiter, wenn du dich bewegst.|Tu es en pause déjeuner. Ta paye reprend quand tu bouges.
+You are the host|Du bist der Host|Tu es l'hôte
+You do not have enough money to pay {0}|Du hast nicht genug Geld, um {0} zu bezahlen|Tu n'as pas assez d'argent pour payer {0}
+You have not paid anybody yet.|Du hast noch niemanden bezahlt.|Tu n'as encore payé personne.
+You send the wage|Du schickst den Lohn|Tu envoies le salaire
+You were paid {0} for: {1}|Du hast {0} bekommen für: {1}|Tu as reçu {0} pour : {1}
+Your Crew Sync is too old for pay. Update it on the Mods page.|Dein Crew Sync ist zu alt für Lohn. Aktualisiere es auf der Seite Mods.|Ton Crew Sync est trop vieux pour la paye. Mets-le à jour sur la page Mods.
+Your game, {0} players paid|Dein Spiel, {0} Spieler bezahlt|Ta partie, {0} joueurs payés
+Your money in the game was not found, so nobody can be paid.|Dein Geld im Spiel wurde nicht gefunden, also kann niemand bezahlt werden.|Ton argent dans le jeu est introuvable, personne ne peut donc être payé.
+Your money was not touched. Please make a report, so that this can be fixed.|Dein Geld wurde nicht angefasst. Bitte mach einen Bericht, damit das behoben wird.|Ton argent n'a pas été touché. Fais un rapport pour que ce soit réparé.
+Your name on the payslip|Dein Name auf dem Lohnzettel|Ton nom sur la fiche de paye
+Zones, messages and cleanup|Zonen, Nachrichten und Aufräumen|Zones, messages et nettoyage
+every|alle|toutes les
+# hour|# Stunde|# heure
+# minute|# Minute|# minute
+# payday|# Zahltag|# paye
+# paydays|# Zahltage|# payes
+{0} / {1} min|{0} / {1} Min.|{0} / {1} min
+{0} has a paid lunch break|{0} hat eine bezahlte Mittagspause|{0} a une pause déjeuner payée
+{0} pays {1} every {2}. It goes into your own money in the game.|{0} zahlt {1} alle {2}. Es kommt zu deinem eigenen Geld im Spiel.|{0} verse {1} toutes les {2}. Cela va dans ton propre argent dans le jeu.
+{0} to {1}|{0} bis {1}|{0} à {1}
+HISTORY|VERLAUF|HISTORIQUE
