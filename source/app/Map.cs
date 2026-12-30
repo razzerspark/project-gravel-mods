@@ -72,7 +72,9 @@ class GravelUndo {
     readonly List<Action> extras=new List<Action>();
     readonly List<string> history = new List<string>();
     string after, site;
-    public static string Snapshot(string name) { return Files.Json().Serialize(Places.View.Where(p => p.Site == name).ToList()); }
+    // .NET does not promise the order of the fields, and gives another one now and then: put in order here, else UNDO sees a change that is none and forgets its steps
+    static readonly System.Reflection.FieldInfo[] parts = typeof(Place).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance).OrderBy(f => f.Name, StringComparer.Ordinal).ToArray();
+    public static string Snapshot(string name) { return Files.Json().Serialize(Places.View.Where(p => p.Site == name).Select(p => { var o = new Dictionary<string, object>(); foreach (var f in parts) o[f.Name] = f.GetValue(p); return o; }).ToList()); }
     public static void CheckCount(string name) {
         if (Places.View.Count(p => p.Site == name) >= 60) throw new Oops("There are 60 zones on this site already.");
     }

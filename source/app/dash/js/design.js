@@ -14,10 +14,10 @@ function tile(t){
 const tiles=(l,most=24)=>Array.isArray(l)?l.slice(0,most).map(tile).filter(Boolean):[]
 function clean(d){
  if(!d||!Array.isArray(d.pages))return null
- const pages=d.pages.slice(0,6).filter(Boolean).map((p,i)=>({name:String(p.name||'Page '+(i+1)).slice(0,12),when:one(p.when,['','grade','load','tip'],''),p:tiles(p.p),l:Array.isArray(p.l)?tiles(p.l):null,t:Array.isArray(p.t)?tiles(p.t,25):null}))
+ const pages=d.pages.slice(0,6).filter(Boolean).map((p,i)=>({name:String(p.name||'Page '+(i+1)).slice(0,12),when:one(p.when,['','grade','load','tip'],''),p:tiles(p.p),l:Array.isArray(p.l)?tiles(p.l):null,t:Array.isArray(p.t)?tiles(p.t,25):null,m:Array.isArray(p.m)?tiles(p.m,25):null}))
  if(!pages.length)return null
  const hour=(x,n)=>Number.isInteger(x)&&x>=0&&x<24?x:n
- return{look:one(d.look,looks,'normal'),night:one(d.night,['black','red','amber'],'red'),auto:one(d.auto,['off','phone','times'],'off'),from:hour(d.from,21),to:hour(d.to,7),pad:grids.includes(d.pad)?d.pad:0,size:one(d.size,['Small','Normal','Big'],'Normal'),grade:one(d.grade,grades,'edge'),peaks:!!d.peaks,smart:!!d.smart,messages:d.messages!==false,pages}
+ return{look:one(d.look,looks,'normal'),night:one(d.night,['black','red','amber'],'red'),auto:one(d.auto,['off','phone','times'],'off'),from:hour(d.from,21),to:hour(d.to,7),pad:grids.includes(d.pad)?d.pad:0,pc:grids.includes(d.pc)?d.pc:0,size:one(d.size,['Small','Normal','Big'],'Normal'),grade:one(d.grade,grades,'edge'),peaks:!!d.peaks,smart:!!d.smart,messages:d.messages!==false,pages}
 }
 function read(x){
  if(!x||!Number.isFinite(x.no))return null
@@ -69,10 +69,10 @@ top.id='dtop';pages.id='pages';tabs.id='tabs';edge.id='edge';corner.id='corner';
 const topName=el('b'),topSay=el('span'),topPlace=el('i'),topStick=el('em');top.append(topSay,topName,topPlace,topStick)
 split.before(top,pages,tabs);document.body.append(edge,corner,focus);tabs.setAttribute('role','tablist');focus.setAttribute('role','dialog')
 let built='',shown=[],page=0,big=null,bigTile=null,was=false,lookNow=''
-const lying=()=>innerWidth>innerHeight,tablet=()=>document.body.classList.contains('tablet')
+const lying=()=>innerWidth>innerHeight,tablet=()=>document.body.classList.contains('tablet'),onPc=()=>document.body.classList.contains('pc')
 // so many along and down on an iPad: as the app says, or as it was picked on this iPad
-const grid=d=>!tablet()?0:grids.includes(here.pad)&&!preview?here.pad:d.pad
-const forGrid=p=>p.t||p.p.map(t=>({...t,z:t.z===3&&t.w>1?3:2}))
+const grid=d=>!tablet()?0:grids.includes(here.pad)&&!preview?here.pad:onPc()?d.pc:d.pad
+const forGrid=p=>(onPc()?p.m:p.t)||p.p.map(t=>({...t,z:t.z===3&&t.w>1?3:2}))
 const svg=(tag,at={},...kids)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in at)e.setAttribute(k,at[k]);e.append(...kids);return e}
 function dial(){
  const r=42,len=2*Math.PI*r*.75,arc=cl=>svg('circle',{cx:50,cy:50,r,class:cl,'stroke-dasharray':len+' 999',transform:'rotate(135 50 50)'}),v=arc('on');v.style.strokeDashoffset=len
@@ -247,11 +247,11 @@ function apply(){built='';if(identity){placeKey='';signature='';render()}quick()
 const box=el('div');box.id='designBox';$('kind').after(box)
 function quick(){
  box.hidden=!pc?.on;if(box.hidden)return
- const use=here.use!==false,row=el('div','','head'),label=el('div','Design from the PC'),b=el('button','','switch');label.append(el('small','Made in the app on your PC, under Live Dash. A change there shows here straight away.'))
+ const use=here.use!==false,row=el('div','','head'),label=el('div','Design from the PC'),b=el('button','','switch');label.append(el('small','Change it in the app: Live Dash, CUSTOMISE IT. It shows here straight away.'))
  b.setAttribute('role','switch');b.setAttribute('aria-label','Design from the PC');b.setAttribute('aria-checked',String(use));b.onclick=()=>{here={...here,no:pc.no,use:!use};storage('designHere',here);if(use)applyLayout();apply()}
  row.append(label,b);box.replaceChildren(row);document.body.classList.toggle('follows',use);if(!use)return
  const l=el('div','','looks');for(const [k,t] of [['','As in the app'],['normal','Normal'],['day','Bright'],['black','True black'],['red','Night red'],['amber','Night amber']]){const c=el('button',t);c.classList.toggle('on',(here.look||'')===k);c.onclick=()=>{here={...here,no:pc.no,look:k};storage('designHere',here);apply()};l.append(c)}
- box.append(el('h3',tablet()?'Look on this iPad or tablet':'Look on this phone'),l)
+ box.append(el('h3',onPc()?'Look on this screen':tablet()?'Look on this iPad or tablet':'Look on this phone'),l)
  if(tablet()){const n=el('div','','looks grids');for(const [k,t] of [[null,'As in the app'],[0,'Like the phone'],[4,'4 × 4'],[5,'5 × 5']]){const c=el('button',t);c.classList.toggle('on',(here.pad??null)===k);c.onclick=()=>{here={...here,no:pc.no,pad:k};storage('designHere',here);apply()};n.append(c)}box.append(el('h3','How many readings on a page'),n)}
  const again=el('button','Forget the peaks');again.onclick=()=>{for(const k in tops)delete tops[k];try{sessionStorage.removeItem('gravel4:tops')}catch{}render()};box.append(el('h3','Top speed and heaviest load'),again)
 }

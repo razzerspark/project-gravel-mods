@@ -85,3 +85,11 @@ body.tablet #pages .many .dt .dbar{height:max(6px,min(12px,calc(7*var(--qh))))}
 body.tablet.hasdesign #dock{justify-content:center;gap:12px;padding-top:10px}body.tablet.hasdesign #dock button{font-size:19px;min-height:56px;flex:1 1 0;max-width:230px}
 body.tablet.design{padding-bottom:calc(77px + env(safe-area-inset-bottom))}body.tablet nav.open{bottom:calc(76px + env(safe-area-inset-bottom))}
 #tooOld{margin:12vh auto;max-width:34em;padding:0 24px;font-size:18px;line-height:1.5}#tooOld h2{margin:0 0 12px;font-size:26px}
+/* a monitor is further away than a phone: everything around the readings grows with it */
+@media(min-width:1500px) and (min-height:700px){
+ body.pc.tablet #dtop{font-size:32px;min-height:56px}body.pc.tablet #dtop span{font-size:17px}body.pc.tablet #dtop i{font-size:23px}
+ body.pc.tablet .note,body.pc.tablet:not(.design) .note{height:54px}body.pc.tablet .note b{font-size:28px}body.pc.tablet .note small{font-size:16px}body.pc.tablet .note em{font-size:20px}
+ body.pc.tablet #pages .dt small,body.pc.tablet #pages .many .dt small{font-size:clamp(15px,calc(11*var(--qh)),28px)}body.pc.tablet #pages .dx{font-size:clamp(15px,calc(8*var(--qh)),26px)}
+ body.pc.tablet.hasdesign #dock button{font-size:22px;min-height:60px;max-width:280px}body.pc.tablet.design{padding-bottom:81px}body.pc.tablet nav.open{bottom:80px}
+}
+body.pc nav.open{grid-template-columns:repeat(auto-fit,minmax(11em,1fr))}body.pc #dock button{cursor:pointer}

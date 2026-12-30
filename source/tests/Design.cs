@@ -9,7 +9,9 @@ using System.Text.RegularExpressions;
 using System.Web.Script.Serialization;
 
 static class DesignTests {
-    static string Text(DashDesign d) { return Files.Json().Serialize(DashDesigns.Clean(d)); }
+    static string Text(DashDesign d) { return Files.Json().Serialize(Sorted(Files.Json().DeserializeObject(Files.Json().Serialize(DashDesigns.Clean(d))))); }
+    // .NET does not always give the fields in the same order
+    static object Sorted(object o) { var d = o as Dictionary<string, object>; if (d != null) { var s = new Dictionary<string, object>(); foreach (var k in d.Keys.OrderBy(k => k, StringComparer.Ordinal)) s[k] = Sorted(d[k]); return s; } var l = o as object[]; return l == null ? o : l.Select(Sorted).ToArray(); }
     public static void Run() {
         Action<string, bool> ok = (n, v) => RunTests.Ok("Design: " + n, v); string home = Core.Home; Core.Home = Path.Combine(Path.GetTempPath(), "gravel design " + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(Core.Home); string file = Path.Combine(Core.Home, "design.json"); try {
             // before anything is changed the phone keeps what it had
@@ -46,6 +48,7 @@ static class DesignTests {
                 var l = DashDesigns.ForGrid(d.pages[0]); ok("the page on the phone is left alone " + n, d.pages[0].t == null && l.All(t => t.z > 1) && l.Select(t => t.k).SequenceEqual(d.pages[0].p.Select(t => t.k))); Window.DFill(l, n); d.pages[0].t = l; ok("filled up " + n, DashDesigns.Room(l, n) == 0 && l.Select(t => t.k).Distinct().Count() == l.Count && DashDesigns.Pack(l, n, true).Max(c => c.Y + c.H) == n);
                 ok("a full grid comes through " + n, Text(DashDesigns.FromCode(DashDesigns.ToCode(d))) == Text(d) && DashDesigns.Clean(d).pages[0].t.Count == l.Count && Qr.Long(DashDesigns.ToCode(d)) != null); var many = new List<DashTile>(); Window.DFill(many, n); ok("only small ones " + n, many.Count == n * n);
             }
+            { var d = DashDesigns.Starters[0].Value(); d.pad = 4; d.pc = 5; d.pages[0].m = DashDesigns.ForGrid(d.pages[0], true); Window.DFill(d.pages[0].m, 5); var q = DashDesigns.FromCode(DashDesigns.ToCode(d)); ok("the PC has its own grid", q.pad == 4 && q.pc == 5 && q.pages[0].t == null && q.pages[0].m.Count == d.pages[0].m.Count && Text(q) == Text(d) && DashDesigns.Clean(new DashDesign { pc = 7 }).pc == 0); }
             foreach (int n in new[] { -1, 1, 3, 6, 99 }) ok("no such grid: " + n, DashDesigns.Clean(new DashDesign { pad = n }).pad == 0);
 
             // tiles find their place, none on another and none outside

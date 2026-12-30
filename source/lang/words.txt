@@ -2232,3 +2232,9 @@ It is full.|Es ist voll.|C’est plein.
 More than fits: they get smaller.|Mehr als hineinpasst: alles wird kleiner.|Trop pour la grille : tout devient plus petit.
 FILL IT UP|AUFFÜLLEN|REMPLIR
 START FROM THE PHONE|WIEDER WIE HANDY|REPRENDRE LE TÉL.
+PC SCREEN|PC|ÉCRAN PC
+The same readings as on the phone, laid out for a monitor.|Dieselben Werte wie auf dem Handy, passend für einen Monitor.|Les mêmes valeurs que sur le téléphone, adaptées à un écran.
+OPEN IT ON THIS PC|AUF DIESEM PC ÖFFNEN|OUVRIR SUR CE PC
+CONNECT YOUR IPAD|IPAD VERBINDEN|CONNECTER L’IPAD
+Use it|Benutzen|Utiliser
+CUSTOMISE IT|ANPASSEN|PERSONNALISER

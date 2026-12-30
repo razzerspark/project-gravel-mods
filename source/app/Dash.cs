@@ -245,7 +245,7 @@ partial class Window {
         Box(267, 284, 1286, 150, 18, Panel_, serving ? Yellow : Edge, 2); bool bad = on && !serving; Dot(296, 322, serving ? Green : bad ? Red : Grey); T(serving ? "Ready to open" : bad ? "It could not start" : "Switched off", bold, 22, White, 314, 322);
         N(bad ? Dash.Trouble : serving ? Dash.Watching == 0 ? "Not open in a browser yet" : Dash.Watching == 1 ? "Open in 1 browser window" : "Open in " + Dash.Watching + " browser windows" : "Opening it switches it on", text, 17, bad ? Orange : Grey, 314, 354, 415);
         T("Address", text, 16.5f, Grey, 290, 398); T(Dash.Url("").TrimEnd('/'), bold, 17, White, 362, 398); T("Port " + Dash.Port, text, 16.5f, Grey, 730, 398); Hollow("dash port", "CHANGE", 822, 380, 112, 36, 14, DashPort);
-        Hollow("dash preview", "PREVIEW", 740, 304, 132, 66, 17, () => DashOpen("preview.html")); Solid("dash phone", "USE MY PHONE", 884, 304, 290, 66, 23, PhoneCode); Solid("dash open", "OPEN LIVE DASHBOARD", 1186, 304, 344, 66, 21, () => DashOpen());
+        Solid("dash open", "OPEN LIVE DASHBOARD", 740, 304, 256, 66, 20, () => DashOpen()); Solid("dash phone", "USE MY PHONE", 1007, 304, 256, 66, 20, PhoneCode); Solid("dash design", "CUSTOMISE IT", 1274, 304, 256, 66, 20, () => Go("look")); Hollow("dash preview", "PREVIEW", 1398, 380, 132, 36, 14, () => DashOpen("preview.html"));
 
         // what it says now
         const float top = 452, tall = 226; Box(267, top, 635, tall, 16, Panel_, Edge); T("RIGHT NOW", head, 23, White, 288, top + 34); Rule(288, top + 62, 881, top + 62, Edge); float y = top + 88;
