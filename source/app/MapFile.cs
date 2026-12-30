@@ -24,6 +24,10 @@ class GravelPackage : IDisposable {
             && !System.Text.RegularExpressions.Regex.IsMatch(clean,@"\d{17}"));
         return clean;
     }
+    // what somebody called a zone, so that every version of the app takes it: "Loading / Tipping" goes along as "Loading - Tipping"
+    static string Named(string name,string none) {
+        string s=Places.Tidy(System.Text.RegularExpressions.Regex.Replace((name??"").Replace('/','-').Replace('\\','-').Replace('{','(').Replace('}',')'),@"\d{17,}","-")); return s=="" ? none : s;
+    }
     static int Whole(object o,int min,int max) {
         Need(o is int && (int)o>=min && (int)o<=max); return (int)o;
     }
@@ -97,8 +101,8 @@ class GravelPackage : IDisposable {
     }
     public static byte[] Manifest(string site,GravelPhoto photo,IEnumerable<Place> zones) {
         var pins=photo.Pins.Select(p => new object[]{p.PX,p.PY,(int)p.X,(int)p.Z}).ToArray();
-        var list=zones==null ? null : zones.Select(p => new object[]{Label(p.Name),p.X,p.Z,p.R,p.On,p.Free,p.Light,p.Keep,Places.ColourOf(p)}.Concat(p.Shaped?new object[]{p.Points.SelectMany(q => new object[]{(int)Math.Round(q[0]*10),(int)Math.Round(q[1]*10)}).ToArray()}:new object[0]).ToArray()).ToArray();
-        return Encoding.UTF8.GetBytes(Files.Json().Serialize(new object[]{zones!=null && zones.Any(p => p.Shaped)?2:1,Label(site),pins,list}));
+        var list=zones==null ? null : zones.Select(p => new object[]{Named(p.Name,"Zone"),p.X,p.Z,p.R,p.On,p.Free,p.Light,p.Keep,Places.ColourOf(p)}.Concat(p.Shaped?new object[]{p.Points.SelectMany(q => new object[]{(int)Math.Round(q[0]*10),(int)Math.Round(q[1]*10)}).ToArray()}:new object[0]).ToArray()).ToArray();
+        return Encoding.UTF8.GetBytes(Files.Json().Serialize(new object[]{zones!=null && zones.Any(p => p.Shaped)?2:1,Named(site,"Site"),pins,list}));
     }
     public static void Export(string path,byte[] json,string source) {
         using (var picture=GravelPhoto.Decode(GravelPhoto.Bytes(source),true,GravelPhoto.Shared))      // no bigger than older versions of the app can read
@@ -178,10 +182,9 @@ partial class Window {
         Title("OPEN A MAP FILE",1370); Hollow("preview cancel","CANCEL",1390,175,163,46,16,EndPreview);
         N(gmSite,bold,20,White,267,247,1200);
         Box(267,286,874,644,0,Dark,Edge);
-        var bmp=data.Picture; float scaleImage=Math.Min(874f/bmp.Width,644f/bmp.Height);
-        var rect=new RectangleF(704-bmp.Width*scaleImage/2,608-bmp.Height*scaleImage/2,bmp.Width*scaleImage,bmp.Height*scaleImage);
-        g.DrawImage(bmp,rect);
-        var saved=g.Save();
+        var room=OnView(new RectangleF(267,286,874,644)); var bmp=data.Picture; float scaleImage=Math.Min(room.Width/bmp.Width,room.Height/bmp.Height);
+        var rect=new RectangleF(room.X+room.Width/2-bmp.Width*scaleImage/2,room.Y+room.Height/2-bmp.Height*scaleImage/2,bmp.Width*scaleImage,bmp.Height*scaleImage);
+        var saved=g.Save(); g.Plain(); g.DrawImage(bmp,rect);
         try {
             g.SetClip(rect);
             foreach (var zone in data.Zones) {

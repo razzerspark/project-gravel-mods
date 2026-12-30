@@ -21,7 +21,7 @@ partial class Window {
     void MakeInk() { ink.TextChanged+=(a,b) => FilterFind(); ink.BackColor = Dark; ink.ForeColor = White; Controls.Add(ink); }
     void PlaceInk() {
         bool show = (finding || ask != null && ask.Take != null) && inkAt.Width > 0;
-        if (show) { float px = Math.Max(8, 18 * scale); if (Math.Abs(px - inkPx) > .3f) { inkPx = px; ink.Font = new Font(sys.Family, px, FontStyle.Regular, GraphicsUnit.Pixel); } var at = new Rectangle((int)(ox + inkAt.X * scale), (int)(oy + (inkAt.Y + inkAt.Height / 2) * scale - ink.Height / 2f), (int)(inkAt.Width * scale), ink.Height); if (ink.Bounds != at) ink.Bounds = at; }
+        if (show) { float px = Math.Max(8, 18 * Letters * scale); if (Math.Abs(px - inkPx) > .3f) { inkPx = px; ink.Font = new Font(sys.Family, px, FontStyle.Regular, GraphicsUnit.Pixel); } var at = new Rectangle((int)(ox + inkAt.X * scale), (int)(oy + (inkAt.Y + inkAt.Height / 2) * scale - ink.Height / 2f), (int)(inkAt.Width * scale), ink.Height); if (ink.Bounds != at) ink.Bounds = at; }
         if (show != ink.Visible) { ink.Visible = show; if (show) { ink.Focus(); ink.SelectAll(); } else { ink.Text = ""; ActiveControl = null; Focus(); } }
     }
     void AskLine(string title, string t, string first, string yes, Action<string> take, bool hidden = false, int most = 400) { ink.MaxLength = most; ink.UseSystemPasswordChar = hidden; ink.Text = first; Ask(title, t, yes, () => { }); ask.Take = take; }

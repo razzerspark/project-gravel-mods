@@ -98,7 +98,7 @@ partial class Window {
             long now = clock.ElapsedMilliseconds;
             long lost = Math.Max(0, warmup - 65);
             long catchUp = lost * Math.Max(0, 1350 - now) / (1350 - warmup);
-            try { art.Draw(surface, page, (now - catchUp) * IntroArt.Drawn / IntroArt.Duration); }
+            try { art.Draw(surface, page, host.scale, (now - catchUp) * IntroArt.Drawn / IntroArt.Duration); }
             finally { surface.Restore(state); }
             return true;
         }
@@ -239,13 +239,13 @@ sealed class IntroArt : IDisposable {
             Rock(x,y-4*p*(1-p)*noise[k+2]*168,(1-p)*(4+noise[k+4]*11),i%4==0?Gold:Steel,7*p);
         }
     }
-    internal void Draw(Graphics surface,Image page,long ms) {
+    internal void Draw(Graphics surface,Image page,float end,long ms) {
         g=surface;
         float t=ms*.001f, slide=Ease((t-1.325f)/.495f);
-        float scale=Math.Min(page.Width/1585f,page.Height/910f);
+        float wide=Math.Min(page.Width/1585f,page.Height/910f), scale=wide+(end-wide)*slide;      // the logo ends where and as big as the page has it
         g.Clear(black);
         if(slide>0) g.DrawImageUnscaled(page,0,0);
-        g.TranslateTransform((page.Width-1585*scale)/2,(page.Height-910*scale)/2);
+        g.TranslateTransform((page.Width-1585*scale)/2*(1-slide),(page.Height-910*scale)/2*(1-slide));
         g.ScaleTransform(scale,scale);
         g.TranslateTransform(0,-41);
         g.SmoothingMode=SmoothingMode.AntiAlias;

@@ -74,7 +74,7 @@ partial class Window {
         if (rightOf != "" && leftOf == "" && n > 0) { var p = sets.First(q => q.Id == rightOf); Solid("compare load", "LOAD THIS ONE", 1363, 888, 190, 44, 16, () => Ask("Load this preset?", Differs(p) + " Your settings are backed up first. It counts within a few seconds, also while you host.", "LOAD", () => LoadSet(p)), !busy); }
     }
 
-    void Arrow(string id, bool right, float x, float y, bool on, Action a) { Box(x + 4, y - 16, 32, 32, 7, Hot(id) && on ? Faint : Dark, !on ? Edge : Hot(id) ? Yellow : White); float d = right ? 4 : -4; using (var p = new Pen(on ? White : Edge, 2.4f)) g.DrawLines(p, new[] { new PointF(x + 20 - d, y - 8), new PointF(x + 20 + d, y), new PointF(x + 20 - d, y + 8) }); if (on) Spot_(id, x, y - 20, 40, 40, a); else Explain(id,x,y-20,40,40); }
+    void Arrow(string id, bool right, float x, float y, bool on, Action a) { var was = g.Fix(x + 20, y); Box(x + 4, y - 16, 32, 32, 7, Hot(id) && on ? Faint : Dark, !on ? Edge : Hot(id) ? Yellow : White); float d = right ? 4 : -4; using (var p = new Pen(on ? White : Edge, 2.4f)) g.DrawLines(p, new[] { new PointF(x + 20 - d, y - 8), new PointF(x + 20 + d, y), new PointF(x + 20 - d, y + 8) }); if (on) Spot_(id, x, y - 20, 40, 40, a); else Explain(id,x,y-20,40,40); g.Transform = was; }
 
     // ---- a preset for each site
     void SitesPage() {

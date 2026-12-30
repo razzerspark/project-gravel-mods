@@ -8,7 +8,7 @@ partial class Window {
     void CrewSet(Action change) { Safe(() => { change(); Crew.Save(); Look(true); }); }
     bool CrewOld { get { var m = Core.Find(Crew.ModId); return m != null && Core.Installed(Crew.ModId) != "" && Core.Outdated(m); } }
     // the empty map of a guest who sees nothing of the host yet
-    RectangleF CrewNoteAt { get { var r = GridRect; return new RectangleF(r.Left + (r.Width - 640) / 2, r.Top + 22, 640, 190); } }
+    RectangleF CrewNoteAt { get { var r = GridSheet; return new RectangleF(r.Left + (r.Width - 640) / 2, r.Top + 22, 640, 190); } }
     void CrewNote(RectangleF r) {
         float w = 640, x = r.Left + (r.Width - w) / 2, y = r.Top + 22; Box(x, y, w, 190, 16, Panel_, Yellow, 2); T("THIS IS THE PLAIN MAP", head, 24, White, x + w / 2, y + 36, 1);
         Words(CrewWhy(), text, 18, White, x + 30, y + 62, w - 60); if (Core.Installed(Crew.ModId) == "") Solid("crew page", "GET CREW SYNC", x + 170, y + 130, 300, 44, 17, () => CrewOpen(false)); else if (!Crew.Join) Solid("crew sync", "SYNC WITH THE HOST", x + 170, y + 130, 300, 44, 17, CrewJoin, Crew.Alive); else Hollow("crew leave", "UNSYNC", x + 220, y + 130, 200, 44, 17, CrewLeave);

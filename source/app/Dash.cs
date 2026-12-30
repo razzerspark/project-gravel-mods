@@ -24,13 +24,14 @@ static partial class Dash {
     // what the mod may say, and the page's own name for it (js/vehicles.js has its unit). A name that is not here is never passed on.
     static readonly string[] Numbers = { "speed", "trip", "rpm", "trackSpeed", "engineLoad", "throttle", "gear", "brake", "incline", "roll", "grade" };
     // from the third block: load, joints, blade and grade hold. Yes or no is said as On and Off.
-    static readonly string[] More = { "payloadTonnes", "bedAngle", "gateAngle", "boomAngle", "stickAngle", "bucketTurn", "slewAngle", "bladeLift", "bladePitch", "bladeTurn", "bladeTilt", "armAngle", "bend", "hookSwing", "hookSlide", "holdHeight", "holdOffset" }, YesNo = { "vibration", "holdGrade", "tiltLock", "hookLocked" };
-    static string Said(string key, double v) { return YesNo.Contains(key) ? v == 0 ? "\"Off\"" : "\"On\"" : key == "gear" ? v < 1 ? "\"R\"" : "\"" + v.ToString("0", CultureInfo.InvariantCulture) + "\"" : key == "brake" ? v == 0 ? "\"Released\"" : "\"Set\"" : v.ToString("0.###", CultureInfo.InvariantCulture); }
+    static readonly string[] More = { "payloadTonnes", "bedAngle", "gateAngle", "boomAngle", "stickAngle", "bucketTurn", "slewAngle", "bladeLift", "bladePitch", "bladeTurn", "bladeTilt", "armAngle", "bend", "hookSwing", "hookSlide", "holdHeight", "holdOffset", "gradeDiff", "gradeTilt", "gradeGroup", "gradeMode", "nearGroup", "nearSticks" }, YesNo = { "vibration", "holdGrade", "tiltLock", "hookLocked" };
+    static readonly string[] Groups = { "Red", "Blue", "Yellow", "Green", "Black", "Purple", "Pink", "Cyan" }, Modes = { "free", "sticks", "level" };      // the game's own names and order
+    static string Said(string key, double v) { if (key == "gradeGroup" || key == "nearGroup" || key == "gradeMode") { var l = key == "gradeMode" ? Modes : Groups; int i = (int)v; return "\"" + l[i >= 0 && i < l.Length ? i : 0] + "\""; } return YesNo.Contains(key) ? v == 0 ? "\"Off\"" : "\"On\"" : key == "gear" ? v < 1 ? "\"R\"" : "\"" + v.ToString("0", CultureInfo.InvariantCulture) + "\"" : key == "brake" ? v == 0 ? "\"Released\"" : "\"Set\"" : v.ToString("0.###", CultureInfo.InvariantCulture); }
     static readonly Dictionary<string, string> Kinds = new Dictionary<string, string> { { "html", "text/html; charset=utf-8" }, { "css", "text/css; charset=utf-8" }, { "js", "text/javascript; charset=utf-8" }, { "svg", "image/svg+xml" }, { "png", "image/png" } };
-    static readonly string[] Files = { "index.html", "preview.html", "css/dash.css", "js/vehicles.js", "js/adapter.js", "js/dash.js", "js/map.js", "js/phone.js", "assets/icon.svg", "assets/icon.png" };
+    static readonly string[] Files = { "index.html", "preview.html", "css/dash.css", "js/vehicles.js", "js/adapter.js", "js/dash.js", "js/map.js", "js/phone.js", "js/custom.js", "js/grade.js", "js/explain.js", "js/design.js", "css/design.css", "css/custom.css", "assets/icon.svg", "assets/icon.png" };
 
     public static volatile string Mine = "";                // "id <tab> number" of what the host drives, by the Vehicles page
-    public class Shot { public string No; public object Pose; public string State = "waiting", Reason = "", Id = "", Name = "", Type = "", Json = ""; public long At; public Dictionary<string, double> Values = new Dictionary<string, double>(); public Dictionary<string, string> Where = new Dictionary<string, string>(); public bool Driving { get { return State == "active" || State == "unsupported"; } } }
+    public class Shot { public string No; public bool Still; public object Pose; public string State = "waiting", Reason = "", Id = "", Name = "", Type = "", Json = ""; public long At; public Dictionary<string, double> Values = new Dictionary<string, double>(); public Dictionary<string, string> Where = new Dictionary<string, string>(); public bool Driving { get { return State == "active" || State == "unsupported"; } } }
     static readonly object gate = new object(); static readonly List<TcpClient> open = new List<TcpClient>();
     static TcpListener ear; static int turn, watching; static volatile Shot last = new Shot(); static long number; static volatile Dictionary<string, string> names = new Dictionary<string, string>();
     public static string Trouble = "";
@@ -56,7 +57,33 @@ static partial class Dash {
         lock (gate) { turn++; foreach (var c in open.ToArray()) try { c.Close(); } catch { } open.Clear(); last = new Shot(); Monitor.PulseAll(gate); }
     }
     public static void Tell(bool on) { try { if (Core.Game != "" && Core.Installed(ModId) != "") Core.PutIni(ModId, "send readings", on ? "true" : "false"); } catch { } }      // the mod is silent while nobody wants it
-    public static void Know(IEnumerable<Core.Vehicle> all) { var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase); foreach (var v in all) d[v.Id] = v.Name; foreach (var s in Core.Stock) if (!d.ContainsKey(s.Split('|')[0])) d[s.Split('|')[0]] = s.Split('|')[1]; names = d; }
+    public static void Know(IEnumerable<Core.Vehicle> all) { var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase); foreach (var v in all) d[v.Id] = v.Name; foreach (var s in Core.Stock) if (!d.ContainsKey(s.Split('|')[0])) d[s.Split('|')[0]] = s.Split('|')[1]; names = d;
+        var p = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase); foreach (var v in all) if (!string.IsNullOrEmpty(v.Picture)) p[v.Id] = v.Picture; photos = p; }
+    // ---- a vehicle there is no moving drawing for is shown as well: with the photo of its mod, or with the outline from the Vehicles page. With neither, the page writes its name big
+    static volatile Dictionary<string, string> photos = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    static readonly Dictionary<string, string> Outlines = new Dictionary<string, string> { { "Trailers", "trailer" }, { "Crushers", "wheeled_crusher" }, { "Screeners", "screener" }, { "Feeders", "feeder" } };
+    static bool IsStock(string id) { return Core.Stock.Any(s => s.StartsWith(id + "|", StringComparison.OrdinalIgnoreCase)); }
+    static string soughtId = "", soughtFile = ""; static long soughtAt; static readonly object seekGate = new object();
+    public static string PhotoOf(string id) {             // the game makes a photo of every modded vehicle itself. One that came after the mods were read is looked for every ten seconds
+        string f; if (photos.TryGetValue(id, out f)) return f; if (IsStock(id) || !Regex.IsMatch(id, @"\A[A-Za-z0-9_.-]{1,120}\z")) return "";
+        lock (seekGate) {
+            if (soughtId == id && (soughtFile != "" || Clock - soughtAt < 10000)) return soughtFile; soughtId = id; soughtAt = Clock; soughtFile = "";
+            try { var own = new Regex(@"\A" + Regex.Escape(id) + @"-[0-9a-f]{16}-p1\.jpg\z", RegexOptions.IgnoreCase); var n = Directory.GetDirectories(Core.SavesRoot).Select(w => new DirectoryInfo(Path.Combine(w, "mod-pictures"))).Where(w => w.Exists).SelectMany(w => w.GetFiles(id + "-*-p1.jpg")).Where(x => own.IsMatch(x.Name)).OrderByDescending(x => x.LastWriteTimeUtc).FirstOrDefault(); if (n != null) soughtFile = n.FullName; } catch { }
+            return soughtFile;
+        }
+    }
+    public static string OutlineOf(string id) {           // the game's own by its id, a modded one by the words in its name
+        bool stock = IsStock(id); string n = id.ToLowerInvariant(); if (!stock && !Outlines.TryGetValue(ProjectGravel.VehicleCategories.Guess(id, NameOf(id) + " " + id, true, false), out n)) return "";
+        return Core.Resource("stock_" + n + ".png") == null ? "" : n;
+    }
+    static string StillOf(Shot s) { string f = PhotoOf(s.Id), o = f != "" ? "" : OutlineOf(s.Id); return f + o == "" ? "" : ",\"picture\":{\"kind\":\"" + (f != "" ? "photo" : "outline") + "\",\"no\":\"" + ((uint)(s.Id + f).ToLowerInvariant().GetHashCode()).ToString("x8") + "\"}"; }
+    static readonly object photoGate = new object(); static string photoAt = ""; static byte[] photoBytes;
+    public static byte[] Photo(string file) {             // made small once, for a phone too, and kept until another vehicle comes
+        lock (photoGate) {
+            if (file == photoAt) return photoBytes; photoAt = file; photoBytes = null; if (new FileInfo(file).Length > 16 << 20) return null;
+            using (var i = Image.FromStream(new MemoryStream(File.ReadAllBytes(file)))) { double k = Math.Min(1, 960.0 / Math.Max(i.Width, i.Height)); using (var b = new Bitmap(Math.Max(1, (int)(i.Width * k)), Math.Max(1, (int)(i.Height * k)))) { using (var g = Graphics.FromImage(b)) { g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic; g.DrawImage(i, 0, 0, b.Width, b.Height); } var m = new MemoryStream(); b.Save(m, System.Drawing.Imaging.ImageFormat.Jpeg); return photoBytes = m.ToArray(); } }
+        }
+    }
 
     // ---- what the mod says: one block of 512 bytes, its first and its last line carry the same number
     class Block { public object Pose; public long At; public string Kind = "", State = "", Vehicle = "", Who = ""; public double? X, Z; public Dictionary<string, double> Values = new Dictionary<string, double>(); }
@@ -96,6 +123,8 @@ static partial class Dash {
         if (Design.TryGetValue(id, out type)) return true; foreach (var d in Design) if (d.Key != "truck" && id.StartsWith(d.Key + "_", StringComparison.OrdinalIgnoreCase)) { type = d.Value; return true; }
         return !Core.Stock.Any(s => s.StartsWith(id + "|", StringComparison.OrdinalIgnoreCase)) && ByWords.TryGetValue(ProjectGravel.VehicleCategories.Guess(id, NameOf(id) + " " + id, true, false), out type);
     }
+    public static string NameFor(string id) { return NameOf(id); }
+    public static IEnumerable<string> Cars() { return names.Keys.ToArray(); }
     static string NameOf(string id) { string n; return names.TryGetValue(id, out n) && n != "" && !n.Equals(id, StringComparison.OrdinalIgnoreCase) ? n : Tidy(id); }
     static string Tidy(string id) { string t = Regex.Replace(id.Replace('_', ' ').Trim(), @"\S*\d\S*", m => m.Value.ToUpperInvariant()); return t == "" ? id : char.ToUpperInvariant(t[0]) + t.Substring(1); }      // a name nobody gave us: "hauler_l30d" is Hauler L30D
     public static volatile bool Guest;                    // somebody else hosts, as far as the Live Dash mod can say
@@ -110,7 +139,7 @@ static partial class Dash {
         s.At = b.At; if (b.State == "paused") { s.State = "unavailable"; s.Reason = "The game is paused"; return s; }
         if (b.State != "active" || b.Vehicle == "") { s.State = "idle"; inSince = 0; return s; }
         if (inSince == 0) inSince = now; if (b.Values.Count == 0 && now - inSince < 1000) { s.State = "idle"; return s; }      // just got in: the speed takes a quarter of a second
-        s.Id = IdOf(b.Vehicle); s.Name = NameOf(s.Id); string type; bool known = DesignOf(s.Id, b.Kind, out type); s.State = known ? "active" : "unsupported"; s.Type = known ? type : s.Id; s.Pose = b.Pose; s.Values = b.Values; s.Where = WhereIs(b); if (b.Who != "guest") { var mine = Mine.Split('\t'); s.No = mine.Length == 2 && mine[0].Equals(s.Id, StringComparison.OrdinalIgnoreCase) ? mine[1] : ""; } return s;
+        s.Id = IdOf(b.Vehicle); s.Name = NameOf(s.Id); string type; bool known = DesignOf(s.Id, b.Kind, out type); s.State = known ? "active" : "unsupported"; s.Type = known ? type : s.Id; s.Still = !known || b.Kind == "" && !IsStock(s.Id) && PhotoOf(s.Id) != ""; s.Pose = b.Pose; s.Values = b.Values; s.Where = WhereIs(b); if (b.Who != "guest") { var mine = Mine.Split('\t'); s.No = mine.Length == 2 && mine[0].Equals(s.Id, StringComparison.OrdinalIgnoreCase) ? mine[1] : ""; } return s;
     }
     // ---- where that is: the site, the spot and the zone, by the zones of the Zones page
     class Chart { public string Site = ""; public Place[] Zones = new Place[0]; public bool Crew; } static volatile Chart chart = new Chart();
@@ -127,8 +156,8 @@ static partial class Dash {
         var near = c.Zones.OrderBy(off).FirstOrDefault(); if (near != null) w["nearest"] = Cut(near.Name) + ", " + Math.Max(1, Math.Round(off(near))).ToString("0", CultureInfo.InvariantCulture) + " m"; w["zone"] = ""; return w;
     }
     static string Write(Shot s) {
-        var j = new JavaScriptSerializer(); var b = new StringBuilder("{\"state\":" + j.Serialize(s.State) + ",\"now\":" + Clock.ToString(CultureInfo.InvariantCulture)); if (s.Reason != "") b.Append(",\"reason\":" + j.Serialize(s.Reason)); b.Append(",\"timestamp\":" + s.At.ToString(CultureInfo.InvariantCulture));
-        if (s.Driving) b.Append(",\"vehicle\":{\"type\":" + j.Serialize(s.Type) + ",\"name\":" + j.Serialize(s.Name) + (s.No == null ? "" : ",\"number\":" + j.Serialize(s.No)) + "},\"values\":{" + (s.Pose == null ? "" : "\"pose\":" + j.Serialize(s.Pose) + (s.Values.Count + s.Where.Count > 0 ? "," : "")) + string.Join(",", s.Values.Select(v => j.Serialize(v.Key) + ":" + Said(v.Key, v.Value)).Concat(s.Where.Select(v => j.Serialize(v.Key) + ":" + j.Serialize(v.Value))).ToArray()) + "}");
+        var j = new JavaScriptSerializer(); var b = new StringBuilder("{\"state\":" + j.Serialize(s.State) + ",\"now\":" + Clock.ToString(CultureInfo.InvariantCulture) + (DashLook.No > 0 ? ",\"look\":" + DashLook.No.ToString(CultureInfo.InvariantCulture) : "") + (DashDesigns.No > 0 ? ",\"design\":" + DashDesigns.No.ToString(CultureInfo.InvariantCulture) : "")); if (s.Reason != "") b.Append(",\"reason\":" + j.Serialize(s.Reason)); b.Append(",\"timestamp\":" + s.At.ToString(CultureInfo.InvariantCulture));
+        if (s.Driving) b.Append(",\"vehicle\":{\"type\":" + j.Serialize(s.Type) + ",\"id\":" + j.Serialize(s.Id) + DashDesigns.Fix(s.Id) + ",\"name\":" + j.Serialize(s.Name) + (s.No == null ? "" : ",\"number\":" + j.Serialize(s.No)) + (s.Still ? StillOf(s) : "") + "},\"values\":{" + (s.Pose == null ? "" : "\"pose\":" + j.Serialize(s.Pose) + (s.Values.Count + s.Where.Count > 0 ? "," : "")) + string.Join(",", s.Values.Select(v => j.Serialize(v.Key) + ":" + Said(v.Key, v.Value)).Concat(s.Where.Select(v => j.Serialize(v.Key) + ":" + j.Serialize(v.Value))).ToArray()) + "}");
         return b.Append("}").ToString();                  // no "warnings": the game's warnings are not known, and the page says so
     }
     static void Watch(int mine) {                         // ten looks a second while somebody drives and watches, else one or two
@@ -169,7 +198,13 @@ static partial class Dash {
         if (path == "/" || path == "/live-dash" || path == "/live-dash/") { no(302, "Found", "Location: " + front + "/live-dash/index.html\r\n"); return; }
         if (path == "/api/live-dash/events") { if (h.TryGetValue("Sec-Fetch-Site", out v) && v != "same-origin" && v != "none") { no(403, "Forbidden", ""); return; } if (first[0] == "HEAD") { Reply(s, 200, "OK", "text/event-stream", null, true); return; } Stream_(s, phone); return; }
         if (path == "/api/live-dash/map") { Reply(s, 200, "OK", "application/json; charset=utf-8", Encoding.UTF8.GetBytes(map), first[0] == "HEAD"); return; }
+        if (path == "/api/live-dash/look") { Reply(s, 200, "OK", "application/json; charset=utf-8", Encoding.UTF8.GetBytes(DashLook.Json()), first[0] == "HEAD"); return; }
+        if (path == "/api/live-dash/design") { Reply(s, 200, "OK", "application/json; charset=utf-8", Encoding.UTF8.GetBytes(DashDesigns.Json()), first[0] == "HEAD"); return; }
         if (path == "/api/live-dash/map.jpg") { var pic = Crew.DashPicture; if (pic == null || pic.Length == 0) no(404, "Not Found", ""); else Reply(s, 200, "OK", "image/jpeg", pic, first[0] == "HEAD"); return; }
+        if (path == "/api/live-dash/vehicle") {           // only of what is driven right now: nobody can ask for a file by its name
+            string id = last.Still ? last.Id : "", of = id == "" ? "" : PhotoOf(id); byte[] pic = null; try { pic = of != "" ? Photo(of) : id != "" && OutlineOf(id) != "" ? Core.Resource("stock_" + OutlineOf(id) + ".png") : null; } catch { }
+            if (pic == null) no(404, "Not Found", ""); else Reply(s, 200, "OK", of != "" ? "image/jpeg" : "image/png", pic, first[0] == "HEAD"); return;
+        }
         string name = path.StartsWith("/live-dash/") ? path.Substring(11) : ""; var body = Files.Contains(name) ? Core.Resource("dash/" + name) : null; if (body == null) { no(404, "Not Found", ""); return; }
         Reply(s, 200, "OK", Kinds[name.Substring(name.LastIndexOf('.') + 1)], body, first[0] == "HEAD");
     }
@@ -200,7 +235,7 @@ partial class Window {
             Dash.Stop(); Core.Set["dash port"] = p.ToString(); if (on) try { Dash.Start(); } catch (Oops) { Core.Set["dash port"] = old; try { Dash.Start(); } catch (Oops) { } throw new Oops("Another program is using port " + p + ". The old one, " + old + ", is kept."); } Dash.Trouble = ""; Core.SaveSettings(); PhoneAgain();
         }, false, 5);
     }
-    string DashMark() { var s = Dash.Now; return Dash.Serving + "|" + s.State + s.Reason + s.Id + "|" + Dash.Watching + (page == "dash" && s.Driving ? "|" + s.At : ""); }
+    string DashMark() { var s = Dash.Now; return Dash.Serving + "|" + s.State + s.Reason + s.Id + "|" + Dash.Watching + ((page == "dash" || page == "look") && s.Driving ? "|" + s.At : ""); }
 
     void DashPage() {
         bool on = Dash.Wanted, serving = Dash.Serving, have = Core.Installed(Dash.ModId) != ""; var s = Dash.Now; var mod = Core.Find(Dash.ModId); bool old = have && mod != null && Core.Outdated(mod); Title("LIVE DASH", 1290); 

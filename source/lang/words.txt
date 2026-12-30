@@ -2034,3 +2034,186 @@ All our code is public. Give our GitHub link to your AI and ask it what this app
 COPY THE GITHUB LINK|GITHUB-LINK KOPIEREN|COPIER LE LIEN GITHUB
 The link is copied|Der Link ist kopiert|Le lien est copié
 It only shows, nobody can change anything with it. To undo it: switch it off at the top, then click TAKE THE RULE OUT OF WINDOWS here.|Es zeigt nur an, niemand kann damit etwas ändern. Zum Rückgängigmachen: oben ausschalten, dann hier auf REGEL AUS WINDOWS ENTFERNEN klicken.|Il ne fait qu'afficher, personne ne peut rien changer avec. Pour annuler : coupe-le en haut, puis clique ici sur RETIRER LA RÈGLE DE WINDOWS.
+CUSTOMISE MY DASHBOARD|MEIN DASHBOARD ANPASSEN|PERSONNALISER MON TABLEAU
+QUICK PICKS|SCHNELLWAHL|CHOIX RAPIDES
+EVERYTHING|ALLES|TOUT
+JUST THE MAP|NUR DIE KARTE|JUSTE LA CARTE
+DRIVING|FAHREN|CONDUIRE
+HAULING|TRANSPORT|TRANSPORT
+DIGGING|GRABEN|CREUSER
+GRADING|PLANIEREN|NIVELER
+GROUPS|GRUPPEN|GROUPES
+First on the screen|Zuerst auf dem Bildschirm|En premier à l'écran
+FIRST|ZUERST|D'ABORD
+SMALL|KLEIN|PETIT
+NORMAL|NORMAL|NORMAL
+BIG|GROSS|GRAND
+Put the mouse on anything to see what it is.|Fahr mit der Maus darüber, um zu sehen, was es ist.|Passe la souris dessus pour voir ce que c'est.
+Your phone changes while you click.|Dein Handy ändert sich, während du klickst.|Ton téléphone change pendant que tu cliques.
+Your phone gets this as soon as it is connected.|Dein Handy bekommt das, sobald es verbunden ist.|Ton téléphone le reçoit dès qu'il est connecté.
+Live Dash gets this the next time it is open.|Live Dash bekommt das, wenn es wieder offen ist.|Live Dash le reçoit à sa prochaine ouverture.
+For every vehicle. You can change it on the phone too: the last change counts.|Für jedes Fahrzeug. Du kannst es auch am Handy ändern: Die letzte Änderung zählt.|Pour chaque véhicule. Tu peux aussi le changer sur le téléphone : le dernier changement compte.
+Size on your screen|Größe auf deinem Bildschirm|Taille sur ton écran
+SIZE ON YOUR SCREEN|GRÖSSE AUF DEINEM BILDSCHIRM|TAILLE SUR TON ÉCRAN
+Your changes show straight away.|Du siehst jede Änderung sofort.|Tu vois chaque changement tout de suite.
+Everything|Alles|Tout
+Text|Schrift|Texte
+MEDIUM|MITTEL|MOYEN
+LARGE|GROSS|GRAND
+LARGEST|AM GRÖSSTEN|LE PLUS GRAND
+FILL|FÜLLEND|REMPLIR
+Or press Ctrl and + or - at any time.|Oder drücke jederzeit Strg und + oder -.|Ou appuie à tout moment sur Ctrl et + ou -.
+BACK TO NORMAL|ZURÜCK AUF NORMAL|REVENIR À LA NORMALE
+MAKE IT A WINDOW|ALS FENSTER|EN FENÊTRE
+FILL THE SCREEN|BILDSCHIRM FÜLLEN|REMPLIR L'ÉCRAN
+Buttons|Knöpfe|Boutons
++ PAGE|+ SEITE|+ PAGE
+HALF|HALB|DEMI
+WIDE|BREIT|LARGE
+FULL|GANZ|PLEIN
+LOW|NIEDRIG|BAS
+TALL|HOCH|HAUT
+TIPPING|KIPPEN|BENNAGE
+GRADE|PLANUM|NIVEAU
+NEVER|NIE|JAMAIS
+ARMS|ARME|BRAS
+PAGES|SEITEN|PAGES
+A page needs a name. Nothing was changed.|Eine Seite braucht einen Namen. Es wurde nichts geändert.|Une page a besoin d’un nom. Rien n’a été changé.
+A phone that scans it shows the code as text.|Ein Handy, das ihn scannt, zeigt den Code als Text.|Un téléphone qui le scanne montre le code en texte.
+AMBER FROM|GELB AB|ORANGE DÈS
+RED FROM|ROT AB|ROUGE DÈS
+AT NIGHT|NACHTS|LA NUIT
+Amber from which number?|Gelb ab welcher Zahl?|Orange à partir de quel nombre ?
+Red from which number?|Rot ab welcher Zahl?|Rouge à partir de quel nombre ?
+As upright until you change something here.|Wie hochkant, bis du hier etwas änderst.|Comme debout, tant que rien ne change ici.
+BACK TO ALL VEHICLES|ZURÜCK ZU ALLEN|RETOUR À TOUS
+BACK TO THE GAME'S NUMBER|WIEDER WIE IM SPIEL|REPRENDRE LE JEU
+BACK TO THE ONE FOR ALL|WIEDER DAS FÜR ALLE|REPRENDRE CELUI DE TOUS
+BRIGHT|HELL|CLAIR
+TRUE BLACK|TIEFSCHWARZ|NOIR PUR
+NIGHT RED|NACHTROT|NUIT ROUGE
+NIGHT AMBER|NACHTGELB|NUIT AMBRE
+BLACK|SCHWARZ|NOIR
+RED|ROT|ROUGE
+AMBER|GELB|AMBRE
+CHANGE IT|ÄNDERN|MODIFIER
+COLOURS FOR ALL READINGS AT ONCE|FARBEN FÜR ALLE WERTE AUF EINMAL|COULEURS POUR TOUTES LES VALEURS
+COPY PICTURE|BILD KOPIEREN|COPIER L’IMAGE
+COPY THE CODE|CODE KOPIEREN|COPIER LE CODE
+SAVE PICTURE|BILD SPEICHERN|ENREGISTRER L’IMAGE
+SAVE AS FILE|ALS DATEI|EN FICHIER
+OPEN A FILE|DATEI ÖFFNEN|OUVRIR UN FICHIER
+PASTE A CODE|CODE EINFÜGEN|COLLER UN CODE
+Change something and the phone shows it.|Ändere etwas, und das Handy zeigt es.|Change quelque chose et le téléphone le montre.
+Switched off: the phone has its own layout.|Aus: Das Handy hat seine eigene Ansicht.|Désactivé : le téléphone a sa propre vue.
+Click a tile on the phone to change it|Klick auf eine Kachel, um sie zu ändern|Clique sur une tuile pour la changer
+Drag it to put it somewhere else, or drag its yellow corner to make it bigger. The arrow keys move it, Delete takes it off, Ctrl+Z takes back what you did last.|Zieh sie an einen anderen Platz, oder zieh an der gelben Ecke, um sie größer zu machen. Die Pfeiltasten verschieben sie, Entf nimmt sie weg, Strg+Z macht das Letzte rückgängig.|Fais-la glisser ailleurs, ou tire son coin jaune pour l’agrandir. Les flèches la déplacent, Suppr l’enlève, Ctrl+Z annule la dernière action.
+Click one to add it to this page. A tick means it is there.|Klick auf einen Wert, um ihn auf die Seite zu setzen. Ein Haken heißt: ist da.|Clique pour l’ajouter à cette page. Une coche veut dire : déjà là.
+Comes by itself|Kommt von selbst|Vient toute seule
+Dark mode on the phone switches it|Der Dunkelmodus am Handy schaltet um|Le mode sombre du téléphone décide
+FORGET IT|VERGESSEN|OUBLIER
+For the bar, the beer glass and the overload warning.|Für Balken, Bierglas und Überladung.|Pour la barre, la chope et l’alerte de surcharge.
+GIVE IT ITS OWN|EIGENES GEBEN|LUI EN DONNER UN
+GIVE IT TO A FRIEND|EINEM FREUND GEBEN|DONNER À UN AMI
+GOT ONE?|HAST DU EINEN?|TU EN AS UN ?
+Get into a vehicle with Live Dash on, and it shows up here.|Steig mit eingeschaltetem Live Dash in ein Fahrzeug, dann erscheint es hier.|Monte dans un véhicule avec Live Dash activé, et il apparaît ici.
+HOW MUCH GOES IN|WIE VIEL PASST REIN|COMBIEN IL PORTE
+Height|Höhe|Hauteur
+Shown as|Zeigen als|Affiché en
+Warn me|Warnen|Alerte
+How much goes in?|Wie viel passt rein?|Combien peut-il porter ?
+ITS OWN DESIGN|EIGENES DESIGN|SON PROPRE DESIGN
+It has {0} pages with {1} tiles. UNDO brings yours back.|Es hat {0} Seiten mit {1} Kacheln. RÜCKGÄNGIG bringt deins zurück.|Il a {0} pages et {1} tuiles. ANNULER ramène le tien.
+It needs a name. Nothing was kept.|Es braucht einen Namen. Es wurde nichts behalten.|Il faut un nom. Rien n’a été gardé.
+It really is|Wirklich|En vrai
+It says|Es zeigt|Il affiche
+It starts with PG#. Copy all of it, in one piece.|Er beginnt mit PG#. Kopiere ihn ganz, in einem Stück.|Il commence par PG#. Copie-le en entier, en un seul morceau.
+It uses the one design for every vehicle. Give it its own only if you want to.|Es nutzt das eine Design für alle Fahrzeuge. Ein eigenes nur, wenn du willst.|Il utilise le design commun à tous. Donne-lui le sien seulement si tu veux.
+KEEP THIS ONE|DIESES BEHALTEN|GARDER CELUI-CI
+LYING DOWN|QUER|COUCHÉ
+UPRIGHT|HOCHKANT|DEBOUT
+MY DASHBOARD|MEIN DASHBOARD|MON TABLEAU DE BORD
+MY DESIGNS|MEINE DESIGNS|MES DESIGNS
+Messages for zones and vehicles|Meldungen zu Zonen und Fahrzeugen|Messages de zones et véhicules
+Name of this design|Name für dieses Design|Nom de ce design
+Name of this page|Name dieser Seite|Nom de cette page
+Nothing kept yet. Keep one here before you try something else.|Noch nichts behalten. Behalte hier eins, bevor du etwas anderes ausprobierst.|Rien de gardé. Gardes-en un ici avant d’essayer autre chose.
+Nothing saved|Nichts gespeichert|Rien d’enregistré
+Saved|Gespeichert|Enregistré
+On the phone|Auf dem Handy|Sur le téléphone
+One design for every vehicle.|Ein Design für alle Fahrzeuge.|Un design pour tous les véhicules.
+Only for {0}|Nur für {0}|Seulement pour {0}
+Only a design is in it, nothing about you.|Nur ein Design ist drin, nichts über dich.|Il n’y a que le design, rien sur toi.
+Only what you see changes, not your totals.|Nur die Anzeige ändert sich, nicht deine Summen.|Seul l’affichage change, pas tes totaux.
+PAYLOAD IS WRONG?|ZULADUNG FALSCH?|CHARGE FAUSSE ?
+Pages that come by themselves|Seiten, die von selbst kommen|Pages qui viennent toutes seules
+Paste the code here|Füge den Code hier ein|Colle le code ici
+REDO|WIEDERHOLEN|RÉTABLIR
+SAME AS UPRIGHT|WIE HOCHKANT|COMME DEBOUT
+SET|EINGEBEN|SAISIR
+SET THE MAXIMUM|MAXIMUM EINGEBEN|SAISIR LE MAXIMUM
+START FROM ONE OF THESE|FANG MIT EINEM DAVON AN|PARS D’UN DE CEUX-CI
+So that you find it again.|Damit du es wiederfindest.|Pour le retrouver.
+Some modded vehicles say less than what is in the bed. Load it full, then tell me both numbers.|Manche Mods zeigen zu wenig. Lade voll und gib beide Zahlen ein.|Certains véhicules moddés affichent moins que la benne. Charge à fond, puis donne les deux nombres.
+TAKE # t FROM THE GAME|# t AUS DEM SPIEL|PRENDRE # t DU JEU
+TO NEXT PAGE|NÄCHSTE SEITE|PAGE SUIVANTE
+That is not a number above #. Nothing was changed.|Das ist keine Zahl über #. Es wurde nichts geändert.|Ce n’est pas un nombre au-dessus de #. Rien n’a été changé.
+That is not a whole design code. Ask your friend to copy it again.|Das ist kein ganzer Design-Code. Bitte deinen Freund, ihn noch einmal zu kopieren.|Ce n’est pas un code complet. Demande à ton ami de le recopier.
+The code is copied. Paste it to your friend.|Der Code ist kopiert. Schick ihn deinem Freund.|Le code est copié. Colle-le à ton ami.
+The most this vehicle can carry, in tonnes.|Das Meiste, was dieses Fahrzeug tragen kann, in Tonnen.|Le maximum que ce véhicule peut porter, en tonnes.
+The page picked for grading, loading or tipping opens by itself, and goes away again after.|Die Seite für Planieren, Laden oder Kippen geht von selbst auf und danach wieder weg.|La page choisie pour niveler, charger ou benner s’ouvre toute seule, puis repart.
+The payload it shows for this vehicle, in tonnes.|Die Zuladung, die es für dieses Fahrzeug zeigt, in Tonnen.|La charge affichée pour ce véhicule, en tonnes.
+The phone changes to it when you get into this vehicle.|Das Handy wechselt dazu, wenn du in dieses Fahrzeug steigst.|Le téléphone passe dessus quand tu montes dans ce véhicule.
+The picture is copied. Paste it into Discord.|Das Bild ist kopiert. Füge es in Discord ein.|L’image est copiée. Colle-la dans Discord.
+The right payload in tonnes, for the number you gave above.|Die richtige Zuladung in Tonnen zu der Zahl darüber.|La bonne charge en tonnes, pour le nombre donné au-dessus.
+The tile gets this colour and a word as soon as the reading is this high. Tip and slope count to both sides.|Die Kachel bekommt diese Farbe und ein Wort, sobald der Wert so hoch ist. Kippen und Neigung zählen zu beiden Seiten.|La tuile prend cette couleur et un mot dès que la valeur est aussi haute. Benne et pente comptent des deux côtés.
+There are # vehicles saved already. Take one off first.|Es sind schon # Fahrzeuge gespeichert. Nimm erst eins weg.|Il y a déjà # véhicules enregistrés. Enlèves-en un d’abord.
+There are # designs already. Take one off first.|Es sind schon # Designs. Nimm erst eins weg.|Il y a déjà # designs. Enlèves-en un d’abord.
+There is no design in that file.|In dieser Datei ist kein Design.|Il n’y a pas de design dans ce fichier.
+This is a word, so there is no warning for it.|Das ist ein Wort, dafür gibt es keine Warnung.|C’est un mot, il n’y a donc pas d’alerte.
+This page has its own layout lying down.|Diese Seite hat quer ihre eigene Ansicht.|Cette page a sa propre vue couchée.
+This page is full. Add another page.|Diese Seite ist voll. Füge eine weitere hinzu.|Cette page est pleine. Ajoute une autre page.
+Too much in it for a scan code. Send the code or the file.|Zu viel für einen Scan-Code. Schick den Code oder die Datei.|Trop pour un code à scanner. Envoie le code ou le fichier.
+Top speed and heaviest load|Höchstes Tempo, schwerste Ladung|Vitesse max et plus lourde charge
+UNDO brings yours back|RÜCKGÄNGIG bringt deins zurück|ANNULER ramène le tien
+USE|NUTZEN|UTILISER
+Up to # letters. It stands on the button at the bottom of the phone.|Bis zu # Buchstaben. Er steht auf der Taste unten am Handy.|Jusqu’à # lettres. Il est sur le bouton en bas du téléphone.
+Use this design?|Dieses Design nehmen?|Utiliser ce design ?
+WHICH GRADE STICKS YOU ARE ON|AUF WELCHEN HÖHENPFLÖCKEN DU BIST|SUR QUELS PIQUETS TU ES
+What does Live Dash say?|Was zeigt Live Dash?|Qu’affiche Live Dash ?
+What is really in there?|Was ist wirklich drin?|Qu’y a-t-il vraiment dedans ?
+You are driving it|Du fährst es|Tu le conduis
+BAR|BALKEN|BARRE
+BEER GLASS|BIERGLAS|CHOPE
+DIAL|RUNDANZEIGE|CADRAN
+NUMBER|ZAHL|NOMBRE
+CORNER TAB|ECKE|COIN
+EDGE LINE|RANDLINIE|BORDURE
+COLOURED WORDS|FARBIGE WÖRTER|MOTS COLORÉS
+SIDE STRIP|SEITENSTREIFEN|BANDE LATÉRALE
+SAME LOOK|GLEICH|IDENTIQUE
+LIKE THE PHONE|WIE DAS HANDY|COMME LE TÉLÉPHONE
+BY THE CLOCK|NACH UHRZEIT|SELON L’HEURE
+from|von|de
+to|bis|à
+{0} t shows as {1} t, and everything between goes along.|{0} t wird als {1} t gezeigt, und alles dazwischen passend.|{0} t s’affiche {1} t, et tout entre les deux suit.
+Site and zone|Baustelle und Zone|Chantier et zone
+Cut or fill, big|Abtrag oder Auftrag, groß|Déblai ou remblai, grand
+Where you are, in one line.|Wo du bist, in einer Zeile.|Où tu es, en une ligne.
+CUT, FILL or ON GRADE in big letters, and which sticks it is about.|CUT, FILL oder ON GRADE in großen Buchstaben, und um welche Pflöcke es geht.|CUT, FILL ou ON GRADE en grandes lettres, et de quels piquets il s’agit.
+BIG PIECES|GROSSE TEILE|GRANDS BLOCS
+Gravel|Schotter|Gravier
+Ice|Eis|Glace
+Sunset|Abendrot|Couchant
+Forest|Wald|Forêt
+Neon|Neon|Néon
+Plain white|Nur Weiß|Tout blanc
+Colour-blind friendly|Für Farbenblinde|Pour daltoniens
+ALL-ROUND|ALLES DABEI|POLYVALENT
+HAULER|MULDENKIPPER|TOMBEREAU
+DIGGER|BAGGER|PELLE
+DOZER|DOZER|BULL
+MINIMAL|WENIG|MINIMAL
+BIG TEXT|GROSSE SCHRIFT|GRANDS CHIFFRES
+ENGINE|MOTOR|MOTEUR
+SLOPE|NEIGUNG|PENTE

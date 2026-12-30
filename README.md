@@ -158,6 +158,14 @@ Pick an arrow, a sign, your own words or your own picture. Then get out on foot 
 
 It works on your own network only, and only for who has scanned the code. A phone can only look, it cannot change anything. It is new, and not every phone has been tried yet.
 
+**Make it yours (new in the test versions).** Click **CUSTOMISE MY DASHBOARD** in the app: drag tiles about, pick colours and warnings, use a true black or a night look, and share your design with a code. Your phone changes while you click.
+
+<img src="images/live-dash-customise.png" alt="My dashboard in the app, and four phones with different designs" width="100%">
+
+<p align="center"><i>With sample numbers.</i></p>
+
+**Which stick are you on?** A line around the screen has the colour of the grade sticks you follow, and the phone says CUT, FILL or ON GRADE. New in the test versions, and not tried in the real game yet.
+
 On a second screen it opens in the browser of your PC. It only reads. What a vehicle does not have stays blank, and the game has no fuel, temperature or oil pressure to show.
 
 <img src="images/live-dash-browser.png" alt="The Live Dash page of the articulated hauler: speed, payload, gear, engine and slope" width="100%">

@@ -112,7 +112,7 @@ partial class Window {
         Title("PROBLEM REPORT", 1370); Hollow("report back", "BACK", 1390, 175, 163, 46, 16, () => { if (bundle!=null) EndSupport(); else Go("help"); });
         T(bundle!=null ? "These are all the lines in the ZIP. Only error types are included. Nothing is sent automatically." : "This is everything in the report. Read it first: if something should stay private, do not send it. Nothing is sent by itself.", text, 18, White, 267, 251);
         const float top = 290, view = 500, step = 21; Box(267, top - 14, 1286, view + 28, 16, Panel_, Edge); var old = g.Clip; g.SetClip(new RectangleF(270, top, 1256, view));
-        for (int i = 0; i < reportLines.Length; i++) { float y = top + 11 + i * step - Off("report"); if (y < top - step || y > top + view + step) continue; string s = reportLines[i]; bool h = s.StartsWith("=="); if (s != "") { var f = For(s, h ? bold : text); using (var b = new SolidBrush(h ? Yellow : White)) g.DrawString(Cut(s, f, 15.5f, 1225), f.At(15.5f), b, 288, f.Top(15.5f, y), Tight); } }
+        for (int i = 0; i < reportLines.Length; i++) { float y = top + 11 + i * step - Off("report"); if (y < top - step || y > top + view + step) continue; string s = reportLines[i]; bool h = s.StartsWith("=="); if (s != "") { var f = For(s, h ? bold : text); g.Put(Cut(s, f, 15.5f, 1225), f, 15.5f, h ? Yellow : White, 288, y, 0, Tight); } }
         g.Clip = old; Bar("report", 1534, top, view, reportLines.Length * step, view);
         T("Send it with a few words on what you did and what happened. Drag the file into your message.", text, 17, Grey, 267, 836);
         if (bundle!=null) {

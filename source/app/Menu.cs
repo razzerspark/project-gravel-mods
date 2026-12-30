@@ -44,7 +44,7 @@ partial class Window {
         if (qFor != "" || listFor != "") return fromPage == "groups" ? "groups" : "people";
         switch (page) {
             case "person": return "people";
-            case "options": return "pick"; case "health": case "report": return "help";
+            case "look": return "phone"; case "options": return "pick"; case "health": case "report": return "help";
             case "sites": case "compare": return "presets";
             default: return Route;
         }

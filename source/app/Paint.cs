@@ -79,7 +79,7 @@ partial class Window {
         T(title,head,18,White,268,y);T(says,text,16,Grey,268+Wide(title,head,18)+14,y);
         for(int i=0;i<all.Length;i++){string n=all[i],id="sp num "+n;var s=RoadNumber(n);int x=268+i*78,w=72,t=(int)y+16;bool on=choiceRoad.Name==s.Name;Box(x,t,w,90,7,Color.FromArgb(83,66,52),on?Yellow:Hot(id)?White:Edge,on?4:1);
             float wide=s.Lines.Max(l=>Math.Max(Math.Abs(l[0]),Math.Abs(l[2]))+l[4])*2,tall=s.Lines.Max(l=>Math.Max(l[1],l[3])+l[4]),k=Math.Min((w-18)/wide,60/tall);
-            using(var p=new Pen(road.Colours[roadColour==0?s.Colour:roadColour-1])){p.StartCap=p.EndCap=LineCap.Round;foreach(var l in s.Lines){p.Width=Math.Max(1,2*k*l[4]);g.DrawLine(p,x+w/2f+l[0]*k,t+45+tall*k/2-l[1]*k,x+w/2f+l[2]*k+.001f,t+45+tall*k/2-l[3]*k);}}
+            var was=g.Fix(x+w/2f,t+45,true);using(var p=new Pen(road.Colours[roadColour==0?s.Colour:roadColour-1])){p.StartCap=p.EndCap=LineCap.Round;foreach(var l in s.Lines){p.Width=Math.Max(1,2*k*l[4]);g.DrawLine(p,x+w/2f+l[0]*k,t+45+tall*k/2-l[1]*k,x+w/2f+l[2]*k+.001f,t+45+tall*k/2-l[3]*k);}}g.Transform=was;
             Spot_(id,x,t,w,90,()=>PickNumber(n));}
     }
     void NumbersFolder(){
@@ -156,10 +156,10 @@ partial class Window {
             g.DrawImage(s.Drawn,x+5f,y+5f,w-10f,h-34f);
         } else using(var p=new Pen(road.Colours[roadColour==0?s.Colour:roadColour-1])) {
             p.StartCap=p.EndCap=LineCap.Round;
-            foreach(var l in s.Lines) {
+            var was=g.Fix(centre,y+(h-24)/2f,true); foreach(var l in s.Lines) {
                 p.Width=Math.Max(1,2*k*l[4]);
                 g.DrawLine(p,centre+l[0]*k,bottom-l[1]*k,centre+l[2]*k+.001f,bottom-l[3]*k);
-            }
+            } g.Transform=was;
         }
         Box(x+4,y+h-28,w-8,24,3,Dark,null);
         T(s.Pic?s.Title:s.Name.StartsWith("@")?"Own words":s.Name,bold,15,selected?Yellow:White,x+w/2,y+h-16,1,w-15);
@@ -190,7 +190,7 @@ partial class Window {
     // the name of this page and mod in the colours of the spray cans, letter by letter, so that it stands out
     static readonly Color[] Cans = { Color.FromArgb(255,92,77), Color.FromArgb(255,150,40), Color.FromArgb(255,208,40), Color.FromArgb(110,214,96), Color.FromArgb(72,184,255), Color.FromArgb(206,120,255) };
     float Sprayed(string s, Face f, float px, float x, float middle, float room = 0) {
-        s = Fit(s, f, ref px, room); int n = 0; for (int i = 0; i < s.Length; i++) { if (s[i] == ' ') continue; float at = i == 0 ? 0 : Raw(s.Substring(0, i + 1), f, px) - Raw(s.Substring(i, 1), f, px); using (var b = new SolidBrush(Cans[n++ % Cans.Length])) g.DrawString(s.Substring(i, 1), f.At(px), b, x + at, f.Top(px, middle), Tight); }
+        s = Fit(s, f, ref px, room); int n = 0; for (int i = 0; i < s.Length; i++) { if (s[i] == ' ') continue; float at = i == 0 ? 0 : Raw(s.Substring(0, i + 1), f, px) - Raw(s.Substring(i, 1), f, px); g.Put(s.Substring(i, 1), f, px, Cans[n++ % Cans.Length], x + at, middle, 0, Tight); }
         return x + Raw(s, f, px);
     }
     void Steps(bool live) {                               // the whole thing in three short steps
@@ -263,7 +263,8 @@ partial class Window {
                 SendRoad(token);
             }));
         },live&&roadRows.Length>0);
-        foreach(var sp in spots.Where(q=>q.Id==focus && q.Id.StartsWith("sp ")))
+        var flat=g.Transform; g.ResetTransform(); g.Plain(); foreach(var sp in spots.Where(q=>q.Id==focus && q.Id.StartsWith("sp ")))
             Box(sp.At.X-2,sp.At.Y-2,sp.At.Width+4,sp.At.Height+4,8,null,White,2);
+        g.Transform=flat;
     }
 }

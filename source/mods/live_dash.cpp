@@ -163,6 +163,44 @@ static void Say(const char* name, double v, double least, double most) {        
     const size_t n = AddLine(t, 0, name, v);
     memcpy(g_more + g_mores, t, n); g_mores += n;
 }
+// ---- the grade sticks. The game has eight groups of them, in the order of its own list of names: Red, Blue, Yellow, Green, Black, Purple,
+// Pink, Cyan. Where the hold is switched on (its code at 0xD2BDB0) a machine keeps what it follows: +0x5F4 says level or sticks, +0x5F8 which
+// group, +0x5F0 the height wanted under the edge now, +0x60C the group picked on the wheel (-1 the nearest, -2 level). How far the edge
+// is off is worked out as the game does it for its own scripts (0x1E2200): height wanted + offset - height of the edge.
+static const uintptr_t kEdge = 0x278, kSticks = 0x1650;     // where its edge is: (machine, out), it only works that out; the eight groups on the site
+struct Edge { double at[4]; float way[4], wide, more[23]; };
+static void Grade(uintptr_t m, bool on) {
+    const auto F = [m](uintptr_t at) { return (double)*(const float*)(m + at); };
+    const bool level = *(const uint8_t*)(m + 0x5F4) != 0;
+    const int32_t group = *(const int32_t*)(m + (on ? 0x5F8 : 0x60C));
+    Say("gradeMode", !on ? 0 : level ? 2 : 1, 0, 2);
+    if (!(on && level) && group >= 0 && group < 8) Say("gradeGroup", group, 0, 7);
+    if (!on || !InGame(Ask(m, kEdge))) return;
+    alignas(32) Edge e = {};
+    if (!(((uintptr_t (*)(uintptr_t, void*))Ask(m, kEdge))(m, &e) & 255)) return;
+    const double off = e.at[1] - (F(0x5F0) + F(0x608));     // above: too high, cut. Below: fill
+    Say("gradeDiff", off, -50, 50);
+    const double flat = sqrt((double)e.way[0] * e.way[0] + (double)e.way[2] * e.way[2]);
+    if (!(flat > 0.1)) return;                              // it stands on end
+    const double want = (e.way[0] * F(0x600) + e.way[2] * F(0x604)) / flat;
+    Say("gradeTilt", fabs((atan2(e.way[1], flat) - atan2(want, 1)) * 57.29577951308232), 0, 180);
+}
+static void Sticks(uintptr_t site) {                        // the nearest one of all groups, for whoever has no blade too
+    if (!g_have || !Readable(site + kSticks, 8 * 0x20)) return;
+    const double* p = g_at[(g_next + kSpan) % (kSpan + 1)];
+    double best = 500; int group = -1;
+    for (int k = 0; k < 8; k++) {
+        const uintptr_t list = *(const uintptr_t*)(site + kSticks + k * 0x20 + 8);
+        const uint64_t n = *(const uint64_t*)(site + kSticks + k * 0x20 + 16);
+        if (!n || n > 4096 || !Readable(list, n * 0x18)) continue;
+        for (uint64_t i = 0; i < n; i++) {
+            const float* s = (const float*)(list + i * 0x18);
+            const double x = s[0] - p[0], z = s[1] - p[2], d = sqrt(x * x + z * z);
+            if (d < best) { best = d; group = k; }
+        }
+    }
+    if (group >= 0) { Say("nearGroup", group, 0, 7); Say("nearSticks", best, 0, 500); }
+}
 static void More(uintptr_t site, uintptr_t m) {
     g_mores = 0;
     if (!g_engine || !g_now.ok) return;
@@ -191,7 +229,9 @@ static void More(uintptr_t site, uintptr_t m) {
         const bool on = *(const uint8_t*)(m + 0x5EC) && g_now.runs;
         Say("holdGrade", on, 0, 1); Say("tiltLock", *(const uint8_t*)(m + 0x5FC) != 0, 0, 1);
         if (on) { Say("holdHeight", F(0x5F0), -5000, 9000); Say("holdOffset", F(0x608), -100, 100); }
+        Grade(m, on);
     }
+    Sticks(site);
     if (*kind && g_mores + 32 < sizeof g_more) { g_mores += Add(g_more + g_mores, 0, "kind\t"); g_mores += Add(g_more + g_mores, 0, kind); g_mores += Add(g_more + g_mores, 0, "\n"); }
 }
 static bool Wanted() {

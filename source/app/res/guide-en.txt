@@ -304,11 +304,14 @@
 - Start the game, then open {Vehicles}, {Live Dash}, and click {OPEN LIVE DASHBOARD}.
 - Drag the browser to your second screen and use its fullscreen button.
 - {PREVIEW} shows every design with made-up numbers, without the game.
-- In the browser, the layout button picks what is shown.
+- In the browser, the Customise button picks what is shown.
 - In the browser, {Map} puts the live map beside smaller readings. As a guest you need Crew Sync to see more than yourself.
 - On a phone or tablet: click {USE MY PHONE} and scan the code with its camera. Both have to be on the same Wi-Fi.
 - The first time, Windows asks once whether phones may connect. Click YES.
 - On the phone, MORE has a button that keeps the screen on.
+- {CUSTOMISE MY DASHBOARD} on the phone page picks what is shown, for all vehicles. Put the mouse on a reading to see what it is. The phone changes at once.
+- On the phone, CUSTOMISE does the same, and keeps your own styles under a name. The ? says what a reading is.
+- Grade sticks: the strip at the side has the colour of the sticks you follow. CUT means take ground away, FILL means put ground there.
 ! It shows engine, gear, speed, payload, arm angles, slope and the zone you are in. What a vehicle does not have stays blank.
 ! The game has no fuel, temperature or oil pressure, so no mod can show them.
 ! The phone only shows, nobody can change anything with it. It works on your own network only.
@@ -465,6 +468,7 @@
 #force_despawn
 1.0|1.3|The first version. It has not changed since.
 #live_dash
+1.4|3.6.5|Grade sticks: the colour you follow, cut or fill in metres, freehand, and the nearest sticks. New and not tried in the real game yet.
 1.3|3.5.7|Payload, tip, boom, blade and bucket angles, and vehicles that move on the screen.
 1.2|3.5.4|Slope and lean, and messages when you get in or cross a zone.
 1.1|3.5.3|RPM, gear, engine load, pedal, brake, the vehicle's name, your site and the zone.

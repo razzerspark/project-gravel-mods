@@ -50,6 +50,9 @@ static class Lang {
 partial class Window {
     // the size at which a translated text takes no more room than the English one had, or than its button has
     string Fit(string s, Face f, ref float px, float room) {
+        float set = px; string t = Fits(s, f, ref px, room); if (Letters <= 1) return t; float big = px * Letters; if (room > 0) { float w = Raw(t, f, big); if (w > room) big = Math.Max(px, big * room / w); } px = big; return t;
+    }
+    string Fits(string s, Face f, ref float px, float room) {
         string t = Lang.Of(s); if (ReferenceEquals(t, s) || t == s) return s; float own = Raw(s, f, px), most = room > 0 ? room : own < 220 ? own * 1.2f + 40 : own * 1.12f, w = Raw(t, f, px);
         if (w > most) px = Math.Max(px * (room > 0 ? .62f : .78f), px * most / w); return t;
     }
@@ -61,13 +64,19 @@ partial class Window {
         Core.Set["language"] = to; if (draft != null) draft["language"] = to; Core.SaveSettings(); Lang.Use(to); Invalidate();
     }
 #if TEST
+    // two texts on top of each other, or one that runs out of the window: clash.txt says where
+    void Clash(string to, string name) {
+        var l = Canvas.Seen.Where(q => q.Key.Trim() != "" && q.Value.Width > 1 && q.Value.Height > 1).ToList(); Canvas.Seen = null; var o = new List<string>();
+        for (int i = 0; i < l.Count; i++) { if (l[i].Value.Right > ClientSize.Width + 1) o.Add(name + ": out: " + l[i].Key); for (int j = i + 1; j < l.Count; j++) { var r = RectangleF.Intersect(l[i].Value, l[j].Value); if (r.Width > 2.5f && r.Height > 2) o.Add(name + ": " + l[i].Key + " <> " + l[j].Key + " " + (int)r.Width + "x" + (int)r.Height); } }
+        File.AppendAllLines(Path.Combine(to, "clash.txt"), o.ToArray());
+    }
     // PG_TOUR=folder: a picture of every page, and what was drawn there without a translation, then the end
     void Tour() {
         string to = Environment.GetEnvironmentVariable("PG_TOUR"); if (to == null) return; Directory.CreateDirectory(to); Lang.Missing = new HashSet<string>(); intro = null; int n = 0;
-        string[] all = { "home", "say", "zones", "zonemap", "paint", "cleanup", "rules", "limits", "game", "people", "strengths", "groups", "dash", "phone", "pick", "vehicles", "presets", "live", "history", "mods", "workshop", "settings", "card", "notes", "discordset", "backups", "versions", "patchnotes", "compare", "sites", "help", "health", "credits", "report", "options", "person", "fleet", "TROUBLE" }; { string only = Environment.GetEnvironmentVariable("PG_PAGES"); if (only != null) all = only.Split(','); }
+        string[] all = { "home", "say", "zones", "zonemap", "paint", "cleanup", "rules", "limits", "game", "people", "strengths", "groups", "dash", "phone", "look", "look tile", "look lying", "look look", "look cars", "look share", "pick", "vehicles", "presets", "live", "history", "mods", "workshop", "settings", "card", "notes", "discordset", "backups", "versions", "patchnotes", "compare", "sites", "help", "health", "credits", "report", "options", "person", "fleet", "TROUBLE", "SIZES" }; { string only = Environment.GetEnvironmentVariable("PG_PAGES"); if (only != null) all = only.Split(','); }
         var t = new System.Windows.Forms.Timer { Interval = 700 }; t.Tick += (a, b) => {
             if (n == all.Length) { t.Stop(); File.WriteAllLines(Path.Combine(to, "missing.txt"), Lang.Missing.OrderBy(x => x).ToArray()); Environment.Exit(0); }
-            if (all[n] == "TROUBLE") { OpenPage("mods"); Troubles(); } else { ask = null; fleet = all[n] == "fleet"; { var at = all[n].Split('@'); OpenPage(at[0] == "fleet" ? "game" : at[0] == "zonemap" ? "zones" : at[0] == "patchnotes" ? "versions" : at[0]); if (at[0] == "zonemap") GridOpen(); if (at[0]=="patchnotes") PatchTab(true); if (at.Length > 1) scroll[at[0]] = float.Parse(at[1]); } if (all[n] == "person" && People.Book.Players.Count > 0) who = People.Book.Players[0].Key; } using (var i = new Bitmap(ClientSize.Width, ClientSize.Height)) { using (var x = Graphics.FromImage(i)) { PaintPage(x); if (Environment.GetEnvironmentVariable("PG_SPOTS") != null) using (var pen = new Pen(Color.Magenta, 2)) foreach (var s in spots) if (!s.Drag) x.DrawRectangle(pen, ox + s.At.X * scale, oy + s.At.Y * scale, s.At.Width * scale, s.At.Height * scale); } i.Save(Path.Combine(to, n.ToString("00") + " " + all[n] + ".png")); } n++;
+            if (all[n] == "SIZES") { OpenPage("home"); ScreenSizes(); } else if (all[n] == "TROUBLE") { OpenPage("mods"); Troubles(); } else { ask = null; fleet = all[n] == "fleet"; { var at = all[n].Split('@'); OpenPage(at[0] == "fleet" ? "game" : at[0] == "zonemap" ? "zones" : at[0] == "patchnotes" ? "versions" : at[0].StartsWith("look") ? "look" : at[0]); if (at[0].StartsWith("look")) { string w = at[0].Substring(4).Trim(); dTab = w == "look" || w == "cars" || w == "share" ? w : "design"; dSel = w == "tile" ? DTiles(DNow)[2].k : ""; dLying = w == "lying"; if (w == "share") using (var card = DCardOf(DNow)) card.Save(Path.Combine(to, "card.png")); } if (at[0] == "zonemap") GridOpen(); if (at[0]=="patchnotes") PatchTab(true); if (at.Length > 1) scroll[at[0]] = float.Parse(at[1]); } if (all[n] == "person" && People.Book.Players.Count > 0) who = People.Book.Players[0].Key; } using (var i = new Bitmap(ClientSize.Width, ClientSize.Height)) { using (var x = Graphics.FromImage(i)) { Canvas.Seen = new List<KeyValuePair<string, RectangleF>>(); PaintPage(x); Clash(to, all[n]); if (Environment.GetEnvironmentVariable("PG_SPOTS") != null) using (var pen = new Pen(Color.Magenta, 2)) foreach (var s in spots) if (!s.Drag) x.DrawRectangle(pen, s.At.X * scale, s.At.Y * scale, s.At.Width * scale, s.At.Height * scale); } i.Save(Path.Combine(to, n.ToString("00") + " " + all[n] + ".png")); } n++;
         }; t.Start();
     }
 #endif

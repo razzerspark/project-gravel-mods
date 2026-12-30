@@ -140,14 +140,14 @@ partial class Window {
         return true;
     }
     void PaintFind() {
-        if (findBackdrop!=null) g.DrawImage(findBackdrop,0,0,W,H);
-        using (var shade=new SolidBrush(Color.FromArgb(190,Dark))) g.FillRectangle(shade,0,0,W,H);
+        if (findBackdrop!=null) g.Behind(findBackdrop);
+        g.Shade(Color.FromArgb(190,Dark)); g.Fix(W/2,H/2);
         spots.Clear(); first=0;
         Box(359,106,867,690,18,Panel_,Edge);
         T("FIND ANYTHING",head,23,White,386,149);
         Hollow("find exit","ESC",1080,124,115,46,16,StopFind);
         Box(386,192,809,51,0,Dark,Yellow);
-        inkAt=new RectangleF(405,195,765,44);
+        inkAt=g.At(new RectangleF(405,195,765,44));
         if (findHits.Count==0) T("No matches.",text,17,Grey,399,290);
         for (int i=0;i<findHits.Count;i++) {
             var h=findHits[i]; float y=261+59*i; string id="find result "+i;

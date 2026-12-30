@@ -91,7 +91,7 @@ partial class Window {
         g.Clip=old; Inside(first,inside); Bar("guidelist",658,top,view,count*GuideRow,view);
     }
     // Rows that are half out of view cannot be clicked where they are not drawn.
-    void Inside(int first,RectangleF view) { for (int i=spots.Count-1;i>=first;i--) { var s=spots[i]; s.At=RectangleF.Intersect(s.At,view); if (s.At.Width<=0 || s.At.Height<=0) spots.RemoveAt(i); } }
+    void Inside(int first,RectangleF view) { view=g.Stretch(view); for (int i=spots.Count-1;i>=first;i--) { var s=spots[i]; s.At=RectangleF.Intersect(s.At,view); if (s.At.Width<=0 || s.At.Height<=0) spots.RemoveAt(i); } }
     void GuidePage() {
         SearchBox(267,230,412); var found=Guide.Find(find);
         T(find.Trim()==""?"Pick a tool, or search for anything.":found.Count==1?"1 topic found":found.Count+" topics found",text,17,find.Trim()!="" && found.Count==0?Orange:Grey,698,253);

@@ -169,7 +169,7 @@ partial class Window {
     void DrawMarks(RectangleF r,List<GridLabel> labels,List<RectangleF> reserved) {
         var over=gmDrag==null && markHeld==null && drawKind=="" ? MarkHit(gmPoint) : null; Func<double,double,PointF> on=(x,z) => gv.Screen(r,x,z);
         foreach (var m in Marks.Of(gmSite).OrderBy(m => m==markPicked).ThenBy(m => m.Kind=="marker"?2:m.Area?0:1)) {
-            var ink=MarkInk(m); Marks.Paint(g,m,on,gv.Scale,ink,m==markPicked || m==over); PointF at;
+            var ink=MarkInk(m); g.Own(own => Marks.Paint(own,m,on,gv.Scale,ink,m==markPicked || m==over)); PointF at;
             if (m.Kind=="marker") { at=MarkAt(m.Points[0]); if (!r.Contains(at)) continue; Flag(at,ink,m==markPicked || m==over); reserved.Add(new RectangleF(at.X-10,at.Y-26,22,30)); }
             else if (m.Area) at=new PointF(m.Points.Average(p => MarkAt(p).X),m.Points.Average(p => MarkAt(p).Y)); else { var a=MarkAt(m.Points[(m.Points.Count-1)/2]); var b=MarkAt(m.Points[(m.Points.Count-1)/2+1]); at=new PointF((a.X+b.X)/2,(a.Y+b.Y)/2); }
             if (r.Contains(at) && m.Name!="" && (gm.Names && gv.Scale>=.12 || m==over)) labels.Add(new GridLabel {At=at,Name=m.Name,Hover=m==over});

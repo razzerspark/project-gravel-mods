@@ -13,29 +13,6 @@ function storage(k,v){
 }
 let entry,placeKey='',current={},values={},identity='',type='',layout,tab='home',signature='',cards=[],session
 let previousPaint=-100,angle=0,target=0,raf=0,last=0,drawUntil=0,machine=false
-const defaults=()=>({count:7,order:[...new Set([...(Object.hasOwn(priority,type)?priority[type]:[]),...keys])],off:[]})
-function layoutMenu(){
- $('kind').textContent=type+' · First available reading takes the dial'
- const root=$('options'),count=el('select')
- for(let n=1;n<=keys.length;n++)count.add(new Option(n,n))
- count.value=layout.count;count.onchange=()=>{layout.count=+count.value;save()}
- root.replaceChildren('Large readings ',count)
- layout.order.forEach((k,i)=>{
-  const row=el('div','','choice'),lab=el('label'),check=el('input')
-  check.type='checkbox';check.checked=!layout.off.includes(k)
-  check.onchange=()=>{layout.off=check.checked?layout.off.filter(x=>x!==k):layout.off.concat(k);save()}
-  lab.append(check,' '+fields[k][0]);row.append(lab)
-  for(const d of [-1,1]){
-   const b=el('button',d<0?'↑':'↓');b.disabled=!layout.order[i+d]
-   b.onclick=()=>{layout.order.splice(i,1);layout.order.splice(i+d,0,k);save();layoutMenu()};row.append(b)
-  }
-  root.append(row)
- })
-}
-function save(){storage('layout:'+type,layout);signature='';render()}
-$('reset').onclick=()=>{layout=defaults();save();layoutMenu()}
-$('setup').onclick=()=>{layoutMenu();session?.settings();dialog.showModal()}
-$('close').onclick=()=>dialog.close()
 function schedule(){
  if(!raf&&tab==='home'&&identity&&!document.hidden)raf=requestAnimationFrame(draw)
 }
@@ -49,7 +26,7 @@ function draw(t){
  if(canvas.width!==Math.round(w*scale)||canvas.height!==Math.round(h*scale)){canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale)}
  ctx.setTransform(scale,0,0,scale,0,0);ctx.clearRect(0,0,w,h)
  if(machine){
-  try{GravelMachines.draw(ctx,w,h,type,values)}catch{$('centre').textContent='Drawing unavailable'}
+  try{if(moving())GravelMachines.draw(ctx,w,h,type,values);else drawStill(w,h)}catch{$('centre').textContent='Drawing unavailable'}
   if(t<drawUntil)schedule()
   return
  }
@@ -73,6 +50,51 @@ function draw(t){
  ctx.fillStyle=css.getPropertyValue('--sub');ctx.font='bold '+Math.max(12,r*.085)+'px Arial';ctx.textAlign='center'
  ctx.fillText('0',-r*.56,r*.8);ctx.fillText(cards[0].max,r*.56,r*.8)
 }
+// ---- no moving drawing for this vehicle: its photo or its outline with the name under it, or the name alone
+// a modded one that only looks like ours by its name: its own photo is better than a drawing that cannot move
+const moving=()=>Object.hasOwn(GravelMachines.rigs,type)&&(!still||GravelMachines.moves(type,values))
+let still=null,stillNo=''
+function hearStill(p){
+ const no=p&&/^[0-9a-f]{8}$/.test(p.no)?p.no:''
+ if(no===stillNo)return
+ stillNo=no;still=null;if(!no)return
+ const i=new Image;i.onload=()=>{if(stillNo===no){still=p.kind==='photo'?i:tinted(i);schedule()}};i.src='../api/live-dash/vehicle?'+no
+}
+function tinted(i){                                       // the outlines are white: in the light look they have to be dark
+ const make=col=>{const c=el('canvas');c.width=i.naturalWidth*3;c.height=i.naturalHeight*3;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(i,0,0,c.width,c.height);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,c.width,c.height);return c}
+ return {night:make('#fff6db'),day:make('#2b3038')}
+}
+function fitName(text,w,big,small,most){                  // the biggest letters that fit, in one line or more
+ for(let size=big;;size-=2){
+  ctx.font='bold '+size+'px Arial';const lines=[''];let wide=false
+  for(const word of text.split(/\s+/)){
+   const now=lines.at(-1),next=now?now+' '+word:word
+   if(!now||ctx.measureText(next).width<=w)lines[lines.length-1]=next;else lines.push(word)
+   if(ctx.measureText(lines.at(-1)).width>w)wide=true
+  }
+  if(!wide&&lines.length<=most||size<=small)return{size,lines:lines.slice(0,most)}
+ }
+}
+function drawStill(w,h){
+ const name=current.vehicle?.name||type,css=getComputedStyle(document.body),pic=still?.night?(document.body.classList.contains('day')?still.day:still.night):still
+ const pad=Math.max(10,Math.min(w,h)*.06),t=fitName(name,w-2*pad,pic?Math.min(26,h*.1):Math.min(w*.13,h*.24,84),12,pic?1:3),line=t.size*1.15
+ const under=pic?line+pad*.7:0
+ if(pic){
+  // a photo has much sand around the vehicle: up to a quarter of it may go, so that the vehicle is bigger
+  const iw=pic.naturalWidth||pic.width,ih=pic.naturalHeight||pic.height,photo=!still.night,bw=(w-2*pad)*(photo?1:.72),bh=h-2*pad-under,whole=Math.min(bw/iw,bh/ih)
+  const k=photo?Math.min(Math.max(bw/iw,bh/ih),whole*1.33):whole,vw=Math.min(bw,iw*k),vh=Math.min(bh,ih*k),x=(w-vw)/2,y=pad+(bh-vh)/2
+  ctx.save();ctx.beginPath();if(photo&&ctx.roundRect)ctx.roundRect(x,y,vw,vh,8);else ctx.rect(x,y,vw,vh);ctx.clip()
+  ctx.drawImage(pic,x-(iw*k-vw)/2,y-(ih*k-vh)/2,iw*k,ih*k);ctx.restore()
+ }
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=css.getPropertyValue('--ink');ctx.font='bold '+t.size+'px Arial'
+ const top=pic?h-pad-line/2:h/2-(t.lines.length-1)*line/2-(h>150?12:0)
+ t.lines.forEach((l,i)=>ctx.fillText(l,w/2,top+i*line,w-2*pad))
+ if(!pic){
+  const y=top+(t.lines.length-1)*line+line*.75;ctx.fillStyle=css.getPropertyValue('--y');ctx.fillRect(w/2-32,y,64,4)
+  if(h>150){ctx.fillStyle=css.getPropertyValue('--sub');ctx.font='13px Arial';ctx.fillText('No picture for this one yet',w/2,y+24,w-2*pad)}
+ }
+ ctx.textBaseline='alphabetic'
+}
 new ResizeObserver(schedule).observe(canvas)
 function noZone(){return values.zoneRule?'Zone unavailable':'Outside zones'}
 function readings(){
@@ -86,16 +108,36 @@ function readings(){
   const [label,unit]=Object.hasOwn(fields,k)?fields[k]:[k,k==='Feed time'?'ms UTC':'']
   row(label,(v===''?noZone():typeof v==='object'?JSON.stringify(v):v)+' '+unit,['State','Feed time','Vehicle type','Vehicle name'].includes(k)?'App':source(k),age)
  }
+ if(gameLoad!==null)row('Payload as the game says it',gameLoad+' t','Game',age)
  for(const w of current.warnings||[])row('Warning',w.label,'App',age)
 }
+function renderPlace(){
+ const placeSig=JSON.stringify([enabled("bar"),...places.map(k=>values[k])])
+ if(placeSig!==placeKey){placeKey=placeSig;$('place').replaceChildren();$('place').hidden=true
+ $('place').className=shade(values)
+ if(enabled('bar'))for(let k of places)if(k!==layout.first&&enabled(k)&&values[k]!=null&&k!=='zoneColour'&&!(k==='zoneRule'&&!values[k])){
+  const e=el('span');e.append(el('small',fields[k][0]),values[k]||noZone());$('place').append(e);$('place').hidden=false
+ }
+ }
+}
 function render(){
+ if(window.showDesign?.()){refreshEditor();return}
+ paintBlock();pinned.hidden=true;gradePanel.hidden=true;$('hero').hidden=false
+ $('split').hidden=tab!=='home'
  $('board').hidden=tab!=='home';$('list').hidden=tab!=='all';$('summary').hidden=tab!=='stats'
  for(let id of ['home','all','stats'])$(id).classList.toggle('on',tab===id)
- if(!identity){$('board').hidden=false;$('board').className='solo';$('list').replaceChildren();$('summary').replaceChildren();return}
+ if(!identity){$('split').classList.remove('empty');$('board').hidden=false;$('board').className='solo';$('list').replaceChildren();$('summary').replaceChildren();return}
+ renderPlace();refreshEditor()
  if(tab==='all')return readings()
  if(tab==='stats')return session?.show()
- const order=layout.order.filter(k=>!layout.off.includes(k)&&values[k]!=null).slice(0,layout.count)
- machine=!!(window.GravelMachines&&(values.pose||GravelMachines.moves(type,values)))
+ paintFirst()
+ const panel=paintGrade()
+ const order=availableTiles(panel)
+ machine=canDraw()
+ $('board').hidden=!order.length&&!machine
+ $('split').classList.toggle('empty',$('board').hidden)
+ $('hero').hidden=$('board').hidden
+
  const sig=JSON.stringify([order,machine])
  if(signature!==sig){
   signature=sig;cards=[];angle=target=0;last=0
@@ -113,7 +155,7 @@ function render(){
    }
    cards.push({k,num,max,meter,v})
   }
-  if(!order.length&&!machine)$('centre').textContent='No selected readings available'
+  
  }
  cards.forEach(({k,num,max,meter,v},i)=>{
   const x=values[k],s=typeof x==='number'?x.toFixed(k==='trip'?3:k==='rpm'?0:1):String(x)
@@ -128,6 +170,7 @@ const shade=v=>v.zone&&['yellow','green','blue','orange','red'].includes(v.zoneC
 const news=el('div','','news');news.setAttribute('role','status');$('split').before(news)
 let inName='',inSince=0,saidIn,wasZone,nextZone,zoneSince=0
 function tell(cls,small,big,more){
+ if(!enabled('messages'))return
  const c=el('div','','note '+cls);c.append(el('small',small),el('b',big));if(more)c.append(el('em',more))
  news.append(c);while(news.children.length>2)news.firstChild.remove()
  setTimeout(()=>c.classList.add('out'),5600);setTimeout(()=>c.remove(),6000)
@@ -141,6 +184,12 @@ function follow(s){
  if(zone===wasZone||now-zoneSince<800)return      // along the edge it would come and go
  const before=wasZone;wasZone=zone
  if(values.zone)tell(shade(values),'Area entered',values.zone,values.zoneRule);else if(before&&before[0]!=='\n')tell('c-yellow','Area left',before.split('\n')[0])
+}
+// a modded vehicle that says 20 t and means 28: put right for the eye only. Totals, trips and limits keep the game's own number
+let gameLoad=null
+function fixLoad(f){
+ gameLoad=null
+ if(f&&Number.isFinite(f.k)&&f.k>0&&f.k!==1&&Number.isFinite(values.payloadTonnes)){gameLoad=values.payloadTonnes;values.payloadTonnes=+(gameLoad*f.k).toFixed(2)}
 }
 function receive(s){
  if(s.state==='idle'){inName='';saidIn=undefined;wasZone=nextZone=undefined}
@@ -157,33 +206,30 @@ function receive(s){
   $('centre').replaceChildren();$('tiles').replaceChildren();$('list').replaceChildren();$('summary').replaceChildren()
  }
  identity=next;current=s;values=Object.create(null)
+ if($('go-custom'))$('go-custom').disabled=!ok
  $('setup').disabled=!ok;$('link').className=ok&&!sim?'live':''
  if(!ok||changed){placeKey='';$('place').replaceChildren();$('place').hidden=true;$('message').className=''}
  if(!ok){
+  news.replaceChildren()
   $('link').textContent=(sim?'Preview · ':'')+status;$('name').textContent='Live Dash'
   $('centre').textContent=status;$('age').textContent='';$('message').textContent=s.reason||''
   tab='home';render();return
  }
- type=s.vehicle.type
+ type=s.vehicle.type;hearPc(s.look);window.hearDesign?.(s.design);hearStill(s.vehicle.picture)
  if(changed){
-  layout=storage('layout:'+type)||defaults()
+  loadLayout()
   session=window.startTotals?.(type,sim)
  }
  for(const [k,v] of Object.entries(s.values||{})){
   if(Object.hasOwn(fields,k)&&fields[k][1]&&k!=='position'&&!Number.isFinite(v))continue
   if(typeof v==='string'||typeof v==='boolean'||Number.isFinite(v)||k==='pose'&&typeof v?.line==='string')values[k]=v
  }
+ if(values.gradeMode==='free')for(const k of gradeKeys)if(k!=='gradeMode')delete values[k]
  $('name').textContent=(s.vehicle.number?s.vehicle.number+' ':'')+(s.vehicle.name||type)
  $('link').textContent=sim?'Simulated data':s.state==='unsupported'?'Live · Custom':'Live'
  follow(s)
- const placeSig=JSON.stringify(places.map(k=>values[k]))
- if(placeSig!==placeKey){placeKey=placeSig;$('place').replaceChildren();$('place').hidden=true
- $('place').className=shade(values)
- for(let k of places)if(values[k]!=null&&k!=='zoneColour'&&!(k==='zoneRule'&&!values[k])){
-  const e=el('span');e.append(el('small',fields[k][0]),values[k]||noZone());$('place').append(e);$('place').hidden=false
- }
- }
  const warnings=[...(session?.tick(s.timestamp,values)||[]),...(Array.isArray(s.warnings)?s.warnings.map(w=>w?.label):[]),values.hint].filter(Boolean)
+ fixLoad(s.vehicle.fix)
  $('message').textContent=warnings.join(' · ')
  $('message').classList.toggle('alert',!!warnings.length)
  $('age').textContent='Updated '+new Date(s.timestamp).toLocaleTimeString('en-GB')
@@ -219,7 +265,7 @@ function startTotals(id,sim){
  function flush(){if(!sim)storage(key,tracker.total)}
  function settings(){
   const root=$('prefs')
-  root.replaceChildren(el('h2','Warnings and trips'),el('p','Leave limits blank to switch off. Use exact zone names.'))
+  root.replaceChildren(el('p','Leave limits blank to switch off. Use exact zone names.'))
   for(const [k,label] of Object.entries({speed:'Speed (km/h)',zone:'Zone for speed limit',zoneSpeed:'Zone limit (km/h)',incline:'Slope (°)',roll:'Lean (°)',loading:'Loading zone',dumping:'Dumping zone',sound:'Play sound'})){
    const row=el('label','','choice'),input=el('input')
    input.type=k==='sound'?'checkbox':['zone','loading','dumping'].includes(k)?'text':'number'
@@ -254,7 +300,7 @@ function startTotals(id,sim){
    const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({vehicle:id,simulation:sim,source:'Worked out',session:tracker.session,lifetime:tracker.total},null,2)],{type:'application/json'}))
    a.download='gravel-totals.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
   }
-  box.append(el('small','About these totals'),el('p','Session ends on reload or close. '+(sim?'Preview totals are temporary.':'Lifetime stays in this browser when storage works. Keep one dashboard open.')),el('p','Idle means stationary. Distance uses speed. Trips run from loading zone entry to dumping zone entry. Set zones and limits in Layout.'),exp)
+  box.append(el('small','About these totals'),el('p','Session ends on reload or close. '+(sim?'Preview totals are temporary.':'Lifetime stays in this browser when storage works. Keep one dashboard open.')),el('p','Idle means stationary. Distance uses speed. Trips run from loading zone entry to dumping zone entry. Set zones and limits in Warnings and trips.'),exp)
   root.append(box)
  }
  const api={settings,show,flush,break(){tracker.break();previous=[];flush()},tick(t,v){
@@ -270,6 +316,7 @@ $('stats').hidden=false
 addEventListener('pagehide',()=>session?.break())
 addEventListener('pointerdown',()=>{if(!audio&&storage((preview||current.simulation?'preview:':'drive:')+type+':settings')?.sound)enableAudio()},{once:false})
 
+function startDashboard(){
 if(preview){
  const root=$('test');root.hidden=false;root.append('Preview ')
  const select=el('select'),panel=el('details'),inputs=el('div')
@@ -278,9 +325,13 @@ if(preview){
  root.append(select,panel)
  for(const k of ['excavator','articulated-dump-truck','wheel-loader','road-roller','bulldozer','pickup-truck','hooklift-truck','generic'])select.add(new Option(k,k))
  let mock={}
- const send=()=>receive({state:'active',vehicle:{type:select.value,name:select.value},timestamp:Date.now(),values:mock,simulation:true})
- for(const k of keys){
-  let e=el('input');e.placeholder=fields[k][0];e.type=fields[k][1]?'number':'text';e.oninput=()=>{if(!e.value)delete mock[k];else mock[k]=e.type==='number'?+e.value:e.value;send()};e.setAttribute("aria-label",e.placeholder);inputs.append(e)
+ let own=false
+ const try_=el('button','My design, with moving numbers');try_.onclick=()=>{own=!own;try_.classList.toggle('on',own);window.tryDesign?.(own);send()};select.before(try_)
+ const send=()=>receive({state:'active',vehicle:{type:select.value,name:select.value,id:select.value,fix:own?{k:1,full:32}:undefined},timestamp:Date.now(),values:own?window.sampleValues():mock,simulation:true})
+ for(const k of [...keys,...places.filter(k=>k!=='zoneColour')]){
+  let e=el('input');e.placeholder=fields[k][0];e.type=fields[k][1]&&k!=='position'?'number':'text';if(e.type==='number')e.step='any';if(k==='gradeMode')e.placeholder+=' (sticks, level, free)';e.oninput=()=>{if(!e.value)delete mock[k];else mock[k]=e.type==='number'?+e.value:e.value;send()};e.setAttribute("aria-label",fields[k][0]);inputs.append(e)
  }
- select.onchange=()=>{mock={};root.querySelectorAll('input').forEach(e=>e.value='');send()};send();setInterval(send,500)
+ select.onchange=()=>{mock={};root.querySelectorAll('input').forEach(e=>e.value='');send()};send();setInterval(send,250)
 }else connect(receive)
+
+}
