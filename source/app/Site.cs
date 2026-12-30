@@ -18,6 +18,7 @@ static class Files {
     public static void Put(string path, string text) {    // whole or not at all, and the one before is kept beside it
         Directory.CreateDirectory(Path.GetDirectoryName(path)); File.WriteAllText(path + ".new", text, Plain); if (File.Exists(path)) { File.Copy(path, path + ".bak", true); File.Delete(path); } File.Move(path + ".new", path);
     }
+    public static string Why = "";
     public static T Get<T>(string path) where T : class {
         bool unreadable; string broken;
         return Get<T>(path, out unreadable, out broken);
@@ -27,7 +28,7 @@ static class Files {
         foreach (var f in new[] { path, path + ".bak" }) {
             string text;
             try { text = Core.ReadOptional<string>(f, File.ReadAllText); }
-            catch { unreadable = true; continue; }
+            catch (Exception e) { Why += f.Substring(f.Length - 10) + " " + e.GetType().Name + " " + (e.HResult & 65535) + " | "; unreadable = true; continue; }
             if (text == null) continue;
             try { var x = Json().Deserialize<T>(text); if (x != null) return x; } catch { }
             if (broken == null) broken = f;

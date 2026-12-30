@@ -44,6 +44,7 @@ static class GravelGridTests {
             u.Undo(site); Places.Load();
             RunTests.Ok("Saved undo "+i,names[i]==GravelUndo.Snapshot(site) && Places.All.First().Name=="Road");
         }
+        int badLoads=0; var save=Places.All; for (int n=0;n<3000;n++) { Files.Why=""; Places.All=new List<Place>{new Place{Name="N"+n,Site="Loop"}}; string how=""; try { Places.Save(); } catch (Exception e) { how="SAVE "+e.GetType().Name+" "+(e.HResult&65535)+" "+e.Message; } Places.Load(); if (Files.Why!="" || how!="" || Places.All.Count!=1 || Places.All[0].Name!="N"+n) { badLoads++; if (badLoads<15) Console.WriteLine("LOOP "+n+" "+how+" "+Files.Why+" got "+(Places.All.Count==0?"none":Places.All[0].Name)+" unreadable "+Places.Unreadable); } } Console.WriteLine("LOOP bad "+badLoads+" of 3000"); Places.All=save; try { Places.Save(); } catch (Exception e) { Console.WriteLine("LOOP "+e); }
         for (int i=0;i<60;i++) Places.All.Add(new Place {Name="A"+i,Site=site});
         bool stopped=false;
         try { GravelUndo.CheckCount(site); } catch (Oops) { stopped=true; }
