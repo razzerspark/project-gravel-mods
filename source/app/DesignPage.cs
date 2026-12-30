@@ -113,7 +113,7 @@ partial class Window {
         if (page != "look" || ask != null) return false; if (k == (Keys.Control | Keys.Z)) { DashDesigns.Undo(); Invalidate(); return true; } if (k == (Keys.Control | Keys.Y)) { DashDesigns.Redo(); Invalidate(); return true; } if (dTab != "design" || dSel == "" || focus != "") return false;
         if (k == Keys.Delete) { DOut(); return true; } int by = k == Keys.Left || k == Keys.Up ? -1 : k == Keys.Right || k == Keys.Down ? 1 : 0; if (by == 0) return false; string s = dSel; DEdit("", d => { var l = DTiles(d, true); int i = l.FindIndex(t => t.k == s), to = i + by; if (i < 0 || to < 0 || to >= l.Count) return; var t_ = l[i]; l.RemoveAt(i); l.Insert(to, t_); }); return true;
     }
-    void DOut() { string k = dSel; dSel = ""; DEdit("", d => DTiles(d, true).RemoveAll(t => t.k == k)); }
+    void DOut() { string k = dSel; dSel = ""; DFlip(k); }
 
     // ---- the pages and what is on them
     // one long list: a click switches a reading on, one more switches it off. The most used ones come first
@@ -141,9 +141,12 @@ partial class Window {
     }
     void DSwitch_(float x, float y, bool on) { var was = g.Fix(x + 24, y + 11); Box(x, y, 48, 23, 6, on ? Yellow : Edge, null); using (var b = new SolidBrush(on ? Dark : Grey)) g.FillRectangle(b, on ? x + 28 : x + 4, y + 4, 16, 15); g.Transform = was; }
     // on when it was off, and off when it was on. Nothing else
+    // what was switched off comes back where it stood, and as it looked
+    readonly Dictionary<string, KeyValuePair<int, DashTile>> dGone = new Dictionary<string, KeyValuePair<int, DashTile>>();
     void DFlip(string k) {
+        string mine = dFor + "|" + dPage + "|" + dLying + "|" + k; KeyValuePair<int, DashTile> last; int at = DTiles(DNow).FindIndex(q => q.k == k); if (at >= 0) dGone[mine] = new KeyValuePair<int, DashTile>(at, DTiles(DNow)[at].Copy());
         if (DTiles(DNow).Any(q => q.k == k)) { DEdit("", y => DTiles(y, true).RemoveAll(q => q.k == k)); return; }
-        if (DTiles(DNow).Count >= DashDesigns.MostTiles) { Say("This page is full. Add another page."); return; } bool big = DashDesigns.IsPart(k); DEdit("", y => DTiles(y, true).Add(new DashTile { k = k, w = big ? 2 : 1, z = k == "place" ? 1 : big ? 3 : 2 }));
+        if (DTiles(DNow).Count >= DashDesigns.MostTiles) { Say("This page is full. Add another page."); return; } if (dGone.TryGetValue(mine, out last)) { DEdit("", y => { var l = DTiles(y, true); l.Insert(Math.Min(last.Key, l.Count), last.Value.Copy()); }); return; } bool big = DashDesigns.IsPart(k); DEdit("", y => DTiles(y, true).Add(new DashTile { k = k, w = big ? 2 : 1, z = k == "place" ? 1 : big ? 3 : 2 }));
     }
 
     // the one that was clicked on the phone
@@ -250,6 +253,7 @@ partial class Window {
                     ok("click " + at + (wrong.Count > 0 ? ": " + string.Join(", ", wrong.ToArray()) : ""), wrong.Count == 0 && tried > 3);
                     w.dSel = ""; w.scroll["look"] = 0; draw(); string was = Files.Json().Serialize(w.DTiles(w.DNow)); Action press = () => { var a = w.spots.First(q => q.Id == "design add payloadTonnes").At; hand((a.X + a.Width / 2) * w.scale, (a.Y + a.Height / 2) * w.scale, 0); hand((a.X + a.Width / 2) * w.scale, (a.Y + a.Height / 2) * w.scale, 2); draw(); };
                     press(); bool there = w.DTiles(w.DNow).Any(q => q.k == "payloadTonnes"); press(); ok("one click on, one click off " + at, there && Files.Json().Serialize(w.DTiles(w.DNow)) == was && w.dSel == "");
+                    string full_ = Files.Json().Serialize(w.DTiles(w.DNow)); w.DFlip("gear"); w.DFlip("gear"); ok("back in its place " + at, Files.Json().Serialize(w.DTiles(w.DNow)) == full_);
                     w.dSel = "speed"; draw(); var r = w.dRects.First(q => q.Key == "speed").Value; float cx = (r.Right - 7) * w.scale, cy = (r.Bottom - 7) * w.scale, by = w.dCell * w.scale; hand(cx, cy, 0); hand(cx + by / 2, cy, 1); hand(cx + by, cy, 1); hand(cx + by, cy, 2); ok("corner " + at, w.dSel == "speed" && w.DTiles(w.DNow).First(q => q.k == "speed").w == 2); DashDesigns.Undo();
                 }
             } Canvas.Seen = null;
