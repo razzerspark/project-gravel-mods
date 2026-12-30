@@ -165,14 +165,16 @@ partial class Window {
     }
     // LIVE DASH on the Dashboard: where should it open?
     void DashWhere() {
-        if (finding) StopFind(); ask = new Question { Title = "Live Dash: where?", Do = () => DashOpen(), Paint = q => {
-            const float w = 820, h = 372; float x = W / 2 - w / 2, y = H / 2 - h / 2; Box(x, y, w, h, 20, Panel_, White, 2.4f); T(q.Title.ToUpperInvariant(), head, 28, White, x + 28, y + 31); Rule(x + 1, y + 60, x + w - 1, y + 60, Yellow, 2);
+        if (finding) StopFind(); ask = new Question { Title = "Live Dash: where?", Do = () => DashFor("pc"), Paint = q => {
+            const float w = 1212, h = 372; float x = W / 2 - w / 2, y = H / 2 - h / 2; Box(x, y, w, h, 20, Panel_, White, 2.4f); T(q.Title.ToUpperInvariant(), head, 28, White, x + 28, y + 31); Rule(x + 1, y + 60, x + w - 1, y + 60, Yellow, 2);
             bool hot_ = Hot("ask close"); Box(x + w - 68, y + 10, 42, 42, 8, hot_ ? Faint : Dark, hot_ ? Yellow : Edge); using (var p = new Pen(White, 3)) { g.DrawLine(p, x + w - 55, y + 23, x + w - 39, y + 39); g.DrawLine(p, x + w - 39, y + 23, x + w - 55, y + 39); } Spot_("ask close", x + w - 72, y + 6, 50, 50, () => { });
-            Action<string, string, string, float, bool, Action> big = (id, name, small, left, phone, go) => {
-                bool hot2 = Hot(id); Box(left, y + 86, 372, 258, 18, hot2 ? Bright : Yellow, null); float cx = left + 186, cy = y + 168; using (var p = new Pen(Dark, 7) { LineJoin = System.Drawing.Drawing2D.LineJoin.Round }) { if (phone) { g.DrawRectangle(p, cx - 30, cy - 52, 60, 104); g.DrawLine(p, cx - 9, cy + 38, cx + 9, cy + 38); } else { g.DrawRectangle(p, cx - 72, cy - 50, 144, 84); g.DrawLine(p, cx, cy + 34, cx, cy + 50); g.DrawLine(p, cx - 34, cy + 52, cx + 34, cy + 52); } }
+            Action<string, string, string, float, int, Action> big = (id, name, small, left, what, go) => {
+                bool hot2 = Hot(id); Box(left, y + 86, 372, 258, 18, hot2 ? Bright : Yellow, null); float cx = left + 186, cy = y + 168; using (var p = new Pen(Dark, 7) { LineJoin = System.Drawing.Drawing2D.LineJoin.Round }) { if (what == 0) { g.DrawRectangle(p, cx - 30, cy - 52, 60, 104); g.DrawLine(p, cx - 9, cy + 38, cx + 9, cy + 38); } else if (what == 1) { g.DrawRectangle(p, cx - 66, cy - 48, 132, 96); g.DrawLine(p, cx + 50, cy - 8, cx + 50, cy + 8); } else { g.DrawRectangle(p, cx - 72, cy - 50, 144, 84); g.DrawLine(p, cx, cy + 34, cx, cy + 50); g.DrawLine(p, cx - 34, cy + 52, cx + 34, cy + 52); } }
                 T(name, head, 32, Dark, cx, y + 262, 1, 340); T(small, bold, 17, Dark, cx, y + 302, 1, 345); Spot_(id, left, y + 86, 372, 258, go); };
-            big("ask phone", "PHONE", "Or tablet. Scan a code", x + 28, true, PhoneCode); big("ask yes", "DESKTOP", "In the browser of this PC", x + w - 400, false, () => DashOpen()); } }; Invalidate();
+            big("ask phone", "PHONE", "Scan a code", x + 28, 0, () => DashFor("")); big("ask pad", "IPAD", "Or tablet. Scan a code", x + 420, 1, () => DashFor("pad")); big("ask yes", "DESKTOP", "Make it yours, then open it", x + w - 400, 2, () => DashFor("pc")); } }; Invalidate();
     }
+    // the page to scan a code on, or straight to the monitor: MY DASHBOARD then shows the same device
+    void DashFor(string what) { dBig = what; dLying = what != ""; dMenu = false; dTab = "design"; dSel = ""; if (what == "pc") Go("look"); else PhoneCode(); }
     void PhoneGo() { Safe(() => { phoneStep = ""; Dash.PhoneStart(); PhoneKeep(true); }); PhoneThread(() => { bool r = Firewall.HasRule(Firewall.Me); phoneRule = r; }, () => Look(true)); Look(true); }
     void PhoneOff() { Dash.PhoneStop(); phoneStep = ""; PhoneKeep(false); PhoneThread(() => { bool r = Firewall.HasRule(Firewall.Me); phoneRule = r; }, () => Look(true)); Look(true); }
     void PhoneCode() { if (page != "phone") Go("phone"); if (!Dash.PhoneOpen) PhoneOn(); }
@@ -180,14 +182,14 @@ partial class Window {
 
     void PhonePage() {
         bool open = Dash.PhoneOpen, on = open && Dash.Phones > 0; string url = Dash.PhoneUrl; if (url != qrFor) { qrFor = url; qr = url == "" ? null : Qr.Make(url); }
-        Title("LIVE DASH ON YOUR PHONE", 1190); T(open ? "On" : "Off", bold, 19, open ? White : Grey, 1290, 199, 2); Toggle("phone on", open, 1310, 185, () => { if (Dash.PhoneOpen) PhoneOff(); else PhoneOn(); }); Hollow("phone back", "BACK", 1390, 175, 163, 46, 16, Back);
+        bool ipad = dBig == "pad"; Title(ipad ? "LIVE DASH ON YOUR IPAD" : "LIVE DASH ON YOUR PHONE", 1190); T(open ? "On" : "Off", bold, 19, open ? White : Grey, 1290, 199, 2); Toggle("phone on", open, 1310, 185, () => { if (Dash.PhoneOpen) PhoneOff(); else PhoneOn(); }); Hollow("phone back", "BACK", 1390, 175, 163, 46, 16, Back);
 
         // the code, as big as it gets
         const float x = 267, y = 232, w = 520, h = 588;
         if (qr != null) {
             var whole = g.Fix(x + w / 2, y + w / 2, true); using (var b = new SolidBrush(Color.White)) g.FillRectangle(b, x, y, w, w); var was = g.SmoothingMode; g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.None; int n = qr.GetLength(0); float s = w / (n + 8);
             using (var p = new System.Drawing.Drawing2D.GraphicsPath()) { for (int r = 0; r < n; r++) for (int c = 0; c < n; c++) if (qr[r, c]) { int more = 1; while (c + more < n && qr[r, c + more]) more++; p.AddRectangle(new RectangleF(x + (c + 4) * s, y + (r + 4) * s, more * s, s)); c += more - 1; } p.FillMode = System.Drawing.Drawing2D.FillMode.Winding; g.FillPath(Brushes.Black, p); } g.SmoothingMode = was; g.Transform = whole;
-            Box(x, y + w + 10, w, h - w - 10, 12, Panel_, on ? Green : Yellow, 2); Dot(x + 28, y + w + 39, on ? Green : Yellow); T(on ? Dash.Phones == 1 ? "Your phone is connected" : Lang.Fill("{0} phones are connected", Dash.Phones) : "Waiting for your phone...", bold, 22, White, x + 48, y + w + 39, 0, 450);
+            Box(x, y + w + 10, w, h - w - 10, 12, Panel_, on ? Green : Yellow, 2); Dot(x + 28, y + w + 39, on ? Green : Yellow); T(on ? Dash.Phones == 1 ? ipad ? "Your iPad is connected" : "Your phone is connected" : Lang.Fill("{0} phones are connected", Dash.Phones) : ipad ? "Waiting for your iPad..." : "Waiting for your phone...", bold, 22, White, x + 48, y + w + 39, 0, 450);
         } else {
             Box(x, y, w, h, 18, Panel_, Edge, 2); Icon_("nav_dash", x + w / 2, y + 150, 110, Yellow); bool busy_ = phoneStep == "look" || phoneStep == "windows";
             Words(busy_ ? phoneStep == "windows" ? "Click YES in the window from Windows. Do you not see it? Look for a flashing icon in the taskbar." : "One moment..." : phoneStep == "no" ? "Windows did not let phones in yet. Click the button, then click YES in the window from Windows." : open ? "This PC is not on a home network. Connect it to your router by cable or Wi-Fi, and the code shows up here." : Dash.PhoneTrouble != "" ? Dash.PhoneTrouble : "Gauges and the map on your phone or tablet, live while you drive. Click the button and scan the code.", bold, 23, phoneStep == "no" ? Orange : White, x + 50, y + 250, w - 100);

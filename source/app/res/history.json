@@ -1,5 +1,30 @@
 [
  {
+  "Id": "3.6.9",
+  "Day": "2026-12-30",
+  "Beta": true,
+  "Withdrawn": false,
+  "Gap": false,
+  "Details": [
+   {
+    "Label": "New",
+    "Body": "Live Dash asks where: phone, iPad or desktop. My dashboard then shows a picture of that screen, with the same list, sizes, colours and warnings for all three."
+   },
+   {
+    "Label": "New",
+    "Body": "iPad and PC can show 4 × 4 or 5 × 5 readings on a page. FILL IT UP adds the most used ones until the page is full. Upright, an iPad has one fewer across and more rows."
+   },
+   {
+    "Label": "Better",
+    "Body": "The page on your PC and on an iPad has its own tidy layout. Messages no longer cover the readings, and the old row of buttons is under More. Works from iPadOS 15.4 on; an older one says so instead of staying empty."
+   },
+   {
+    "Label": "Fixed",
+    "Body": "Undo on the zone map could forget its steps now and then. MORE on the picture in My dashboard did nothing. Not tried on a real iPad or a second monitor yet, so tell us how it goes."
+   }
+  ]
+ },
+ {
   "Id": "3.6.8",
   "Day": "2026-12-30",
   "Beta": false,

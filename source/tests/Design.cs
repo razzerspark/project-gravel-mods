@@ -9,7 +9,9 @@ using System.Text.RegularExpressions;
 using System.Web.Script.Serialization;
 
 static class DesignTests {
-    static string Text(DashDesign d) { return Files.Json().Serialize(DashDesigns.Clean(d)); }
+    static string Text(DashDesign d) { return Files.Json().Serialize(Sorted(Files.Json().DeserializeObject(Files.Json().Serialize(DashDesigns.Clean(d))))); }
+    // .NET does not always give the fields in the same order
+    static object Sorted(object o) { var d = o as Dictionary<string, object>; if (d != null) { var s = new Dictionary<string, object>(); foreach (var k in d.Keys.OrderBy(k => k, StringComparer.Ordinal)) s[k] = Sorted(d[k]); return s; } var l = o as object[]; return l == null ? o : l.Select(Sorted).ToArray(); }
     public static void Run() {
         Action<string, bool> ok = (n, v) => RunTests.Ok("Design: " + n, v); string home = Core.Home; Core.Home = Path.Combine(Path.GetTempPath(), "gravel design " + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(Core.Home); string file = Path.Combine(Core.Home, "design.json"); try {
             // before anything is changed the phone keeps what it had
@@ -39,6 +41,16 @@ static class DesignTests {
             foreach (var t in new[] { null, "", "PG1-", "PG2-" + mine.Substring(4), "PG1-!!!!!!!!!!!!!!", "PG1-AAAAAAAAAAAAAAAAAAAAAAAAAAAA", new string('A', 100000) }) ok("no code: " + (t ?? "null").Substring(0, Math.Min(12, (t ?? "null").Length)), DashDesigns.FromCode(t) == null);
             ok("nothing about anybody in a code", !Encoding.UTF8.GetString(Convert.FromBase64String(Pad(mine))).Contains(Environment.UserName + "\\"));
 
+            // the grid of an iPad: in the file, in the code, and for whoever has an older app
+            foreach (int n in new[] { 4, 5 }) {
+                var d = DashDesigns.Starters[0].Value(); string plain = DashDesigns.ToCode(d); d.pad = n; string code = DashDesigns.ToCode(d); ok("grid in the code " + n, DashDesigns.FromCode(code).pad == n && DashDesigns.FromCode(plain).pad == 0 && Text(DashDesigns.FromCode(plain)) == Text(DashDesigns.Starters[0].Value()));
+                var pc = Convert.FromBase64String(Pad(plain)); var gc = Convert.FromBase64String(Pad(code)); ok("the grid stands behind all that an older app reads " + n, pc.Take(pc.Length - 2).SequenceEqual(gc.Take(pc.Length - 2)));
+                var l = DashDesigns.ForGrid(d.pages[0]); ok("the page on the phone is left alone " + n, d.pages[0].t == null && l.All(t => t.z > 1) && l.Select(t => t.k).SequenceEqual(d.pages[0].p.Select(t => t.k))); Window.DFill(l, n); d.pages[0].t = l; ok("filled up " + n, DashDesigns.Room(l, n) == 0 && l.Select(t => t.k).Distinct().Count() == l.Count && DashDesigns.Pack(l, n, true).Max(c => c.Y + c.H) == n);
+                ok("a full grid comes through " + n, Text(DashDesigns.FromCode(DashDesigns.ToCode(d))) == Text(d) && DashDesigns.Clean(d).pages[0].t.Count == l.Count && Qr.Long(DashDesigns.ToCode(d)) != null); var many = new List<DashTile>(); Window.DFill(many, n); ok("only small ones " + n, many.Count == n * n);
+            }
+            { var d = DashDesigns.Starters[0].Value(); d.pad = 4; d.pc = 5; d.pages[0].m = DashDesigns.ForGrid(d.pages[0], true); Window.DFill(d.pages[0].m, 5); var q = DashDesigns.FromCode(DashDesigns.ToCode(d)); ok("the PC has its own grid", q.pad == 4 && q.pc == 5 && q.pages[0].t == null && q.pages[0].m.Count == d.pages[0].m.Count && Text(q) == Text(d) && DashDesigns.Clean(new DashDesign { pc = 7 }).pc == 0); }
+            foreach (int n in new[] { -1, 1, 3, 6, 99 }) ok("no such grid: " + n, DashDesigns.Clean(new DashDesign { pad = n }).pad == 0);
+
             // tiles find their place, none on another and none outside
             for (int i = 0; i < 300; i++) { int cols = i % 2 == 0 ? 2 : 4; var l = Enumerable.Range(0, r.Next(1, 24)).Select(k => new DashTile { k = DashDesigns.Keys[k], w = new[] { 1, 2, 4 }[r.Next(3)], z = r.Next(1, 4) }).ToList(); var p = DashDesigns.Pack(l, cols); int rows = p.Max(c => c.Y + c.H); var seen = new int[cols, rows]; bool fine = p.Count == l.Count; for (int k = 0; k < p.Count; k++) { var c = p[k]; fine &= c.X >= 0 && c.X + c.W <= cols && c.H >= DashDesigns.Rows[l[k].z]; for (int a = 0; a < c.W && c.X + a < cols; a++) for (int b = 0; b < c.H; b++) seen[c.X + a, c.Y + b]++; } fine &= seen.Cast<int>().All(n => n <= 1); if (!fine || i == 299) { ok("tiles beside each other", fine); break; } }
 
@@ -51,7 +63,7 @@ static class DesignTests {
 
             ok("every reading is in the list once", Window.DList.OrderBy(k => k).SequenceEqual(DashDesigns.Keys.OrderBy(k => k)));
             // the hand lands on the tile that is seen there, whatever the size of the window
-            foreach (var f in Directory.GetFiles(Core.Home)) File.Delete(f); DashLook.Forget(); DashDesigns.Forget(); var set = new Dictionary<string, string>(Core.Set); foreach (var p in Core.Defaults) if (!Core.Set.ContainsKey(p[0])) Core.Set[p[0]] = p[1]; try { Window.ClickTiles(ok); } finally { Core.Set.Clear(); foreach (var p in set) Core.Set[p.Key] = p.Value; }
+            foreach (var f in Directory.GetFiles(Core.Home)) File.Delete(f); DashLook.Forget(); DashDesigns.Forget(); var set = new Dictionary<string, string>(Core.Set); foreach (var p in Core.Defaults) if (!Core.Set.ContainsKey(p[0])) Core.Set[p[0]] = p[1]; try { Window.ClickTiles(ok); Window.PressAll(ok); } finally { Core.Set.Clear(); foreach (var p in set) Core.Set[p.Key] = p.Value; }
 
             // a big window shows more, it does not only show it bigger
             foreach (var z in new[] { new Size(1920, 1032), new Size(2560, 1392), new Size(3440, 1392) }) { var p = Spread.Of(z, 1, 1); ok("normal letters on " + z.Width, p.Scale == 1 && p.KX > 1.2f && p.KY > 1.1f); ok("fill on " + z.Width, Spread.Of(z, Spread.Fill, 1).Scale > 1.1f); } ok("a small window still fits", Spread.Of(new Size(900, 517), 1, 1).Scale < .57f && Spread.Of(new Size(3840, 2100), 1, 1).Scale > 1.3f && Spread.Of(new Size(3840, 2100), 1, 1.5f).Scale == 1.5f);

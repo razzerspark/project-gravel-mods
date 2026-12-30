@@ -63,7 +63,7 @@ class Book {                                              // mods.json: what the
 }
 
 static partial class Core {
-    public const string Version = "3.6.8";
+    public const string Version = "3.6.9";
     public const string Coffee = "https://ko-fi.com/razzerspark82677";      // the donation page. Empty: no button anywhere
     public const string GitHub = "https://github.com/razzerspark", Discord = "https://discord.gg/dirttownhub";
     public const string PsychoPage = "https://github.com/blakeorlwnad/DirtTownMorePlayers", PsychoDownload = PsychoPage + "/releases/latest";
@@ -141,7 +141,7 @@ static partial class Core {
     // and all but the newest five copies of its settings from going back a version. Nothing of the user, the game or another mod.
     public static void Tidy(string me, int tries) {
         for (int i = 0; File.Exists(me + ".old"); ) { try { File.Delete(me + ".old"); break; } catch { } if (++i >= tries) break; Thread.Sleep(1000); }      // Windows can hold it until the old one has really closed
-        Action<string, TimeSpan> stale = (f, age) => { try { if (File.Exists(f) && DateTime.UtcNow - File.GetLastWriteTimeUtc(f) > age) File.Delete(f); } catch { } };
+        Action<string, TimeSpan> stale = (f, age) => { try { var at = File.GetLastWriteTimeUtc(f); if (at.Year > 1601 && DateTime.UtcNow - at > age) File.Delete(f); } catch { } };      // a file that has just gone says 1601: that is not old, it was saved under its name this moment
         var day = TimeSpan.FromDays(1); stale(me + ".new", TimeSpan.FromHours(1));
         try { foreach (var f in Directory.GetFiles(Home, "*.new")) stale(f, day); } catch { }
         try {
