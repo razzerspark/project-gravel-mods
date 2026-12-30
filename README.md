@@ -164,7 +164,7 @@ It works on your own network only, and only for who has scanned the code. A phon
 
 <p align="center"><i>With sample numbers.</i></p>
 
-**Which stick are you on?** A line around the screen has the colour of the grade sticks you follow, and the phone says CUT, FILL or ON GRADE. New in the test versions, and not tried in the real game yet.
+**Which stick are you on?** A line around the screen has the colour of the grade sticks you follow, and the phone says CUT, FILL or ON GRADE. It is new and has barely been tried in the real game yet.
 
 On a second screen it opens in the browser of your PC. It only reads. What a vehicle does not have stays blank, and the game has no fuel, temperature or oil pressure to show.
 
