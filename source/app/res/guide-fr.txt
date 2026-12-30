@@ -302,7 +302,8 @@
 - Ouvre {Players}, {Crew Sync} et active le partage, pour que tes amis puissent se synchroniser.
 - Ouvre {Players}, {All players}. Clique sur la case sous Métier et choisis ce qu’ils font. Clique sur leur salaire pour donner plus ou moins à un joueur.
 - Quelqu’un ne bouge plus depuis un moment ? L’appli demande s’il est en pause déjeuner. Tu suspends sa paye ou tu continues.
-! Le salaire vient de ton propre argent dans le jeu. Aucun argent n’est créé, ce n’est donc pas une triche.
+! C’est du vrai argent du jeu pour ton équipe. Ton propre argent ne bouge pas. Sers-t’en pour le jeu de rôle, pas pour tricher.
+! {PAY ME TOO} te donne le même salaire, tant que quelqu’un joue avec toi. {EXTREME ROLE PLAY} est le rouge : chaque salaire sort vraiment de ton propre argent.
 ! Tes amis ont aussi besoin de cette appli et doivent dire oui. Clique sur {WHY?} sur la page pour voir pourquoi et copier le lien pour eux.
 ! {HISTORY} montre qui a gagné combien, quel jour et pour quoi. Tout reste sur ton PC.
 ! Creuser sur place peut ressembler à une pause, alors regarde d’abord.

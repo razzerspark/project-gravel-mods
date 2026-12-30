@@ -1,6 +1,6 @@
 // Project Gravel Mod Manager, pay: the host pays guests a wage for role play, when both want it. Made by razzerspark, whose idea it was.
-// Every player's money lies in their own game. So the host's Crew Sync takes the wage out of the host's money and the guest's Crew Sync puts it
-// into the guest's (source/mods/crew_line.h). This file decides who is due, and when, and keeps both sides' books. Nobody is paid unless the host
+// Every player's money lies in their own game, so the guest's own Crew Sync puts the wage in (source/mods/crew_line.h). The host's money stays as
+// it is. Only with extreme role play does it come out of the host's money. The host can have a wage too. This file decides who is due, and when, and keeps both sides' books. Nobody is paid unless the host
 // switched it on and saw that the money is read right, and the guest said yes. A yes counts until the guest leaves that game.
 // The books stay on this PC (pay.json), with this PC's own clock.
 using System;
@@ -19,9 +19,9 @@ static class Wages {
     public class Worker { public string Name = "", Job = ""; public int Much = -1; public long Earned; }      // Much: -1 as everybody, 0 is not paid
     public class Part { public string Who = "", Steam = "", Job = ""; public int Times, Much; public DateTime From, To; }      // one job in a row: many paydays, one line
     public class Session { public string Id = ""; public bool Out; public string Host = ""; public DateTime From, To; public List<Part> Parts = new List<Part>(); }
-    public class Due { public string No = "", Steam = "", Name = "", Job = "", Run = ""; public int Much; public DateTime At; }
+    public class Due { public bool Real; public string No = "", Steam = "", Name = "", Job = "", Run = ""; public int Much; public DateTime At; }
     public class Kept {
-        public bool On, WhenAfk = true, Told; public int Much = 100, Minutes = 30, Afk = 30; public string Checked = "", Name = "";      // Checked: the game version on which the host saw that the money is right
+        public bool On, WhenAfk = true, Told, Real, Own; public int Much = 100, Minutes = 30, Afk = 30; public string Checked = "", Name = "";      // Real: extreme role play, the wages come out of the host's own money. Own: the host is paid too. Checked: the game version on which the host saw that the money is right
         public Dictionary<string, Worker> People = new Dictionary<string, Worker>(); public List<Session> Book = new List<Session>(); public List<string> Seen = new List<string>(); public List<Due> Open = new List<Due>(); public long OldIn, OldOut;
     }
     static Kept kept; static bool unsaved; static DateTime saved;
@@ -70,7 +70,7 @@ static class Wages {
     public static void Look(Core.LiveGame g, DateTime t) {
         double passed = (t - last).TotalSeconds; last = t; if (passed <= 0 || passed > 6) passed = 0; bool host = g != null && g.State == "hosting";
         if (host && g.Run != run) { run = g.Run; clock.Clear(); drove.Clear(); lunch.Clear(); fine.Clear(); rang.Clear(); note.Clear(); foreach (var d in Set.Open.Where(d => d.Run != run).ToList()) { Set.Open.Remove(d); unsaved = true; } }      // what was on its way when the last game ended is never sent again
-        if (host) { Settle(g, t); if (!g.Paused) foreach (var p in g.Players.Where(p => p.Place != 0 && p.Steam.Length == 17)) Clock(g, p, passed, t); }
+        if (host) { Settle(g, t); if (!g.Paused) foreach (var p in g.Players.Where(p => p.Place != 0 && p.Steam.Length == 17)) Clock(g, p, passed, t); if (!g.Paused) OwnClock(g, passed, t); }
         if (unsaved && t - saved > TimeSpan.FromSeconds(20)) Flush();
     }
     static void Clock(Core.LiveGame g, Core.Player p, double passed, DateTime t) {
@@ -78,12 +78,20 @@ static class Wages {
         if (m != null && !away) { string j = JobOf(m); if (j != "") { Dictionary<string, double> d; if (!drove.TryGetValue(k, out d)) drove[k] = d = new Dictionary<string, double>(); double was; d.TryGetValue(j, out was); d[j] = was + passed; } }
         var l = LineOf(k); int much = MuchOf(k); if (!Ready || l == null || !l.Can || !l.Wish || much <= 0) { clock.Remove(k); return; } if (away && (!Set.WhenAfk || lunch.Contains(k))) return;      // on a break the clock stands still
         double c; clock.TryGetValue(k, out c); clock[k] = c += passed; if (c < Set.Minutes * 60 || Set.Open.Any(d => d.Steam == k)) return; clock[k] = 0;
-        lastNo = Math.Max(lastNo + 1, (long)(t - new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds); var w = Of(k, true); w.Name = p.Name;
-        Set.Open.Add(new Due { No = lastNo.ToString(CultureInfo.InvariantCulture), Steam = k, Name = p.Name, Much = much, Job = w.Job == "" ? Plain : w.Job, Run = g.Run, At = t }); unsaved = true; try { Save(); } catch { }
+        var w = Of(k, true); w.Name = p.Name;
+        Set.Open.Add(new Due { No = NextNo(t), Real = Set.Real, Steam = k, Name = p.Name, Much = much, Job = w.Job == "" ? Plain : w.Job, Run = g.Run, At = t }); unsaved = true; try { Save(); } catch { }
     }
+    public const string Self = "0", OwnGame = "Your own game"; public static string OwnJob = "";
+    static void OwnClock(Core.LiveGame g, double passed, DateTime t) {      // the host's own wage: only while somebody plays with them, or it would be money for nothing
+        if (!Ready || !Set.Own || !g.Players.Any(p => p.Place != 0)) { if (!Set.Own) clock.Remove(Self); return; } if (!Set.WhenAfk && Hours.StillFor(Hours.Host, t) >= Set.Afk * 60) return;
+        var m = g.Machines.FirstOrDefault(x => x.Driver == 0); string j = m == null ? "" : JobOf(m); if (j != "") OwnJob = j; double c; clock.TryGetValue(Self, out c); clock[Self] = c += passed; if (c < Set.Minutes * 60 || Set.Open.Any(d => d.Steam == Self)) return; clock[Self] = 0;
+        Set.Open.Add(new Due { No = NextNo(t), Steam = Self, Much = Set.Much, Job = OwnJob == "" ? Plain : OwnJob, Run = g.Run, At = t }); unsaved = true; try { Save(); } catch { }
+    }
+    static string NextNo(DateTime t) { lastNo = Math.Max(lastNo + 1, (long)(t - new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds); return lastNo.ToString(CultureInfo.InvariantCulture); }
     static void Settle(Core.LiveGame g, DateTime t) {     // what became of the payments that are on their way
         foreach (var r in done) {
             var d = Set.Open.FirstOrDefault(x => x.No == r[1] && x.Run == g.Run); if (d == null || r[2] == "wait") continue; Set.Open.Remove(d); unsaved = true; note.Remove(d.Steam);
+            if (d.Steam == Self) { if (r[2] == "paid") Write(false, "own " + g.Run, OwnGame, "", "", d.Job, d.Much, t); try { Save(); } catch { } continue; }
             if (r[2] == "paid") { Of(d.Steam, true).Earned += d.Much; Write(true, g.Run, "", d.Name, d.Steam, d.Job, d.Much, t); Told(g, d); }
             else if (r[2] == "poor") { note[d.Steam] = "Not enough money"; Crew.Say(Lang.Fill("You do not have enough money to pay {0}", d.Name)); }
             else note[d.Steam] = r[2] == "lost" ? "Not paid, and not given back" : "Last pay did not arrive";
@@ -100,7 +108,7 @@ static class Wages {
             var l = LineOf(p.Steam); int much = MuchOf(p.Steam); if (l == null || !l.Can || much <= 0) continue; var w = Of(p.Steam); int next = Math.Min(86400, (Next(p.Steam) + 9) / 10 * 10);
             t.Append("terms\t" + p.Steam + "\t" + much + "\t" + Set.Minutes * 60 + "\t" + next + "\t" + (Paused(p.Steam) ? "1" : "0") + "\t" + (w.Job == "" ? Plain : w.Job) + "\t" + Short(Payer) + "\n");
         }
-        foreach (var d in Set.Open.Where(d => d.Run == g.Run)) t.Append("pay\t" + d.Steam + "\t" + d.No + "\t" + d.Much + "\t" + d.Job + "\n");
+        foreach (var d in Set.Open.Where(d => d.Run == g.Run)) t.Append("pay\t" + d.Steam + "\t" + d.No + "\t" + d.Much + "\t" + d.Job + "\t" + (d.Real ? "1" : "0") + "\n");
     }
     static string Short(string s) { while (Encoding.UTF8.GetByteCount(s) > 60) s = s.Substring(0, s.Length - (s.Length > 1 && char.IsLowSurrogate(s[s.Length - 1]) ? 2 : 1)); return s; }
 

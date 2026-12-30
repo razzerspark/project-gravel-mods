@@ -302,7 +302,8 @@
 - Open {Players}, {Crew Sync} and switch on sharing, so that friends can sync with you.
 - Open {Players}, {All players}. Click the box under Job and pick what they do. Click their salary to give one player more or less.
 - Has somebody not moved for a while? The app asks whether they are on a lunch break. You pause their pay or keep paying.
-! The wage comes out of your own money in the game. No new money is made, so it is no money glitch.
+! It is real money in the game for your crew. Your own money stays as it is. Please use it for role play, not as a money glitch.
+! {PAY ME TOO} gives you the same wage, while somebody plays with you. {EXTREME ROLE PLAY} is the red one: every wage really comes out of your own money.
 ! Friends need this app as well, and have to say yes. Click {WHY?} on the page to see why, and to copy the link for them.
 ! {HISTORY} shows who earned how much, on which day and for what. It stays on your PC.
 ! Digging on one spot can look like a lunch break, so have a look first.

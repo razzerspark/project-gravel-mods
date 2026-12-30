@@ -9,8 +9,9 @@
 //   in_*           what came from the host. Gone as soon as the line is
 //   paid.txt       on a guest's PC: the numbers of the payments that were taken, so that none is ever taken twice
 //
-// Pay: the host's app says "pay this guest"; this takes the money from the host first, then tells the guest's PC, which adds it to that
-// player's own money and says so. If the guest says no, or was never told, the host gets it back. So money is only moved, never made.
+// Pay: the host's app says "pay this guest"; the guest's PC is told, adds it to that player's own money and says so. The host's own money stays
+// as it is, unless the host chose extreme role play: then this takes it from the host first, and gives it back if the guest says no or was
+// never told. The host can have a wage too: a payment to account 0 stays on this PC.
 // A guest takes only what they said yes to: no more than the host's terms say, and not more often. Both sides say in their first word
 // whether they can do this at all (kCanPay), as older ones would hang up on a word they do not know.
 // Everything that comes from the other side is taken for hostile: length, mark, version, order and size are looked at first.
@@ -95,8 +96,8 @@ class Crew {
         uint32_t rev[kDocs] = {}, at[kDocs] = {}; std::deque<uint64_t> asks; uint32_t answered = 0, asked = 0;
     };
     struct Asked { Steam who; uint32_t no; std::string text; };
-    enum Step_ { kNew, kTaking, kSending, kGiving, kOver };
-    struct Pay { Steam who = 0; uint32_t much = 0; std::string job; Step_ step = kNew; const char* end = ""; bool sent = false; int line = 0; uint64_t since = 0; };      // on the host's PC
+    enum Step_ { kNew, kTaking, kSending, kGiving, kSelf, kOver };
+    struct Pay { Steam who = 0; uint32_t much = 0; std::string job; Step_ step = kNew; const char* end = ""; bool real = false; bool sent = false; int line = 0; uint64_t since = 0; };      // on the host's PC
     struct Got { uint32_t much = 0; std::string job; bool in = false, bad = false; };      // on a guest's PC
     Net& net; Shelf& shelf; Till& till;
     // what the app wants
@@ -129,7 +130,7 @@ class Crew {
             else if (f[0] == "join" && f.size() == 2) join = f[1] == "1";
             else if (f[0] == "wage" && f.size() == 2) wage = f[1] == "1";
             else if (f[0] == "terms" && f.size() == 8 && Digits(f[1], who) && who) { std::string t = r.substr(f[0].size() + f[1].size() + 2); uint32_t much; if (Terms(t, much)) terms[who] = t; }
-            else if (f[0] == "pay" && f.size() == 5 && Digits(f[1], who) && who && Digits(f[2], no) && no) { uint64_t much; if (Digits(f[3], much) && much > 0 && much <= kMostPay && Clean(f[4], 40, false)) { Pay q; q.who = who; q.much = (uint32_t)much; q.job = f[4]; wanted[no] = q; } }
+            else if (f[0] == "pay" && f.size() == 6 && Digits(f[1], who) && Digits(f[2], no) && no && (f[5] == "0" || f[5] == "1")) { uint64_t much; if (Digits(f[3], much) && much > 0 && much <= kMostPay && Clean(f[4], 40, false)) { Pay q; q.who = who; q.much = (uint32_t)much; q.job = f[4]; q.real = f[5] == "1"; wanted[no] = q; } }
             else if (f[0] == "guest" && f.size() == 4 && Digits(f[1], who) && who) { Right t; t.state = f[2] == "yes" ? 2 : f[2] == "wait" ? 1 : 0; t.edit = t.state == 2 && f[3] == "1"; rights[who] = t; }
             else if (f[0] == "answer" && f.size() == 5 && Digits(f[1], who) && Digits(f[2], no) && Clean(f[4], 200, false)) answers.push_back({ who, (uint32_t)no, f[3] == "ok", f[4] });
             else if (f[0] == "ask" && f.size() >= 3 && Digits(f[1], no) && no) { std::string t = r.substr(f[0].size() + f[1].size() + 2); if (Clean(t, kMostAsk, true)) questions[(uint32_t)no] = t; }
@@ -161,7 +162,7 @@ class Crew {
     }
     void Reply(int id, uint32_t no, bool ok, const std::string& text) { std::string s = Head(kAnswer); Put32(s, no); s += (char)(ok ? 1 : 0); s += text; net.Send(id, s.data(), (uint32_t)s.size()); }
     // ---- pay, on the host's PC
-    void Give(uint64_t no, Pay& p) { p.step = kGiving; Order(no, (int64_t)p.much); }      // back to the host
+    void Give(uint64_t no, Pay& p) { if (!p.real) { p.step = kOver; p.end = "back"; return; } p.step = kGiving; Order(no, (int64_t)p.much); }      // back to the host, if it came from there
     void Order(uint64_t no, int64_t much) { tillNo[no] = ++lastTill; till.Move(lastTill, much); }      // a number of its own for each: one payment can go out and come back
     int Ordered(uint64_t no) { auto i = tillNo.find(no); return i == tillNo.end() ? 3 : till.Moved(i->second); }
     void Payday(uint64_t now) {
@@ -169,7 +170,8 @@ class Crew {
         while (pays.size() > 400) { auto i = pays.begin(); while (i != pays.end() && (i->second.step != kOver || wanted.count(i->first))) ++i; if (i == pays.end()) break; tillNo.erase(i->first); pays.erase(i); }
         for (auto& q : pays) {
             Pay& p = q.second; if (p.step == kOver) continue; int id = 0; Guest* a = 0; for (auto& l : lines) if (l.second.who == p.who && l.second.on && l.second.told >= 4 && l.second.pays) { id = l.first; a = &l.second; }
-            if (p.step == kNew) { if (!a || !a->wish) { p.step = kOver; p.end = "off"; continue; } p.step = kTaking; Order(q.first, -(int64_t)p.much); }
+            if (!p.who) { if (p.step == kNew) { p.step = kSelf; Order(q.first, (int64_t)p.much); } const int m = Ordered(q.first); if (m) { p.step = kOver; p.end = m == 1 ? "paid" : "trouble"; } continue; }      // the host's own wage
+            if (p.step == kNew) { if (!a || !a->wish) { p.step = kOver; p.end = "off"; continue; } if (p.real) { p.step = kTaking; Order(q.first, -(int64_t)p.much); } else { p.step = kSending; p.since = now; } }
             if (p.step == kTaking) { const int m = Ordered(q.first); if (!m) continue; if (m != 1) { p.step = kOver; p.end = m == 2 ? "poor" : "trouble"; continue; } p.step = kSending; p.since = now; }
             if (p.step == kSending) {
                 if (a && p.line != id) { std::string s = Head(kPay); Put64(s, q.first); Put32(s, p.much); s += p.job; if (net.Send(id, s.data(), (uint32_t)s.size())) { p.sent = true; p.line = id; } }      // again on each new line: the guest knows the number

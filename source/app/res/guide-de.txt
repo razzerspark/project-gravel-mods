@@ -302,7 +302,8 @@
 - Öffne {Players}, {Crew Sync} und schalte das Teilen ein, damit Freunde sich verbinden können.
 - Öffne {Players}, {All players}. Klicke auf das Feld unter Job und wähle, was sie tun. Klicke auf den Lohn, um einem Spieler mehr oder weniger zu geben.
 - Hat sich jemand länger nicht bewegt? Die App fragt, ob er Mittagspause macht. Du hältst den Lohn an oder zahlst weiter.
-! Der Lohn kommt aus deinem eigenen Geld im Spiel. Es entsteht kein neues Geld, also ist es kein Geldtrick.
+! Es ist echtes Geld im Spiel für deine Crew. Dein eigenes Geld bleibt, wie es ist. Bitte nimm es fürs Rollenspiel, nicht als Geldtrick.
+! {PAY ME TOO} gibt dir denselben Lohn, solange jemand mit dir spielt. {EXTREME ROLE PLAY} ist das rote: Jeder Lohn kommt wirklich aus deinem eigenen Geld.
 ! Freunde brauchen diese App auch und müssen Ja sagen. Klicke auf der Seite auf {WHY?}, dort steht warum, und du kannst den Link für sie kopieren.
 ! {HISTORY} zeigt, wer wie viel verdient hat, an welchem Tag und wofür. Es bleibt auf deinem PC.
 ! Graben an einer Stelle kann wie eine Mittagspause aussehen, also schau erst nach.

@@ -2290,8 +2290,6 @@ In the app: Players, Crew Sync, SYNC WITH THE HOST.|In der App: Spieler, Crew Sy
 Is this app really free?|Ist diese App wirklich gratis?|Cette appli est-elle vraiment gratuite ?
 Is {0} on a lunch break?|Macht {0} Mittagspause?|{0} est en pause déjeuner ?
 Is {0} on a lunch break? Look in All players.|Macht {0} Mittagspause? Schau unter Alle Spieler.|{0} est en pause déjeuner ? Regarde dans Tous les joueurs.
-It comes out of your own money.|Er kommt aus deinem eigenen Geld.|Il sort de ton propre argent.
-It is a wage for doing a job, not a money glitch. The money comes out of your own balance. Please do not use it to boost numbers: that ruins the experience. Some players like to earn it all themselves, so it is always their choice.|Es ist ein Lohn für einen Job, kein Geldtrick. Das Geld kommt aus deinem eigenen Konto. Bitte benutze es nicht, um Zahlen hochzutreiben: Das verdirbt den Spaß. Manche verdienen lieber alles selbst, also entscheidet das immer jeder für sich.|C'est un salaire pour un travail, pas une triche. L'argent sort de ton propre solde. Ne t'en sers pas pour gonfler les chiffres : cela gâche le jeu. Certains aiment tout gagner eux-mêmes, c'est donc toujours leur choix.
 It is a wage for doing a job, not a money glitch. The money stays yours in your other games too, so it can spoil the fun of earning it. Please do not use it to boost your money. You can say no at any time.|Es ist ein Lohn für einen Job, kein Geldtrick. Das Geld gehört dir auch in deinen anderen Spielen, das kann den Spaß am Verdienen verderben. Bitte benutze es nicht, um dein Geld hochzutreiben. Du kannst jederzeit Nein sagen.|C'est un salaire pour un travail, pas une triche. L'argent reste à toi dans tes autres parties aussi, ce qui peut gâcher le plaisir de le gagner. Ne t'en sers pas pour gonfler ton argent. Tu peux dire non à tout moment.
 JOBS|JOBS|MÉTIERS
 Job|Job|Métier
@@ -2301,7 +2299,6 @@ Kept on this PC only, with this PC's own clock.|Nur auf diesem PC, mit der Uhr d
 Last pay did not arrive|Letzter Lohn kam nicht an|Dernière paye non reçue
 Leaning on a shovel|Auf die Schaufel gelehnt|Appuyé sur sa pelle
 Live Dash on a second screen|Live Dash auf einem zweiten Bildschirm|Live Dash sur un deuxième écran
-Look in the game: is this what you have? Nobody is paid until you say yes.|Schau ins Spiel: Hast du genau so viel? Vorher wird niemand bezahlt.|Regarde dans le jeu : est-ce bien ce que tu as ? Personne n'est payé avant ton oui.
 Lunch break, {0}|Mittagspause, {0}|Pause déjeuner, {0}
 MY PAY|MEIN LOHN|MA PAYE
 NO THANKS|NEIN DANKE|NON MERCI
@@ -2382,7 +2379,6 @@ Wants pay|Will Lohn|Veut être payé
 Who got paid|Wer bezahlt wurde|Qui a été payé
 Whoever wants it|Wer möchte|Qui veut
 Whole dollars each payday. # means not paid. Leave it empty for the same as everybody.|Ganze Dollar pro Zahltag. # heißt kein Lohn. Leer lassen für denselben Lohn wie alle.|Dollars entiers à chaque paye. # veut dire pas payé. Laisse vide pour faire comme tout le monde.
-Whole dollars, for example # or #. It comes out of your own money in the game.|Ganze Dollar, zum Beispiel # oder #. Es kommt aus deinem eigenen Geld im Spiel.|Dollars entiers, par exemple # ou #. Cela sort de ton propre argent dans le jeu.
 YES, IT MATCHES|JA, ES STIMMT|OUI, C'EST BON
 YOUR MONEY IN THE GAME|DEIN GELD IM SPIEL|TON ARGENT DANS LE JEU
 YOUR NAME ON THE PAYSLIP|DEIN NAME AUF DEM LOHNZETTEL|TON NOM SUR LA FICHE DE PAYE
@@ -2414,3 +2410,21 @@ every|alle|toutes les
 {0} pays {1} every {2}. It goes into your own money in the game.|{0} zahlt {1} alle {2}. Es kommt zu deinem eigenen Geld im Spiel.|{0} verse {1} toutes les {2}. Cela va dans ton propre argent dans le jeu.
 {0} to {1}|{0} bis {1}|{0} à {1}
 HISTORY|VERLAUF|HISTORIQUE
+Whole dollars, for example # or #.|Ganze Dollar, zum Beispiel # oder #.|Dollars entiers, par exemple # ou #.
+Your own money stays as it is.|Dein eigenes Geld bleibt, wie es ist.|Ton propre argent ne bouge pas.
+Is this what you have in the game? Nobody is paid until you say yes.|Hast du im Spiel genau so viel? Vorher wird niemand bezahlt.|Est-ce ce que tu as dans le jeu ? Personne n'est payé avant ton oui.
+It is a wage for doing a job, not a money glitch. Your own money stays as it is. Please do not use it to boost numbers: that ruins the experience. Some players like to earn it all themselves, so it is always their choice.|Es ist ein Lohn für einen Job, kein Geldtrick. Dein eigenes Geld bleibt, wie es ist. Bitte benutze es nicht, um Zahlen hochzutreiben: Das verdirbt den Spaß. Manche verdienen lieber alles selbst, also entscheidet das immer jeder für sich.|C'est un salaire pour un travail, pas une triche. Ton propre argent ne bouge pas. Ne t'en sers pas pour gonfler les chiffres : cela gâche le jeu. Certains aiment tout gagner eux-mêmes, c'est donc toujours leur choix.
+Checked. Wages do not touch it.|Geprüft. Der Lohn ändert daran nichts.|Vérifié. Les salaires n'y touchent pas.
+PAY ME TOO|MICH AUCH BEZAHLEN|ME PAYER AUSSI
+On. The same wage, while somebody plays with you.|An. Derselbe Lohn, solange jemand mit dir spielt.|Activé. Le même salaire, tant que quelqu'un joue avec toi.
+Off. You work for free.|Aus. Du arbeitest umsonst.|Désactivé. Tu travailles gratis.
+EXTREME ROLE PLAY|EXTREMES ROLLENSPIEL|JEU DE RÔLE EXTRÊME
+On. Your own money goes down with every wage.|An. Dein Geld sinkt mit jedem Lohn.|Activé. Ton argent baisse à chaque salaire.
+Off. Your own money stays as it is.|Aus. Dein eigenes Geld bleibt, wie es ist.|Désactivé. Ton propre argent ne bouge pas.
+MY MONEY GOES DOWN|MEIN GELD SINKT|MON ARGENT BAISSE
+SWITCH IT OFF|AUSSCHALTEN|DÉSACTIVER
+Are you sure?|Bist du sicher?|Tu es sûr ?
+Every wage then comes out of your own money in the game, for real. You also need money for vehicles. When it runs out, nobody is paid any more, and you may not be able to get vehicles. This is only for extreme role play.|Jeder Lohn kommt dann wirklich aus deinem eigenen Geld im Spiel. Du brauchst auch Geld für Fahrzeuge. Ist es weg, wird niemand mehr bezahlt, und du bekommst vielleicht keine Fahrzeuge mehr. Das ist nur für extremes Rollenspiel.|Chaque salaire sort alors vraiment de ton propre argent dans le jeu. Il te faut aussi de l'argent pour les véhicules. Quand il n'y en a plus, plus personne n'est payé, et tu ne pourras peut-être plus avoir de véhicules. C'est seulement pour le jeu de rôle extrême.
+YES, TAKE MY MONEY|JA, NIMM MEIN GELD|OUI, PRENDS MON ARGENT
+Your own game|Dein eigenes Spiel|Ta propre partie
+You are the host. Next pay in {0}|Du bist der Host. Nächster Lohn in {0}|Tu es l'hôte. Paye dans {0}
