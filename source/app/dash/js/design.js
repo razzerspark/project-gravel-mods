@@ -253,7 +253,7 @@ function quick(){
  const l=el('div','','looks');for(const [k,t] of [['','As in the app'],['normal','Normal'],['day','Bright'],['black','True black'],['red','Night red'],['amber','Night amber']]){const c=el('button',t);c.classList.toggle('on',(here.look||'')===k);c.onclick=()=>{here={...here,no:pc.no,look:k};storage('designHere',here);apply()};l.append(c)}
  box.append(el('h3',onPc()?'Look on this screen':tablet()?'Look on this iPad or tablet':'Look on this phone'),l)
  if(tablet()){const n=el('div','','looks grids');for(const [k,t] of [[null,'As in the app'],[0,'Like the phone'],[4,'4 × 4'],[5,'5 × 5']]){const c=el('button',t);c.classList.toggle('on',(here.pad??null)===k);c.onclick=()=>{here={...here,no:pc.no,pad:k};storage('designHere',here);apply()};n.append(c)}box.append(el('h3','How many readings on a page'),n)}
- const again=el('button','Forget the peaks');again.onclick=()=>{for(const k in tops)delete tops[k];try{sessionStorage.removeItem('gravel4:tops')}catch{}render()};box.append(el('h3','Top speed and heaviest load'),again)
+ const again=el('button','Forget the peaks');again.onclick=()=>{again.textContent='Forgotten';setTimeout(()=>again.textContent='Forget the peaks',2000);for(const k in tops)delete tops[k];try{sessionStorage.removeItem('gravel4:tops')}catch{}render()};box.append(el('h3','Top speed and heaviest load'),again)
 }
 window.hearDesign=hear;quick()
 $('setup').addEventListener('click',quick)

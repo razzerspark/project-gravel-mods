@@ -2223,18 +2223,32 @@ WHAT DO YOU WANT TO SEE?|WAS WILLST DU SEHEN?|QUE VEUX-TU VOIR ?
 Click to switch on. Click again to switch off.|Klick: an. Noch ein Klick: aus.|Clique : activé. Encore : désactivé.
 On the phone picture you can drag it somewhere else, or pull its yellow corner.|Auf dem Handybild kannst du es verschieben oder an der gelben Ecke ziehen.|Sur l’image du téléphone, tu peux le déplacer ou tirer son coin jaune.
 IPAD|IPAD|IPAD
-HOW MANY FIT?|WIE VIELE PASSEN?|COMBIEN EN METTRE ?
 4 × 4|4 × 4|4 × 4
 5 × 5|5 × 5|5 × 5
-The same readings as on the phone, laid out for an iPad.|Dieselben Werte wie auf dem Handy, passend fürs iPad.|Les mêmes valeurs que sur le téléphone, adaptées à l’iPad.
 Room for {0} more. Click them in the list, or fill it up.|Noch {0} frei. In der Liste anklicken oder auffüllen.|Encore {0} places. Clique dans la liste ou remplis.
 It is full.|Es ist voll.|C’est plein.
 More than fits: they get smaller.|Mehr als hineinpasst: alles wird kleiner.|Trop pour la grille : tout devient plus petit.
 FILL IT UP|AUFFÜLLEN|REMPLIR
 START FROM THE PHONE|WIEDER WIE HANDY|REPRENDRE LE TÉL.
 PC SCREEN|PC|ÉCRAN PC
-The same readings as on the phone, laid out for a monitor.|Dieselben Werte wie auf dem Handy, passend für einen Monitor.|Les mêmes valeurs que sur le téléphone, adaptées à un écran.
 OPEN IT ON THIS PC|AUF DIESEM PC ÖFFNEN|OUVRIR SUR CE PC
 CONNECT YOUR IPAD|IPAD VERBINDEN|CONNECTER L’IPAD
 Use it|Benutzen|Utiliser
 CUSTOMISE IT|ANPASSEN|PERSONNALISER
+COLOURS AND LOOK|FARBEN UND AUSSEHEN|COULEURS ET STYLE
+TURN SIDEWAYS|DREHEN|TOURNER
+TURN UPRIGHT|HOCHKANT|REDRESSER
+Switched off: the dashboard has its own layout.|Aus: Das Dashboard hat sein eigenes Layout.|Désactivé : le tableau a sa propre disposition.
+It changes on the screen while you click.|Es ändert sich auf dem Bildschirm, während du klickst.|L’écran change pendant que tu cliques.
+Your iPad changes while you click.|Dein iPad ändert sich, während du klickst.|Ton iPad change pendant que tu cliques.
+Your iPad gets this as soon as it is connected.|Dein iPad bekommt das, sobald es verbunden ist.|Ton iPad reçoit ça dès qu’il est connecté.
+The same readings as on the phone. For more of them click 4 × 4 or 5 × 5.|Dieselben Werte wie auf dem Handy. Für mehr: 4 × 4 oder 5 × 5.|Les mêmes valeurs que sur le téléphone. Pour en voir plus : 4 × 4 ou 5 × 5.
+There is more below: the page scrolls.|Unten geht es weiter: Die Seite lässt sich schieben.|Il y en a plus bas : la page défile.
+On the picture you can drag it somewhere else, or pull its yellow corner.|Auf dem Bild kannst du es verschieben oder an der gelben Ecke ziehen.|Sur l’image, tu peux le déplacer ou tirer son coin jaune.
+Scan a code|Code scannen|Scanne un code
+Make it yours, then open it|Anpassen, dann öffnen|Personnalise, puis ouvre
+LIVE DASH ON YOUR IPAD|LIVE DASH AUF DEM IPAD|LIVE DASH SUR TON IPAD
+Your iPad is connected|Dein iPad ist verbunden|Ton iPad est connecté
+Waiting for your iPad...|Warte auf dein iPad...|En attente de ton iPad...
+USE MY IPAD|IPAD NUTZEN|SUR MON IPAD
+Phone, iPad or this PC|Handy, iPad oder dieser PC|Téléphone, iPad ou ce PC

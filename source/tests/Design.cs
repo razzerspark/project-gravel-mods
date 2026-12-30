@@ -63,7 +63,7 @@ static class DesignTests {
 
             ok("every reading is in the list once", Window.DList.OrderBy(k => k).SequenceEqual(DashDesigns.Keys.OrderBy(k => k)));
             // the hand lands on the tile that is seen there, whatever the size of the window
-            foreach (var f in Directory.GetFiles(Core.Home)) File.Delete(f); DashLook.Forget(); DashDesigns.Forget(); var set = new Dictionary<string, string>(Core.Set); foreach (var p in Core.Defaults) if (!Core.Set.ContainsKey(p[0])) Core.Set[p[0]] = p[1]; try { Window.ClickTiles(ok); } finally { Core.Set.Clear(); foreach (var p in set) Core.Set[p.Key] = p.Value; }
+            foreach (var f in Directory.GetFiles(Core.Home)) File.Delete(f); DashLook.Forget(); DashDesigns.Forget(); var set = new Dictionary<string, string>(Core.Set); foreach (var p in Core.Defaults) if (!Core.Set.ContainsKey(p[0])) Core.Set[p[0]] = p[1]; try { Window.ClickTiles(ok); Window.PressAll(ok); } finally { Core.Set.Clear(); foreach (var p in set) Core.Set[p.Key] = p.Value; }
 
             // a big window shows more, it does not only show it bigger
             foreach (var z in new[] { new Size(1920, 1032), new Size(2560, 1392), new Size(3440, 1392) }) { var p = Spread.Of(z, 1, 1); ok("normal letters on " + z.Width, p.Scale == 1 && p.KX > 1.2f && p.KY > 1.1f); ok("fill on " + z.Width, Spread.Of(z, Spread.Fill, 1).Scale > 1.1f); } ok("a small window still fits", Spread.Of(new Size(900, 517), 1, 1).Scale < .57f && Spread.Of(new Size(3840, 2100), 1, 1).Scale > 1.3f && Spread.Of(new Size(3840, 2100), 1, 1.5f).Scale == 1.5f);
