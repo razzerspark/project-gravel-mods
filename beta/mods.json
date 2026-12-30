@@ -1,11 +1,11 @@
 {
-  "number": 46,
+  "number": 48,
   "app": {
-    "version": "3.6.5",
+    "version": "3.6.7",
     "day": "30 December 2026",
-    "news": "MY DASHBOARD: build your own Live Dash on the PC. Drag tiles, pick colours and warnings, use true black or night looks, fix a wrong payload and share it with a code. On Vehicles, On your phone. The app fills any screen again. Sharing a map with a zone like A / B works. Not tried on a real phone or in the game yet, so tell us! For grade sticks, update Live Dash on Mods.",
-    "file": "files/app-3.6.5.exe",
-    "sha256": "cc5eb6490b4c17bc137b4ecf9801ddbe2ad75eb3711e00c4b2991344c037cd28"
+    "news": "Make the window big and you see more now, not just bigger letters: more players, vehicles and mods at once, and two columns on the Dashboard on a wide screen. Too small or too big? Click AA at the top. Other pages follow. Tell us your screen size if something looks off!",
+    "file": "files/app-3.6.7.exe",
+    "sha256": "24c4ba192cacffd9cd5a5f8b906956b96e14ddf3e751b3f990dd327f63e85963"
   },
   "loader": {
     "version": "4.0.12",
@@ -129,6 +129,104 @@
     }
   ],
   "older": [
+    {
+      "version": "3.6.6",
+      "day": "30 December 2026",
+      "news": "My dashboard: a click lands on the right tile now, and the yellow corner makes the right one bigger. In 3.6.5 a click could pick the tile below. Still not tried on a real phone or with grade sticks in the game, so tell us how it goes!",
+      "file": "files/app-3.6.6.exe",
+      "sha256": "2202fd43a498c2be4addb00a3247341bd9b0a8dfdfc63f14743d74cce69d3b84",
+      "mods": {
+        "zz_q_vehicle": {
+          "version": "3.5",
+          "file": "files/zz_q_vehicle-3.5.zip",
+          "sha256": "cd58b0ef65a4f270008e0fbff48e4481f37c0e93f2dbe631e0e2f26c9938b887"
+        },
+        "vehicle_whitelist": {
+          "version": "1.2",
+          "file": "files/vehicle_whitelist-1.2.zip",
+          "sha256": "360d95a8eeff4792e77ca5c02a3d8cf278e3bfbda72252508c64c23e3b09115a"
+        },
+        "host_tools": {
+          "version": "1.14",
+          "file": "files/host_tools-1.14.zip",
+          "sha256": "202763d052fc57b7168ff501976c99d48612559f265c4428684b8ee544e2c3dc"
+        },
+        "force_despawn": {
+          "version": "1.0",
+          "file": "files/force_despawn-1.0.zip",
+          "sha256": "0339e95a8f26d1d66b8737cbaf5dc408ae4100d096643cef9af4e47a08191fe8"
+        },
+        "live_dash": {
+          "version": "1.4",
+          "file": "files/live_dash-1.4.zip",
+          "sha256": "97786340de1b84acd6a2f2888160352bf1e132470d651d31e39c9ef4abc9dfea"
+        },
+        "crew_sync": {
+          "version": "0.1",
+          "file": "files/crew_sync-0.1.zip",
+          "sha256": "b725076dcf17428c9b3a2de9d6fabff1c55d6a30d96a3ede3831f45c274bddfe"
+        },
+        "blocked_attempts_log": {
+          "version": "1.2",
+          "file": "files/blocked_attempts_log-1.2.zip",
+          "sha256": "c9ab6ae2adc417b79b8e0d4f74a6f18dc01fa45ba9edefa6a6a365eaecc8bd54"
+        },
+        "site_paint": {
+          "version": "0.1",
+          "file": "files/site_paint-0.1.zip",
+          "sha256": "78deac049eb9926397dc2f452195afb1695f1842dd5adb2a6e288911ff526d5b"
+        }
+      }
+    },
+    {
+      "version": "3.6.5",
+      "day": "30 December 2026",
+      "news": "MY DASHBOARD: build your own Live Dash on the PC. Drag tiles, pick colours and warnings, use true black or night looks, fix a wrong payload and share it with a code. On Vehicles, On your phone. The app fills any screen again. Sharing a map with a zone like A / B works. Not tried on a real phone or in the game yet, so tell us! For grade sticks, update Live Dash on Mods.",
+      "file": "files/app-3.6.5.exe",
+      "sha256": "cc5eb6490b4c17bc137b4ecf9801ddbe2ad75eb3711e00c4b2991344c037cd28",
+      "mods": {
+        "zz_q_vehicle": {
+          "version": "3.5",
+          "file": "files/zz_q_vehicle-3.5.zip",
+          "sha256": "cd58b0ef65a4f270008e0fbff48e4481f37c0e93f2dbe631e0e2f26c9938b887"
+        },
+        "vehicle_whitelist": {
+          "version": "1.2",
+          "file": "files/vehicle_whitelist-1.2.zip",
+          "sha256": "360d95a8eeff4792e77ca5c02a3d8cf278e3bfbda72252508c64c23e3b09115a"
+        },
+        "host_tools": {
+          "version": "1.14",
+          "file": "files/host_tools-1.14.zip",
+          "sha256": "202763d052fc57b7168ff501976c99d48612559f265c4428684b8ee544e2c3dc"
+        },
+        "force_despawn": {
+          "version": "1.0",
+          "file": "files/force_despawn-1.0.zip",
+          "sha256": "0339e95a8f26d1d66b8737cbaf5dc408ae4100d096643cef9af4e47a08191fe8"
+        },
+        "live_dash": {
+          "version": "1.4",
+          "file": "files/live_dash-1.4.zip",
+          "sha256": "97786340de1b84acd6a2f2888160352bf1e132470d651d31e39c9ef4abc9dfea"
+        },
+        "crew_sync": {
+          "version": "0.1",
+          "file": "files/crew_sync-0.1.zip",
+          "sha256": "b725076dcf17428c9b3a2de9d6fabff1c55d6a30d96a3ede3831f45c274bddfe"
+        },
+        "blocked_attempts_log": {
+          "version": "1.2",
+          "file": "files/blocked_attempts_log-1.2.zip",
+          "sha256": "c9ab6ae2adc417b79b8e0d4f74a6f18dc01fa45ba9edefa6a6a365eaecc8bd54"
+        },
+        "site_paint": {
+          "version": "0.1",
+          "file": "files/site_paint-0.1.zip",
+          "sha256": "78deac049eb9926397dc2f452195afb1695f1842dd5adb2a6e288911ff526d5b"
+        }
+      }
+    },
     {
       "version": "3.6.3",
       "day": "29 December 2026",

@@ -1,5 +1,22 @@
 [
  {
+  "Id": "3.6.7",
+  "Day": "2026-12-30",
+  "Beta": true,
+  "Withdrawn": false,
+  "Gap": false,
+  "Details": [
+   {
+    "Label": "Better",
+    "Body": "A big window shows more instead of only bigger letters: more rows on the Dashboard, Players, Vehicles, Allowed vehicles, Mods and Default Q. A wide screen gets two columns on the Dashboard. Other pages follow."
+   },
+   {
+    "Label": "Better",
+    "Body": "The AA button at the top has a NORMAL size now. FILL is as it was in 3.6.6: everything as big as it fits."
+   }
+  ]
+ },
+ {
   "Id": "3.6.6",
   "Day": "2026-12-30",
   "Beta": true,
