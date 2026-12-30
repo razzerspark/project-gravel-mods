@@ -109,8 +109,8 @@ partial class Window {
     bool CrewShort(out string how, out Color tone) {
         tone = Grey; if (Core.Installed(Crew.ModId) == "") { how = "Not installed"; return false; }
         if (Crew.Role == "guest") {
-            if (!Crew.Join) { how = "Sync with the host"; tone = Yellow; return Crew.Alive; }
-            how = Crew.Synced ? "Synced with the host" : Crew.Link == "waiting" ? "Waiting for the host" : "Not there yet"; tone = Crew.Synced ? Green : Orange; return false;
+            if (!Crew.Join) { how = "Get paid"; tone = Yellow; return false; }
+            how = Crew.Synced ? Wages.Yes && Wages.Now() != null ? "Getting paid" : "Synced with the host" : Crew.Link == "waiting" ? "Waiting for the host" : "Not there yet"; tone = Crew.Synced ? Green : Orange; return false;
         }
         if (!Crew.Set.Share) { how = "Off"; return false; }
         if (running && !Crew.Alive) { how = "Restart Dirt Town"; tone = Orange; return false; }

@@ -27,6 +27,7 @@ partial class Window {
         if (Core.Installed(Crew.ModId) == "") return new[] { "Pay goes through Crew Sync. Install it first.", "GET CREW SYNC", "mods" };
         if (CrewOld) return new[] { "Your Crew Sync is too old for pay. Update it on the Mods page.", "OPEN MODS", "mods" };
         if (!Crew.Set.Share) return new[] { "Sharing is off in Crew Sync, so nobody can say yes.", "OPEN CREW SYNC", "crew" };
+        if (Crew.Role == "guest") return new[] { "This page is for hosts. You are a guest here: get paid on Crew Sync.", "GET PAID", "crew" };
         if (game == null || game.State == "guest" || !Crew.Alive) return new[] { "Host a game with Crew Sync running, and pay starts by itself.", "", "" };
         if (!Wages.ModPays) return new[] { "Your Crew Sync is too old for pay. Update it on the Mods page.", "OPEN MODS", "mods" };
         if (Wages.Purse == null) return new[] { "Your money in the game was not found, so nobody can be paid.", "", "" };
@@ -38,7 +39,7 @@ partial class Window {
         var s = Wages.Set; Title("JOBS", 1370); Hollow("jobs back", "BACK", 1390, 175, 163, 46, 16, Back); T("Pay the players in your game, for role play. Everybody chooses for themselves whether they want it.", text, 18, White, 267, 251);
         // on or off, how much, how often
         Box(267, 279, 1286, 142, 16, Panel_, s.On ? Yellow : Edge, s.On ? 2 : 1.5f); T("ENABLE PAYING PLAYERS", head, 20, White, 290, 309); T(s.On ? "On. A job and a salary are in Players, All players." : "Off. Nobody is paid.", text, 16.5f, s.On ? Green : Grey, 290, 336);
-        Toggle("pay on", s.On, 1478, 304, () => { if (s.On) PaySet(() => s.On = false); else Ask("This is for role play", "It is a wage for doing a job, not a money glitch. Your own money stays as it is. Please do not use it to boost numbers: that ruins the experience. Some players like to earn it all themselves, so it is always their choice.", "SWITCH IT ON", () => PaySet(() => s.On = true)); }); Rule(290, 358, 1530, 358, Edge);
+        Toggle("pay on", s.On, 1478, 304, PaySwitch); Rule(290, 358, 1530, 358, Edge);
         { float x = T("Each player gets", text, 18.5f, White, 290, 390) + 22; Chooser("pay much", Wages.Dollars(s.Much), s.Much, Wages.Sums, x, 390, 130, n => PaySet(() => s.Much = n), AskMuch); x = T("every", text, 18.5f, White, x + 246, 390) + 22; Chooser("pay every", Mins(s.Minutes), s.Minutes, Wages.Every, x, 390, 130, n => PaySet(() => s.Minutes = n), null); T("Click the amount to type your own.", text, 16, Grey, 1530, 390, 2, 330); }
         // away from the keyboard
         Box(267, 431, 1286, 142, 16, Panel_, Edge); T("PAY PLAYERS WHEN AFK", head, 20, White, 290, 461); T(s.WhenAfk ? "Yes. You get a lunch break alert, and only you can pause their pay." : "No. Their pay pauses by itself, and goes on when they move.", text, 16.5f, Grey, 290, 488); Toggle("pay afk", s.WhenAfk, 1478, 456, () => PaySet(() => s.WhenAfk = !s.WhenAfk)); Rule(290, 510, 1530, 510, Edge);
@@ -49,7 +50,7 @@ partial class Window {
         else {
             T(Wages.Dollars(Wages.Purse.Value), bold, 26, Yellow, 290, 641); float x = 322 + Wide(Wages.Dollars(Wages.Purse.Value), bold, 26);
             if (sure) { T(s.Real ? "Checked. Wages come out of this." : "Checked. Wages do not touch it.", text, 17, s.Real ? Orange : Green, x, 641); Hollow("pay recheck", "CHECK AGAIN", 1370, 602, 160, 46, 15, () => PaySet(() => s.Checked = "")); }
-            else { T("Is this what you have in the game? Nobody is paid until you say yes.", text, 16.5f, White, x, 641, 0, 1035 - x); Solid("pay right", "YES, IT MATCHES", 1050, 602, 230, 46, 15.5f, () => PaySet(() => s.Checked = Wages.Version())); Hollow("pay wrong", "NO, IT IS WRONG", 1300, 602, 230, 46, 15.5f, () => PaySet(() => { s.On = false; s.Checked = ""; Ask("Then pay stays off", "Your money was not touched. Please make a report, so that this can be fixed.", "MAKE A REPORT", OpenReport); })); }
+            else { T("Is this what you have in the game? Nobody is paid until you say yes.", text, 16.5f, White, x, 641, 0, 1035 - x); Solid("pay right", "YES, IT MATCHES", 1050, 602, 230, 46, 15.5f, () => PaySet(() => s.Checked = Wages.Version())); Hollow("pay wrong", "NO, IT IS WRONG", 1300, 602, 230, 46, 15.5f, PayWrong); }
         }
         // the host's own wage, and the red one: their money really goes down
         Box(267, 677, 638, 84, 16, Panel_, s.Own ? Yellow : Edge, s.Own ? 2 : 1.5f); T("PAY ME TOO", head, 18, White, 290, 702); T(s.Own ? "On. The same wage, while somebody plays with you." : "Off. You work for free.", text, 16, s.Own ? Green : Grey, 290, 734, 0, 500); Toggle("pay own", s.Own, 830, 705, () => PaySet(() => s.Own = !s.Own));
@@ -77,7 +78,7 @@ partial class Window {
         g.Transform = list; Keep(before, inside); g.Clip = old; Bar("people", 1534, top, room, l.Count * row, view); if (jobFor != "") { if (openAt < 0) jobFor = ""; else { g.Rows(top); JobList(jobFor, at[3], openAt, 212, top, top + view); g.Transform = list; } }
     }
     bool PayLine() {                                      // pay is on, but something is missing: said in place of the usual line
-        var bad = PayTrouble(); string t, go, to; if (bad != null) { if (bad[1] == "") return false; t = bad[0]; go = bad[1] == "OPEN CREW SYNC" ? "Open Crew Sync" : "Open Mods"; to = bad[2]; } else if (Wages.Set.Checked == "" || Wages.Set.Checked != Wages.Version()) { t = "Pay waits: look first if your money is right."; go = "Open Jobs"; to = "jobs"; } else return false;
+        var bad = PayTrouble(); string t, go, to; if (bad != null) { if (bad[1] == "") return false; t = bad[0]; if (bad[1] == "GET PAID") return false; go = bad[1] == "OPEN CREW SYNC" ? "Open Crew Sync" : "Open Mods"; to = bad[2]; } else if (Wages.Set.Checked == "" || Wages.Set.Checked != Wages.Version()) { t = "Pay waits: look first if your money is right."; go = "Open Crew Sync"; to = "crew"; } else return false;
         float x = T(t, text, 18, Orange, 267, 251); Link("pay line", go, 17, x + 18, 251, () => Go(to)); return true;
     }
     void Arrow(float x, float y, bool up, Color c) { float d = up ? -1 : 1; var was = g.Fix(x, y); using (var p = new Pen(c, 2.2f)) g.DrawLines(p, new[] { new PointF(x - 5, y - 2.5f * d), new PointF(x, y + 2.5f * d), new PointF(x + 5, y - 2.5f * d) }); g.Transform = was; }
@@ -111,19 +112,6 @@ partial class Window {
         Solid("lunch pause", "PAUSE PAY", 1140, 345, 185, 46, 15.5f, () => { Wages.Answer(key, true); Say(Lang.Fill("Pay for {0} is paused until they move", p.Name)); }); Hollow("lunch keep", "KEEP PAYING", 1338, 345, 195, 46, 15.5f, () => { Wages.Answer(key, false); Say(Lang.Fill("{0} has a paid lunch break", p.Name)); });
     }
 
-    // ---- a guest on Crew Sync: do you want to be paid?
-    float WagePanel(float y) {
-        var o = Wages.Now(); bool yes = Wages.Yes; Box(267, y, 1286, 124, 16, Panel_, o != null && yes ? Yellow : Edge, o != null && yes ? 2 : 1.5f); T("DO YOU WANT TO BE PAID?", head, 20, White, 290, y + 28);
-        string say = !Wages.ModPays ? "Your Crew Sync is too old for pay. Update it on the Mods page." : !Wages.HostCan ? "The host needs a newer Crew Sync before they can pay you." : o == null ? "This host does not pay. You can play here just the same." : Lang.Fill("{0} pays {1} every {2}. It goes into your own money in the game.", o.Host, Wages.Dollars(o.Much), Lang.Of(Mins(o.Minutes)));
-        T(say, text, 17.5f, o == null ? Grey : White, 290, y + 60, 0, 730);
-        T(o == null ? "" : !yes ? "Off until you say yes. It is for role play: please do not use it to boost your money." : o.Paused ? "You are on a lunch break. Your pay goes on when you move." : Lang.Fill("Yes, until you leave. Your job: {0}. Next pay: {1}", Lang.Of(o.Job), Lang.Of(For_(o.Next))), text, 16.5f, yes && o != null && o.Paused ? Orange : yes ? Green : Grey, 290, y + 94, 0, 730);
-        if (o != null) {
-            Tab("wage no", "NO", 1050, y + 18, 100, 54, !yes, () => { Wages.Yes = false; Look(true); }); Tab("wage yes", "YES", 1160, y + 18, 100, 54, yes, () => { if (yes) return; Action go = () => { Wages.Yes = true; Look(true); }; if (Wages.Set.Told) { go(); return; }
-                Ask("This is for role play", "It is a wage for doing a job, not a money glitch. The money stays yours in your other games too, so it can spoil the fun of earning it. Please do not use it to boost your money. You can say no at any time.", "FAIR ENOUGH, PAY ME", () => { PaySet(() => Wages.Set.Told = true); go(); }, "NO THANKS"); });
-        }
-        T(Wages.Dollars(Wages.Total(false)), bold, 23, Yellow, 1530, y + 28, 2); T("Earned so far", text, 15.5f, Grey, 1530, y + 53, 2, 150); Hollow("wage history", "HISTORY", 1378, y + 68, 152, 46, 15.5f, () => { payOut = false; Go("mypay"); }); return y + 134;
-    }
-
     // ---- My pay: like the account at a bank
     bool payOut; string payPick = "";
     static CultureInfo Days { get { try { return CultureInfo.GetCultureInfo(Lang.Now == "de" ? "de-DE" : Lang.Now == "fr" ? "fr-FR" : "en-GB"); } catch { return CultureInfo.InvariantCulture; } } }
@@ -132,11 +120,11 @@ partial class Window {
     static string Paydays(int n) { return n == 1 ? "1 payday" : n + " paydays"; }
     static string SessionKey(Wages.Session s) { return (s.Out ? "o" : "i") + s.Id + "|" + s.Host; }
     void MyPayPage() {
-        Title("MY PAY", 1370); Hollow("mypay back", "BACK", 1390, 175, 163, 46, 16, Back); Tab("mypay in", "EARNED", 267, 229, 170, 46, !payOut, () => { payOut = false; scroll["mypay"] = 0; Invalidate(); }); Tab("mypay out", "PAID OUT AS HOST", 445, 229, 230, 46, payOut, () => { payOut = true; scroll["mypay"] = 0; Invalidate(); });
+        Title("PAY HISTORY", 1370); Hollow("mypay back", "BACK", 1390, 175, 163, 46, 16, Back); Tab("mypay in", "EARNED", 267, 229, 170, 46, !payOut, () => { payOut = false; scroll["mypay"] = 0; Invalidate(); }); Tab("mypay out", "PAID OUT AS HOST", 445, 229, 230, 46, payOut, () => { payOut = true; scroll["mypay"] = 0; Invalidate(); });
         T("Kept on this PC only, with this PC's own clock.", text, 16, Grey, 1553, 252, 2, 640); var week = DateTime.Today.AddDays(-(((int)DateTime.Today.DayOfWeek + 6) % 7));
         Box(267, 287, 638, 92, 16, Yellow, null); T(payOut ? "Paid out so far" : "Earned so far", bold, 17, Dark, 290, 311); T(Wages.Dollars(Wages.Total(payOut)), bold, 40, Dark, 290, 348, 0, 590); Box(915, 287, 314, 92, 16, Panel_, Edge); T(Wages.Dollars(Wages.Since(payOut, week)), bold, 27, White, 938, 322, 0, 270); T("This week", text, 16.5f, Grey, 938, 356); Box(1239, 287, 314, 92, 16, Panel_, Edge); T(Wages.Dollars(Wages.Since(payOut, DateTime.Today)), bold, 27, White, 1262, 322, 0, 270); T("Today", text, 16.5f, Grey, 1262, 356);
         var l = Wages.Set.Book.Where(s => s.Out == payOut && s.Parts.Count > 0).OrderByDescending(s => s.To).ToList(); Box(267, 389, 772, 494, 16, Panel_, Edge);
-        if (l.Count == 0) { T(payOut ? "You have not paid anybody yet." : "Nothing yet.", bold, 20, White, 653, 610, 1); T(payOut ? "Switch pay on under Site rules, Jobs." : "Sync with a host who pays, and say yes to pay on Crew Sync.", text, 17, Grey, 653, 640, 1, 720); }
+        if (l.Count == 0) { T(payOut ? "You have not paid anybody yet." : "Nothing yet.", bold, 20, White, 653, 610, 1); T(payOut ? "Switch it on: Crew Sync, I'M HOSTING, PAY MY CREW." : "Join a friend's game, open Crew Sync and click YES, PAY ME.", text, 17, Grey, 653, 640, 1, 720); if (!payOut) Solid("mypay start", "GET PAID", 553, 664, 200, 48, 16, () => Go("crew")); }
         // one line for each session, under its day
         const float top = 397, view = 478, head_ = 34, step = 72; float all = 0; string day = ""; foreach (var s in l) { string d = DayName(s.From.ToLocalTime()); if (d != day) { day = d; all += head_; } all += step; } var pick = l.FirstOrDefault(s => SessionKey(s) == payPick) ?? l.FirstOrDefault();
         var old = g.Clip; var inside = new RectangleF(270, top, 750, view); int before = spots.Count; g.SetClip(inside); var list = g.Part(267, 772, sheet.X(267, false), 772 * sheet.KX, top); float tall = view * sheet.KY, y = top - Off("mypay"); day = "";
@@ -196,9 +184,9 @@ partial class Window {
         }
         Box(267, 575, 760, 278, 16, Panel_, Edge); T("WHO NEEDS THE APP?", head, 19, White, 290, 603); string[][] rows = { new[] { "Playing in your game", "Only you" }, new[] { "Vehicle rules, limits and lockdown", "Only you" }, new[] { "Zones, messages and cleanup", "Only you" }, new[] { "Seeing your map, zones and rules", "You and your friend" }, new[] { "Getting paid", "You and your friend" }, new[] { "Live Dash on a second screen", "Whoever wants it" } };
         for (int i = 0; i < rows.Length; i++) { float y = 638 + i * 37; if (i > 0) Rule(290, y - 18.5f, 1004, y - 18.5f, Edge, 1); T(rows[i][0], text, 17.5f, White, 290, y, 0, 440); T(rows[i][1], bold, 17, rows[i][1].StartsWith("You and") ? Yellow : White, 1004, y, 2, 250); }
-        Box(1037, 575, 516, 278, 16, Panel_, Yellow, 2); T("GET YOUR FRIEND PAID", head, 19, White, 1060, 603); string[] steps = { "Download Project Gravel. It is free.", "Open Mods and install Crew Sync.", "Start Dirt Town and join your game.", "In the app: Players, Crew Sync, SYNC WITH THE HOST.", "Click YES at DO YOU WANT TO BE PAID?" };
+        Box(1037, 575, 516, 278, 16, Panel_, Yellow, 2); T("GET YOUR FRIEND PAID", head, 19, White, 1060, 603); string[] steps = { "Download Project Gravel. It is free.", "Open Mods and install Crew Sync.", "Start Dirt Town and join your game.", "In the app, open Crew Sync.", "Click YES, PAY ME. That is all." };
         for (int i = 0; i < steps.Length; i++) { float y = 631 + i * 26; Box(1060, y - 11, 22, 22, 0, Yellow, null); T((i + 1).ToString(), bold, 14.5f, Dark, 1071, y, 1); T(steps[i], text, 16.5f, White, 1094, y, 0, 440); }
-        Box(1060, 752, 470, 30, 0, Dark, Edge); T(RepoLink.Substring(8), text, 16, White, 1076, 767, 0, 440); Solid("why copy", "COPY THE GITHUB LINK", 1060, 781, 470, 44, 16, () => { try { Clipboard.SetText(RepoLink); Say("The link is copied. Paste it to your friend."); } catch { Say("The link could not be copied. Try again."); } }); T("The app has to stay open while they play.", text, 15.5f, Grey, 1060, 834, 0, 470);
+        Box(1060, 752, 470, 30, 0, Dark, Edge); T(RepoLink.Substring(8), text, 16, White, 1076, 767, 0, 440); Solid("why copy", "COPY THE GITHUB LINK", 1060, 781, 470, 44, 16, CopyRepo); T("The app has to stay open while they play.", text, 15.5f, Grey, 1060, 834, 0, 470);
         Box(267, 863, 1286, 58, 14, Panel_, Green, 2); { float x = T("THIS APP IS COMPLETELY FREE", head, 20, Green, 290, 892); T("The money on these pages is in-game money in Dirt Town, never real money. There is nothing to buy.", text, 17.5f, White, x + 26, 892, 0, 1530 - x - 26); }
     }
 }
