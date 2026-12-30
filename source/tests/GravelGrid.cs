@@ -44,6 +44,8 @@ static class GravelGridTests {
             u.Undo(site); Places.Load();
             RunTests.Ok("Saved undo "+i,names[i]==GravelUndo.Snapshot(site) && Places.All.First().Name=="Road");
         }
+        // the same zones are the same text, whatever .NET did with its list of fields in between
+        { string same=GravelUndo.Snapshot(site); bool steady=true; for (int n=0;n<30;n++) { GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect(); foreach (var f in new[] { "Seconds","Colour","R" }) typeof(Place).GetField(f); Files.Json().Deserialize<List<Place>>(same); steady&=same==GravelUndo.Snapshot(site); } RunTests.Ok("Undo knows its own text",steady); }
         // the cleaner that runs when the app starts never takes a file that is being saved right then
         { var mine=Places.All; bool end=false; var sweep=new System.Threading.Thread(() => { while (!end) Core.Tidy(Path.Combine(sandbox.Home,"no such app.exe"),0); }) { IsBackground=true }; sweep.Start(); int lost=0; try { for (int n=0;n<2000;n++) { Places.All=new List<Place> { new Place {Name="N"+n,Site=site} }; try { Places.Save(); } catch (Exception) { lost++; } Places.Load(); if (Places.All.Count!=1 || Places.All[0].Name!="N"+n) lost++; } } finally { end=true; sweep.Join(); } Places.All=mine; Places.Save(); RunTests.Ok("Saving while the start-up cleaner runs, lost: "+lost,lost==0); }
         for (int i=0;i<60;i++) Places.All.Add(new Place {Name="A"+i,Site=site});
