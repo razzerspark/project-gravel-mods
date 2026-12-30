@@ -25,6 +25,10 @@ static class ZoneShapeTests {
             var photo=new GravelPhoto { Ready=true,Pins=new List<MapPin>{ new MapPin{PX=1,PY=1,X=0,Z=0},new MapPin{PX=60,PY=1,X=59,Z=0},new MapPin{PX=1,PY=60,X=0,Z=59} } };
             string file=Path.Combine(game.Root,"shapes.gravelmap"),png=Path.Combine(game.Root,"shapes.png"); using (var b=new System.Drawing.Bitmap(64,64)) b.Save(png,System.Drawing.Imaging.ImageFormat.Png);
             foreach (bool shaped in new[]{false,true}) { GravelPackage.Export(file,GravelPackage.Manifest("Test",photo,shaped?new[]{round,hook}:new[]{round}),png); using (var s=File.OpenRead(file)) using (var back=GravelPackage.Read(s)) RunTests.Ok("Shared map "+(shaped?"with a shape":"with circles"),shaped?back.Zones.Count==2 && Places.Line(back.Zones[1])==Places.Line(hook):back.Zones.Count==1 && back.Zones[0].R==5); }
+            foreach (var named in new[]{"Loading / Tipping","A\\B","{Yard} 1","12345678901234567","","https://x"}) {      // a zone may be called anything, and the map with it can still be shared (report 3)
+                bool shared=false; try { GravelPackage.Export(file,GravelPackage.Manifest("Test",photo,new[]{new Place{Site="Test",Name=named,X=1,Z=2,R=30,On=true}}),png); using (var s=File.OpenRead(file)) using (var back=GravelPackage.Read(s)) shared=back.Zones.Count==1 && back.Zones[0].Name.Length>0; } catch (InvalidDataException) { }
+                RunTests.Ok("Shared map with a zone called \""+named+"\"",shared);
+            }
             RunTests.Ok("Circles are shared as before",System.Text.Encoding.UTF8.GetString(GravelPackage.Manifest("Test",photo,new[]{round})).StartsWith("[1,"));
         } finally { Places.All=was; Places.Save(); }
     }

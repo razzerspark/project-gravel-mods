@@ -45,7 +45,7 @@ jobs:
           Write-Host "from: $(($r | Get-NetFirewallAddressFilter).RemoteAddress), for: $(($r | Get-NetFirewallApplicationFilter).Program)"
           $a = Start-Process $copy -ArgumentList "--keep-phones-out" -PassThru -Wait
           if ($a.ExitCode -ne 0 -or @(Get-NetFirewallRule -DisplayName $rule -ErrorAction SilentlyContinue).Count -ne 0) { throw "the rule is still there" }
-      - name: The window can always be seen and is never maximised
+      - name: The window can always be seen, and maximised it fills the screen
         shell: powershell
         run: |
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
@@ -53,18 +53,23 @@ jobs:
           [void][Win]::SetProcessDPIAware()
           $settings = "$env:APPDATA\Project Gravel"; New-Item -ItemType Directory -Force $settings | Out-Null
           $screen = [Windows.Forms.Screen]::PrimaryScreen.WorkingArea; Write-Host "screen: $screen"
-          # left maximised by 3.5.11 or older, and lost on a screen that is not there any more
-          foreach ($saved in "10,10,910,1", "5000,3000,910,1") {
-            [IO.File]::WriteAllLines("$settings\settings.ini", @("window = $saved"))
+          # left maximised by 3.5.11 or older, lost on a screen that is not there any more, and both of them closed while they filled the screen
+          foreach ($saved in "10,10,910,1", "5000,3000,910,1", "10,10,910,1 full", "5000,3000,910,1 full") {
+            $lines = @("window = $($saved -replace ' full')"); if ($saved -like "* full") { $lines += "maximised = true" }
+            [IO.File]::WriteAllLines("$settings\settings.ini", $lines)
             $app = Start-Process (Resolve-Path "source/out/Project Gravel DEV.exe").Path -PassThru; Start-Sleep -Seconds 12; $app.Refresh(); $h = $app.MainWindowHandle
-            foreach ($way in "opened", "asked by Windows", "forced") {
+            foreach ($way in "opened", "asked by Windows", "back again", "forced") {
               if ($way -eq "asked by Windows") { [void][Win]::SendMessage($h, 0x112, [IntPtr]0xF030, [IntPtr]::Zero) }
+              if ($way -eq "back again") { [void][Win]::SendMessage($h, 0x112, [IntPtr]0xF120, [IntPtr]::Zero) }
               if ($way -eq "forced") { [void][Win]::ShowWindow($h, 3) }
               Start-Sleep -Seconds 2
               $r = New-Object Win+Box; [void][Win]::GetWindowRect($h, [ref]$r); $zoomed = [Win]::IsZoomed($h)
               Write-Host "saved $saved, ${way}: maximised $zoomed, window $($r.L),$($r.T) to $($r.R),$($r.B)"
               $seen = [Drawing.Rectangle]::Intersect($screen, [Drawing.Rectangle]::FromLTRB($r.L, $r.T, $r.R, $r.B))
-              if ($zoomed -or $seen.Width -lt 500 -or $seen.Height -lt 300) { Stop-Process -Id $app.Id; throw "the window is maximised or cannot be seen" }
+              $big = $way -eq "asked by Windows" -or $way -eq "forced" -or ($way -eq "opened" -and $saved -like "* full")
+              if ($seen.Width -lt 500 -or $seen.Height -lt 300) { Stop-Process -Id $app.Id; throw "the window cannot be seen" }
+              if ($zoomed -ne $big) { Stop-Process -Id $app.Id; throw "maximised is $zoomed and should be $big" }
+              if ($big -and ([Math]::Abs($r.L - $screen.Left) -gt 2 -or [Math]::Abs($r.T - $screen.Top) -gt 2 -or [Math]::Abs($r.R - $screen.Right) -gt 2 -or [Math]::Abs($r.B - $screen.Bottom) -gt 2)) { Stop-Process -Id $app.Id; throw "maximised it does not fill the screen" }
             }
             Stop-Process -Id $app.Id; Start-Sleep -Seconds 1
           }

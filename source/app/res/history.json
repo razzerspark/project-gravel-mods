@@ -1,26 +1,50 @@
 [
  {
-  "Id": "3.6.4",
-  "Day": "2026-12-29",
+  "Id": "3.6.5",
+  "Day": "2026-12-30",
   "Beta": true,
   "Withdrawn": false,
   "Gap": false,
   "Details": [
    {
     "Label": "New",
-    "Body": "Hide vehicle image: one switch at the top of Customise takes the vehicle off the dashboard and gives the room to your readings."
+    "Body": "MY DASHBOARD: build your own Live Dash in the app and see it change on your phone while you click. Drag tiles, make them bigger, add pages, and undo anything. Upright and lying down can be different. Not tried on a real phone yet."
    },
    {
     "Label": "New",
-    "Body": "CUSTOMISE MY DASHBOARD, on the phone page of the app and on the phone itself: a switch for every reading, quick picks from Everything to Nothing, three sizes, and your own styles on the phone. Each reading says what it is."
+    "Body": "Looks: true black for OLED screens, night red, night amber and bright, by themselves at night if you like. A colour for every reading, ready-made palettes, and one for colour-blind drivers."
    },
    {
     "Label": "New",
-    "Body": "Grade sticks on Live Dash (needs Live Dash 1.4): a big strip in the colour of the sticks you follow, CUT, FILL or ON GRADE in metres, level or freehand, and the nearest sticks for every vehicle. Not tried in the real game yet."
+    "Body": "Your own warnings: amber from one number, red from another. Show a reading as a number, a bar, a dial, or your payload as a beer glass."
+   },
+   {
+    "Label": "New",
+    "Body": "Vehicles: put right the payload of a modded vehicle that says too little, set its maximum, and give it a design of its own if you want to. One design for all is the normal way."
+   },
+   {
+    "Label": "New",
+    "Body": "Share a design: a code, a file, a scan code, or a picture for Discord. Eight ready-made designs to start from."
+   },
+   {
+    "Label": "New",
+    "Body": "On the phone: swipe between pages, tap a reading twice to fill the screen, top speed and heaviest load, and pages that open by themselves when you grade, load or tip."
+   },
+   {
+    "Label": "New",
+    "Body": "Grade sticks on Live Dash (needs Live Dash 1.4): which colour you follow, CUT, FILL or ON GRADE in metres, and the nearest sticks. As a line around the screen, coloured words, a corner or a strip. Not tried in the real game yet."
    },
    {
     "Label": "Better",
-    "Body": "Live Dash starts with the eight readings that matter most for your vehicle, so the screen is not full."
+    "Body": "The app fills any screen, and maximise is back. Choose the size of the window, the text and the buttons with the AA button at the top. Logos and pictures stay sharp on big screens."
+   },
+   {
+    "Label": "Fixed",
+    "Body": "A map could not be shared when a zone had a name like Loading / Tipping. Found with Cory's report."
+   },
+   {
+    "Label": "Fixed",
+    "Body": "Live Dash shows no empty picture any more: a photo, an outline or the name."
    }
   ]
  },

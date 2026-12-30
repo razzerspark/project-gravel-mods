@@ -468,7 +468,7 @@
 #force_despawn
 1.0|1.3|La première version. Inchangée depuis.
 #live_dash
-1.4|3.6.4|Piquets de niveau : la couleur que tu suis, déblai ou remblai en mètres, à main levée, et les piquets les plus proches. Nouveau, pas encore essayé dans le vrai jeu.
+1.4|3.6.5|Piquets de niveau : la couleur que tu suis, déblai ou remblai en mètres, à main levée, et les piquets les plus proches. Nouveau, pas encore essayé dans le vrai jeu.
 1.3|3.5.7|Charge, angles de benne, flèche, lame et godet, et des véhicules qui bougent à l’écran.
 1.2|3.5.4|Pente et inclinaison, et des messages quand tu montes ou passes une zone.
 1.1|3.5.3|Régime, rapport, charge moteur, pédale, frein, nom du véhicule, ton site et la zone.
