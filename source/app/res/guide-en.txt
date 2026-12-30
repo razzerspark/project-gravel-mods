@@ -519,6 +519,7 @@
 1.1|3.5.3|RPM, gear, engine load, pedal, brake, the vehicle's name, your site and the zone.
 1.0|3.5|The first version: speed on a second screen.
 #crew_sync
+0.2|3.7|New: the host can pay guests a real wage in the game, when both switch it on. Not tried in the real game yet.
 0.1|3.5.18|New: guests see the host’s map, zones and rules, when the host allows it.
 #blocked_attempts_log
 1.2|1.0|The first version in this app. It has not changed since.

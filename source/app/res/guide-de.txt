@@ -519,6 +519,7 @@
 1.1|3.5.3|Drehzahl, Gang, Motorlast, Pedal, Bremse, der Name des Fahrzeugs, dein Ort und die Zone.
 1.0|3.5|Die erste Version: das Tempo auf einem zweiten Bildschirm.
 #crew_sync
+0.2|3.7|Neu: Der Host kann Gästen einen echten Lohn im Spiel zahlen, wenn beide es einschalten. Im echten Spiel noch nicht ausprobiert.
 0.1|3.5.18|Neu: Gäste sehen Karte, Zonen und Regeln des Hosts, wenn der Host es erlaubt.
 #blocked_attempts_log
 1.2|1.0|Die erste Version in dieser App. Seitdem unverändert.

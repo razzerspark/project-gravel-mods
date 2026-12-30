@@ -519,6 +519,7 @@
 1.1|3.5.3|Régime, rapport, charge moteur, pédale, frein, nom du véhicule, ton site et la zone.
 1.0|3.5|La première version : la vitesse sur un deuxième écran.
 #crew_sync
+0.2|3.7|Nouveau : l’hôte peut verser aux invités un vrai salaire dans le jeu, si les deux l’activent. Pas encore essayé dans le vrai jeu.
 0.1|3.5.18|Nouveau : les invités voient la carte, les zones et les règles de l’hôte, si l’hôte l’autorise.
 #blocked_attempts_log
 1.2|1.0|La première version dans cette appli. Inchangée depuis.
