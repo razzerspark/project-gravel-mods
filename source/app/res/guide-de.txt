@@ -7,7 +7,7 @@
 - Klicke auf {LAUNCH DIRT TOWN} und hoste ein Spiel wie immer.
 - Öffne {Dashboard}. Dort erscheinen der Name deiner Karte und die Spieler.
 - Stelle deine Regeln unter {Site rules} ein. Sie gelten nach wenigen Sekunden, ein Neustart ist nicht nötig.
-! Nur der Host braucht die App. Deine Freunde installieren nichts.
+! Nur der Host braucht die App. Freunde spielen mit wie immer. Sie brauchen sie nur, um deine Karte zu sehen, bezahlt zu werden oder für Live Dash.
 ! In fremden Spielen machen deine Mods nichts. Ausnahmen sind Live Dash und Crew Sync: Die gehen auch für Gäste.
 ! Lass die App beim Hosten offen. Aufräumen, Berichte und Presets je Ort laufen nur, solange sie offen ist.
 @dashboard|home|host_tools
@@ -21,6 +21,14 @@
 - {HELP IT} hilft einem Fahrzeug, das umgekippt ist oder feststeckt. {SEND BACK} schickt ein leeres auf den Hof zurück.
 ! Ohne Host Tools sieht die App dein Spiel nicht, dann bleibt diese Seite fast leer.
 ! Es muss eine Karte geladen sein. Im Hauptmenü gibt es nichts zu zeigen.
+@sizes|settings|
+= Größere Schrift und Suchen
+> Mach alles größer oder kleiner und spring zu jeder Seite.
+~ größe größer kleiner schrift zoom lesen suchen finden fenster vollbild maximieren bigger
+- Klicke oben im Fenster auf die zwei Buchstaben und wähle die Größe von allem, von Text und von Knöpfen.
+- Oder drücke jederzeit Strg und + oder -.
+- Klicke oben auf die Lupe oder drücke Strg und K und tippe, was du suchst.
+! Ein größeres Fenster zeigt mehr auf einmal.
 @players|people|host_tools
 = Spieler und Spawnsperren
 > Sieh, wer in deinen Spielen war, und sperre einzelne Spieler für das Spawnen.
@@ -283,6 +291,21 @@
 - {SAVE AS WEB PAGE} oder {SAVE AS TABLE} speichert einen Bericht als Datei.
 ! Geschrieben wird nur, während du hostest und die App offen ist.
 ! Es bleibt auf diesem PC. In einem gespeicherten Bericht stehen Spielernamen, also überlege vor dem Teilen.
+@jobs|jobs|crew_sync
+= Jobs und Lohn
+> Gib deiner Crew einen Job und einen Lohn, fürs Rollenspiel.
+~ lohn gehalt geld job arbeit chef mittagspause pause afk verdienen verlauf bank anstellen salary lunch
+- Installiere Crew Sync auf der Seite {Mods} und starte Dirt Town.
+- Öffne {Site rules}, dann {Jobs}, und schalte {ENABLE PAYING PLAYERS} ein.
+- Schau auf das Geld, das dort steht. Ist es dasselbe wie im Spiel? Dann klicke auf {YES, IT MATCHES}. Vorher wird niemand bezahlt.
+- Wähle, wie viel jeder Spieler bekommt und wie oft.
+- Öffne {Players}, {Crew Sync} und schalte das Teilen ein, damit Freunde sich verbinden können.
+- Öffne {Players}, {All players}. Klicke auf das Feld unter Job und wähle, was sie tun. Klicke auf den Lohn, um einem Spieler mehr oder weniger zu geben.
+- Hat sich jemand länger nicht bewegt? Die App fragt, ob er Mittagspause macht. Du hältst den Lohn an oder zahlst weiter.
+! Der Lohn kommt aus deinem eigenen Geld im Spiel. Es entsteht kein neues Geld, also ist es kein Geldtrick.
+! Freunde brauchen diese App auch und müssen Ja sagen. Klicke auf der Seite auf {WHY?}, dort steht warum, und du kannst den Link für sie kopieren.
+! {HISTORY} zeigt, wer wie viel verdient hat, an welchem Tag und wofür. Es bleibt auf deinem PC.
+! Graben an einer Stelle kann wie eine Mittagspause aussehen, also schau erst nach.
 @crewsync|crew|crew_sync
 = Crew Sync
 > Deine Gäste sehen Karte, Zonen und Regeln auf ihrem eigenen Bildschirm, wenn du es erlaubst.
@@ -296,6 +319,18 @@
 ! {UNSYNC} beendet es jederzeit. Die eigenen Zonen und Einstellungen eines Gastes ändern sich nie.
 ! Gäste sehen nie Steam-Konten oder Internetadressen. Es läuft über die Server von Steam.
 ! Gäste sehen die Regeln, aber nur das Spiel des Hosts setzt sie durch.
+@getpaid|crew|crew_sync
+= Als Gast bezahlt werden
+> Verdiene einen Lohn im Spiel eines Freundes.
+~ bezahlt lohn verdienen geld gast ja gehalt bank verlauf earn
+- Installiere Crew Sync auf der Seite {Mods} und starte Dirt Town.
+- Tritt dem Spiel deines Freundes bei. Er muss zuerst das Teilen und den Lohn einschalten.
+- Öffne in dieser App {Players}, {Crew Sync} und klicke auf {SYNC WITH THE HOST}.
+- Klicke unter {DO YOU WANT TO BE PAID?} auf {YES}. Dort steht, wie viel du bekommst und wann.
+- {HISTORY} ist wie dein Konto bei der Bank: wer dich bezahlt hat, wann und für welchen Job.
+! Es steht auf Nein, bis du Ja sagst, und geht zurück auf Nein, wenn du das Spiel verlässt. Du kannst es jederzeit ändern.
+! Das Geld gehört dir auch in deinen anderen Spielen. Verdienst du lieber alles selbst? Dann lass es auf Nein.
+! Lass diese App offen, während du spielst, sonst kommt kein Lohn an.
 @livedash|dash|live_dash
 = Live Dash
 > Das Fahrzeug, das du fährst, auf deinem zweiten Bildschirm.
@@ -309,15 +344,24 @@
 - Auf dem Handy oder Tablet: Klicke auf {USE MY PHONE} und scanne den Code mit der Kamera. Beide müssen im selben WLAN sein.
 - Beim ersten Mal fragt Windows einmal, ob Handys sich verbinden dürfen. Klicke auf JA.
 - Auf dem Handy hat MORE einen Knopf, der den Bildschirm anlässt.
-- {CUSTOMISE MY DASHBOARD} auf der Handy-Seite legt fest, was gezeigt wird, für alle Fahrzeuge. Fahr mit der Maus über einen Wert, um zu sehen, was er ist. Das Handy ändert sich sofort.
-- Auf dem Handy macht CUSTOMISE dasselbe und merkt sich eigene Ansichten unter einem Namen. Das ? sagt, was ein Wert ist.
-- Höhenstäbe: Der Streifen an der Seite hat die Farbe der Stäbe, denen du folgst. CUT heißt Boden abtragen, FILL heißt Boden auffüllen.
 ! Es zeigt Motor, Gang, Tempo, Ladung, Armwinkel, Neigung und deine Zone. Was ein Fahrzeug nicht hat, bleibt leer.
 ! Das Spiel hat keinen Tank, keine Temperatur und keinen Öldruck, also kann kein Mod sie zeigen.
 ! Das Handy zeigt nur an, niemand kann damit etwas ändern. Es geht nur in deinem eigenen Netzwerk.
 ! Es öffnet sich nicht auf dem Handy? Verlasse das Gäste-WLAN, schalte jedes VPN aus und klicke dann auf {ASK WINDOWS AGAIN}.
 ! Benutzt ein anderes Programm denselben Port? Ändere die Zahl auf der Seite.
 ! Starte Dirt Town neu, wenn du den Mod aktualisiert hast. Sonst läuft der alte weiter.
+@mydash|phone|live_dash
+= Mein Dashboard
+> Wähle, was Live Dash auf Handy, Tablet oder zweitem Bildschirm zeigt.
+~ anpassen handy ipad tablet monitor pc bildschirm aufteilung farben nacht schwarz design teilen code höhenstäbe raster ladung
+- Öffne {Vehicles}, {On your phone} und klicke auf {CUSTOMISE MY DASHBOARD}.
+- Wähle das Gerät: {PHONE}, {IPAD} oder {PC SCREEN}. Das Bild zeigt, wie es aussehen wird.
+- Klicke einmal auf einen Wert, um ihn zu zeigen, noch einmal, um ihn wegzunehmen. Zieh an seiner Ecke, um ihn größer zu machen.
+- {LOOK} hat Farben, Schwarz und Nacht. {VEHICLES} gibt einem Fahrzeug seinen eigenen Bildschirm und stellt eine falsche Ladung richtig.
+- {SHARE} macht einen Code oder ein Bild für deine Freunde. {PASTE A CODE} nimmt einen von ihnen.
+- {UNDO} nimmt deine letzte Änderung zurück.
+! Ein Bildschirm gilt für alle Fahrzeuge, bis du einem seinen eigenen gibst.
+! Höhenstäbe: Der Streifen hat die Farbe der Stäbe, denen du folgst. CUT heißt Boden abtragen, FILL heißt Boden auffüllen.
 @mods|mods|
 = Mods installieren und aktualisieren
 > Die Mods holen, aktualisieren, schalten und entfernen.

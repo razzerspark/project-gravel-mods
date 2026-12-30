@@ -62,9 +62,24 @@ partial class Window {
     void HelpTab(int n) { helpTab=n; box.Text=""; scroll["guidelist"]=scroll["guide"]=0; Invalidate(); }
     void ShowTopic(string id) {
         if (page!="help") Go("help"); HelpTab(1); topic=id;
-        int at=Guide.Topics.FindIndex(t => t.Id==id); scroll["guidelist"]=Math.Max(0,(at-5)*GuideRow);
+        int at=GuideRows("").FindIndex(t => t.Value!=null && t.Value.Id==id); scroll["guidelist"]=Math.Max(0,(at-5)*GuideRow);
     }
     void ShowChanges(string mod) { if (page!="help") Go("help"); HelpTab(2); modShown=mod; }
+    // which part of the menu a topic belongs to, so that the list reads like the menu. While you search, the best hit is first and there are no parts
+    static string GuideGroup(GuideTopic t) {
+        if (t.Id=="start" || t.Id=="dashboard" || t.Id=="sizes") return "Getting started"; if (t.Id=="health" || t.Id=="feedback") return "Help"; if (t.Id=="lockdown") return "Site rules";
+        var s=sections.Skip(1).FirstOrDefault(x => x.Children.Contains(t.Page)) ?? sections.FirstOrDefault(x => x.Id==t.Page); return s==null?"Help":s.Label;
+    }
+    static readonly string[] GuideGroups={"Getting started","Players","Vehicles","Site rules","Activity","Mods","Settings","Help"};
+    // a row is a topic, or a heading when the topic is null
+    List<KeyValuePair<string,GuideTopic>> GuideRows(string wanted) {
+        if (wanted.Trim()!="") return Guide.Find(wanted).Select(t => new KeyValuePair<string,GuideTopic>("",t)).ToList();
+        var l=new List<KeyValuePair<string,GuideTopic>>(); foreach (var h in GuideGroups) { var part=Guide.Topics.Where(t => GuideGroup(t)==h).ToList(); if (part.Count==0) continue; l.Add(new KeyValuePair<string,GuideTopic>(h,null)); l.AddRange(part.Select(t => new KeyValuePair<string,GuideTopic>(h,t))); }
+        return l;
+    }
+#if TEST
+    internal static bool GuideGrouped() { using (var w=new Window()) { var rows=w.GuideRows(""); return w.Guide.Topics.All(t => GuideGroups.Contains(GuideGroup(t))) && rows.Count(r => r.Value!=null)==w.Guide.Topics.Count && rows.Count(r => r.Value==null)==GuideGroups.Length && w.GuideRows("ban").All(r => r.Value!=null); } }
+#endif
     const float GuideRow=42;
     void HelpHead() {
         Title("HELP",640);
@@ -79,11 +94,11 @@ partial class Window {
         for (int i=0;i<3;i++) { string kind=Core.Kinds[i]; Hollow("feedback "+kind,names[i],x,y+108,wide[i],44,15,() => Safe(() => Core.Open(Core.Feedback(kind)))); x+=wide[i]+12; }
     }
     // The list on the left. Whatever is chosen stays in view of the search.
-    void GuideList(int count,Func<int,string> name,Func<int,string> right,Func<int,bool> on,Action<int> pick) {
+    void GuideList(int count,Func<int,string> name,Func<int,string> right,Func<int,bool> on,Action<int> pick,Func<int,string> part=null) {
         const float top=292,view=638;
         Box(267,top-6,412,view+12,14,Panel_,Edge); var old=g.Clip; var inside=new RectangleF(270,top,384,view); int first=spots.Count; g.SetClip(inside);
         for (int i=0;i<count;i++) {
-            float y=top+i*GuideRow-Off("guidelist"); if (y+GuideRow<top || y>top+view) continue; int n=i; string id="guide row "+i; bool here=on(i);
+            float y=top+i*GuideRow-Off("guidelist"); if (y+GuideRow<top || y>top+view) continue; int n=i; string id="guide row "+i; if (part!=null && part(i)!="") { T(part(i).ToUpperInvariant(),head,14.5f,Yellow,283,y+GuideRow/2+5,0,340); Rule(283,y+GuideRow-3,638,y+GuideRow-3,Edge,1); continue; } bool here=on(i);
             if (here || Hot(id)) Box(275,y+2,376,GuideRow-4,8,here?Yellow:Faint,null);
             string r=right(i); N(name(i),bold,17,here?Dark:White,289,y+GuideRow/2,r==""?350:250); if (r!="") T(r,text,15,here?Dark:Grey,638,y+GuideRow/2,2,96);
             Spot_(id,275,y,376,GuideRow,() => pick(n));
@@ -96,7 +111,7 @@ partial class Window {
         SearchBox(267,230,412); var found=Guide.Find(find);
         T(find.Trim()==""?"Pick a tool, or search for anything.":found.Count==1?"1 topic found":found.Count+" topics found",text,17,find.Trim()!="" && found.Count==0?Orange:Grey,698,253);
         if (find.Trim()!="" && found.Count>0 && !found.Any(t => t.Id==topic)) { topic=found[0].Id; scroll["guide"]=0; }
-        GuideList(found.Count,i => found[i].Title,i => "",i => found[i].Id==topic,i => { topic=found[i].Id; scroll["guide"]=0; Invalidate(); });
+        var rows=GuideRows(find); GuideList(rows.Count,i => rows[i].Value.Title,i => "",i => rows[i].Value!=null && rows[i].Value.Id==topic,i => { topic=rows[i].Value.Id; scroll["guide"]=0; Invalidate(); },i => rows[i].Value==null?Lang.Of(rows[i].Key):"");
         Box(698,286,855,650,14,Panel_,Edge); var now=Guide.Topics.First(t => t.Id==topic);
         if (found.Count==0) { T("Nothing found. Try another word, or ask on Discord.",text,18,Grey,722,330); return; }
         var m=now.Mod==""?null:Core.Book.Mods.FirstOrDefault(x => x.Id==now.Mod); float edge=1530;

@@ -16,6 +16,7 @@ static class RunTests
 
     static void Part(string name, Func<List<string>> run)
     {
+        if (only != "") return;
         List<string> failed;
         try { failed = run(); }
         catch (Exception e) { failed = new List<string> { "stopped: " + e }; }
@@ -25,8 +26,10 @@ static class RunTests
         foreach (var f in failed) Console.WriteLine("  FAILED: " + f);
     }
 
+    static string only = "";                              // a second word runs just the part of that name, while you work on it
     static void Own(string name, Action run)
     {
+        if (only != "" && name != only) return;
         int before = bad;
         try { run(); }
         catch (Exception e) { bad++; Console.WriteLine("  FAILED: stopped: " + e); }
@@ -35,7 +38,7 @@ static class RunTests
 
     static int Main(string[] args)
     {
-        string repo = args[0];
+        string repo = args[0]; if (args.Length > 1) only = args[1];
         string temp = Path.Combine(Path.GetTempPath(), "project-gravel-tests-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(temp);
         try
@@ -61,6 +64,7 @@ static class RunTests
                 Own("Last page",LastPageTests.Run);
                 Own("Settings", () => SettingsTests.Run(game));
                 Own("Updates", () => UpdateTests.Run(game));
+                Own("Pay", () => WagesTests.Run(game));
                 Own("Map archive", GravelArchiveTests.Run);
                 Own("Map fit", MapFitTests.Run);
                 Own("Practice landmarks", GravelPictureTests.Run);

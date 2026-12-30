@@ -21,6 +21,9 @@ class GravelHit {
             case "dash": return " telemetry speed tacho télémétrie second screen rpm gauges dashboard speedometer";
             case "phone": return " phone mobile iphone ipad android tablet qr code scan handy telefon téléphone tablette wifi wlan telemetry";
             case "settings": return " language sprache langue languages sprachen langues hotkeys shortcuts keys contrast animation";
+            case "jobs": return " pay wage salary money job employment work shift lunch break afk lohn gehalt geld arbeit salaire argent travail paye";
+            case "mypay": return " pay wage salary money history bank earned lohn verdienst geld salaire argent gagné";
+            case "whypay": return " pay money guest github download why warum pourquoi";
             case "crew": return " sync share guest guests host map zones rules teilen gast karte partager invité carte";
             case "cleanup": return " tidy despawn abandoned unused idle aufräumen nettoyage";
             case "fleet": return " rolled stuck flipped rescue protect send back rollover recover truck umgekippt retourné";

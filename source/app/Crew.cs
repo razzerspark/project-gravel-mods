@@ -99,10 +99,11 @@ static class Crew {
     static void ReadNow(bool running) {
         string text = ""; try { var f = new FileInfo(At("now.txt")); Alive = running && f.Exists && DateTime.UtcNow - f.LastWriteTimeUtc < TimeSpan.FromSeconds(8); if (Alive) text = Core.ReadShared(f.FullName); } catch { Alive = false; }
         var rows = text.Split('\n').Select(r => r.Split('\t')).ToList(); if (Alive && (!text.StartsWith("crew\t1\n") || !rows.Any(r => r[0] == "end"))) return;      // in the middle of a write: the next look is in a second
-        Role = Link = ""; MayEdit = Placed = false; on.Clear(); asked = new List<string[]>(); if (!Alive) return; int no, x, z;
+        Role = Link = ""; MayEdit = Placed = false; on.Clear(); asked = new List<string[]>(); Wages.Clear(); if (!Alive) return; int no, x, z;
         foreach (var r in rows) {
             if (r[0] == "state" && r.Length == 2) Role = r[1] == "alone" ? "" : r[1]; else if (r[0] == "link" && r.Length == 2) Link = r[1]; else if (r[0] == "edit" && r.Length == 2) MayEdit = r[1] == "1"; else if (r[0] == "guest" && r.Length == 2) on.Add(r[1]);
             else if (r[0] == "asked" && r.Length >= 4) asked.Add(new[] { r[1], r[2], string.Join("\t", r.Skip(3).ToArray()) }); else if (r[0] == "answer" && r.Length == 4) heard[r[1]] = r;
+            else if (r[0] == "pays" || r[0] == "name" || r[0] == "purse" || r[0] == "wage" || r[0] == "pay" || r[0] == "canpay" || r[0] == "terms" || r[0] == "got") Wages.Row(r);
             else if (r[0] == "me" && r.Length == 4 && int.TryParse(r[1], out no) && int.TryParse(r[2], out x) && int.TryParse(r[3], out z)) { Placed = true; MyPlace = no; MyX = x; MyZ = z; }
         }
     }
@@ -110,10 +111,10 @@ static class Crew {
     // ---- once a second
     public static void Look(Core.LiveGame game, bool running) {
         bool visits = game != null ? game.State == "guest" : running && Dash.Guest;      // without the mod, Host Tools or Live Dash may still know it
-        if (Core.Game == "" || Core.Installed(ModId) == "") { Role = visits ? "guest" : ""; Link = ""; Alive = MayEdit = Placed = Join = false; Drop(); return; }
+        if (Core.Game == "" || Core.Installed(ModId) == "") { Role = visits ? "guest" : ""; Link = ""; Alive = MayEdit = Placed = Join = false; Wages.Clear(); Wages.Leave(); Drop(); return; }
         ReadNow(running); if (!Alive && visits) Role = "guest"; if (Role == "guest" && Link == "moved" && Join) { Join = false; Say(Lang.Of("This is another game. Click SYNC again if you want to see this host's map.")); } string run = game == null ? "" : game.Run; if (run != lastRun && run != "") { lastRun = run; answers.Clear(); }
         var t = new StringBuilder("crew\t1\n"); bool host = game != null && (game.State == "hosting" || game.State == "alone");
-        if (Role == "guest") Guest_(t); else { Join = false; Drop(); if (Set.Share && host) Host(game, t); }
+        Wages.Look(game, DateTime.UtcNow); if (Role == "guest") Guest_(t); else { Join = false; Wages.Leave(); Drop(); if (Set.Share && host) Host(game, t); }
         t.Append("end\n"); string s = t.ToString(); if (s == wrote && !again && DateTime.UtcNow - wroteAt < TimeSpan.FromSeconds(5)) return;
         if (!running && s == wrote) return; try { Put("me.txt", Plain.GetBytes(s)); wrote = s; wroteAt = DateTime.UtcNow; again = false; } catch { }
     }
@@ -133,6 +134,7 @@ static class Crew {
         string site = Core.SiteName(true); if (site == "Unknown site") site = "";      // looked up now: a remembered name may be that of the last world
         foreach (var x in Guests(g)) { t.Append("guest\t" + x.Steam + "\t" + x.State + "\t" + (x.Edit ? "1" : "0") + "\n"); if (x.On && x.State == "wait" && told.Add(g.Run + x.Steam)) { Say(Lang.Fill("{0} wants to see your map. Open Crew Sync.", x.Name)); Note.Show("join", Lang.Fill("{0} wants to see your map", x.Name), "Open Players, Crew Sync to allow it."); } }
         foreach (var a in asked) if (!answers.Any(w => w[0] == a[0] && w[1] == a[1])) { bool ok; string say; try { say = Grant(a[0], a[2], site); ok = true; } catch (Oops e) { ok = false; say = e.Message; } catch { ok = false; say = "The host could not do that."; } answers.Add(new[] { a[0], a[1], ok ? "ok" : "no", say }); }
+        Wages.Lines(g, t);
         while (answers.Count > 80) answers.RemoveAt(0); foreach (var w in answers) t.Append("answer\t" + string.Join("\t", w) + "\n");
         if (site == "") return; Now = site; Show(site); var s = new CrewSite { Site = site, Zones = Places.All.Where(p => p.Site == site).ToList(), Picture = Set.Picture && PictureSite == site ? Laid : null, Rules = RulesNow() };
         string a1 = CrewPaper.Write(s), a2 = Set.Dots ? CrewPaper.Dots(g) : "[1,[],[]]";
@@ -191,7 +193,7 @@ static class Crew {
     public static int Turn;                               // counts the lines to a host: what was undone or held on one is nothing on the next
     static void Drop() { if (Site != null) Turn++; Site = null; Dots = null; Picture = null; shown = null; base_ = new List<Place>(); open.Clear(); wishes.Clear(); heard.Clear(); foreach (var f in new[] { "in_site.txt", "in_dots.txt", "in_map.jpg" }) stamps.Remove(f); }
     static void Guest_(StringBuilder t) {
-        if (Join) t.Append("join\t1\n"); if (!Join || Link != "synced") { Drop(); return; } byte[] b;
+        if (Join) t.Append("join\t1\n"); else Wages.Leave(); if (!Join || Link != "synced") { Drop(); return; } Wages.Visit(t, DateTime.UtcNow); byte[] b;
         try { if (Get("in_site.txt", CrewPaper.Most, out b)) { Site = CrewPaper.Read(new UTF8Encoding(false, true).GetString(b)); siteNew = true; } } catch (Exception) { if (Site == null) Told = "The host's site could not be read."; }
         try { if (Get("in_dots.txt", 64 * 1024, out b)) { Dots = CrewPaper.Dots(new UTF8Encoding(false, true).GetString(b)); foreach (var p in Dots.Players) if (p.Name == "") p.Name = p.Place == 0 ? Lang.Of("Host") : Lang.Of("A player"); } } catch (Exception) { }
         try { if (Get("in_map.jpg", 2 * 1024 * 1024, out b)) { Picture = b.Length == 0 ? null : b; PictureNo++; } } catch (Exception) { }

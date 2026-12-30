@@ -5,9 +5,13 @@
 // the internet address of another. That is asked for when the line is made and looked up again when it stands; if either is not so, it is closed.
 // How a guest's PC knows the host: the one call with which the game itself connects to the host (kDial). It is passed on unchanged.
 // Works for whoever has it, host or guest. Whoever has not notices nothing.
+// Pay (3.7): every player's money lies in their own game, so the host's PC takes it out here and the guest's PC puts it in there. Where it lies is
+// looked up in the game itself, by the line that it logs when something is sold. That way of finding it is from the Dirt Town Mod Loader
+// (veilednet and others, MIT licence, see licenses). If it is not found, or does not look like money, nothing is ever touched.
 #include "game.h"
 #include "modloader.h"
 #include "crew_line.h"
+#include "money_place.h"
 #include <initializer_list>
 #include <string>
 using std::string;
@@ -19,6 +23,9 @@ static CRITICAL_SECTION lock;                             // over all that the g
 static crew::World seen; static ULONGLONG seenAt;
 static uint64_t dialled; static bool wasGuest;
 static std::wstring dir;
+static volatile LONG moneyAt;                             // where the money lies on a site, 0: not found
+struct Order { uint64_t no; int64_t much; uintptr_t site; int role; int done; };
+static std::deque<Order> orders; static uintptr_t siteNow; static int roleNow;      // under the lock too
 
 // ---- Steam, as its own open headers write it down (checked against them in source/tests/crew)
 #pragma pack(push, 1)
@@ -88,6 +95,31 @@ struct Steam_ : crew::Net {
         }
     }
 };
+struct Purse : crew::Till {
+    void Move(uint64_t no, int64_t much) override { EnterCriticalSection(&lock); orders.push_back({ no, much, siteNow, roleNow, siteNow && moneyAt ? 0 : 3 }); while (orders.size() > 500 && orders.front().done) orders.pop_front(); LeaveCriticalSection(&lock); }
+    int Moved(uint64_t no) override { int r = 3; EnterCriticalSection(&lock); for (auto& o : orders) if (o.no == no) r = o.done; LeaveCriticalSection(&lock); return r; }
+};
+static uint32_t FindMoney(const uint8_t* g) {
+    const IMAGE_NT_HEADERS64* h = (const IMAGE_NT_HEADERS64*)(g + ((const IMAGE_DOS_HEADER*)g)->e_lfanew); const IMAGE_SECTION_HEADER* c = IMAGE_FIRST_SECTION(h); const uint32_t whole = h->OptionalHeader.SizeOfImage; Stretch l[32]; int n = 0;
+    for (int i = 0; i < h->FileHeader.NumberOfSections && n < 32; i++) {
+        const uint32_t at = c[i].VirtualAddress, size = c[i].Misc.VirtualSize, how = c[i].Characteristics;
+        if ((how & IMAGE_SCN_MEM_READ) && !(how & IMAGE_SCN_MEM_WRITE) && size <= whole && at <= whole - size) l[n++] = { at, size, (how & IMAGE_SCN_MEM_EXECUTE) != 0 };
+    }
+    return MoneyPlace(g, l, n);
+}
+static bool Money(uintptr_t site, double& v) {            // on the game's thread only
+    const LONG at = moneyAt; if (!site || !at) return false; const double* p = (const double*)(site + (uintptr_t)at);
+    static uintptr_t fine; if (fine != (uintptr_t)p) { MEMORY_BASIC_INFORMATION m; if (!VirtualQuery(p, &m, sizeof m) || m.State != MEM_COMMIT || !(m.Protect & (PAGE_READWRITE | PAGE_EXECUTE_READWRITE)) || (m.Protect & PAGE_GUARD)) return false; fine = (uintptr_t)p; }
+    v = *p; return v == v && v > -1e12 && v < 1e12;
+}
+static void Pay(uintptr_t site, int role) {               // what was ordered, done on the game's thread, where the game itself changes it
+    for (auto& o : orders) {
+        double v; if (o.done) continue;
+        if (o.site != site || o.role != role || !Money(site, v)) { o.done = 3; continue; }      // meant for another world
+        if (o.much < 0 && v < (double)-o.much) { o.done = 2; continue; }
+        *(volatile double*)(site + (uintptr_t)moneyAt) = v + (double)o.much; o.done = 1; ml->Log(kMod, "pay: %s%lld", o.much > 0 ? "+" : "", (long long)o.much);
+    }
+}
 struct Folder : crew::Shelf {
     static uint64_t Stamp(const WIN32_FILE_ATTRIBUTE_DATA& a) { return ((uint64_t)a.ftLastWriteTime.dwHighDateTime << 32 | a.ftLastWriteTime.dwLowDateTime) ^ ((uint64_t)a.nFileSizeLow << 44); }
     static std::wstring Path(const char* n) { std::wstring p = dir; while (*n) p += (wchar_t)*n++; return p; }
@@ -102,11 +134,19 @@ struct Folder : crew::Shelf {
     }
     void Drop(const char* name) override { DeleteFileW(Path(name).c_str()); }
 };
+// what the player's friends see on Steam as well. Nothing is asked of the internet for it
+static string SteamName() {
+    HMODULE s = GetModuleHandleW(L"steam_api64.dll"); void* (*friends)() = 0; const char* (*name)(void*) = 0; if (!s || !Find(s, name, "SteamAPI_ISteamFriends_GetPersonaName")) return "";
+    for (const char* v : { "SteamAPI_SteamFriends_v018", "SteamAPI_SteamFriends_v017" }) if (Find(s, friends, v)) { void* f = friends(); const char* n = f ? name(f) : 0; return n && strlen(n) <= 80 ? n : ""; }
+    return "";
+}
 static DWORD WINAPI Work(void*) {                         // files and Steam on a thread of our own: the game never waits for them
-    Folder shelf; Steam_ net; crew::Crew c(net, shelf); int wrong = 0;
+    const LONG at = (LONG)FindMoney(ml->game); InterlockedExchange(&moneyAt, at); if (at) ml->Log(kMod, "money: found at +0x%lX", at); else ml->Log(kMod, "money: not found, so nobody can be paid. All else works");
+    Folder shelf; Steam_ net; Purse till; crew::Crew c(net, shelf, till); int wrong = 0; string name; ULONGLONG asked = 0;
     for (;;) {
         Sleep(100); EnterCriticalSection(&lock); crew::World w = seen; const ULONGLONG at = seenAt; LeaveCriticalSection(&lock);
-        const ULONGLONG now = GetTickCount64(); if (now - at > 20000) w = crew::World();      // the game stands still or is on its way out: nobody is told anything
+        const ULONGLONG now = GetTickCount64(); if (now - at > 20000) w = crew::World(); else if (w.role == 1 && (!asked || now - asked > 60000)) { asked = now; name = SteamName(); }
+        w.name = name;      // the game stands still or is on its way out: nobody is told anything
         try { c.Step(w, now); wrong = 0; } catch (...) { if (++wrong > 20) { ml->Log(kMod, "OFF: too many mistakes in a row"); return 0; } }
     }
 }
@@ -117,8 +157,9 @@ static DialFn g_dial;
 static bool OnDial(void* link, uint64_t steam) { const bool ok = g_dial(link, steam); EnterCriticalSection(&lock); dialled = ok && steam >> 32 == 0x01100001 ? steam : 0; LeaveCriticalSection(&lock); return ok; }
 static void Tick(uintptr_t site) {
     static ULONGLONG last; const ULONGLONG now = GetTickCount64(); if (now - last < 250) return; last = now;
-    int me = -1; const bool in = site && ml->Session(&me); double p[3] = {};
-    crew::World w; w.role = !in ? 0 : me == 0 ? 1 : 2; w.placed = site && ml->PlayerPos(site, p) && p[0] > -1e7 && p[0] < 1e7 && p[2] > -1e7 && p[2] < 1e7; w.x = p[0]; w.z = p[2]; w.me = in ? me : 0;
+    int me = -1; const bool in = site && ml->Session(&me); const int role = !in ? 0 : me == 0 ? 1 : 2;
+    EnterCriticalSection(&lock); siteNow = site; roleNow = role; Pay(site, role); LeaveCriticalSection(&lock); double p[3] = {};
+    crew::World w; w.role = role; w.rich = Money(site, w.money); w.placed = site && ml->PlayerPos(site, p) && p[0] > -1e7 && p[0] < 1e7 && p[2] > -1e7 && p[2] < 1e7; w.x = p[0]; w.z = p[2]; w.me = in ? me : 0;
     if (w.role == 1) for (int i = 1; i < 8; i++) { const uint64_t s = *(const uint64_t*)(site + kSteamIds + 8 * (uintptr_t)i); if (s >> 32 == 0x01100001) w.guests.push_back(s); }
     EnterCriticalSection(&lock);
     if (w.role == 2) { wasGuest = true; w.host = dialled; } else if (wasGuest) { wasGuest = false; dialled = 0; }

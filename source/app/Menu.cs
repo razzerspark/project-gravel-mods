@@ -21,7 +21,7 @@ partial class Window {
             "fleet","Fleet", "cleanup","Cleanup", "dash","Live Dash", "phone","On your phone"),
         new Section("rules", "Site rules", "nav_presets",
             "rules","All rules", "limits","Vehicle limits", "vehicles","Allowed vehicles", "pick","Default Q",
-            "zones","Zones", "paint","Site Paint", "say","Messages", "presets","Presets"),
+            "jobs","Jobs", "zones","Zones", "paint","Site Paint", "say","Messages", "presets","Presets"),
         new Section("activity", "Activity", "nav_history",
             "live","Spawn log", "history","Sessions", "events","Events"),
         new Section("mods", "Mods", "nav_mods", "mods","Project Gravel", "workshop","Workshop"),
@@ -43,7 +43,7 @@ partial class Window {
     string SelectedTool() {
         if (qFor != "" || listFor != "") return fromPage == "groups" ? "groups" : "people";
         switch (page) {
-            case "person": return "people";
+            case "person": case "whypay": return "people"; case "mypay": return "crew";
             case "look": return "phone"; case "options": return "pick"; case "health": case "report": return "help";
             case "sites": case "compare": return "presets";
             default: return Route;
@@ -76,7 +76,7 @@ partial class Window {
         float top=SimpleMenu ? 452 : 480;
         Rule(24,top,215,top,Edge);
         if (tool != "help" && tool != "credits") {
-            float y=top+24, step=active.Children.Length>14 ? 30 : active.Children.Length>12 ? 32 : 37, tall=step-3;
+            float y=top+24, step=active.Children.Length>16 ? 27 : active.Children.Length>14 ? 30 : active.Children.Length>12 ? 32 : 37, tall=step-3;
             for (int j=0; j<active.Children.Length; j+=2) {
                 string target=active.Children[j], id="tool "+target;
                 if (SimpleMenu && (active.Id=="rules" || active.Id=="activity") && target!=tool) continue;
