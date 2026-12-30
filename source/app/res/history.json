@@ -1,5 +1,18 @@
 [
  {
+  "Id": "3.6.6",
+  "Day": "2026-12-30",
+  "Beta": true,
+  "Withdrawn": false,
+  "Gap": false,
+  "Details": [
+   {
+    "Label": "Fixed",
+    "Body": "My dashboard: a click lands on the tile you click, and the yellow corner makes that one bigger. In 3.6.5 it could pick the tile below."
+   }
+  ]
+ },
+ {
   "Id": "3.6.5",
   "Day": "2026-12-30",
   "Beta": true,
@@ -40,7 +53,7 @@
    },
    {
     "Label": "Fixed",
-    "Body": "A map could not be shared when a zone had a name like Loading / Tipping. Found with Cory's report."
+    "Body": "A map could not be shared when a zone had a name like Loading / Tipping."
    },
    {
     "Label": "Fixed",
