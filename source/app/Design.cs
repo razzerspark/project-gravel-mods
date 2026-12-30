@@ -15,10 +15,10 @@ class DashTile {                                          // w: 1 half, 2 wide, 
     public string k = "", s = "num", c = ""; public int w = 1, z = 2; public double? lo, hi;
     public DashTile Copy() { return (DashTile)MemberwiseClone(); }
 }
-class DashPage { public string name = "", when = ""; public List<DashTile> p = new List<DashTile>(), l; }      // l: lying down. null: the same tiles
+class DashPage { public string name = "", when = ""; public List<DashTile> p = new List<DashTile>(), l, t; }      // l: lying down, t: in the grid of an iPad. null: the same tiles
 class DashDesign {
-    public string look = "normal", night = "red", auto = "off", size = "Normal", grade = "edge"; public int from = 21, to = 7; public bool peaks, smart, messages = true;
-    public List<DashPage> pages = new List<DashPage>();
+    public string look = "normal", night = "red", auto = "off", size = "Normal", grade = "edge"; public int from = 21, to = 7, pad; public bool peaks, smart, messages = true;
+    public List<DashPage> pages = new List<DashPage>();      // pad: so many readings along and down on an iPad, 4 or 5. 0: as on the phone
 }
 class DashOwn { public string name = ""; public DashDesign design; public double? says, really, full; }
 class DashNamed { public string name = ""; public DashDesign design; }
@@ -29,7 +29,7 @@ static class DashDesigns {
     public static readonly string[] Keys = { "picture", "map", "place", "cut", "speed", "gear", "throttle", "brake", "trip", "trackSpeed", "rpm", "engineLoad", "payloadTonnes", "material", "incline", "roll", "grade", "bedAngle", "gateAngle", "boomAngle", "stickAngle", "bucketTurn", "slewAngle", "bladeLift", "bladePitch", "bladeTurn", "bladeTilt", "armAngle", "bend", "hookSwing", "hookSlide", "hookLocked", "vibration",
         "gradeGroup", "gradeDiff", "gradeMode", "gradeTilt", "holdGrade", "holdHeight", "holdOffset", "tiltLock", "nearGroup", "nearSticks", "site", "zone", "position", "zoneRule", "nearest" };
     public static readonly string[] Looks = { "normal", "day", "black", "red", "amber" }, Styles = { "num", "bar", "dial", "beer" }, Grades = { "edge", "words", "corner", "strip", "off" }, Whens = { "", "grade", "load", "tip" }, Autos = { "off", "phone", "times" };
-    public const int MostPages = 6, MostTiles = 24, MostOwn = 200, MostKept = 40;
+    public const int MostPages = 6, MostTiles = 24, MostGrid = 25, MostOwn = 200, MostKept = 40;
     static readonly HashSet<string> Whole = new HashSet<string> { "picture", "map", "place", "cut" };
     public static bool IsPart(string k) { return Whole.Contains(k); }
     // what a full bar means, and what the picture of the phone in the app says. 0: no bar and no warning, it is a word
@@ -57,7 +57,8 @@ static class DashDesigns {
     static KeyValuePair<string, string[]> P(string n, string l) { return new KeyValuePair<string, string[]>(n, l.Split(' ')); }
     static int Kind(string k) { for (int i = 1; i < Groups.Length; i++) if (Groups[i].Skip(1).Contains(k)) return Math.Min(5, i - 1); return 5; }
     public static void Paint(DashDesign d, string[] palette) { foreach (var t in Tiles(d)) if (!IsPart(t.k)) t.c = palette[Kind(t.k)]; }
-    public static IEnumerable<DashTile> Tiles(DashDesign d) { return d.pages.SelectMany(p => p.l == null ? p.p : p.p.Concat(p.l)); }
+    public static IEnumerable<DashTile> Tiles(DashDesign d) { return d.pages.SelectMany(p => p.p.Concat(p.l ?? None).Concat(p.t ?? None)); }
+    static readonly List<DashTile> None = new List<DashTile>();
     public static string[] Theme(string look) {           // background, tile, line, ink, quiet text. js/design.js has the same
         switch (look) { case "day": return new[] { "#e4e8ed", "#ffffff", "#bec6d1", "#131921", "#465363" }; case "black": return new[] { "#000000", "#000000", "#30343b", "#f6f7f8", "#9aa4b2" }; case "red": return new[] { "#000000", "#000000", "#3d120d", "#ff6a55", "#c9503f" }; case "amber": return new[] { "#000000", "#000000", "#3d2804", "#ffa836", "#b9791f" }; default: return new[] { "#0d0f13", "#191d24", "#343941", "#f6f7f8", "#a8b2c1" }; }
     }
@@ -71,17 +72,23 @@ static class DashDesigns {
 
     // ---- where the tiles go: each into the first place that has room, two columns upright and four lying down. js/design.js does it the same way
     public class Cell { public int X, Y, W, H; }
-    public static readonly int[] Rows = { 0, 2, 3, 5 };
-    public static List<Cell> Pack(IList<DashTile> tiles, int cols) {
+    public static readonly int[] Rows = { 0, 2, 3, 5 }, GridRows = { 0, 1, 1, 2 };      // in the grid of an iPad a reading takes one place, a tall one two
+    public static readonly int[] Grids = { 0, 4, 5 };
+    public static List<Cell> Pack(IList<DashTile> tiles, int cols, bool grid = false) {
         var taken = new List<bool[]>(); var l = new List<Cell>(); Func<int, int, bool> free = (x, y) => { while (taken.Count <= y) taken.Add(new bool[cols]); return !taken[y][x]; };
         foreach (var t in tiles) {
-            int w = Math.Min(cols, t.w), h = Rows[t.z]; Cell c = null; for (int y = 0; c == null; y++) for (int x = 0; x + w <= cols && c == null; x++) { bool ok = true; for (int a = 0; a < h && ok; a++) for (int b = 0; b < w && ok; b++) ok = free(x + b, y + a); if (ok) c = new Cell { X = x, Y = y, W = w, H = h }; }
+            int w = Math.Min(cols, t.w), h = (grid ? GridRows : Rows)[t.z]; Cell c = null; for (int y = 0; c == null; y++) for (int x = 0; x + w <= cols && c == null; x++) { bool ok = true; for (int a = 0; a < h && ok; a++) for (int b = 0; b < w && ok; b++) ok = free(x + b, y + a); if (ok) c = new Cell { X = x, Y = y, W = w, H = h }; }
             for (int a = 0; a < c.H; a++) for (int b = 0; b < c.W; b++) taken[c.Y + a][c.X + b] = true; l.Add(c);
         }
         foreach (var c in l) while (c.X + c.W < cols && Enumerable.Range(c.Y, c.H).All(y => free(c.X + c.W, y))) { for (int a = 0; a < c.H; a++) taken[c.Y + a][c.X + c.W] = true; c.W++; }      // no holes at the side
         int rows = l.Count == 0 ? 1 : l.Max(c => c.Y + c.H); foreach (var c in l) while (c.Y + c.H < rows && Enumerable.Range(c.X, c.W).All(x => free(x, c.Y + c.H))) { for (int b = 0; b < c.W; b++) taken[c.Y + c.H][c.X + b] = true; c.H++; }      // and none at the bottom
         return l;
     }
+
+    // a page in the grid of an iPad, before anybody arranged it there
+    public static List<DashTile> ForGrid(DashPage p) { return p.t ?? p.p.Select(t => { var c = t.Copy(); if (c.z == 1) c.z = 2; if (c.z == 3 && c.w == 1) c.z = 2; return c; }).ToList(); }
+    // how many places of the grid are still empty
+    public static int Room(IList<DashTile> tiles, int grid) { return grid * grid - tiles.Sum(t => Math.Min(grid, t.w) * GridRows[t.z]); }
 
     // ---- to begin with
     static DashTile Tile(string t) { var a = t.Trim().Split(' '); var d = new DashTile { k = a[0], w = int.Parse(a[1]), z = int.Parse(a[2]) }; if (a.Length > 3 && a[3] != "-") d.s = a[3]; if (a.Length > 4) d.c = a[4]; return d; }
@@ -103,15 +110,15 @@ static class DashDesigns {
     static string Short(string s, int most) { s = Regex.Replace(s ?? "", @"[\p{C}\p{Zl}\p{Zp}]", " ").Trim(); return s.Length > most ? s.Substring(0, most).Trim() : s; }
     static string One(string s, string[] of, string normal) { return of.Contains(s) ? s : normal; }
     static double? Fine(double? v, double most) { return v == null || double.IsNaN(v.Value) || double.IsInfinity(v.Value) || v.Value <= 0 || v.Value > most ? null : (double?)Math.Round(v.Value, 2); }
-    static List<DashTile> Clean(List<DashTile> l) {
+    static List<DashTile> Clean(List<DashTile> l, int most = MostTiles) {
         var o = new List<DashTile>(); foreach (var t in l ?? new List<DashTile>()) {
-            if (t == null || !Keys.Contains(t.k) || o.Any(x => x.k == t.k) || o.Count >= MostTiles) continue; bool number = IsNumber(t.k); var c = new DashTile { k = t.k, w = t.w >= 4 ? 4 : t.w == 2 ? 2 : 1, z = Math.Max(1, Math.Min(3, t.z)), s = Has(t.k, t.s) && Styles.Contains(t.s) ? t.s : "num", c = Regex.IsMatch(t.c ?? "", @"\A#[0-9a-fA-F]{6}\z") ? t.c.ToLowerInvariant() : "", lo = number ? Fine(t.lo, 1e6) : null, hi = number ? Fine(t.hi, 1e6) : null };
+            if (t == null || !Keys.Contains(t.k) || o.Any(x => x.k == t.k) || o.Count >= most) continue; bool number = IsNumber(t.k); var c = new DashTile { k = t.k, w = t.w >= 4 ? 4 : t.w == 2 ? 2 : 1, z = Math.Max(1, Math.Min(3, t.z)), s = Has(t.k, t.s) && Styles.Contains(t.s) ? t.s : "num", c = Regex.IsMatch(t.c ?? "", @"\A#[0-9a-fA-F]{6}\z") ? t.c.ToLowerInvariant() : "", lo = number ? Fine(t.lo, 1e6) : null, hi = number ? Fine(t.hi, 1e6) : null };
             if (c.lo != null && c.hi != null && c.lo > c.hi) { var x = c.lo; c.lo = c.hi; c.hi = x; } o.Add(c);
         } return o;
     }
     public static DashDesign Clean(DashDesign d) {
-        if (d == null) return null; var o = new DashDesign { look = One(d.look, Looks, "normal"), night = One(d.night, new[] { "black", "red", "amber" }, "red"), auto = One(d.auto, Autos, "off"), size = One(d.size, DashLook.Sizes, "Normal"), grade = One(d.grade, Grades, "edge"), from = Math.Max(0, Math.Min(23, d.from)), to = Math.Max(0, Math.Min(23, d.to)), peaks = d.peaks, smart = d.smart, messages = d.messages };
-        foreach (var p in (d.pages ?? new List<DashPage>()).Where(p => p != null).Take(MostPages)) { string n = Short(p.name, 12); o.pages.Add(new DashPage { name = n == "" ? "Page " + (o.pages.Count + 1) : n, when = One(p.when, Whens, ""), p = Clean(p.p), l = p.l == null ? null : Clean(p.l) }); }
+        if (d == null) return null; var o = new DashDesign { look = One(d.look, Looks, "normal"), night = One(d.night, new[] { "black", "red", "amber" }, "red"), auto = One(d.auto, Autos, "off"), size = One(d.size, DashLook.Sizes, "Normal"), grade = One(d.grade, Grades, "edge"), from = Math.Max(0, Math.Min(23, d.from)), to = Math.Max(0, Math.Min(23, d.to)), pad = Grids.Contains(d.pad) ? d.pad : 0, peaks = d.peaks, smart = d.smart, messages = d.messages };
+        foreach (var p in (d.pages ?? new List<DashPage>()).Where(p => p != null).Take(MostPages)) { string n = Short(p.name, 12); o.pages.Add(new DashPage { name = n == "" ? "Page " + (o.pages.Count + 1) : n, when = One(p.when, Whens, ""), p = Clean(p.p), l = p.l == null ? null : Clean(p.l), t = p.t == null ? null : Clean(p.t, MostGrid) }); }
         if (o.pages.Count == 0) o.pages.Add(new DashPage { name = "Page 1" }); return o;
     }
     public static DashDesign Copy(DashDesign d) { return Clean(d); }
@@ -163,14 +170,16 @@ static class DashDesigns {
         d = Clean(d); var m = new MemoryStream(); var w = new BinaryWriter(m); w.Write((byte)1); w.Write((byte)(Array.IndexOf(Looks, d.look) | Array.IndexOf(DashLook.Sizes, d.size) << 3 | Array.IndexOf(Grades, d.grade) << 5)); w.Write((byte)((d.peaks ? 1 : 0) | (d.smart ? 2 : 0) | (d.messages ? 8 : 0) | Array.IndexOf(Autos, d.auto) << 4 | Array.IndexOf(new[] { "black", "red", "amber" }, d.night) << 6)); w.Write((byte)d.from); w.Write((byte)d.to); w.Write((byte)d.pages.Count);
         Action<List<DashTile>> tiles = l => { w.Write((byte)l.Count); foreach (var t in l) { bool warn = t.lo != null || t.hi != null; w.Write((byte)Array.IndexOf(Keys, t.k)); w.Write((byte)((t.w == 4 ? 3 : t.w) | t.z << 2 | Array.IndexOf(Styles, t.s) << 4 | (t.c != "" ? 64 : 0) | (warn ? 128 : 0))); if (t.c != "") { var c = ColorTranslator.FromHtml(t.c); w.Write(c.R); w.Write(c.G); w.Write(c.B); } if (warn) { w.Write((float)(t.lo ?? 0)); w.Write((float)(t.hi ?? 0)); } } };
         foreach (var p in d.pages) { var n = Encoding.UTF8.GetBytes(p.name); w.Write((byte)n.Length); w.Write(n); w.Write((byte)(Array.IndexOf(Whens, p.when) | (p.l != null ? 8 : 0))); tiles(p.p); if (p.l != null) tiles(p.l); }
+        if (d.pad != 0 || d.pages.Any(p => p.t != null)) { w.Write((byte)d.pad); foreach (var p in d.pages) { w.Write((byte)(p.t != null ? 1 : 0)); if (p.t != null) tiles(p.t); } }      // the iPad, at the end: an older app stops reading before it
         w.Flush(); int sum = Sum(m.ToArray(), (int)m.Length); w.Write((byte)(sum >> 8)); w.Write((byte)sum); w.Flush(); return Mark + Convert.ToBase64String(m.ToArray()).TrimEnd('=').Replace('+', '-').Replace('/', '_');
     }
     public static DashDesign FromCode(string text) {      // null: it is not one, or a part of it is missing
         try {
             var found = Regex.Match(text ?? "", @"PG1-([A-Za-z0-9_\-\s]{10,6000})"); if (!found.Success) return null; string s = Regex.Replace(found.Groups[1].Value, @"\s", "").Replace('-', '+').Replace('_', '/'); while (s.Length % 4 != 0) s += "="; var b = Convert.FromBase64String(s); if (b.Length < 9 || Sum(b, b.Length - 2) != (b[b.Length - 2] << 8 | b[b.Length - 1])) return null;
             var r = new BinaryReader(new MemoryStream(b, 0, b.Length - 2)); if (r.ReadByte() != 1) return null; int a = r.ReadByte(), f = r.ReadByte(); var d = new DashDesign { look = Looks[a & 7], size = DashLook.Sizes[a >> 3 & 3], grade = Grades[a >> 5], peaks = (f & 1) != 0, smart = (f & 2) != 0, messages = (f & 8) != 0, auto = Autos[f >> 4 & 3], night = new[] { "black", "red", "amber" }[f >> 6], from = r.ReadByte(), to = r.ReadByte() }; int pages = r.ReadByte(); if (pages > MostPages) return null;
-            Func<List<DashTile>> tiles = () => { var l = new List<DashTile>(); int n = r.ReadByte(); if (n > MostTiles) throw new InvalidDataException(); for (int i = 0; i < n; i++) { int k = r.ReadByte(), o = r.ReadByte(); var t = new DashTile { k = k < Keys.Length ? Keys[k] : "", w = (o & 3) == 3 ? 4 : o & 3, z = o >> 2 & 3, s = Styles[o >> 4 & 3] }; if ((o & 64) != 0) t.c = "#" + r.ReadByte().ToString("x2") + r.ReadByte().ToString("x2") + r.ReadByte().ToString("x2"); if ((o & 128) != 0) { float lo = r.ReadSingle(), hi = r.ReadSingle(); if (lo > 0) t.lo = lo; if (hi > 0) t.hi = hi; } l.Add(t); } return l; };
+            Func<List<DashTile>> tiles = () => { var l = new List<DashTile>(); int n = r.ReadByte(); if (n > MostGrid) throw new InvalidDataException(); for (int i = 0; i < n; i++) { int k = r.ReadByte(), o = r.ReadByte(); var t = new DashTile { k = k < Keys.Length ? Keys[k] : "", w = (o & 3) == 3 ? 4 : o & 3, z = o >> 2 & 3, s = Styles[o >> 4 & 3] }; if ((o & 64) != 0) t.c = "#" + r.ReadByte().ToString("x2") + r.ReadByte().ToString("x2") + r.ReadByte().ToString("x2"); if ((o & 128) != 0) { float lo = r.ReadSingle(), hi = r.ReadSingle(); if (lo > 0) t.lo = lo; if (hi > 0) t.hi = hi; } l.Add(t); } return l; };
             for (int i = 0; i < pages; i++) { var n = r.ReadBytes(r.ReadByte()); int o = r.ReadByte(); var p = new DashPage { name = Encoding.UTF8.GetString(n), when = Whens[o & 3], p = tiles() }; if ((o & 8) != 0) p.l = tiles(); d.pages.Add(p); }
+            if (r.BaseStream.Position < r.BaseStream.Length) { d.pad = r.ReadByte(); foreach (var p in d.pages) if (r.ReadByte() == 1) p.t = tiles(); }
             return Clean(d);
         } catch (Exception) { return null; }
     }

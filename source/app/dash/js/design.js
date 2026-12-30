@@ -2,7 +2,7 @@
 'use strict'
 ;(()=>{
 const looks=['normal','day','black','red','amber'],grades=['edge','words','corner','strip','off'],styles=['num','bar','dial','beer'],whole=['picture','map','place','cut'],backs={normal:'#191d24',day:'#ffffff',black:'#000000',red:'#000000',amber:'#000000'}
-const units=[0,2,3,5]
+const units=[0,2,3,5],gridUnits=[0,1,1,2],grids=[0,4,5]      // in the grid of an iPad a reading takes one place, a tall one two
 const one=(x,of,normal)=>of.includes(x)?x:normal,known=k=>whole.includes(k)||Object.hasOwn(fields,k)&&k!=='zoneColour'
 const numeric=k=>Object.hasOwn(fields,k)&&(!!fields[k][2]||!!fields[k][1])
 // ---- only what is known gets through, also from our own app
@@ -11,13 +11,13 @@ function tile(t){
  const limit=x=>numeric(t.k)&&Number.isFinite(x)&&x>0?x:null
  return{k:t.k,w:t.w>=4?4:t.w===2?2:1,z:[1,2,3].includes(t.z)?t.z:2,s:one(t.s,styles,'num'),c:/^#[0-9a-f]{6}$/i.test(t.c)?t.c:'',lo:limit(t.lo),hi:limit(t.hi)}
 }
-const tiles=l=>Array.isArray(l)?l.slice(0,24).map(tile).filter(Boolean):[]
+const tiles=(l,most=24)=>Array.isArray(l)?l.slice(0,most).map(tile).filter(Boolean):[]
 function clean(d){
  if(!d||!Array.isArray(d.pages))return null
- const pages=d.pages.slice(0,6).filter(Boolean).map((p,i)=>({name:String(p.name||'Page '+(i+1)).slice(0,12),when:one(p.when,['','grade','load','tip'],''),p:tiles(p.p),l:Array.isArray(p.l)?tiles(p.l):null}))
+ const pages=d.pages.slice(0,6).filter(Boolean).map((p,i)=>({name:String(p.name||'Page '+(i+1)).slice(0,12),when:one(p.when,['','grade','load','tip'],''),p:tiles(p.p),l:Array.isArray(p.l)?tiles(p.l):null,t:Array.isArray(p.t)?tiles(p.t,25):null}))
  if(!pages.length)return null
  const hour=(x,n)=>Number.isInteger(x)&&x>=0&&x<24?x:n
- return{look:one(d.look,looks,'normal'),night:one(d.night,['black','red','amber'],'red'),auto:one(d.auto,['off','phone','times'],'off'),from:hour(d.from,21),to:hour(d.to,7),size:one(d.size,['Small','Normal','Big'],'Normal'),grade:one(d.grade,grades,'edge'),peaks:!!d.peaks,smart:!!d.smart,messages:d.messages!==false,pages}
+ return{look:one(d.look,looks,'normal'),night:one(d.night,['black','red','amber'],'red'),auto:one(d.auto,['off','phone','times'],'off'),from:hour(d.from,21),to:hour(d.to,7),pad:grids.includes(d.pad)?d.pad:0,size:one(d.size,['Small','Normal','Big'],'Normal'),grade:one(d.grade,grades,'edge'),peaks:!!d.peaks,smart:!!d.smart,messages:d.messages!==false,pages}
 }
 function read(x){
  if(!x||!Number.isFinite(x.no))return null
@@ -48,10 +48,10 @@ const contrast=(a,b)=>{const x=light(a),y=light(b);return(Math.max(x,y)+.05)/(Ma
 function readable(h,back){const c=rgb(h),b=rgb(back),to=light(b)>.4?0:255;let now=c;for(let i=1;i<=20&&contrast(now,b)<4.5;i++)now=c.map(v=>Math.round(v+(to-v)*i/20));return'rgb('+now.join(',')+')'}
 
 // ---- where the tiles go, as in the app
-function pack(list,cols){
+function pack(list,cols,grid){
  const taken=[],free=(x,y)=>!(taken[y]??=Array(cols).fill(false))[x],out=[]
  for(const t of list){
-  const w=Math.min(cols,t.w),h=units[t.z];let c=null
+  const w=Math.min(cols,t.w),h=(grid?gridUnits:units)[t.z];let c=null
   for(let y=0;!c;y++)for(let x=0;x+w<=cols&&!c;x++){let ok=true;for(let a=0;a<h&&ok;a++)for(let b=0;b<w&&ok;b++)ok=free(x+b,y+a);if(ok)c={x,y,w,h}}
   for(let a=0;a<h;a++)for(let b=0;b<w;b++){free(c.x+b,c.y+a);taken[c.y+a][c.x+b]=true}
   out.push(c)
@@ -66,10 +66,13 @@ const most=k=>k==='payloadTonnes'?40:Object.hasOwn(fields,k)?fields[k][2]||0:0,w
 // ---- the page itself
 const top=el('div'),pages=el('div'),tabs=el('div'),edge=el('div'),corner=el('div'),focus=el('div'),split=$('split'),hero=$('hero'),mapbox=$('mapbox')
 top.id='dtop';pages.id='pages';tabs.id='tabs';edge.id='edge';corner.id='corner';focus.id='focus';for(const e of [top,pages,tabs,edge,corner,focus])e.hidden=true
-const topName=el('b'),topSay=el('span'),topStick=el('em');top.append(topSay,topName,topStick)
+const topName=el('b'),topSay=el('span'),topPlace=el('i'),topStick=el('em');top.append(topSay,topName,topPlace,topStick)
 split.before(top,pages,tabs);document.body.append(edge,corner,focus);tabs.setAttribute('role','tablist');focus.setAttribute('role','dialog')
 let built='',shown=[],page=0,big=null,bigTile=null,was=false,lookNow=''
-const lying=()=>innerWidth>innerHeight
+const lying=()=>innerWidth>innerHeight,tablet=()=>document.body.classList.contains('tablet')
+// so many along and down on an iPad: as the app says, or as it was picked on this iPad
+const grid=d=>!tablet()?0:grids.includes(here.pad)&&!preview?here.pad:d.pad
+const forGrid=p=>p.t||p.p.map(t=>({...t,z:t.z===3&&t.w>1?3:2}))
 const svg=(tag,at={},...kids)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in at)e.setAttribute(k,at[k]);e.append(...kids);return e}
 function dial(){
  const r=42,len=2*Math.PI*r*.75,arc=cl=>svg('circle',{cx:50,cy:50,r,class:cl,'stroke-dasharray':len+' 999',transform:'rotate(135 50 50)'}),v=arc('on');v.style.strokeDashoffset=len
@@ -90,7 +93,7 @@ function make(t,where){
  else{
   o.num=el('span');o.val=el('div','','dv');o.val.append(o.num);const f=fields[t.k]
   o.label=el('small',t.k==='place'?'Where you are':f[0]);if(f?.[1])o.val.append(el('em',f[1]))
-  o.extra=el('div','','dx');const text=el('div','','dtext');text.append(o.label,o.val,o.extra);o.text=text
+  o.extra=el('div','','dx');o.label.style.setProperty('--l',o.label.textContent.length);const text=el('div','','dtext');text.append(o.label,o.val,o.extra);o.text=text
   if(t.s==='dial'&&most(t.k)){o.gauge=dial();box.append(o.gauge.e,text)}
   else if(t.s==='beer'&&t.k==='payloadTonnes'){o.gauge=beer();box.append(o.gauge.e,text)}
   else{box.append(text);if(t.s==='bar'&&most(t.k)){const b=el('div','','dbar'),i=el('i');b.append(i);box.append(b);o.gauge={set:v=>i.style.transform='scaleX('+v+')'}}}
@@ -100,12 +103,13 @@ function make(t,where){
  return o
 }
 function build(d){
- const cols=lying()?4:2,key=JSON.stringify([d.pages,cols,lookNow,d.size]);if(key===built)return
+ const many=grid(d),cols=many?many-(lying()?0:1):lying()?4:2,      // upright one fewer along and more down, else the numbers are too small
+  key=JSON.stringify([d.pages,cols,many,tablet(),lookNow,d.size]);if(key===built)return
  built=key;home();shown=d.pages.map((p,i)=>{
-  const root=el('div','','dpage'),grid=el('div','','dgrid'),list=cols===4&&p.l?p.l:p.p,where=pack(list,cols),made=list.map(t=>make(t))
-  grid.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';grid.style.gridTemplateRows='repeat('+Math.max(1,...where.map(c=>c.y+c.h))+',minmax(var(--unit),1fr))'
-  made.forEach((o,j)=>{const c=where[j];o.box.style.gridArea=(c.y+1)+'/'+(c.x+1)+'/span '+c.h+'/span '+c.w;o.box.dataset.w=c.w;grid.append(o.box)})
-  if(!list.length)root.append(el('p','This page is empty. Add readings in the PC app.','empty'));root.append(grid);root.setAttribute('aria-label',p.name);return{root,made,p}
+  const root=el('div','','dpage'),grid_=el('div','','dgrid'),list=many?forGrid(p):cols===4&&p.l?p.l:p.p,where=pack(list,cols,!!many),made=list.map(t=>make(t))
+  grid_.style.gridTemplateColumns='repeat('+cols+',minmax(0,1fr))';grid_.style.gridTemplateRows='repeat('+Math.max(1,...where.map(c=>c.y+c.h))+',minmax('+(many?'76px':'var(--unit)')+',1fr))'
+  made.forEach((o,j)=>{const c=where[j];o.box.style.gridArea=(c.y+1)+'/'+(c.x+1)+'/span '+c.h+'/span '+c.w;o.box.dataset.w=c.w;o.box.dataset.h=c.h;grid_.append(o.box)})
+  grid_.classList.toggle('many',!!many);if(!list.length)root.append(el('p','This page is empty. Add readings in the PC app.','empty'));root.append(grid_);root.setAttribute('aria-label',p.name);return{root,made,p}
  })
  pages.replaceChildren(...shown.map(s=>s.root))
  tabs.replaceChildren(...shown.map((s,i)=>{const b=el('button',s.p.name);b.setAttribute('role','tab');b.onclick=()=>{byHand();go(i)};return b}))
@@ -154,7 +158,7 @@ function tileSay(o,d){
  let x=values[k];const f=fields[k],fix=k==='payloadTonnes'?current.vehicle.fix:null
  if(k==='place')x=[values.site,values.zone||(values.zone===''?noZone():null),values.zoneRule].filter(Boolean).join(' · ')||undefined
  const none=x==null,s=none?'–':say(k,x);box.classList.toggle('none',none);put(o.num,s);box.classList.toggle('words',s.length>9&&typeof x==='string')
- const n=Math.max(o.n,k==='place'?9:3,wide(s,f?.[1]));if(n!==o.n){o.n=n;o.val.style.setProperty('--n',n)}
+ const n=Math.max(o.n,k==='place'?9:3,wide(s,f?.[1]));o.n=n
  const num=typeof x==='number'?Math.abs(x):0,full=fix?.full||0,share=full?num/full:most(k)?num/most(k):0;o.gauge?.set(Math.min(1,share))
  // a warning is never only a colour: it has a word too
  const over=full&&num>full*1.001,level=!none&&typeof x==='number'&&(over||t.hi&&num>=t.hi)?2:!none&&typeof x==='number'&&t.lo&&num>=t.lo?1:0
@@ -162,7 +166,13 @@ function tileSay(o,d){
  const more=[];if(level)more.push(over?'▲▲ Overload':level===2?'▲▲ Too high':'▲ High');if(full&&!none)more.push(Math.round(num/full*100)+'% full');else if(k==='payloadTonnes'&&t.s!=='num'&&!none)more.push('No maximum set');if(fix&&fix.k!==1&&!none)more.push('Adjusted');const p=d.peaks&&(k==='speed'||k==='payloadTonnes')?top_(k):0;if(p)more.push('Top '+say(k,p))
  put(o.extra,more.join(' · '))
 }
-function fill(d){for(const s of shown)for(const o of s.made)tileSay(o,d);if(bigTile)tileSay(bigTile,d)}
+function fill(d){for(const s of shown){for(const o of s.made)tileSay(o,d);even(s.made)};if(bigTile)tileSay(bigTile,d)}
+// on a tablet the numbers in tiles of one size are of one size too: the longest one decides
+function even(made){
+ const on=document.body.classList.contains('tablet'),longest={},kind=o=>o.t.s==='dial'||o.t.s==='beer'?'':o.box.dataset.h+' '+o.box.dataset.w
+ for(const o of made)if(o.val&&kind(o)&&!o.box.classList.contains('words'))longest[kind(o)]=Math.max(longest[kind(o)]||0,o.n)
+ for(const o of made)if(o.val){const n=on&&longest[kind(o)]||o.n;if(n!==o.even){o.even=n;o.val.style.setProperty('--n',n)}}
+}
 
 // ---- grade sticks: which ones, without looking for it. The colour is always the real one, in every look
 function stick(){
@@ -241,7 +251,8 @@ function quick(){
  b.setAttribute('role','switch');b.setAttribute('aria-label','Design from the PC');b.setAttribute('aria-checked',String(use));b.onclick=()=>{here={...here,no:pc.no,use:!use};storage('designHere',here);if(use)applyLayout();apply()}
  row.append(label,b);box.replaceChildren(row);document.body.classList.toggle('follows',use);if(!use)return
  const l=el('div','','looks');for(const [k,t] of [['','As in the app'],['normal','Normal'],['day','Bright'],['black','True black'],['red','Night red'],['amber','Night amber']]){const c=el('button',t);c.classList.toggle('on',(here.look||'')===k);c.onclick=()=>{here={...here,no:pc.no,look:k};storage('designHere',here);apply()};l.append(c)}
- box.append(el('h3','Look on this phone'),l)
+ box.append(el('h3',tablet()?'Look on this iPad or tablet':'Look on this phone'),l)
+ if(tablet()){const n=el('div','','looks grids');for(const [k,t] of [[null,'As in the app'],[0,'Like the phone'],[4,'4 × 4'],[5,'5 × 5']]){const c=el('button',t);c.classList.toggle('on',(here.pad??null)===k);c.onclick=()=>{here={...here,no:pc.no,pad:k};storage('designHere',here);apply()};n.append(c)}box.append(el('h3','How many readings on a page'),n)}
  const again=el('button','Forget the peaks');again.onclick=()=>{for(const k in tops)delete tops[k];try{sessionStorage.removeItem('gravel4:tops')}catch{}render()};box.append(el('h3','Top speed and heaviest load'),again)
 }
 window.hearDesign=hear;quick()

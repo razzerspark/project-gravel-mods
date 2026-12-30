@@ -4,13 +4,18 @@ const silence='AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAkqbW9vdgAAAGxtdmhkA
 const scanned=/^\/[a-z2-7]{20}\//.test(location.pathname)
 if(!scanned&&!matchMedia('(pointer:coarse)').matches)return
 document.body.classList.add('phone')
-const nav=document.querySelector('nav'),dock=el('div');dock.id='dock'
+// a tablet has room to spare: css/design.css lays it out in its own way. Half of an iPad beside another app is a phone again
+const tablet=()=>document.body.classList.toggle('tablet',Math.min(innerWidth,innerHeight)>=600)
+tablet();addEventListener('resize',tablet)
+const pageTabs=$('tabs'),nav=document.querySelector('nav'),dock=el('div');dock.id='dock'
 const which=()=>storage('map')?storage('mapBig')?'map':'both':'vehicle'
 const buttons={}
 function mark(){
  const now=tab==='home'?which():''
  for(const k in buttons)buttons[k].classList.toggle('on',k===(nav.classList.contains('open')||!now?'more':now==='both'?'vehicle':now))
  document.body.dataset.view=now||'page'
+ // one button is lit, not two
+ const busy=!now||nav.classList.contains('open');dock.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('on',!busy&&!!pageTabs.children[i]?.classList.contains('on')))
 }
 function show(k){
  nav.classList.remove('open')
@@ -24,7 +29,7 @@ for(const [k,t] of [['vehicle','Vehicle'],['map','Map'],['custom','Customise'],[
 }
 document.body.append(dock)
 // with a design from the PC its pages are here instead
-const pageTabs=$('tabs');new MutationObserver(()=>{for(const b of dock.querySelectorAll('.tab'))b.remove();[...pageTabs.children].forEach((t,i)=>{const b=el('button',t.textContent,'tab'+(t.classList.contains('on')&&tab==='home'?' on':''));b.onclick=()=>{nav.classList.remove('open');if(tab!=='home'){tab='home';render()}pageTabs.children[i]?.click();mark()};buttons.more.before(b)})}).observe(pageTabs,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})
+new MutationObserver(()=>{for(const b of dock.querySelectorAll('.tab'))b.remove();[...pageTabs.children].forEach((t,i)=>{const b=el('button',t.textContent,'tab'+(t.classList.contains('on')&&tab==='home'?' on':''));b.onclick=()=>{nav.classList.remove('open');if(tab!=='home'){tab='home';render()}pageTabs.children[i]?.click();mark()};buttons.more.before(b)})}).observe(pageTabs,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})
 $('setup').hidden=true
 const both=el('button','Both');both.id='both'
 both.onclick=()=>show('both')

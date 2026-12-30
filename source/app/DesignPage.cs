@@ -12,11 +12,12 @@ using System.Text.RegularExpressions;
 using System.Windows.Forms;
 
 partial class Window {
-    string dTab = "design", dFor = "", dSel = "", dCar = "", dHeld = "", dOver = "", dBefore = ""; int dPage; bool dCard, dLying, dMoved, dSizing; PointF dFrom; List<DashTile> dTry; readonly List<KeyValuePair<string, RectangleF>> dRects = new List<KeyValuePair<string, RectangleF>>(); RectangleF dGrip; float dCell, dRow; DashTile dWas;
+    string dTab = "design", dFor = "", dSel = "", dCar = "", dHeld = "", dOver = "", dBefore = ""; int dPage; bool dCard, dLying, dPad, dMoved, dSizing; PointF dFrom; List<DashTile> dTry; readonly List<KeyValuePair<string, RectangleF>> dRects = new List<KeyValuePair<string, RectangleF>>(); RectangleF dGrip; float dCell, dRow; DashTile dWas;
     static string Num(double? v) { return v == null ? "" : v.Value.ToString("0.##", CultureInfo.CurrentCulture); }
     DashDesign DNow { get { return DashDesigns.Of(dFor); } }
     void DEdit(string kind, Action<DashDesign> a) { DashDesigns.Change(kind, s => { DashOwn o; a(dFor != "" && s.own.TryGetValue(dFor, out o) && o.design != null ? o.design : s.main); }); Invalidate(); }
-    List<DashTile> DTiles(DashDesign d, bool change = false) { if (dPage >= d.pages.Count) dPage = d.pages.Count - 1; var p = d.pages[Math.Max(0, dPage)]; if (dLying && p.l == null && change) p.l = p.p.Select(t => t.Copy()).ToList(); return dLying && p.l != null ? p.l : p.p; }
+    List<DashTile> DTiles(DashDesign d, bool change = false) { if (dPage >= d.pages.Count) dPage = d.pages.Count - 1; var p = d.pages[Math.Max(0, dPage)]; if (DGrid(d) > 0) { if (change) p.t = DashDesigns.ForGrid(p); return DashDesigns.ForGrid(p); } if (dLying && p.l == null && change) p.l = p.p.Select(t => t.Copy()).ToList(); return dLying && p.l != null ? p.l : p.p; }
+    int DGrid(DashDesign d) { return dPad ? d.pad : 0; }      // 4 or 5 while the iPad's own grid is on the screen
     void DTile(string kind, Action<DashTile> a) { string k = dSel; DEdit(kind, d => { var t = DTiles(d, true).FirstOrDefault(x => x.k == k); if (t != null) a(t); }); }
 
     void LookPage() {
@@ -30,11 +31,20 @@ partial class Window {
 
     // ---- the phone on the left
     void DPhone(DashDesign d) {
-        Tab("design up", "UPRIGHT", 267, 292, 146, 42, !dLying, () => { dLying = false; Invalidate(); }); Tab("design lying", "LYING DOWN", 419, 292, 146, 42, dLying, () => { dLying = true; Invalidate(); });
+        Tab("design up", "UPRIGHT", 267, 292, 146, 42, !dLying && !dPad, () => { dLying = dPad = false; Invalidate(); }); Tab("design lying", "LYING DOWN", 419, 292, 146, 42, dLying && !dPad, () => { dLying = true; dPad = false; Invalidate(); }); Tab("design pad", "IPAD", 571, 292, 146, 42, dPad, () => { dPad = dLying = true; Invalidate(); });
         N(!on_(d) && DashDesigns.No > 0 ? "Switched off: the phone has its own layout." : Dash.Phones > 0 ? "Your phone changes while you click." : on_(d) ? "Your phone gets this as soon as it is connected." : "Change something and the phone shows it.", text, 15.5f, Dash.Phones > 0 ? Green : Grey, 267, 932, 460);
-        dRects.Clear(); dGrip = RectangleF.Empty; var was = g.Fix(497, 626, true); if (dLying) Phone_(d, dPage, true, 267, 520, 460, 212, true); else Phone_(d, dPage, false, 360, 344, 274, 572, true); g.Transform = was;
+        dRects.Clear(); dGrip = RectangleF.Empty; var was = g.Fix(497, 626, true); if (dPad) Phone_(d, dPage, true, 267, 344, 460, 330, true, true); else if (dLying) Phone_(d, dPage, true, 267, 520, 460, 212, true); else Phone_(d, dPage, false, 360, 344, 274, 572, true); g.Transform = was;
+        if (dPad) { DGridBar(d); return; }
         if (dLying) { N(d.pages[dPage].l == null ? "As upright until you change something here." : "This page has its own layout lying down.", text, 16, Grey, 267, 780, 460); if (d.pages[dPage].l != null) Hollow("design same", "SAME AS UPRIGHT", 267, 800, 220, 44, 15, () => DEdit("", x => x.pages[dPage].l = null)); }
     }
+    // how many readings an iPad has room for: one click, and one more click fills what is empty
+    void DGridBar(DashDesign d) {
+        T("HOW MANY FIT?", head, 19, White, 267, 706); float x = 267; foreach (int n in DashDesigns.Grids) { int to = n; Tab("design grid " + n, n == 0 ? "LIKE THE PHONE" : n + " × " + n, x, 724, n == 0 ? 176 : 132, 46, d.pad == n, () => { DEdit("", y => y.pad = to); dSel = ""; Invalidate(); }); x += n == 0 ? 182 : 138; }
+        if (d.pad == 0) { N("The same readings as on the phone, laid out for an iPad.", text, 16, Grey, 267, 794, 460); return; }
+        var have = DTiles(d); int room = DashDesigns.Room(have, d.pad); N(room > 0 ? Lang.Fill("Room for {0} more. Click them in the list, or fill it up.", room) : room == 0 ? "It is full." : "More than fits: they get smaller.", text, 16, Grey, 267, 794, 460);
+        Hollow("design fill", "FILL IT UP", 267, 814, 176, 46, 15.5f, () => { DEdit("", y => DFill(DTiles(y, true), y.pad)); Invalidate(); }, room > 0); if (d.pages[dPage].t != null) Hollow("design padsame", "START FROM THE PHONE", 449, 814, 268, 46, 15, () => { DEdit("", y => y.pages[dPage].t = null); dSel = ""; });
+    }
+    internal static void DFill(List<DashTile> l, int grid) { foreach (string k in DEasy) { if (DashDesigns.Room(l, grid) < 1) return; if (!DashDesigns.IsPart(k) && l.All(t => t.k != k)) l.Add(new DashTile { k = k, w = 1, z = 2 }); } }
     static bool on_(DashDesign d) { return DashDesigns.On; }
     string DSay(string k) {                               // what the game says right now, else a sample
         if (dCard) return DashDesigns.Sample(k); var s = Dash.Now; double v; string w; if (s.Driving && s.Values.TryGetValue(k, out v) && DashDesigns.IsNumber(k)) { if (k == "payloadTonnes") v *= DashDesigns.See(st => { DashOwn o; return st.own.TryGetValue(s.Id, out o) && o.says != null && o.really != null ? o.really.Value / o.says.Value : 1; }); return v.ToString(k == "trip" ? "0.000" : k == "rpm" ? "0" : "0.0", CultureInfo.InvariantCulture); }
@@ -44,13 +54,13 @@ partial class Window {
     void Lay(string s, Face f, float px, Color c, float x, float mid, int align = 0) { g.Put(s, For(s, f), px, c, x, mid, align, Tight); }
     void Snug(string s, Face f, float px, Color c, float x, float mid, float most, int align = 0) { float w = g.Wide(s, For(s, f), px, Tight); if (w > most) px *= most / w; Lay(s, f, px, c, x, mid, align); }
     // touch: this is the one to drag on. Else it is only a picture of it
-    void Phone_(DashDesign d, int page_, bool lying, float x, float y, float w, float h, bool touch) {
-        var th = DashDesigns.Theme(d.look); Color back = Hex(th[0]), tile = Hex(th[1]), line = Hex(th[2]), ink = Hex(th[3]), quiet = Hex(th[4]); float s = lying ? w / 844 : w / 390, e = 8 * s; bool night = d.look == "red" || d.look == "amber"; Color accent = night ? ink : d.look == "day" ? Hex("#975900") : Hex("#ffcb02");
+    void Phone_(DashDesign d, int page_, bool lying, float x, float y, float w, float h, bool touch, bool pad = false) {
+        var th = DashDesigns.Theme(d.look); Color back = Hex(th[0]), tile = Hex(th[1]), line = Hex(th[2]), ink = Hex(th[3]), quiet = Hex(th[4]); float s = pad ? w / 800 : lying ? w / 844 : w / 390, e = 8 * s; bool night = d.look == "red" || d.look == "amber"; Color accent = night ? ink : d.look == "day" ? Hex("#975900") : Hex("#ffcb02");
         Box(x - 7, y - 7, w + 14, h + 14, 14, Dark, White, 2); using (var b = new SolidBrush(back)) g.FillRectangle(b, x, y, w, h);
         var page = d.pages[Math.Min(page_, d.pages.Count - 1)]; float px = x + e, py, pw, ph; int tabs = d.pages.Count + 1;
-        if (lying) { float side = 92 * s; py = y + e; pw = w - side - 2 * e; ph = h - 2 * e; float th_ = (h - (tabs + 1) * e) / tabs; for (int i = 0; i < tabs; i++) PTab(d, i, page_, x + w - side + e / 2, y + e + i * (th_ + e), side - e * 1.5f, th_, s, tile, line, ink, night, touch); }
-        else { float foot = 64 * s; Lay("● LIVE", bold, 12 * s, d.look == "day" ? Hex("#006440") : night ? ink : Hex("#72e6af"), px, y + 16 * s); Snug(Dash.Now.Driving && !dCard ? Dash.Now.Name : "Hauler", bold, 15 * s, ink, px + 62 * s, y + 16 * s, w * .7f); py = y + 30 * s; pw = w - 2 * e; ph = h - foot - 30 * s; float each = (w - (tabs + 1) * e) / tabs; for (int i = 0; i < tabs; i++) PTab(d, i, page_, x + e + i * (each + e), y + h - foot + e, each, foot - 2 * e, s, tile, line, ink, night, touch); }
-        var list = touch && dTry != null ? dTry : lying && page.l != null ? page.l : page.p; var cells = DashDesigns.Pack(list, lying ? 4 : 2); int cols = lying ? 4 : 2, rows = Math.Max(1, cells.Count == 0 ? 1 : cells.Max(c => c.Y + c.H)); float cw = (pw - (cols - 1) * e) / cols, rh = (ph - (rows - 1) * e) / rows; bool more = rh < 26 * s; if (more) rh = 33 * s;
+        if (lying && !pad) { float side = 92 * s; py = y + e; pw = w - side - 2 * e; ph = h - 2 * e; float th_ = (h - (tabs + 1) * e) / tabs; for (int i = 0; i < tabs; i++) PTab(d, i, page_, x + w - side + e / 2, y + e + i * (th_ + e), side - e * 1.5f, th_, s, tile, line, ink, night, touch); }
+        else { float foot = 64 * s; Lay("● LIVE", bold, 12 * s, d.look == "day" ? Hex("#006440") : night ? ink : Hex("#72e6af"), px, y + 16 * s); Snug(Dash.Now.Driving && !dCard ? Dash.Now.Name : "Hauler", bold, 15 * s, ink, px + 62 * s, y + 16 * s, w * .7f); py = y + 30 * s; pw = w - 2 * e; ph = h - foot - 30 * s; if (pad) ph -= e; float each = (w - (tabs + 1) * e) / tabs; for (int i = 0; i < tabs; i++) PTab(d, i, page_, x + e + i * (each + e), y + h - foot + e, each, foot - 2 * e, s, tile, line, ink, night, touch); }
+        int grid = pad ? d.pad : 0; var list = touch && dTry != null ? dTry : grid > 0 ? DashDesigns.ForGrid(page) : lying && page.l != null ? page.l : page.p; int cols = grid > 0 ? grid : lying ? 4 : 2; var cells = DashDesigns.Pack(list, cols, grid > 0); int rows = Math.Max(1, cells.Count == 0 ? 1 : cells.Max(c => c.Y + c.H)); float cw = (pw - (cols - 1) * e) / cols, rh = (ph - (rows - 1) * e) / rows; bool more = rh < 26 * s; if (more) rh = 33 * s;
         if (touch) { dCell = g.At(new RectangleF(0, 0, 200, 200)).Width / 200 * (cw + e); dRow = g.At(new RectangleF(0, 0, 200, 200)).Width / 200 * (rh + e); }
         if (list.Count == 0) { Lay("This page is empty.", bold, 20 * s, quiet, x + w / 2, y + h * .45f, 1); if (touch) Lay("Add readings on the right.", text, 17 * s, quiet, x + w / 2, y + h * .45f + 26 * s, 1); }
         for (int i = 0; i < list.Count; i++) {
@@ -105,6 +115,7 @@ partial class Window {
     bool DMove(PointF q, bool pressed) {
         if (dHeld == "") { if (page == "look" && ask == null && dTab == "design" && (dGrip.Contains(q) && dSel != "" || dRects.Any(r => r.Value.Contains(q)))) { Cursor = dGrip.Contains(q) && dSel != "" ? Cursors.SizeNWSE : Cursors.SizeAll; if (hot != "") { hot = ""; Invalidate(); } return true; } return false; }
         if (!pressed) { DUp(); return true; } if (!dMoved && Math.Abs(q.X - dFrom.X) + Math.Abs(q.Y - dFrom.Y) < 6) return true; dMoved = true; int i = dTry.FindIndex(t => t.k == dHeld); if (i < 0) return true;
+        if (dSizing && DGrid(DNow) > 0) { float w = Math.Min(DGrid(DNow), dWas.w) + (q.X - dFrom.X) / Math.Max(1, dCell), h = DashDesigns.GridRows[dWas.z] + (q.Y - dFrom.Y) / Math.Max(1, dRow); dTry[i].w = w < 1.5f ? 1 : w >= 3 ? 4 : 2; dTry[i].z = h < 1.5f ? 2 : 3; Invalidate(); return true; }
         if (dSizing) { int cols = Math.Min(dLying ? 4 : 2, dWas.w), rows = DashDesigns.Rows[dWas.z]; float w = cols + (q.X - dFrom.X) / Math.Max(1, dCell), h = rows + (q.Y - dFrom.Y) / Math.Max(1, dRow); dTry[i].w = w < 1.5f ? 1 : dLying && w >= 3 ? 4 : 2; dTry[i].z = h < 2.5f ? 1 : h < 4 ? 2 : 3; Invalidate(); return true; }
         string over = ""; foreach (var r in dRects) if (r.Value.Contains(q)) over = r.Key; if (over == dOver) return true; dOver = over; int to = dTry.FindIndex(t => t.k == over); if (over == "" || over == dHeld || to < 0) return true; var mine = dTry[i]; dTry.RemoveAt(i); dTry.Insert(to, mine); Invalidate(); return true;
     }
@@ -144,15 +155,15 @@ partial class Window {
     // what was switched off comes back where it stood, and as it looked
     readonly Dictionary<string, KeyValuePair<int, DashTile>> dGone = new Dictionary<string, KeyValuePair<int, DashTile>>();
     void DFlip(string k) {
-        string mine = dFor + "|" + dPage + "|" + dLying + "|" + k; KeyValuePair<int, DashTile> last; int at = DTiles(DNow).FindIndex(q => q.k == k); if (at >= 0) dGone[mine] = new KeyValuePair<int, DashTile>(at, DTiles(DNow)[at].Copy());
+        string mine = dFor + "|" + dPage + "|" + dLying + DGrid(DNow) + "|" + k; KeyValuePair<int, DashTile> last; int at = DTiles(DNow).FindIndex(q => q.k == k); if (at >= 0) dGone[mine] = new KeyValuePair<int, DashTile>(at, DTiles(DNow)[at].Copy());
         if (DTiles(DNow).Any(q => q.k == k)) { DEdit("", y => DTiles(y, true).RemoveAll(q => q.k == k)); return; }
-        if (DTiles(DNow).Count >= DashDesigns.MostTiles) { Say("This page is full. Add another page."); return; } if (dGone.TryGetValue(mine, out last)) { DEdit("", y => { var l = DTiles(y, true); l.Insert(Math.Min(last.Key, l.Count), last.Value.Copy()); }); return; } bool big = DashDesigns.IsPart(k); DEdit("", y => DTiles(y, true).Add(new DashTile { k = k, w = big ? 2 : 1, z = k == "place" ? 1 : big ? 3 : 2 }));
+        if (DTiles(DNow).Count >= (DGrid(DNow) > 0 ? DashDesigns.MostGrid : DashDesigns.MostTiles)) { Say("This page is full. Add another page."); return; } if (dGone.TryGetValue(mine, out last)) { DEdit("", y => { var l = DTiles(y, true); l.Insert(Math.Min(last.Key, l.Count), last.Value.Copy()); }); return; } bool big = DashDesigns.IsPart(k); DEdit("", y => DTiles(y, true).Add(new DashTile { k = k, w = big ? 2 : 1, z = k == "place" ? DGrid(y) > 0 ? 2 : 1 : big ? 3 : 2 }));
     }
 
     // the one that was clicked on the phone
     void DOne(DashTile t_, DashDesign d, float from_) {
         const float L = 745, R = 1553; float y0 = from_ + 26, x; T(DashDesigns.Name(t_.k).ToUpperInvariant(), head, 24, White, L + 20, y0 + 4, 0, 430); Hollow("design out", "SWITCH OFF", R - 312, y0 - 18, 146, 46, 15.5f, DOut); Solid("design done", "DONE", R - 156, y0 - 18, 142, 46, 16, () => { dSel = ""; Invalidate(); }); N(DashDesigns.Means(t_.k), text, 17, Grey, L + 20, y0 + 38, R - L - 40);
-        float y = y0 + 88; Action<string> label = s => T(s, bold, 18, White, L + 20, y, 0, 116); label("Size"); x = L + 144; foreach (var w in new[] { "11|SMALL", "12|MEDIUM", "22|WIDE", "23|BIG" }) { var a = w.Split('|'); int sw = a[0][0] - '0', sz = a[0][1] - '0'; Tab("design size" + a[0], a[1], x, y - 24, 128, 48, Math.Min(t_.w, 2) == sw && t_.z == sz, () => DTile("", q => { q.w = sw; q.z = sz; })); x += 134; }
+        float y = y0 + 88; Action<string> label = s => T(s, bold, 18, White, L + 20, y, 0, 116); label("Size"); x = L + 144; foreach (var w in DGrid(d) > 0 ? new[] { "12|SMALL", "22|WIDE", "13|TALL", "23|BIG" } : new[] { "11|SMALL", "12|MEDIUM", "22|WIDE", "23|BIG" }) { var a = w.Split('|'); int sw = a[0][0] - '0', sz = a[0][1] - '0'; Tab("design size" + a[0], a[1], x, y - 24, 128, 48, Math.Min(t_.w, 2) == sw && t_.z == sz, () => DTile("", q => { q.w = sw; q.z = sz; })); x += 134; }
         if (DashDesigns.IsPart(t_.k)) return; y += 72;
         if (DashDesigns.Has(t_.k, "bar") || DashDesigns.Has(t_.k, "beer")) { label("Shown as"); x = L + 144; foreach (var w in new[] { "num|NUMBER", "bar|BAR", "dial|DIAL", "beer|BEER GLASS" }) { var a = w.Split('|'); if (!DashDesigns.Has(t_.k, a[0])) continue; Tab("design s" + a[0], a[1], x, y - 24, 128, 48, t_.s == a[0], () => DTile("", q => q.s = a[0])); x += 134; } y += 72; }
         label("Colour"); x = L + 144; Swatch("design c", "", x, y, t_.c == "", d); x += 47; foreach (var c in DashDesigns.Colours) { Swatch("design c" + c, c, x, y, t_.c == c, d); x += 47; } Hollow("design own", "OTHER", x + 6, y - 20, 92, 40, 14.5f, () => { using (var q = new ColorDialog { FullOpen = true, Color = t_.c == "" ? Color.White : Hex(t_.c) }) if (q.ShowDialog(this) == DialogResult.OK) { string c = "#" + (q.Color.ToArgb() & 0xFFFFFF).ToString("x6"); DTile("", z => z.c = c); } }); y += 72;
@@ -245,8 +256,8 @@ partial class Window {
     internal static void ClickTiles(Action<string, bool> ok) {
         using (var w = new Window()) { w.intro = null; w.page = "look"; w.dTab = "design"; w.WindowState = FormWindowState.Normal; w.MinimumSize = Size.Empty;
             Action<float, float, int> hand = (x, y, how) => { var e = new MouseEventArgs(MouseButtons.Left, 1, (int)x, (int)y, 0); if (how == 0) w.OnMouseDown(e); else if (how == 1) w.OnMouseMove(e); else w.OnMouseUp(e); };
-            foreach (var z in new[] { new Size(1585, 910), new Size(1000, 640), new Size(1366, 728), new Size(1920, 1032), new Size(2560, 1392), new Size(3440, 1392), new Size(1200, 1100) }) foreach (bool lying in new[] { false, true }) foreach (string size in new[] { "1", ".7" }) {
-                Core.Set["size"] = size; w.ask = null; w.dLying = lying; w.dPage = 0; w.dSel = ""; w.ClientSize = z; string at = z.Width + "x" + z.Height + (lying ? " lying" : "") + " size " + size; var wrong = new List<string>(); int tried = 0;
+            foreach (var z in new[] { new Size(1585, 910), new Size(1000, 640), new Size(1366, 728), new Size(1920, 1032), new Size(2560, 1392), new Size(3440, 1392), new Size(1200, 1100) }) foreach (int view in new[] { 0, 1, 2, 3, 4 }) foreach (string size in new[] { "1", ".7" }) { bool lying = view > 0; w.dPad = view > 1; DashDesigns.Change("", s => s.main.pad = view < 3 ? 0 : view + 1);
+                Core.Set["size"] = size; w.ask = null; w.dLying = lying; w.dPage = 0; w.dSel = ""; w.ClientSize = z; string at = z.Width + "x" + z.Height + (new[] { "", " lying", " iPad", " iPad 4x4", " iPad 5x5" })[view] + " size " + size; var wrong = new List<string>(); int tried = 0;
                 using (var b = new Bitmap(z.Width, z.Height)) using (var on = Graphics.FromImage(b)) {
                     Action draw = () => { Canvas.Seen = new List<KeyValuePair<string, RectangleF>>(); w.OnPaint(new PaintEventArgs(on, new Rectangle(Point.Empty, z))); }; draw(); float edge = w.sheet.X(740, false) * w.scale; var seen = Canvas.Seen.Where(q => q.Value.Right < edge).ToList();
                     foreach (var t in w.DTiles(w.DNow).Where(q => !DashDesigns.IsPart(q.k)).ToList()) { var label = seen.FirstOrDefault(q => q.Key == DashDesigns.Name(t.k).ToUpperInvariant()).Value; if (label.Width <= 0) { wrong.Add(t.k + " not drawn"); continue; } tried++; float x = label.X + label.Width / 2, y = label.Y + label.Height / 2; hand(x, y, 0); hand(x, y, 2); if (w.dSel != t.k) wrong.Add(t.k + " gave " + w.dSel); }

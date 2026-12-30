@@ -44,9 +44,9 @@ dialog button{padding:.5em}
 .guide div{position:absolute;height:10px;background:var(--signal);left:6%;right:6%;transform:translateY(-50%);transition:top .1s linear;border-radius:2px}
 .mode{display:flex;align-items:center;gap:8px;font-weight:bold}
 .chip{width:17px;height:17px;border:1px solid var(--ink);border-radius:2px}
-.gradeWord{font-size:clamp(32px,12cqw,82px);letter-spacing:-.04em;font-weight:900;color:var(--signal);margin:.15em 0;display:flex;gap:.3em;flex-wrap:wrap}
+.gradeWord{font-size:clamp(32px,calc(12*var(--qw)),82px);letter-spacing:-.04em;font-weight:900;color:var(--signal);margin:.15em 0;display:flex;gap:.3em;flex-wrap:wrap}
 .gradeWord span{color:var(--ink);white-space:nowrap}
-.metrics{display:flex;flex-wrap:wrap;gap:12px 24px;font-size:clamp(16px,4cqw,24px);font-weight:bold}
+.metrics{display:flex;flex-wrap:wrap;gap:12px 24px;font-size:clamp(16px,calc(4*var(--qw)),24px);font-weight:bold}
 .metrics small{display:block;font-size:12px;margin-bottom:4px}
 .free .mode{font-size:clamp(24px,8vw,56px);color:var(--sub)}
 body[data-size=Small]{--scale:.8}
