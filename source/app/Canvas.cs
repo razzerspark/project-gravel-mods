@@ -122,6 +122,7 @@ class Canvas {
     public void DrawRectangle(Pen p, float x, float y, float w, float h) { var r = Dev(At(new RectangleF(x, y, w, h))); using (var q = Thick(p)) G.DrawRectangle(q, r.X, r.Y, r.Width, r.Height); }
     RectangleF Round(float x, float y, float w, float h) { var c = View(x + w / 2, y + h / 2); w *= Grow; h *= Grow; return new RectangleF(Px(c.X - w / 2), Px(c.Y - h / 2), Px(w), Px(h)); }      // a circle stays one
     public void FillEllipse(Brush b, float x, float y, float w, float h) { G.FillEllipse(b, Round(x, y, w, h)); }
+    public void DrawArc(Pen p, float x, float y, float w, float h, float from, float by) { if (w > 0 && h > 0) { var r = At(new RectangleF(x, y, w, h)); using (var q = Thick(p)) G.DrawArc(q, Px(r.X), Px(r.Y), Px(r.Width), Px(r.Height), from, by); } }
     public void DrawEllipse(Pen p, float x, float y, float w, float h) { using (var q = Thick(p)) G.DrawEllipse(q, Round(x, y, w, h)); }
     // the window as a whole, for shades and what lies behind a question
     public void Shade(Color c) { using (var b = new SolidBrush(c)) G.FillRectangle(b, 0, 0, Px(S.VW) + 1, Px(S.VH) + 1); }

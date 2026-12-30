@@ -123,6 +123,8 @@ static partial class Dash {
         if (Design.TryGetValue(id, out type)) return true; foreach (var d in Design) if (d.Key != "truck" && id.StartsWith(d.Key + "_", StringComparison.OrdinalIgnoreCase)) { type = d.Value; return true; }
         return !Core.Stock.Any(s => s.StartsWith(id + "|", StringComparison.OrdinalIgnoreCase)) && ByWords.TryGetValue(ProjectGravel.VehicleCategories.Guess(id, NameOf(id) + " " + id, true, false), out type);
     }
+    public static string NameFor(string id) { return NameOf(id); }
+    public static IEnumerable<string> Cars() { return names.Keys.ToArray(); }
     static string NameOf(string id) { string n; return names.TryGetValue(id, out n) && n != "" && !n.Equals(id, StringComparison.OrdinalIgnoreCase) ? n : Tidy(id); }
     static string Tidy(string id) { string t = Regex.Replace(id.Replace('_', ' ').Trim(), @"\S*\d\S*", m => m.Value.ToUpperInvariant()); return t == "" ? id : char.ToUpperInvariant(t[0]) + t.Substring(1); }      // a name nobody gave us: "hauler_l30d" is Hauler L30D
     public static volatile bool Guest;                    // somebody else hosts, as far as the Live Dash mod can say
@@ -233,7 +235,7 @@ partial class Window {
             Dash.Stop(); Core.Set["dash port"] = p.ToString(); if (on) try { Dash.Start(); } catch (Oops) { Core.Set["dash port"] = old; try { Dash.Start(); } catch (Oops) { } throw new Oops("Another program is using port " + p + ". The old one, " + old + ", is kept."); } Dash.Trouble = ""; Core.SaveSettings(); PhoneAgain();
         }, false, 5);
     }
-    string DashMark() { var s = Dash.Now; return Dash.Serving + "|" + s.State + s.Reason + s.Id + "|" + Dash.Watching + (page == "dash" && s.Driving ? "|" + s.At : ""); }
+    string DashMark() { var s = Dash.Now; return Dash.Serving + "|" + s.State + s.Reason + s.Id + "|" + Dash.Watching + ((page == "dash" || page == "look") && s.Driving ? "|" + s.At : ""); }
 
     void DashPage() {
         bool on = Dash.Wanted, serving = Dash.Serving, have = Core.Installed(Dash.ModId) != ""; var s = Dash.Now; var mod = Core.Find(Dash.ModId); bool old = have && mod != null && Core.Outdated(mod); Title("LIVE DASH", 1290); 

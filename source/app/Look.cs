@@ -64,28 +64,3 @@ static class DashLook {
     public static string Name(string k) { Learn(); string v; return names.TryGetValue(k, out v) ? v : k; }
     public static string Means(string k) { Learn(); string v; return words.TryGetValue(k, out v) ? v : ""; }
 }
-
-partial class Window {
-    string lookGroup = "Grade sticks";
-    void LookPage() {
-        Title("CUSTOMISE MY DASHBOARD", 1370); Hollow("look back", "BACK", 1390, 175, 163, 46, 16, Back); string say = "";
-        Box(267, 232, 1286, 102, 16, Panel_, Edge); T("QUICK PICKS", head, 20, White, 288, 256); float w = (1244 - 6 * 10) / 7f, x = 288; foreach (var p in DashLook.Picks) { var list = p.Value; Tab("look pick " + p.Key, p.Key, x, 272, w, 54, DashLook.Is(list), () => { DashLook.Pick(list); Look(true); }); x += w + 10; }
-
-        // the groups, each with one switch for all of it
-        Box(267, 346, 470, 470, 16, Panel_, Edge); T("GROUPS", head, 20, White, 288, 372); float y = 392; foreach (var g_ in DashLook.Groups) {
-            string name = g_[0], id = "look group " + name; var list = g_.Skip(1).ToArray(); int n = list.Count(DashLook.Shows); bool here = name == lookGroup, all = n == list.Length; if (here || Hot(id)) Box(277, y, 450, 48, 10, here ? Dark : Faint, here ? (Color?)Yellow : null); if (Hot(id) || Hot("look all " + name)) say = DashLook.Means(name);
-            N(name, bold, 18.5f, here ? Yellow : White, 294, y + 24, 270); T(n + " / " + list.Length, text, 16, Grey, 636, y + 24, 2); Spot_(id, 277, y, 372, 48, () => { lookGroup = name; Invalidate(); }); Toggle("look all " + name, all, 658, y + 10.5f, () => { DashLook.Switch(list, !all); Look(true); }); y += 52; }
-
-        // what is in it
-        var items = DashLook.Group(lookGroup); bool two = items.Length > 9; Box(749, 346, 804, 470, 16, Panel_, Edge); T(lookGroup.ToUpperInvariant(), head, 20, White, 770, 372); T("First on the screen", text, 16, Grey, 1532, 372, 2); float wide = two ? 382 : 772, step = two ? 52 : 46;
-        for (int i = 0; i < items.Length; i++) {
-            string k = items[i]; int row = two ? i % 8 : i; float left = 765 + (two ? i / 8 * 390 : 0), at = 392 + row * step; bool part = DashLook.Parts.Contains(k), yes = DashLook.Shows(k); string id = "look item " + k; if (Hot(id) || Hot("look on " + k) || Hot("look first " + k)) { Box(left - 4, at, wide + 4, step - 4, 8, Faint, null); say = DashLook.Means(k); }
-            N(DashLook.Name(k), bold, 17.5f, yes ? White : Grey, left + 6, at + step / 2 - 2, wide - 176); Spot_(id, left - 4, at, wide - 160, step - 4, () => { DashLook.Switch(new[] { k }, !yes); Look(true); }); if (!part) Tab("look first " + k, "FIRST", left + wide - 160, at + step / 2 - 26, 78, 48, DashLook.First == k, () => { DashLook.Lead(k); Look(true); }); Toggle("look on " + k, yes, left + wide - 66, at + step / 2 - 15.5f, () => { DashLook.Switch(new[] { k }, !yes); Look(true); });
-        }
-
-        // the size, and what the thing under the mouse is
-        T("Size", bold, 18, White, 267, 850); x = 320; foreach (var s in DashLook.Sizes) { string s_ = s; Tab("look size " + s, s.ToUpperInvariant(), x, 824, 130, 52, DashLook.Size == s, () => { DashLook.Sized(s_); Look(true); }); x += 138; }
-        Box(749, 826, 804, 62, 12, Panel_, say != "" ? Yellow : Edge); N(say != "" ? say : "Put the mouse on anything to see what it is.", text, 18, say != "" ? White : Grey, 770, 857, 762);
-        Words(Dash.Phones > 0 ? "Your phone changes while you click." : Dash.PhoneOpen ? "Your phone gets this as soon as it is connected." : "Live Dash gets this the next time it is open.", text, 17, Dash.Phones > 0 ? Green : Grey, 267, 898, 470); Words("For every vehicle. You can change it on the phone too: the last change counts.", text, 17, Grey, 749, 898, 804);
-    }
-}

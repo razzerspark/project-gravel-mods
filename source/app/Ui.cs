@@ -104,7 +104,7 @@ partial class Window : Form {
             if (GridActive) GridRefresh(false); else if (gmDirty && DateTime.UtcNow >= gmSaveAt) GridSave();
             if (page == "paint") m += "|" + DateTime.UtcNow.Second; if (page == "live") { tries = allTime ? Core.AllTime() : Core.ThisGame(); m += "|" + allTime + tries.Count; }
             if (page == "home") { HomeRead(now); m += "|" + homeKey + homeNo + progress + (game == null ? 0 : DateTime.Now.Second / 2 + 1); }
-            DashAgain(); if (page == "dash" || page == "home") m += "|" + DashMark(); if (page == "phone" || page == "dash" || page == "look") m += "|" + PhoneMark();
+            DashAgain(); if (page == "dash" || page == "home" || page == "look") m += "|" + DashMark(); if (page == "phone" || page == "dash" || page == "look") m += "|" + PhoneMark();
             if (!busy && !quiet) { status = Resting(); progress = 100; }
             PatchWelcome(); m += status; if (m != mark || now) { mark = m; Invalidate(); }
         } catch { }
@@ -644,7 +644,7 @@ partial class Window : Form {
         if (SizeKeys(k) || FindKeys(k)) return true; if (finding) return base.ProcessCmdKey(ref m,k);
         var c = k & Keys.KeyCode; if (RoadKeys(k) || ByKeys(k)) return true;
         if (ask != null) { if (c == Keys.Escape) { ask = null; Invalidate(); } else if (c == Keys.Enter) { var q = ask; ask = null; Invalidate(); Answer(q); } else if (ask.Take != null) return base.ProcessCmdKey(ref m, k); return true; }
-        if (GridKey(k)) return true;
+        if (GridKey(k) || DKeys(k)) return true;
         if (c == Keys.Escape && page == "game" && fleet && (chosen.Count > 0 || find != "")) { if (chosen.Count > 0) chosen.Clear(); else box.Text = ""; Look(true); return true; }
         if (c == Keys.Escape && catching == "") {
             if (find != "") box.Text = "";
@@ -730,10 +730,10 @@ partial class Window : Form {
     PointF OnPage(Point p) { var q = Sheet(p); return new PointF(q.X, q.Y + Up); }
     PointF Sheet(Point p) { return new PointF((p.X - ox) / scale, (p.Y - oy) / scale); }
     Spot At(Point p) { var q = Sheet(p); for (int i = spots.Count - 1; i >= 0; i--) if (spots[i].At.Contains(q)) return spots[i]; return null; }
-    protected override void OnMouseMove(MouseEventArgs e) { if (!finding && GridMouse(e)) return; if (holding) { if ((e.Button & MouseButtons.Left) != 0) { Carry(OnPage(e.Location)); return; } Drop_(); } if (pulling != "") { if ((e.Button & MouseButtons.Left) != 0) { Pull(Sheet(e.Location).Y); return; } pulling = ""; } var s = At(e.Location); string n = s == null || s.Drag ? "" : s.Id; if (n != hot) { hot = n; Cursor = n == "" ? Cursors.Default : Cursors.Hand; Invalidate(); } }
+    protected override void OnMouseMove(MouseEventArgs e) { if (!finding && GridMouse(e)) return; if (!finding && DMove(OnPage(e.Location), (e.Button & MouseButtons.Left) != 0)) return; if (holding) { if ((e.Button & MouseButtons.Left) != 0) { Carry(OnPage(e.Location)); return; } Drop_(); } if (pulling != "") { if ((e.Button & MouseButtons.Left) != 0) { Pull(Sheet(e.Location).Y); return; } pulling = ""; } var s = At(e.Location); string n = s == null || s.Drag ? "" : s.Id; if (n != hot) { hot = n; Cursor = n == "" ? Cursors.Default : Cursors.Hand; Invalidate(); } }
     protected override void OnMouseLeave(EventArgs e) { if (GridActive) { gmPoint = new PointF(-1,-1); Invalidate(); } if (hot != "") { hot = ""; Invalidate(); } }
     protected override void OnMouseDown(MouseEventArgs e) {
-        if (e.Button != MouseButtons.Left) return; if (!finding && GridDown(OnPage(e.Location))) return; if (!finding && ask == null && Take(OnPage(e.Location))) return; var s = At(e.Location); down = s == null ? "" : s.Id;
+        if (e.Button != MouseButtons.Left) return; if (!finding && GridDown(OnPage(e.Location))) return; if (!finding && DDown(OnPage(e.Location))) return; if (!finding && ask == null && Take(OnPage(e.Location))) return; var s = At(e.Location); down = s == null ? "" : s.Id;
         // Removing a row puts the next Remove button under the same pointer.
         if (e.Clicks > 1 && (down.StartsWith("say del ") || down.StartsWith("del z"))) { down = ""; return; }
         if (focus != "") { focus = ""; Invalidate(); } if (s == null || s.Id != "search" && s.Id != "clear") if (box.Visible && box.Focused) { ActiveControl = null; Focus(); }
@@ -741,7 +741,7 @@ partial class Window : Form {
         if (s != null && s.Drag && e.Clicks > 1) { Biggest(); return; } if (s != null && s.Drag) { try { ReleaseCapture(); SendMessage(Handle, 0xA1, (IntPtr)2, IntPtr.Zero); } catch { } }
     }
     protected override void OnMouseUp(MouseEventArgs e) {
-        if (e.Button != MouseButtons.Left) return; if (!finding && GridUp(OnPage(e.Location))) return; if (holding) { Drop_(); return; } if (pulling != "") { pulling = ""; Invalidate(); OnMouseMove(e); return; } var s = At(e.Location); if (s == null || s.Drag || s.Id != down || s.Do == null) return;
+        if (e.Button != MouseButtons.Left) return; if (!finding && GridUp(OnPage(e.Location))) return; if (DUp()) return; if (holding) { Drop_(); return; } if (pulling != "") { pulling = ""; Invalidate(); OnMouseMove(e); return; } var s = At(e.Location); if (s == null || s.Drag || s.Id != down || s.Do == null) return;
         if (ask != null) ask = null; else if (catching != "" && s.Id != "key " + catching) catching = keyNote = ""; Invalidate(); s.Do(); if (!IsDisposed) OnMouseMove(e);
     }
     protected override void OnMouseWheel(MouseEventArgs e) {
