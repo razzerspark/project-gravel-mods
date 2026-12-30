@@ -12,7 +12,7 @@ using System.Text.RegularExpressions;
 using System.Windows.Forms;
 
 partial class Window {
-    string dTab = "design", dFor = "", dSel = "", dGroup = "Driving", dCar = "", dHeld = "", dOver = ""; int dPage; bool dLying, dMoved, dSizing; PointF dFrom; List<DashTile> dTry; readonly List<KeyValuePair<string, RectangleF>> dRects = new List<KeyValuePair<string, RectangleF>>(); RectangleF dGrip; float dCell, dRow; DashTile dWas;
+    string dTab = "design", dFor = "", dSel = "", dGroup = "Driving", dCar = "", dHeld = "", dOver = ""; int dPage; bool dCard, dLying, dMoved, dSizing; PointF dFrom; List<DashTile> dTry; readonly List<KeyValuePair<string, RectangleF>> dRects = new List<KeyValuePair<string, RectangleF>>(); RectangleF dGrip; float dCell, dRow; DashTile dWas;
     static string Num(double? v) { return v == null ? "" : v.Value.ToString("0.##", CultureInfo.CurrentCulture); }
     DashDesign DNow { get { return DashDesigns.Of(dFor); } }
     void DEdit(string kind, Action<DashDesign> a) { DashDesigns.Change(kind, s => { DashOwn o; a(dFor != "" && s.own.TryGetValue(dFor, out o) && o.design != null ? o.design : s.main); }); Invalidate(); }
@@ -37,7 +37,7 @@ partial class Window {
     }
     static bool on_(DashDesign d) { return DashDesigns.On; }
     string DSay(string k) {                               // what the game says right now, else a sample
-        var s = Dash.Now; double v; string w; if (s.Driving && s.Values.TryGetValue(k, out v) && DashDesigns.IsNumber(k)) { if (k == "payloadTonnes") v *= DashDesigns.See(st => { DashOwn o; return st.own.TryGetValue(s.Id, out o) && o.says != null && o.really != null ? o.really.Value / o.says.Value : 1; }); return v.ToString(k == "trip" ? "0.000" : k == "rpm" ? "0" : "0.0", CultureInfo.InvariantCulture); }
+        if (dCard) return DashDesigns.Sample(k); var s = Dash.Now; double v; string w; if (s.Driving && s.Values.TryGetValue(k, out v) && DashDesigns.IsNumber(k)) { if (k == "payloadTonnes") v *= DashDesigns.See(st => { DashOwn o; return st.own.TryGetValue(s.Id, out o) && o.says != null && o.really != null ? o.really.Value / o.says.Value : 1; }); return v.ToString(k == "trip" ? "0.000" : k == "rpm" ? "0" : "0.0", CultureInfo.InvariantCulture); }
         return s.Driving && s.Where.TryGetValue(k, out w) && w != "" ? w : DashDesigns.Sample(k);
     }
     static Color Hex(string c) { return ColorTranslator.FromHtml(c); }
@@ -49,7 +49,7 @@ partial class Window {
         Box(x - 7, y - 7, w + 14, h + 14, 14, Dark, White, 2); using (var b = new SolidBrush(back)) g.FillRectangle(b, x, y, w, h);
         var page = d.pages[Math.Min(page_, d.pages.Count - 1)]; float px = x + e, py, pw, ph; int tabs = d.pages.Count + 1;
         if (lying) { float side = 92 * s; py = y + e; pw = w - side - 2 * e; ph = h - 2 * e; float th_ = (h - (tabs + 1) * e) / tabs; for (int i = 0; i < tabs; i++) PTab(d, i, page_, x + w - side + e / 2, y + e + i * (th_ + e), side - e * 1.5f, th_, s, tile, line, ink, night, touch); }
-        else { float foot = 64 * s; Lay("● LIVE", bold, 12 * s, d.look == "day" ? Hex("#006440") : night ? ink : Hex("#72e6af"), px, y + 16 * s); Snug(Dash.Now.Driving ? Dash.Now.Name : "Hauler", bold, 15 * s, ink, px + 62 * s, y + 16 * s, w * .7f); py = y + 30 * s; pw = w - 2 * e; ph = h - foot - 30 * s; float each = (w - (tabs + 1) * e) / tabs; for (int i = 0; i < tabs; i++) PTab(d, i, page_, x + e + i * (each + e), y + h - foot + e, each, foot - 2 * e, s, tile, line, ink, night, touch); }
+        else { float foot = 64 * s; Lay("● LIVE", bold, 12 * s, d.look == "day" ? Hex("#006440") : night ? ink : Hex("#72e6af"), px, y + 16 * s); Snug(Dash.Now.Driving && !dCard ? Dash.Now.Name : "Hauler", bold, 15 * s, ink, px + 62 * s, y + 16 * s, w * .7f); py = y + 30 * s; pw = w - 2 * e; ph = h - foot - 30 * s; float each = (w - (tabs + 1) * e) / tabs; for (int i = 0; i < tabs; i++) PTab(d, i, page_, x + e + i * (each + e), y + h - foot + e, each, foot - 2 * e, s, tile, line, ink, night, touch); }
         var list = touch && dTry != null ? dTry : lying && page.l != null ? page.l : page.p; var cells = DashDesigns.Pack(list, lying ? 4 : 2); int cols = lying ? 4 : 2, rows = Math.Max(1, cells.Count == 0 ? 1 : cells.Max(c => c.Y + c.H)); float cw = (pw - (cols - 1) * e) / cols, rh = (ph - (rows - 1) * e) / rows; bool more = rh < 26 * s; if (more) rh = 33 * s;
         if (touch) { dCell = g.At(new RectangleF(0, 0, 200, 200)).Width / 200 * (cw + e); dRow = g.At(new RectangleF(0, 0, 200, 200)).Width / 200 * (rh + e); }
         if (list.Count == 0) { Lay("This page is empty.", bold, 20 * s, quiet, x + w / 2, y + h * .45f, 1); if (touch) Lay("Add readings on the right.", text, 17 * s, quiet, x + w / 2, y + h * .45f + 26 * s, 1); }
@@ -83,7 +83,7 @@ partial class Window {
             float tx = r.X + pad * 2 + gw; Snug("CUT 0.12 m", bold, Math.Min(r.Height * .34f, 70 * s), cut, tx, mid - 6 * s, r.Right - tx - pad); Snug("PURPLE STICKS", bold, small, d.grade == "words" ? DashDesigns.Readable("#ad79ed", back) : quiet, tx, mid + Math.Min(r.Height * .22f, 34 * s), r.Right - tx - pad); return;
         }
         string v = k == "place" ? DSay("site") + " · " + DSay("zone") : DSay(k), unit = DashDesigns.Unit(k), name = k == "place" ? "Where you are" : DashDesigns.Name(k); float much = d.size == "Small" ? .72f : d.size == "Big" ? 1 : .88f, left = r.X + pad, room = r.Width - 2 * pad; double n, full = DashDesigns.Full(k); double.TryParse(v, NumberStyles.Any, CultureInfo.InvariantCulture, out n);
-        double most = k == "payloadTonnes" && Dash.Now.Driving ? DashDesigns.See(st => { DashOwn o; return st.own.TryGetValue(Dash.Now.Id, out o) && o.full != null ? o.full.Value : full; }) : full; float part = most > 0 ? (float)Math.Max(0, Math.Min(1, Math.Abs(n) / most)) : 0;
+        double most = k == "payloadTonnes" && Dash.Now.Driving && !dCard ? DashDesigns.See(st => { DashOwn o; return st.own.TryGetValue(Dash.Now.Id, out o) && o.full != null ? o.full.Value : full; }) : full; float part = most > 0 ? (float)Math.Max(0, Math.Min(1, Math.Abs(n) / most)) : 0;
         if (t.s == "dial") { float q = Math.Min(r.Height * .74f, room * .42f); using (var p = new Pen(line, q * .1f)) g.DrawArc(p, left, mid - q / 2, q, q, 135, 270); if (part > 0) using (var p = new Pen(t.c == "" || night ? accent : c, q * .1f)) g.DrawArc(p, left, mid - q / 2, q, q, 135, 270 * part); left += q + pad; room -= q + pad; }
         if (t.s == "beer") { float q = Math.Min(r.Height * .82f, room * .4f / .74f); Glass(left, mid - q / 2, q, part, quiet, night ? quiet : Hex("#f0a81c"), night ? ink : Hex("#fff6db")); left += q * .74f + pad; room -= q * .74f + pad; }
         float cap = r.Height * (t.s == "bar" ? .4f : .48f) * much, w1 = g.Wide(v, For(v, bold), 100, Tight), w2 = unit == "" ? 0 : g.Wide(" " + unit, bold, 42, Tight), big = Math.Max(8 * s, Math.Min(cap, room / (w1 + w2) * 100)); float block = small * 1.25f + big * .95f + (t.s == "bar" ? r.Height * .13f : 0), top = mid - block / 2;
@@ -219,11 +219,11 @@ partial class Window {
     Bitmap DCardOf(DashDesign d) {
         var pic = new Bitmap(1600, 919); var old = g; var oldSheet = sheet; string tab_ = dTab; try {
             using (var on = Graphics.FromImage(pic)) {
-                on.SmoothingMode = SmoothingMode.AntiAlias; on.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias; on.InterpolationMode = InterpolationMode.HighQualityBicubic; sheet = Spread.Of(pic.Size, 1); g = new Canvas(on, sheet); g.Plain(); dTab = "";
+                on.SmoothingMode = SmoothingMode.AntiAlias; on.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAlias; on.InterpolationMode = InterpolationMode.HighQualityBicubic; sheet = Spread.Of(pic.Size, 1); g = new Canvas(on, sheet); g.Plain(); dTab = ""; dCard = true;
                 using (var b = new SolidBrush(Dark)) g.FillRectangle(b, 0, 0, 1586, 912); Box(24, 24, 1537, 862, 24, Panel_, Yellow, 3); int shown = Math.Min(3, d.pages.Count); float each = 350, x = 70 + (3 - shown) * each / 2; for (int i = 0; i < shown; i++) { Phone_(d, i, false, x, 128, 310, 672, false); x += each; }
                 g.Put("PROJECT GRAVEL", head, 34, Yellow, 64, 78, 0, Tight); g.Put("LIVE DASH DESIGN", head, 34, White, 64 + g.Wide("PROJECT GRAVEL  ", head, 34, Tight) + 14, 78, 0, Tight); if (d.pages.Count > 3) g.Put("+ " + (d.pages.Count - 3), bold, 24, Grey, 1090, 850, 2, Tight);
                 string code = DashDesigns.ToCode(d); var q = Qr.Long(code); if (q != null) Squares(q, 1150, 128, 376); g.Put("In the app: LIVE DASH, MY DASHBOARD,", text, 19, White, 1150, 536, 0, Tight); g.Put("SHARE, then PASTE A CODE", text, 19, White, 1150, 562, 0, Tight); float y = 602; for (int i = 0; i < code.Length && y < 860; i += 34) { g.Put(code.Substring(i, Math.Min(34, code.Length - i)), text, 17, Grey, 1150, y, 0, Tight); y += 24; }
             }
-        } finally { g = old; sheet = oldSheet; dTab = tab_; } return pic;
+        } finally { g = old; sheet = oldSheet; dTab = tab_; dCard = false; } return pic;
     }
 }
