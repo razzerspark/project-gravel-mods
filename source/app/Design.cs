@@ -45,7 +45,7 @@ static class DashDesigns {
     public static bool IsNumber(string k) { return Full(k) != 0; }
     public static bool Has(string k, string style) { return style == "num" || !IsPart(k) && (style == "beer" ? k == "payloadTonnes" : Full(k) > 0); }
     public static string Name(string k) { return k == "place" ? "Site and zone" : k == "cut" ? "Cut or fill, big" : DashLook.Name(k); }
-    public static string Means(string k) { return k == "place" ? "Where you are, in one line." : k == "cut" ? "CUT, FILL or ON GRADE in big letters, and which sticks it is about." : DashLook.Means(k); }
+    public static string Means(string k) { return k == "place" ? "Where you are, in one line." : k == "cut" ? "CUT, FILL or ON GRADE in big letters. It says which sticks, too." : DashLook.Means(k); }
     // what one can pick from, in groups
     public static readonly string[][] Groups = new[] { new[] { "Big pieces", "picture", "map", "place", "cut" } }.Concat(DashLook.Groups.Where(g => g[0] != "Whole parts").Select(g => g.Where(k => k == g[0] || k != "stickBlock").ToArray())).ToArray();
 
