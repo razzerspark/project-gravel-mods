@@ -1,1 +1,1 @@
-My dashboard: a click lands on the right tile now, and the yellow corner makes the right one bigger. In 3.6.5 a click could pick the tile below. Still not tried on a real phone or with grade sticks in the game, so tell us how it goes!
+Make the window big and you see more now, not just bigger letters: more players, vehicles and mods at once, and two columns on the Dashboard on a wide screen. Too small or too big? Click AA at the top. Other pages follow. Tell us your screen size if something looks off!

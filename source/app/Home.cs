@@ -27,7 +27,7 @@ partial class Window {
         var s = Journal.Now ?? Journal.Sessions.OrderByDescending(x => x.StartUtc).FirstOrDefault(); string key = (s == null ? "" : s.Id) + " " + Journal.Changes;
         if (key != homeKey || all) {
             homeKey = key; homeOf = s; homeReport = null; homeEvents = new List<ActivityEvent>();
-            if (s != null) { try { if (Journal.Now == s && Journal.Store != null) Journal.Store.Flush(); } catch { } if (Journal.Now != s) homeReport = Journal.Report(s); homeEvents = Journal.Events(s.Id).OrderByDescending(e => e.Utc).Take(7).ToList(); }
+            if (s != null) { try { if (Journal.Now == s && Journal.Store != null) Journal.Store.Flush(); } catch { } if (Journal.Now != s) homeReport = Journal.Report(s); homeEvents = Journal.Events(s.Id).OrderByDescending(e => e.Utc).Take(40).ToList(); }
         }
         if (!all) return; homeBlocked = homeLimits = 0;
         try { if (Core.Installed("vehicle_whitelist") != "") homeBlocked = Core.Whitelist().Count(v => !v.Allowed); } catch { }

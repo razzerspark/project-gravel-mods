@@ -1,6 +1,7 @@
 // Project Gravel Mod Manager: the sheet that every page is drawn on. A page says where things stand on a sheet of 1585 x 910; this spreads
 // them over whatever window there is. Places and boxes stretch, so that a wide screen is used to its edges. Text, icons, switches and the
 // cut corners never stretch, they only grow, so nothing gets out of shape. Everything lands on whole pixels, which keeps it sharp.
+// On a big screen the text keeps its normal size, and lists show more rows in the room there is: see Rows and Part.
 // Made by razzerspark.
 using System;
 using System.Collections.Generic;
@@ -13,8 +14,10 @@ using System.Linq;
 class Spread {
     public const float W = 1585, H = 910, Side = 240, Top = 89, Foot = 40, Left = 690, Rigid = 930;      // the menu, the bar at the top and the one at the bottom keep their size; what is left of "Left" and right of "Rigid" stays together
     public float Scale = 1, VW = W, VH = H, KX = 1, KY = 1;
-    public static Spread Of(Size window, float size) {
-        var s = new Spread(); float fit = Math.Min(window.Width / W, window.Height / H); if (fit <= 0) fit = .01f; s.Scale = fit * size;
+    // normal: how big a text is when nothing makes it smaller, 1 on an ordinary screen, more where Windows shows everything bigger. 0: as big as it fits
+    public const float Fill = 1.5f;
+    public static Spread Of(Size window, float size, float normal = 0) {
+        var s = new Spread(); float fit = Math.Min(window.Width / W, window.Height / H); if (fit <= 0) fit = .01f; s.Scale = normal <= 0 ? fit * size : size >= Fill ? fit : Math.Min(fit, Math.Max(normal, fit * .6f) * size);
         s.VW = window.Width / s.Scale; s.VH = window.Height / s.Scale; s.KX = (s.VW - Side) / (W - Side); s.KY = (s.VH - Top - Foot) / (H - Top - Foot); return s;
     }
     public float X(float x, bool bar) {
@@ -29,32 +32,37 @@ class Spread {
 class Canvas {
     const float Tiny = 66;                                // up to here a thing keeps its shape
     public readonly Graphics G; public readonly Spread S; readonly float ox, oy;
-    float tx, ty, m = 1; bool plain; bool fixed_; PointF anchor, middle; float grown = 1; public bool Side, Bar_;      // drawing the menu, or the bar at the top
+    float tx, ty, m = 1; bool plain; bool fixed_; bool part; float px_, pk = 1, pv, py_, pw_; PointF anchor, middle; float grown = 1; public bool Side, Bar_;      // drawing the menu, or the bar at the top
     public Canvas(Graphics g, Spread s) { G = g; S = s; ox = oy = 0; }
 
     // ---- where things go
-    public class Where { internal float X, Y, M, Grown; internal bool Plain, Fixed, Side; internal PointF Anchor, Middle; internal Region Clip; }
+    public class Where { internal float X, Y, M, Grown; internal bool Plain, Fixed, Side, Part; internal float P0, P1, P2, P3, P4; internal PointF Anchor, Middle; internal Region Clip; }
     public Where Transform {
-        get { return new Where { X = tx, Y = ty, M = m, Plain = plain, Fixed = fixed_, Side = Side, Anchor = anchor, Middle = middle, Grown = grown }; }
-        set { tx = value.X; ty = value.Y; m = value.M; plain = value.Plain; fixed_ = value.Fixed; Side = value.Side; anchor = value.Anchor; middle = value.Middle; grown = value.Grown; }
+        get { return new Where { X = tx, Y = ty, M = m, Plain = plain, Fixed = fixed_, Side = Side, Anchor = anchor, Middle = middle, Grown = grown, Part = part, P0 = px_, P1 = pk, P2 = pv, P3 = py_, P4 = pw_ }; }
+        set { tx = value.X; ty = value.Y; m = value.M; plain = value.Plain; fixed_ = value.Fixed; Side = value.Side; anchor = value.Anchor; middle = value.Middle; grown = value.Grown; part = value.Part; px_ = value.P0; pk = value.P1; pv = value.P2; py_ = value.P3; pw_ = value.P4; }
     }
     public Where Save() { var w = Transform; w.Clip = G.Clip; return w; }
     public void Restore(Where w) { Transform = w; G.Clip = w.Clip; }
     public void TranslateTransform(float x, float y) { tx += x * m; ty += y * m; }
     public void ScaleTransform(float x, float y) { m *= x; }
-    public void ResetTransform() { tx = ty = 0; m = 1; plain = fixed_ = Side = false; grown = 1; }
+    public void ResetTransform() { tx = ty = 0; m = 1; plain = fixed_ = Side = part = false; grown = 1; }
+    // a list from here down: as wide as the page, but its rows keep their height, so that a high window shows more of them
+    public Where Rows(float top) { return Part(267, 1286, S.X(267, false), 1286 * S.KX, top); }
+    // a piece of the page somewhere else: what is drawn from x on, w wide, lands in the view at vx, vw wide. Up and down nothing stretches
+    public Where Part(float x, float w, float vx, float vw, float top) { var was = Transform; if (plain || fixed_) return was; var p = Low(x, top); px_ = p.X; pk = vw / (w * m); pv = vx; py_ = p.Y; pw_ = part ? pw_ + (p.Y - was.P3) : S.Y(p.Y); part = true; return was; }
     // from here on everything keeps its shape, around this place, until the old Transform is put back. fill: as big as the room allows
     public Where Fix(float x, float y, bool fill = false) {
-        var was = Transform; if (plain || fixed_) return was; var p = Low(x, y); anchor = p; middle = S.At(p.X, p.Y); fixed_ = true; grown = fill ? Math.Min(S.KX, S.KY) : 1; return was;
+        var was = Transform; if (plain || fixed_) return was; var p = Low(x, y); anchor = p; middle = Loose(p); fixed_ = true; grown = fill && !part ? Math.Min(S.KX, S.KY) : 1; return was;
     }
     public Where Plain() { var was = Transform; plain = true; return was; }      // the places are those of the view already, as on the map
-    public float Page(float x, float y) { return S.BackX(View(x, y).X); }      // where on the sheet something in the view stands
+    public float Page(float x, float y) { return part ? px_ + (View(x, y).X - pv) / pk : S.BackX(View(x, y).X); }      // where on the sheet something in the view stands
     public float ViewX(float x, float y) { return View(x, y).X; }
     PointF Low(float x, float y) { return new PointF(x * m + tx, y * m + ty); }
-    PointF View(float x, float y) { var p = Low(x, y); if (plain) return p; if (fixed_) return new PointF(middle.X + (p.X - anchor.X) * grown, middle.Y + (p.Y - anchor.Y) * grown); return S.At(p.X, p.Y); }
+    PointF View(float x, float y) { var p = Low(x, y); if (plain) return p; if (fixed_) return new PointF(middle.X + (p.X - anchor.X) * grown, middle.Y + (p.Y - anchor.Y) * grown); return Loose(p); }
+    PointF Loose(PointF p) { return part ? new PointF(pv + (p.X - px_) * pk, pw_ + p.Y - py_) : S.At(p.X, p.Y); }
     float Grow { get { return m * (fixed_ ? grown : 1); } }
-    public float Narrow { get { return plain || fixed_ || Side || ty == 0 && Bar_ ? 1 : S.KX; } }      // so much wider than a text is the place it stands in
-    public float Low_ { get { return plain || fixed_ || Side ? 1 : S.KY; } }
+    public float Narrow { get { return plain || fixed_ || Side || ty == 0 && Bar_ ? 1 : part ? pk : S.KX; } }      // so much wider than a text is the place it stands in
+    public float Low_ { get { return plain || fixed_ || Side || part ? 1 : S.KY; } }
     // a box of the page in the view
     public RectangleF At(RectangleF r) {
         if (r.Width <= Tiny && r.Height <= Tiny && r.Width >= 0) { var c = View(r.X + r.Width / 2, r.Y + r.Height / 2); float w = r.Width * Grow, h = r.Height * Grow; return new RectangleF(c.X - w / 2, c.Y - h / 2, w, h); }
