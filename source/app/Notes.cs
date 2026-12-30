@@ -25,7 +25,7 @@ static class Note {
     static Kind K(string id, string name, string tell, bool big, bool first) { return new Kind { Id = id, Name = name, Tell = tell, Big = big, First = first }; }
     public static readonly Kind[] Kinds = {
         K("join", "Somebody joins", "tell joins", false, true), K("leave", "Somebody leaves", "tell leaves", false, true), K("blocked", "Somebody is blocked", "tell the host", false, true), K("spawn", "A vehicle comes out", null, false, false), K("return", "A vehicle goes back", null, false, false),
-        K("cleanup", "The cleanup is about to start", null, false, true), K("lockdown", "The lockdown goes on or off", "always", true, true), K("session", "Your session has ended", null, false, true), K("preset", "The preset of a site was loaded", null, false, true), K("update", "An update is ready", null, false, true), K("problem", "A mod did not start with the game", null, true, true) };
+        K("cleanup", "The cleanup is about to start", null, false, true), K("lunch", "Somebody you pay has stopped moving", null, false, true), K("lockdown", "The lockdown goes on or off", "always", true, true), K("session", "Your session has ended", null, false, true), K("preset", "The preset of a site was loaded", null, false, true), K("update", "An update is ready", null, false, true), K("problem", "A mod did not start with the game", null, true, true) };
     public static Action<string, string> Out; static DateTime last; static readonly List<string[]> held = new List<string[]>();
     public static readonly int[] Gaps = { 5, 8, 15, 30, 60, 120 };
     public static int Gap { get { int n; return int.TryParse(Core.Set["note gap"], out n) && n >= 5 && n <= 600 ? n : 8; } }
@@ -55,7 +55,7 @@ partial class Window {
         T("At most one every", text, 18, win ? White : Grey, 1090, 390); int gap = Note.Gap; Pick_("gap", "note gap", gap, Note.Gaps, gap + " seconds", 1262, 390);
         Box(267, 441, 1286, 441, 16, Panel_, Edge); T("When", bold, 16, Grey, 288, 463); T("In the game", bold, 16, Grey, 1130, 463, 1); T("Windows", bold, 16, Grey, 1400, 463, 1); Rule(288, 481, 1531, 481, Edge); bool sixth = !Older("1.6");
         for (int i = 0; i < Note.Kinds.Length; i++) {
-            var k = Note.Kinds[i]; float y = 499 + i * 36; float x = T(k.Name, text, 18, White, 288, y); if (k.Big) Chip("Important", x + 16, y, Yellow, Edge); if (i > 0) Rule(288, y - 18, 1531, y - 18, Edge);
+            var k = Note.Kinds[i]; float y = 498 + i * 33; float x = T(k.Name, text, 18, White, 288, y); if (k.Big) Chip("Important", x + 16, y, Yellow, Edge); if (i > 0) Rule(288, y - 16.5f, 1531, y - 16.5f, Edge);
             if (k.Tell == "always") T("Always", text, 16.5f, Grey, 1130, y, 1); else if (k.Tell == null) T("-", text, 16.5f, Grey, 1130, y, 1); else if (!have || k.Tell != "tell the host" && !sixth) T(have ? "Needs Host Tools 1.6" : "Needs Host Tools", text, 16, Grey, 1130, y, 1);
             else { bool on = Core.On(Core.Set[k.Tell]); Toggle("tell " + k.Id, on, 1104, y - 14, () => Safe(() => { Core.Set[k.Tell] = on ? "false" : "true"; Core.SaveSettings(); Core.PushTells(); Look(true); })); }
             bool w = Note.Wanted(k.Id); if (win) Toggle("note " + k.Id, w, 1374, y - 14, () => Set_("note " + k.Id, w ? "false" : "true")); else { T("Off", text, 16, Grey, 1400, y, 1); Explain("note off "+k.Id,1362,y-17,76,34); }

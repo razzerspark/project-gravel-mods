@@ -7,7 +7,7 @@
 - Click {LAUNCH DIRT TOWN} and host a game as you always do.
 - Open {Dashboard}. Your site name and the players show up there.
 - Set your rules under {Site rules}. They count within a few seconds, so you never have to restart for them.
-! Only the host needs the app. Your friends install nothing.
+! Only the host needs the app. Friends join as always. They need it only to see your map, to be paid, or for Live Dash.
 ! In somebody else's game your mods do nothing. Live Dash and Crew Sync are the exceptions: they work for guests too.
 ! Keep the app open while you host. Cleanup, session reports and presets by site only work while it runs.
 @dashboard|home|host_tools
@@ -21,6 +21,14 @@
 - {HELP IT} is for a vehicle that rolled over or got stuck. {SEND BACK} returns an empty one to the yard.
 ! Without Host Tools the app cannot see your game, so most of this page stays empty.
 ! A site must be loaded. In the main menu there is nothing to show.
+@sizes|settings|
+= Bigger text, and finding things
+> Make everything bigger or smaller, and jump to any page.
+~ size bigger smaller text zoom font read search find window full screen maximise
+- Click the two letters at the top of the window to choose the size of everything, of text and of buttons.
+- Or press Ctrl and + or - at any time.
+- Click the magnifying glass at the top, or press Ctrl and K, and type what you are looking for.
+! A bigger window shows more at once.
 @players|people|host_tools
 = Players and spawn bans
 > See everybody who joined your games, and stop one player from spawning.
@@ -283,6 +291,22 @@
 - {SAVE AS WEB PAGE} or {SAVE AS TABLE} keeps a report as a file.
 ! It is written only while you host and the app is open.
 ! It stays on this PC. A saved report has the names of players in it, so think before you share it.
+@jobs|jobs|crew_sync
+= Jobs and pay
+> Give your crew a job and a wage, for role play.
+~ pay wage salary money job employment work boss lunch break afk earn history bank hire
+- Install Crew Sync on the {Mods} page and start Dirt Town.
+- Open {Site rules}, then {Jobs}, and switch on {ENABLE PAYING PLAYERS}.
+- Look at the money it shows. Is it the same as in the game? Then click {YES, IT MATCHES}. Nobody is paid before that.
+- Choose how much each player gets, and how often.
+- Open {Players}, {Crew Sync} and switch on sharing, so that friends can sync with you.
+- Open {Players}, {All players}. Click the box under Job and pick what they do. Click their salary to give one player more or less.
+- Has somebody not moved for a while? The app asks whether they are on a lunch break. You pause their pay or keep paying.
+! It is real money in the game for your crew. Your own money stays as it is. Please use it for role play, not as a money glitch.
+! {PAY ME TOO} gives you the same wage, while somebody plays with you. {EXTREME ROLE PLAY} is the red one: every wage really comes out of your own money.
+! Friends need this app as well, and have to say yes. Click {WHY?} on the page to see why, and to copy the link for them.
+! {HISTORY} shows who earned how much, on which day and for what. It stays on your PC.
+! Digging on one spot can look like a lunch break, so have a look first.
 @crewsync|crew|crew_sync
 = Crew Sync
 > Your guests see your map, zones and rules on their own screen, if you allow it.
@@ -296,6 +320,18 @@
 ! {UNSYNC} stops it at any time. A guest's own zones and settings are never changed.
 ! Guests never see Steam accounts or internet addresses. It runs through Steam's relays.
 ! Guests see the rules, but only the host's game applies them.
+@getpaid|crew|crew_sync
+= Getting paid as a guest
+> Earn a wage in a friend's game.
+~ paid pay earn wage money guest yes salary bank history
+- Install Crew Sync on the {Mods} page and start Dirt Town.
+- Join your friend's game. They have to switch on sharing and pay first.
+- In this app open {Players}, {Crew Sync} and click {SYNC WITH THE HOST}.
+- Under {DO YOU WANT TO BE PAID?} click {YES}. It shows how much you get and when.
+- {HISTORY} is like your bank account: who paid you, when, and for which job.
+! It is on no until you say yes, and goes back to no when you leave. You can change your mind at any time.
+! The money stays yours in your other games. Do you like to earn everything yourself? Then leave it on no.
+! Keep this app open while you play, or no pay can arrive.
 @livedash|dash|live_dash
 = Live Dash
 > The vehicle you drive, on your second screen.
@@ -309,15 +345,24 @@
 - On a phone or tablet: click {USE MY PHONE} and scan the code with its camera. Both have to be on the same Wi-Fi.
 - The first time, Windows asks once whether phones may connect. Click YES.
 - On the phone, MORE has a button that keeps the screen on.
-- {CUSTOMISE MY DASHBOARD} on the phone page picks what is shown, for all vehicles. Put the mouse on a reading to see what it is. The phone changes at once.
-- On the phone, CUSTOMISE does the same, and keeps your own styles under a name. The ? says what a reading is.
-- Grade sticks: the strip at the side has the colour of the sticks you follow. CUT means take ground away, FILL means put ground there.
 ! It shows engine, gear, speed, payload, arm angles, slope and the zone you are in. What a vehicle does not have stays blank.
 ! The game has no fuel, temperature or oil pressure, so no mod can show them.
 ! The phone only shows, nobody can change anything with it. It works on your own network only.
 ! The phone does not open it? Leave the guest Wi-Fi, switch off any VPN, then click {ASK WINDOWS AGAIN}.
 ! Does another program use the same port? Change the number on the page.
 ! After an update of the mod, restart Dirt Town. Otherwise the old one keeps running.
+@mydash|phone|live_dash
+= My dashboard
+> Choose what Live Dash shows on your phone, tablet or second screen.
+~ customise phone ipad tablet monitor pc screen layout colours night black design share code grade sticks grid payload
+- Open {Vehicles}, {On your phone} and click {CUSTOMISE MY DASHBOARD}.
+- Choose the device: {PHONE}, {IPAD} or {PC SCREEN}. The picture shows how it will look.
+- Click a reading once to put it on, once more to take it off. Pull its corner to make it bigger.
+- {LOOK} has colours, black and night looks. {VEHICLES} gives one vehicle its own screen, and puts a wrong payload right.
+- {SHARE} makes a code or a picture for your friends. {PASTE A CODE} takes one of theirs.
+- {UNDO} takes back your last change.
+! One screen counts for every vehicle until you give one its own.
+! Grade sticks: the strip has the colour of the sticks you follow. CUT means take ground away, FILL means put ground there.
 @mods|mods|
 = Installing and updating mods
 > Get, update, switch and remove the mods.
@@ -474,6 +519,7 @@
 1.1|3.5.3|RPM, gear, engine load, pedal, brake, the vehicle's name, your site and the zone.
 1.0|3.5|The first version: speed on a second screen.
 #crew_sync
+0.2|3.7|New: the host can pay guests a real wage in the game, when both switch it on. Not tried in the real game yet.
 0.1|3.5.18|New: guests see the host’s map, zones and rules, when the host allows it.
 #blocked_attempts_log
 1.2|1.0|The first version in this app. It has not changed since.

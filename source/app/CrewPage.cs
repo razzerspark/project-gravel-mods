@@ -32,7 +32,7 @@ partial class Window {
         }
     }
     void CrewPage() {
-        Title("CREW SYNC", 1553); bool have = Core.Installed(Crew.ModId) != "", guest = Crew.Role == "guest";
+        Title("CREW SYNC", 1370); Hollow("crew pay", "MY PAY", 1390, 175, 163, 46, 16, () => { payOut = Crew.Role != "guest" && Wages.Set.On; Go("mypay"); }); bool have = Core.Installed(Crew.ModId) != "", guest = Crew.Role == "guest";
         T(guest ? "You are a guest in this game. The host decides what you see." : "Let your guests see your map, zones and rules on their own screen. You stay in control.", text, 18, White, 267, 247);
         if (guest) CrewGuestPage(); else CrewHostPage();
         // the mod it needs
@@ -53,19 +53,20 @@ partial class Window {
         if (Crew.Was != null) Hollow("crew back", "PUT MY ZONES BACK", 1322, y + 92, 210, 44, 14.5f, () => Ask("Put your zones back?", Lang.Fill("The zones of {0} go back to how they were before guests changed them. What you changed there since then goes too.", Crew.Was.Site), "PUT BACK", () => Safe(() => { Crew.PutBack(); Say("Your zones are back"); Look(true); })));
         y += 144; float tall = 824 - y; Box(267, y, 1286, tall, 16, Panel_, Edge); T("YOUR GUESTS", head, 19, White, 290, y + 26); var l = Crew.Guests(game).OrderBy(x => x.Name).ThenBy(x => x.Steam).Take(7).ToList();
         if (l.Count == 0) { T(game == null ? "Nobody is here. Start Dirt Town and host a game." : "Nobody has joined your game yet.", text, 18, Grey, 910, y + tall / 2, 1); return; }
-        T("Crew Sync", bold, 15, Grey, 820, y + 26); T("Changes zones", bold, 15, Grey, 1360, y + 26, 1); float row = Math.Min(38, (tall - 46) / 7);
+        T("Crew Sync", bold, 15, Grey, 820, y + 26); T("Changes zones", bold, 15, Grey, 1400, y + 26, 1); if (Wages.Set.On) T("Wants pay", bold, 15, Grey, 1275, y + 26, 1); float row = Math.Min(38, (tall - 46) / 7);
         for (int i = 0; i < l.Count; i++) {
             var p = l[i]; float a = y + 46 + row * i + row / 2; string steam = p.Steam, name = p.Name; if (i > 0) Rule(288, a - row / 2, 1532, a - row / 2, Edge); var one = Crew.Of(steam); bool yes = p.State == "yes";
             Dot(296, a, !share ? Grey : p.On && yes ? Green : p.On && p.State == "wait" ? Yellow : Grey); N(name, bold, 18, White, 314, a, 480); T(!share ? "Off" : !p.On ? "Not synced" : yes ? "Sees your map" : p.State == "wait" ? "Wants in" : "Stopped", text, 17, p.On && p.State == "wait" ? Yellow : Grey, 820, a);
             if (!yes) Solid("crew yes " + steam, "ALLOW", 1010, a - 15, 110, 30, 14, () => CrewSet(() => { var q = Crew.Of(steam, true); q.Name = name; q.Allow = true; q.Stop = false; }), share); if (yes || p.State == "wait") Hollow("crew no " + steam, yes ? "STOP" : "NO", 1130, a - 15, 90, 30, 14, () => CrewSet(() => { var q = Crew.Of(steam, true); q.Name = name; q.Stop = true; q.Allow = false; }), share);
-            if (s.Zones == "pick") Toggle("crew edit " + steam, one != null && one.Edit, 1334, a - 13, () => CrewSet(() => { var q = Crew.Of(steam, true); q.Name = name; q.Edit = !q.Edit; })); else T(s.Zones == "all" ? "Yes" : "No", text, 17, Grey, 1360, a, 1);
+            if (s.Zones == "pick") Toggle("crew edit " + steam, one != null && one.Edit, 1374, a - 13, () => CrewSet(() => { var q = Crew.Of(steam, true); q.Name = name; q.Edit = !q.Edit; })); else T(s.Zones == "all" ? "Yes" : "No", text, 17, Grey, 1400, a, 1);
+            if (Wages.Set.On) { var w = Wages.LineOf(steam); bool want = w != null && w.Wish; T(want ? "Yes" : "No", text, 17, want ? Green : Grey, 1275, a, 1); }
         }
     }
     void CrewTab(string id, string t, float x, float y, float w, bool on, bool can, Action a) { if (can) Tab(id, t, x, y, w, 44, on, a); else { Box(x, y + 3, w, 38, 8, Panel_, Edge); T(t, head, 15, on ? White : Grey, x + w / 2, y + 22, 1, w - 14); Explain(id, x, y, w, 44); } }
     void CrewGuestPage() {
         const float top = 276; bool on = Crew.Synced; Box(267, top, 1286, 118, 16, Panel_, on ? Green : Yellow, 2); Dot(296, top + 34, on ? Green : Crew.Join ? Yellow : Grey); T(on ? "Synced with the host" : Crew.Join ? "Not there yet" : "Not synced", bold, 22, White, 314, top + 34); Words(CrewWhy(), text, 17, Grey, 314, top + 54, Crew.Join ? 780 : 700);
         if (Crew.Join) Hollow("crew leave", "UNSYNC", 1130, top + 32, 190, 54, 18, CrewLeave); else Solid("crew sync", "SYNC WITH THE HOST", 1050, top + 32, 270, 54, 18, CrewJoin, Crew.Alive); Hollow("crew map", "OPEN MAP", 1340, top + 32, 190, 54, 18, () => { Go("zones"); if (!gmOpen) Safe(GridOpen); }, Crew.Alive);
-        float y = top + 130, tall = 824 - y; if (!on) { Box(267, y, 1286, tall, 16, Panel_, Edge); T("The rules of this site show up here once you are synced.", text, 19, Grey, 910, y + tall / 2, 1); return; }
+        float y = top + 130, tall = 824 - y; if (on) { y = WagePanel(y); tall = 824 - y; } if (!on) { Box(267, y, 1286, tall, 16, Panel_, Edge); T("The rules of this site show up here once you are synced.", text, 19, Grey, 910, y + tall / 2, 1); return; }
         var r = Crew.Site.Rules; Box(267, y, 636, tall, 16, Panel_, Edge); T("RULES ON THIS SITE", head, 20, White, 290, y + 28); N(Crew.Site.Site, bold, 17, Yellow, 640, y + 28, 245); float a = y + 66; Action<string, Color> say = (t, c) => { Dot(296, a, c); T(t, text, 18.5f, White, 314, a, 0, 570); a += 34; };
         if (r.Locked) say("Lockdown: guests cannot spawn vehicles right now", Red); say(r.Each > 0 ? Lang.Fill(r.Each == 1 ? "You can have {0} vehicle" : "You can have {0} vehicles", r.Each) : "No limit on your vehicles", r.Each > 0 ? Yellow : Green); if (r.Site > 0) say(Lang.Fill("The whole site holds {0} vehicles", r.Site), Yellow); if (r.Modded > 0) say(Lang.Fill("Modded vehicles on the site: {0}", r.Modded), Yellow);
         if (r.Q != "") say(Lang.Fill("Q brings: {0}", r.Q), Green); if (r.Known > 0) say(Lang.Fill("{0} of {1} vehicles are allowed", r.Allowed, r.Known), r.Allowed < r.Known ? Yellow : Green); var shut = Crew.Site.Zones.Where(z => z.On && !z.Free && !z.Light).ToList(); var light = Crew.Site.Zones.Where(z => z.On && z.Light).ToList();

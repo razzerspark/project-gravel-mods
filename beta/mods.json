@@ -1,11 +1,11 @@
 {
-  "number": 50,
+  "number": 51,
   "app": {
-    "version": "3.6.9",
+    "version": "3.7",
     "day": "30 December 2026",
-    "news": "Live Dash asks PHONE, IPAD or DESKTOP now. Customise each one the same way, on a picture of its real screen. iPad and PC can show 4 \u00d7 4 or 5 \u00d7 5 readings, and FILL IT UP fills the page. The page on your PC is much tidier. Tried on pretend screens only, so please test it on your real iPad and monitor and tell us what looks wrong!",
-    "file": "files/app-3.6.9.exe",
-    "sha256": "6aea7feed2b463cc903e1eb681f4f7976b1ddd0ddedf91da33db9139cfc94bf5"
+    "news": "GET PAID! Hosts can give players a job and a real wage in the game: Site rules, Jobs. Players need this app and Crew Sync 0.2, sync with the host, and say yes. The host's own money stays as it is. Not tried in the real game yet: back up your saves first, and please tell us if the money arrives! Help is easier to read too.",
+    "file": "files/app-3.7.exe",
+    "sha256": "079fb3be42dfa40bfd4d8065a7222d18dcbfbe998f7693c623e7032914141d9f"
   },
   "loader": {
     "version": "4.0.12",
@@ -99,9 +99,9 @@
       "games": [
         "8bc760ee0dcf"
       ],
-      "version": "0.1",
-      "file": "files/crew_sync-0.1.zip",
-      "sha256": "b725076dcf17428c9b3a2de9d6fabff1c55d6a30d96a3ede3831f45c274bddfe"
+      "version": "0.2",
+      "file": "files/crew_sync-0.2.zip",
+      "sha256": "268c6d264e2a34bbfc5d91652d78373374c8b3bd029039ef02b0adf907e3b873"
     },
     {
       "id": "blocked_attempts_log",
@@ -129,6 +129,55 @@
     }
   ],
   "older": [
+    {
+      "version": "3.6.9",
+      "day": "30 December 2026",
+      "news": "Live Dash asks PHONE, IPAD or DESKTOP now. Customise each one the same way, on a picture of its real screen. iPad and PC can show 4 \u00d7 4 or 5 \u00d7 5 readings, and FILL IT UP fills the page. The page on your PC is much tidier. Tried on pretend screens only, so please test it on your real iPad and monitor and tell us what looks wrong!",
+      "file": "files/app-3.6.9.exe",
+      "sha256": "6aea7feed2b463cc903e1eb681f4f7976b1ddd0ddedf91da33db9139cfc94bf5",
+      "mods": {
+        "zz_q_vehicle": {
+          "version": "3.5",
+          "file": "files/zz_q_vehicle-3.5.zip",
+          "sha256": "cd58b0ef65a4f270008e0fbff48e4481f37c0e93f2dbe631e0e2f26c9938b887"
+        },
+        "vehicle_whitelist": {
+          "version": "1.2",
+          "file": "files/vehicle_whitelist-1.2.zip",
+          "sha256": "360d95a8eeff4792e77ca5c02a3d8cf278e3bfbda72252508c64c23e3b09115a"
+        },
+        "host_tools": {
+          "version": "1.14",
+          "file": "files/host_tools-1.14.zip",
+          "sha256": "202763d052fc57b7168ff501976c99d48612559f265c4428684b8ee544e2c3dc"
+        },
+        "force_despawn": {
+          "version": "1.0",
+          "file": "files/force_despawn-1.0.zip",
+          "sha256": "0339e95a8f26d1d66b8737cbaf5dc408ae4100d096643cef9af4e47a08191fe8"
+        },
+        "live_dash": {
+          "version": "1.4",
+          "file": "files/live_dash-1.4.zip",
+          "sha256": "97786340de1b84acd6a2f2888160352bf1e132470d651d31e39c9ef4abc9dfea"
+        },
+        "crew_sync": {
+          "version": "0.1",
+          "file": "files/crew_sync-0.1.zip",
+          "sha256": "b725076dcf17428c9b3a2de9d6fabff1c55d6a30d96a3ede3831f45c274bddfe"
+        },
+        "blocked_attempts_log": {
+          "version": "1.2",
+          "file": "files/blocked_attempts_log-1.2.zip",
+          "sha256": "c9ab6ae2adc417b79b8e0d4f74a6f18dc01fa45ba9edefa6a6a365eaecc8bd54"
+        },
+        "site_paint": {
+          "version": "0.1",
+          "file": "files/site_paint-0.1.zip",
+          "sha256": "78deac049eb9926397dc2f452195afb1695f1842dd5adb2a6e288911ff526d5b"
+        }
+      }
+    },
     {
       "version": "3.6.8",
       "day": "30 December 2026",

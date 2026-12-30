@@ -47,6 +47,7 @@
 | `Versions.cs` | Going back to an older version, and test versions |
 | `Lang.cs` | The languages |
 | `Crew.cs`, `CrewPage.cs` | Crew Sync: what the host shares, who may see it, who may change zones |
+| `Wages.cs`, `WagesPage.cs` | Jobs and pay: who is due and when, both sides' books (`pay.json`), and the pages |
 | `Credits.cs` | Who we thank |
 
 ## The mods
@@ -59,6 +60,7 @@
 | `force_despawn.cpp` | The host removes empty vehicles without asking |
 | `live_dash.cpp` | Reads the vehicle you drive |
 | `crew_sync.cpp`, `crew_line.h` | Carries the host's map, zones and rules to guests who may see them, over Steam's relays |
+| `money_place.h` | Finds the player's money in the game's own code, for pay |
 | `site_paint.cpp` | Paint on the ground |
 | `blocked_attempts_log.cpp` | Who tried to spawn what |
 

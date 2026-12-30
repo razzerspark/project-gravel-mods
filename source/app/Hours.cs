@@ -40,6 +40,9 @@ static class Hours {
         if (unsaved && DateTime.UtcNow - saved > TimeSpan.FromMinutes(2)) Save();
     }
     public static int StillFor(string key, DateTime now) { Spot s; return spots.TryGetValue(key, out s) ? (int)Math.Max(0, (now - s.Since).TotalSeconds) : 0; }
+#if TEST
+    public static void Pretend(string key, int minutes, DateTime? now = null) { Spot s; if (spots.TryGetValue(key, out s)) s.Since = (now ?? DateTime.UtcNow).AddMinutes(-minutes); }
+#endif
     public static double Total(Person p) { return p.By.Values.Sum(d => d.Seconds); }
     // what somebody is, from the hours they really drove: nothing is invented
     public static string Rank(string key) {

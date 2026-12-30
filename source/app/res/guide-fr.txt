@@ -7,7 +7,7 @@
 - Clique sur {LAUNCH DIRT TOWN} et héberge une partie comme d’habitude.
 - Ouvre {Dashboard}. Le nom de ton site et les joueurs s’y affichent.
 - Règle tout sous {Site rules}. Les règles comptent en quelques secondes, sans redémarrer.
-! Seul l’hôte a besoin de l’appli. Tes amis n’installent rien.
+! Seul l’hôte a besoin de l’appli. Tes amis jouent comme toujours. Il ne leur en faut une que pour voir ta carte, être payés ou pour Live Dash.
 ! Dans la partie d’un autre, tes mods ne font rien. Exceptions : Live Dash et Crew Sync marchent aussi pour les invités.
 ! Garde l’appli ouverte pendant que tu héberges. Le nettoyage, les rapports et les préréglages par site en dépendent.
 @dashboard|home|host_tools
@@ -21,6 +21,14 @@
 - {HELP IT} aide un véhicule retourné ou coincé. {SEND BACK} renvoie au dépôt un véhicule vide.
 ! Sans Host Tools, l’appli ne voit pas ta partie et cette page reste presque vide.
 ! Un site doit être chargé. Dans le menu principal, il n’y a rien à montrer.
+@sizes|settings|
+= Texte plus grand et recherche
+> Agrandis ou réduis tout, et va à n’importe quelle page.
+~ taille grand petit texte zoom police lire chercher trouver fenêtre plein écran agrandir bigger
+- Clique sur les deux lettres en haut de la fenêtre pour choisir la taille de tout, du texte et des boutons.
+- Ou appuie à tout moment sur Ctrl et + ou -.
+- Clique sur la loupe en haut, ou appuie sur Ctrl et K, et tape ce que tu cherches.
+! Une fenêtre plus grande montre plus à la fois.
 @players|people|host_tools
 = Joueurs et blocages
 > Vois qui est venu dans tes parties et empêche un joueur de faire apparaître des véhicules.
@@ -283,6 +291,22 @@
 - {SAVE AS WEB PAGE} ou {SAVE AS TABLE} garde un rapport dans un fichier.
 ! C’est écrit seulement pendant que tu héberges avec l’appli ouverte.
 ! Ça reste sur ce PC. Un rapport enregistré contient des noms de joueurs, réfléchis avant de le partager.
+@jobs|jobs|crew_sync
+= Métiers et salaire
+> Donne un métier et un salaire à ton équipe, pour le jeu de rôle.
+~ paye salaire argent métier travail patron pause déjeuner afk gagner historique banque embaucher salary lunch
+- Installe Crew Sync sur la page {Mods} et lance Dirt Town.
+- Ouvre {Site rules}, puis {Jobs}, et active {ENABLE PAYING PLAYERS}.
+- Regarde l’argent affiché. Est-ce le même que dans le jeu ? Alors clique sur {YES, IT MATCHES}. Personne n’est payé avant.
+- Choisis combien chaque joueur reçoit, et tous les combien.
+- Ouvre {Players}, {Crew Sync} et active le partage, pour que tes amis puissent se synchroniser.
+- Ouvre {Players}, {All players}. Clique sur la case sous Métier et choisis ce qu’ils font. Clique sur leur salaire pour donner plus ou moins à un joueur.
+- Quelqu’un ne bouge plus depuis un moment ? L’appli demande s’il est en pause déjeuner. Tu suspends sa paye ou tu continues.
+! C’est du vrai argent du jeu pour ton équipe. Ton propre argent ne bouge pas. Sers-t’en pour le jeu de rôle, pas pour tricher.
+! {PAY ME TOO} te donne le même salaire, tant que quelqu’un joue avec toi. {EXTREME ROLE PLAY} est le rouge : chaque salaire sort vraiment de ton propre argent.
+! Tes amis ont aussi besoin de cette appli et doivent dire oui. Clique sur {WHY?} sur la page pour voir pourquoi et copier le lien pour eux.
+! {HISTORY} montre qui a gagné combien, quel jour et pour quoi. Tout reste sur ton PC.
+! Creuser sur place peut ressembler à une pause, alors regarde d’abord.
 @crewsync|crew|crew_sync
 = Crew Sync
 > Tes invités voient ta carte, tes zones et tes règles sur leur écran, si tu l’autorises.
@@ -296,6 +320,18 @@
 ! {UNSYNC} arrête tout à tout moment. Les zones et réglages de l’invité ne changent jamais.
 ! Les invités ne voient jamais de compte Steam ni d’adresse internet. Tout passe par les relais de Steam.
 ! Les invités voient les règles, mais seul le jeu de l’hôte les applique.
+@getpaid|crew|crew_sync
+= Être payé en tant qu’invité
+> Gagne un salaire dans la partie d’un ami.
+~ payé paye gagner salaire argent invité oui banque historique earn
+- Installe Crew Sync sur la page {Mods} et lance Dirt Town.
+- Rejoins la partie de ton ami. Il doit d’abord activer le partage et la paye.
+- Dans cette appli, ouvre {Players}, {Crew Sync} et clique sur {SYNC WITH THE HOST}.
+- Sous {DO YOU WANT TO BE PAID?}, clique sur {YES}. Tu y vois combien tu reçois et quand.
+- {HISTORY} est comme ton compte en banque : qui t’a payé, quand, et pour quel métier.
+! C’est sur non jusqu’à ce que tu dises oui, et cela revient à non quand tu pars. Tu peux changer d’avis à tout moment.
+! L’argent reste à toi dans tes autres parties. Tu préfères tout gagner toi-même ? Laisse sur non.
+! Garde cette appli ouverte pendant que tu joues, sinon aucune paye n’arrive.
 @livedash|dash|live_dash
 = Live Dash
 > Le véhicule que tu conduis, sur ton deuxième écran.
@@ -309,15 +345,24 @@
 - Sur un téléphone ou une tablette : clique sur {USE MY PHONE} et scanne le code avec son appareil photo. Les deux doivent être sur le même Wi-Fi.
 - La première fois, Windows demande une fois si les téléphones peuvent se connecter. Clique sur OUI.
 - Sur le téléphone, MORE a un bouton qui garde l'écran allumé.
-- {CUSTOMISE MY DASHBOARD} sur la page du téléphone choisit ce qui s'affiche, pour tous les véhicules. Passe la souris sur une valeur pour voir ce que c'est. Le téléphone change aussitôt.
-- Sur le téléphone, CUSTOMISE fait pareil et garde tes propres styles sous un nom. Le ? dit ce qu'est une valeur.
-- Piquets de niveau : la bande sur le côté a la couleur des piquets que tu suis. CUT veut dire enlever du sol, FILL en ajouter.
 ! On y voit moteur, rapport, vitesse, charge, angles des bras, pente et ta zone. Ce qu’un véhicule n’a pas reste vide.
 ! Le jeu n’a ni carburant, ni température, ni pression d’huile, aucun mod ne peut donc les montrer.
 ! Le téléphone ne fait qu'afficher, personne ne peut rien changer avec. Cela marche seulement sur ton propre réseau.
 ! Il ne s'ouvre pas sur le téléphone ? Quitte le Wi-Fi invité, coupe tout VPN, puis clique sur {ASK WINDOWS AGAIN}.
 ! Un autre programme utilise le même port ? Change le nombre sur la page.
 ! Après une mise à jour du mod, redémarre Dirt Town. Sinon l’ancien continue de tourner.
+@mydash|phone|live_dash
+= Mon tableau de bord
+> Choisis ce que Live Dash montre sur ton téléphone, ta tablette ou ton deuxième écran.
+~ personnaliser téléphone ipad tablette écran pc disposition couleurs nuit noir design partager code piquets grille charge
+- Ouvre {Vehicles}, {On your phone} et clique sur {CUSTOMISE MY DASHBOARD}.
+- Choisis l’appareil : {PHONE}, {IPAD} ou {PC SCREEN}. L’image montre le résultat.
+- Clique une fois sur une valeur pour l’afficher, encore une fois pour l’enlever. Tire son coin pour l’agrandir.
+- {LOOK} a des couleurs, du noir et des vues de nuit. {VEHICLES} donne à un véhicule son propre écran et corrige une charge fausse.
+- {SHARE} fait un code ou une image pour tes amis. {PASTE A CODE} prend un des leurs.
+- {UNDO} annule ton dernier changement.
+! Un écran compte pour tous les véhicules, jusqu’à ce que tu en donnes un à l’un d’eux.
+! Piquets de niveau : la bande a la couleur des piquets que tu suis. CUT veut dire enlever du sol, FILL en ajouter.
 @mods|mods|
 = Installer et mettre à jour les mods
 > Obtenir, mettre à jour, activer et retirer les mods.
@@ -474,6 +519,7 @@
 1.1|3.5.3|Régime, rapport, charge moteur, pédale, frein, nom du véhicule, ton site et la zone.
 1.0|3.5|La première version : la vitesse sur un deuxième écran.
 #crew_sync
+0.2|3.7|Nouveau : l’hôte peut verser aux invités un vrai salaire dans le jeu, si les deux l’activent. Pas encore essayé dans le vrai jeu.
 0.1|3.5.18|Nouveau : les invités voient la carte, les zones et les règles de l’hôte, si l’hôte l’autorise.
 #blocked_attempts_log
 1.2|1.0|La première version dans cette appli. Inchangée depuis.

@@ -28,9 +28,10 @@ static class GuideTests {
             var told=book.Changes.Where(c => c.Mod==m.Id).Select(c => c.Version).ToList();
             RunTests.Ok("What changed in "+m.Name+" "+newest,told.Count>0 && told[0]==newest && told.Contains(m.Version));
         }
-        foreach (var pair in new[]{"ban|players","zone|zones","picture|picture","rolled|fleet","F11|lockdown","second screen|livedash","lost save|backups","webhook|discord","antivirus|mods","griefer|players","minimap|gamemap","haul road|draw","calibrate|picture"}) {
+        foreach (var pair in new[]{"ban|players","zone|zones","picture|picture","rolled|fleet","F11|lockdown","second screen|livedash","lost save|backups","webhook|discord","antivirus|mods","griefer|players","salary|jobs","lunch|jobs","earn|getpaid","ipad|mydash","bigger|sizes","minimap|gamemap","haul road|draw","calibrate|picture"}) {
             var p=pair.Split('|'); RunTests.Ok("Guide finds "+p[0],book.Find(p[0]).Take(4).Any(t => t.Id==p[1]));
         }
+        RunTests.Ok("Every topic is in one part of the menu, and every part has some",Window.GuideGrouped());
         RunTests.Ok("Guide: nonsense finds nothing",book.Find("zzqqxx").Count==0);
         RunTests.Ok("Bug form",Core.Feedback("bug").Contains("template=bug.yml&build=App%20"+Core.Version) && Core.Feedback("idea").EndsWith("template=idea.yml"));
         foreach (string k in Core.Kinds) RunTests.Ok("Form "+k,Core.Kinds.Contains(k));
