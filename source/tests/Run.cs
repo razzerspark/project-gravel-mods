@@ -55,6 +55,7 @@ static class RunTests
             Own("Reasons",ReasonTests.Run);
             Own("Launch button",LaunchTests.Run);
             Own("Crew Sync",CrewTests.Run); Own("Time driven",HoursTests.Run); Own("Count",CounterTests.Run); Own("Live Dash on a phone",PhoneTests.Run); Own("Still pictures",StillTests.Run); Own("Customise my dashboard",LookTests.Run); Own("My dashboard",DesignTests.Run);
+            Own("Pointless button",PointlessTests.Run);
             Own("Find",FinderTests.Run);
             Own("Space used",()=>SpaceUsedTests.Run(temp));
             Own("What players download", () => DownloadTests.Run(repo));
