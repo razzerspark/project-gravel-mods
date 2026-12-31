@@ -140,7 +140,7 @@ partial class Window {
     // ---- Home for a host: what one does while hosting, and nothing else. The old Dashboard is one click away, for whoever likes it all at once
     bool FullHome { get { return Side == "host" && Core.On(Core.Set["full home"]); } }
     void HomeHost() {
-        Title("HOME", 1138); SideSwitch(1148, 175); LaunchButton("home go", 267, 231, 422, 48, 19, true); bool dash = Core.Installed(Dash.ModId) != "", tools = Core.Installed("host_tools") != "", crew = Core.Installed(Crew.ModId) != "", live = game != null && game.State == "hosting";
+        Title("HOME", 928); PointlessButton(938, 199, 200); SideSwitch(1148, 175); LaunchButton("home go", 267, 231, 422, 48, 19, true); bool dash = Core.Installed(Dash.ModId) != "", tools = Core.Installed("host_tools") != "", crew = Core.Installed(Crew.ModId) != "", live = game != null && game.State == "hosting";
         Big("home dash", "nav_dash", "LIVE DASH", dash ? "Phone, iPad or this PC" : "Not installed", 699, 231, Grey, Edge, () => { if (dash) DashWhere(); else Go("dash"); }); int zones = Places.All.Count(p => p.On && p.Site == Core.SiteName()); Big("home map", "pin", "MAP", zones == 0 ? "No zones yet" : zones == 1 ? "1 zone" : zones + " zones", 1131, 231, Grey, Edge, () => { Go("zones"); if (!gmOpen) Safe(GridOpen); });
         if (!tools || !crew) {
             Box(267, 289, 1286, 252, 18, Panel_, Yellow, 2.4f); T("Host in two clicks", bold, 29, White, 300, 343); Words(running ? "Close Dirt Town first, then click this. It is free." : "This gets the mods a host needs: tools, map, pay, vehicle list and Live Dash. It is free, and you can take each one out again.", text, 18, White, 300, 367, 1220);
@@ -157,7 +157,7 @@ partial class Window {
     void HostGet() { var l = new[] { "host_tools", Crew.ModId, Dash.ModId, "vehicle_whitelist", "blocked_attempts_log" }.Select(Core.Find).Where(m => m != null && (Core.Installed(m.Id) == "" || Core.Outdated(m))).ToList(); if (l.Count == 0 || Core.Game == "") { Go("mods"); return; } Do(l, () => Say("Done. Now start Dirt Town and host a game.")); }
     // Home for somebody who plays with friends: all they need, on the first page
     void HomePlay() {
-        Title("HOME", 1138); SideSwitch(1148, 175); LaunchButton("home go", 267, 231, 422, 48, 19, true); bool dash = Core.Installed(Dash.ModId) != "";
+        Title("HOME", 928); PointlessButton(938, 199, 200); SideSwitch(1148, 175); LaunchButton("home go", 267, 231, 422, 48, 19, true); bool dash = Core.Installed(Dash.ModId) != "";
         Big("home dash", "nav_dash", "LIVE DASH", dash ? "Phone, iPad or this PC" : "Not installed", 699, 231, Grey, Edge, () => { if (dash) DashWhere(); else Go("dash"); });
         Big("home map", "pin", "MAP", Crew.Synced ? "The host's map, live" : Crew.Role == "guest" ? "Only your own spot" : "Join a game first", 1131, 231, Crew.Synced ? Green : Grey, Crew.Synced ? Green : Edge, () => { Go("zones"); if (Crew.Role == "guest" && !gmOpen) Safe(GridOpen); });
         CrewGuestPage(289);

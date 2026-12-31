@@ -1,5 +1,18 @@
 [
  {
+  "Id": "3.8.67",
+  "Day": "2026-12-31",
+  "Beta": false,
+  "Withdrawn": false,
+  "Gap": false,
+  "Details": [
+   {
+    "Label": "New",
+    "Body": "Added a pointless button that isn't so pointless."
+   }
+  ]
+ },
+ {
   "Id": "3.8",
   "Day": "2026-12-31",
   "Beta": true,

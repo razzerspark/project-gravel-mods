@@ -1,1 +1,1 @@
-A NEW, SIMPLER LOOK, for testers. Home asks: are you playing or hosting? Then you only see what you need, with fewer clicks. Joining a game? One YES gets you the map, the rules and your pay. All players are in one place. Miss the old Dashboard? Click Show the full dashboard on Home. Is anything hard to find? Please tell us!
+Added a pointless button that isn't so pointless.

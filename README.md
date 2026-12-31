@@ -83,7 +83,7 @@
 
 **[Download Project Gravel Mod Manager](https://github.com/razzerspark/project-gravel-mods/raw/main/Project%20Gravel%20Mod%20Manager.exe)** for Windows. After that it finds updates by itself and asks before it installs one.
 
-<sub>Version 3.7.1, SHA-256 <code>9b0ea9583ca15127fad4db435327259ba963e0c2d3e1032fbb9e8cb4a1429367</code></sub>
+<sub>Version 3.8.67, SHA-256 <code>186c278f45c7a60887dab05be50a1d679ab5cf2c5b88197d047ef575de45be11</code></sub>
 
 > [!NOTE]
 > Windows may show a blue "Windows protected your PC" box, because the app is new and not signed. **More info**, then **Run anyway** gets you past that one. Want to look first? All the code is in the [source](source) folder.
@@ -308,6 +308,10 @@ Share your map, zones and rules with your guests. You decide who gets in and who
 </details>
 
 <a name="try-the-beta"></a>
+
+## New in 3.8.67
+
+- Added a pointless button that isn't so pointless.
 
 ## New in 3.7.1
 
