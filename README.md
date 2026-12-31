@@ -1,4 +1,4 @@
-<p align="center"><img src="images/banner.png" alt="Project Gravel Mod Manager: host your game, your way. Players, vehicles, rules, zones and paint for Dirt Town hosts." width="100%"></p>
+<p align="center"><img src="images/banner.png" alt="Project Gravel Mod Manager. Host it, work it, get paid: run your site, pay your crew, and put a live dashboard on your phone. One free app for Dirt Town." width="100%"></p>
 
 <p align="center">
 <a href="https://github.com/razzerspark/project-gravel-mods/raw/main/Project%20Gravel%20Mod%20Manager.exe"><img src="images/download.png" alt="Download the app" height="54"></a>
@@ -187,7 +187,7 @@ Pick an arrow, a sign, your own words or your own picture. Then get out on foot 
 
 ### Live Dash on your phone, tablet or second screen
 
-<img src="images/live-dash-phone.png" alt="Live Dash on a tablet with the map and the hauler side by side, on a phone with the hauler, and on a phone with the map" width="100%">
+<img src="images/live-dash-phone.png" alt="Live Dash on an iPad and a phone with the hauler, and on a phone with the map" width="100%">
 
 <p align="center"><i>With sample numbers.</i></p>
 
@@ -211,13 +211,13 @@ It works on your own network only, and only for who has scanned the code. A phon
 
 On a second screen it opens in the browser of your PC. It only reads. What a vehicle does not have stays blank, and the game has no fuel, temperature or oil pressure to show.
 
-<img src="images/live-dash-browser.png" alt="The Live Dash page of the articulated hauler: speed, payload, gear, engine and slope" width="100%">
+<img src="images/live-dash-browser.png" alt="Live Dash on a PC screen: the hauler, speed, gear, engine, slope and lean" width="100%">
 
 <p align="center"><i>With sample numbers.</i></p>
 
 There is a live map beside smaller readings:
 
-<img src="images/live-dash-map.png" alt="Live Dash with the live map on the left and the excavator with its readings on the right" width="100%">
+<img src="images/live-dash-map.png" alt="Live Dash on a PC screen with the live map on the left, and the place, speed and gear on the right" width="100%">
 
 <p align="center"><i>A sample site with sample numbers.</i></p>
 
@@ -231,7 +231,7 @@ One page for the host: how much, how often, and what happens when somebody is AF
 
 Share your map, zones and rules with your guests. You decide who gets in and who may change zones, and you can stop it at any time. A guest's own zones and settings stay as they are.
 
-<img src="images/crew-sync.png" alt="Crew Sync: what guests see, who can change zones, and one guest who wants in" width="100%">
+<img src="images/crew-sync.png" alt="Crew Sync: what guests see, who can change zones, and which guests are synced" width="100%">
 
 <details><summary><b>More pictures</b></summary>
 <br>
