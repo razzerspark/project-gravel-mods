@@ -1,5 +1,34 @@
 [
  {
+  "Id": "3.7.1",
+  "Day": "2026-12-31",
+  "Beta": false,
+  "Withdrawn": false,
+  "Gap": false,
+  "Details": [
+   {
+    "Label": "New",
+    "Body": "Jobs and pay, for everybody. The host gives players a job and a wage under Site rules, and they get real money in the game. Off until the host switches it on, and each player has to say yes. The host's own money stays as it is, unless they choose extreme role play."
+   },
+   {
+    "Label": "New",
+    "Body": "All players shows a job and a salary, and the app asks about a lunch break when a paid player has not moved for a while. My pay shows who paid you, when, and for which job."
+   },
+   {
+    "Label": "New",
+    "Body": "Live Dash asks where: phone, iPad or desktop. My dashboard shows a picture of that screen, with the same options for all three, and iPad and PC have room for 5 × 5 readings."
+   },
+   {
+    "Label": "Better",
+    "Body": "The Tool guide in Help is grouped like the menu, with new topics. All that was in test versions 3.6.9 and 3.7."
+   },
+   {
+    "Label": "Better",
+    "Body": "Pay has not been tried in the real game yet, only with a pretend one: back up your saves first, and tell us if the money arrives. Both sides need Crew Sync 0.2. Live Dash has not been tried on a real iPad or a second monitor yet."
+   }
+  ]
+ },
+ {
   "Id": "3.7",
   "Day": "2026-12-30",
   "Beta": true,
