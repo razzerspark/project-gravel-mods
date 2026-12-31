@@ -426,7 +426,7 @@ partial class Window {
         GridCanvas(r); var rs=GridSheet; if (Crew.Role=="guest" && !Crew.Synced) CrewNote(rs);
         if (gmGame) GamePanel(); else if (gmDrawing) DrawPanel(); else if (gmAdding) ZonePanel(); else if (gmOptions || GridIntro || (gmPicked != null && !gmFold)) GridPanel();
         if (Crew.Role!="guest" && photo!=null && photo.Ready && FitOkay && !(gmFold && gmPicked!=null && !gmOptions)) Hollow("gm share","SHARE",1258,175,122,46,15,SharePicture,!busy && !imageWaiting && photo.Checked);
-        if (Crew.Role=="guest") Hollow("gm crew","CREW SYNC",1124,175,256,46,15,() => Go("crew")); else if (!(gmFold && gmPicked!=null && !gmOptions)) { if (gmGame) Solid("gm game","IN GAME",1124,175,124,46,15,GridCancel); else Hollow("gm game","IN GAME",1124,175,124,46,15,() => { GridCancel(); gm.Used=true; gmGame=true; GridDirty(); }); }
+        if (Crew.Role=="guest") Hollow("gm crew","HOME",1124,175,256,46,15,() => Go("home")); else if (!(gmFold && gmPicked!=null && !gmOptions)) { if (gmGame) Solid("gm game","IN GAME",1124,175,124,46,15,GridCancel); else Hollow("gm game","IN GAME",1124,175,124,46,15,() => { GridCancel(); gm.Used=true; gmGame=true; GridDirty(); }); }
         if (gmFold && gmPicked!=null && !gmOptions && Crew.Role!="guest") Hollow("gm expand","EDIT ZONE",1130,175,240,46,15,() => gmFold=false);
         Box(268,850,844,79,6,Dark,Edge);
         GridLayer(267,"Zones",gm.Zones,() => { gm.Zones=!gm.Zones; GridCancel(); });

@@ -2,25 +2,24 @@
 = Your first session
 > From nothing to hosting with your own rules in a few minutes.
 ~ begin install setup first new tutorial getting started beginner
-- Close Dirt Town. Installing, updating and removing mods only works while the game is closed.
-- Open {Mods} and click {INSTALL} on the mods you want. Host Tools is the one most of the other tools need.
-- Click {LAUNCH DIRT TOWN} and host a game as you always do.
-- Open {Dashboard}. Your site name and the players show up there.
-- Set your rules under {Site rules}. They count within a few seconds, so you never have to restart for them.
+- Close Dirt Town. Setting things up only works while the game is closed.
+- Open {Home} and pick {I'M PLAYING} or {I'M HOSTING}.
+- Click {SET IT UP FOR ME}. It gets what you need, and nothing else.
+- Click {LAUNCH DIRT TOWN} and play as you always do.
+- Set your rules under {Rules}. They count within a few seconds, so you never have to restart for them.
 ! Only the host needs the app. Friends join as always. They need it only to see your map, to be paid, or for Live Dash.
 ! In somebody else's game your mods do nothing. Live Dash and Crew Sync are the exceptions: they work for guests too.
 ! Keep the app open while you host. Cleanup, session reports and presets by site only work while it runs.
 @dashboard|home|host_tools
-= Dashboard
-> Everything about the game you host on one page.
-~ overview home quick buttons
-- The four boxes at the top show players, vehicles out, blocked attempts and running mods.
-- The bar below changes the limit for each player and the vehicle on Q. The buttons beside it open messages, zones, presets, paint and cleanup.
-- Who is here lists everybody in your game. {MANAGE} opens their page.
-- Vehicles out lists every vehicle with its number, owner, driver and status. Scroll down for the rest.
-- {HELP IT} is for a vehicle that rolled over or got stuck. {SEND BACK} returns an empty one to the yard.
-! Without Host Tools the app cannot see your game, so most of this page stays empty.
-! A site must be loaded. In the main menu there is nothing to show.
+= Home
+> What you need most, on the first page.
+~ overview home quick buttons dashboard start simple full
+- At the top, pick {I'M PLAYING} or {I'M HOSTING}. The menu on the left changes with it. When you join or host a game, the app picks by itself.
+- Playing: the big box always shows the one next step, and later your pay. Below it are the rules of the site.
+- Hosting: pay your players, see who is here, and give them jobs. {MANAGE} opens a player's own page.
+- The six boxes at the bottom write a message, show and tidy up vehicles, make a zone, and open rules and mods.
+- {Show the full dashboard} brings back the old one with everything on it. {Simple Home} goes back.
+! Without Host Tools the app cannot see your game.
 @sizes|settings|
 = Bigger text, and finding things
 > Make everything bigger or smaller, and jump to any page.
@@ -33,12 +32,12 @@
 = Players and spawn bans
 > See everybody who joined your games, and stop one player from spawning.
 ~ ban kick timeout trust unban griefer block steam account note
-- Open {Players}. {Here now} shows who is in your game, {All players} shows everybody who ever joined while the app was open.
+- Open {Players}. {Who is here} shows who is in your game, {Everybody so far} shows everybody who ever joined while the app was open.
 - Click {MANAGE} beside a name.
 - Pick a group on the left. It decides what they may do.
 - To stop them spawning, pick a time on the right: ten minutes, an hour, a day, a week, your own time, until the game is closed, or until you let them.
 - To end it early, open the same page and let them spawn again.
-- {CLEAR THE LIST} takes everybody off {All players} who is not here now. Nobody is forgotten, and whoever joins again is back.
+- {CLEAR THE LIST} takes everybody off {Everybody so far} who is not here now. Nobody is forgotten, and whoever joins again is back.
 - Write a note at the bottom if you want to remember something about them. Only you see it.
 ! A ban follows their Steam account, so a new name does not help them.
 ! They stay in your game and can drive what is already out. To send somebody out, click {KICK FROM THE GAME} on their page. They can join again. This needs Host Tools 1.14.
@@ -81,7 +80,7 @@
 = Vehicles on site
 > Find, fix, protect or send back any vehicle that is out.
 ~ rolled flipped stuck rescue protect send back number AH01 EX01 fleet
-- Open {Vehicles}, then {Fleet}. Each vehicle has a number made from its name, like AH01 for the first articulated hauler.
+- Open {Vehicles}, then {Out right now}. Each vehicle has a number made from its name, like AH01 for the first articulated hauler.
 - Use the filters for unused, rolled, protected, or vehicles whose owner has left. The search finds a number, a vehicle or a player.
 - {HELP IT}: stand an empty vehicle up on clear, level ground nearby, or have it put beside the station.
 - {SEND BACK}: an empty vehicle goes back to the yard, the way the game does it itself.
@@ -106,7 +105,7 @@
 = Vehicle limits
 > How many vehicles may be out at the same time.
 ~ maximum cap per player modded restrict amount
-- Open {Site rules}. The page shows the most for each player, for modded vehicles and for the whole site.
+- Open {Rules}. The page shows the most for each player, for modded vehicles and for the whole site.
 - Click {VEHICLE LIMITS} there for one vehicle or a whole type.
 - {EACH VEHICLE} sets a number for one vehicle, for example two excavators.
 - {BY TYPE} sets a number for a whole kind, whichever model it is.
@@ -118,7 +117,7 @@
 = Zones
 > Circles on your site with a name and their own spawn rule.
 ~ area region circle no spawn parking crusher radius
-- Go to the spot in the game. Open {Site rules}, then {Zones}, and click {NEW ZONE HERE}. Give it a name.
+- Go to the spot in the game. Open {Map}, then {Zones}, and click {NEW ZONE HERE}. Give it a name.
 - Set the size with minus and plus, from 5 to 300 metres around the middle.
 - Choose what guests may spawn there: {NOTHING}, {LIGHT ONLY} or {ANYTHING}.
 - Switch on {No cleanup} if parked vehicles should be left alone.
@@ -132,7 +131,7 @@
 = Zone map
 > Place and move zones with the mouse, and see who is where.
 ~ grid drag plan live position coordinates
-- Open {Site rules}, then {Zones}, and click {MAP}.
+- Open {Map}, then {Zones}, and click {MAP}.
 - Drag the ground to look around, use the wheel to zoom. {FIT} shows everything again.
 - Click {NEW ZONE}. {ANY SHAPE}: click around the place, corner by corner, then the last one again, and give it a name. {CIRCLE}: click the spot. Esc calls it off.
 - Click a drawing and {MAKE THIS A ZONE} to turn it into a zone. Until then a drawing is only your plan.
@@ -164,7 +163,7 @@
 = Draw on the map
 > Plan your site: roads, areas, boundaries, lines and named places.
 ~ drawing road haul route loading dumping work area exclusion keep out boundary line marker plan sketch
-- Open {Site rules}, then {Zones}, {MAP}, and click {DRAW}.
+- Open {Map}, then {Zones}, {MAP}, and click {DRAW}.
 - Pick what to draw, like {HAUL ROAD} or {WORK AREA}.
 - Click for each corner. Click the last one again or press Enter to finish. You can drag and zoom the map in between.
 - For a {MARKER}, click the spot and give it a name.
@@ -179,7 +178,7 @@
 > A small map on your own screen while you host.
 ~ minimap overlay hud radar ingame live map
 - Update Host Tools to 1.12 on the {Mods} page.
-- Open {Site rules}, then {Zones}, {MAP}, and click {IN GAME}.
+- Open {Map}, then {Zones}, {MAP}, and click {IN GAME}.
 - Switch on {Show it while I host}, and choose the place, the size and how many metres it shows.
 - Give it a key if you want to hide it while you play.
 ! It shows your picture, zones and drawings, with players as dots and empty vehicles as squares. You are the yellow dot.
@@ -201,7 +200,7 @@
 = Site Paint
 > Paint arrows, signs, words and pictures on the ground.
 ~ stamp arrow sign marking road stencil logo text F3 F4 draw
-- Host a game with Site Paint installed. Open {Site rules}, then {Site Paint}.
+- Host a game with Site Paint installed. Open {Map}, then {Site Paint}.
 - Pick a folder at the top: arrows, words, numbers, lines and signs, or your own. Then pick a stamp.
 - Choose size and colour, and paint it once or repeat it every 10, 20 or 30 metres.
 - Click {USE STAMP}.
@@ -216,7 +215,7 @@
 = Messages
 > Write to your guests, on their screens in the game.
 ~ chat announce broadcast welcome text whisper
-- Open {Site rules}, then {Messages}.
+- Open {Players}, then {Messages}.
 - {WRITE A MESSAGE} goes to everybody. For one player, open their page with {MANAGE} and send it there.
 - {ADD ONE} keeps a text for later, so that you can send it with one click.
 - Switch on the welcome message for whoever joins, and change its text.
@@ -227,7 +226,7 @@
 = Q Vehicle
 > Everybody who presses Q gets the vehicle you picked instead of a dirt bike.
 ~ default spawn key dirt bike excavator get in distance wait F6
-- Open {Site rules}, then {Default Q}, and click a vehicle. Modded ones are in the list too.
+- Open {Vehicles}, then {Q key vehicle}, and click a vehicle. Modded ones are in the list too.
 - Click {OPTIONS} for the details: get in by itself, one vehicle for each player, how long to wait between presses, and how near it may be put.
 - Groups and single players can have another vehicle: use the button on their page.
 - F6 turns it on and off while you play.
@@ -240,7 +239,7 @@
 = Vehicle Whitelist
 > Decide which vehicles can be spawned at all.
 ~ allow block forbidden list blacklist modded F7
-- Open {Site rules}, then {Allowed vehicles}.
+- Open {Vehicles}, then {Allowed vehicles}.
 - Click a vehicle to block it, click again to allow it.
 - Use the search with {ALLOW ALL} or {BLOCK ALL} to change only what it shows.
 - Groups and players can have a list of their own: use the button on their page.
@@ -263,7 +262,7 @@
 = Presets
 > Keep a set of rules for each kind of session.
 ~ profile save rules load switch public private handover next host
-- Set everything the way you like it. Open {Site rules}, then {Presets}, and click {SAVE CURRENT}.
+- Set everything the way you like it. Open {Rules}, then {Saved rules}, and click {SAVE CURRENT}.
 - {LOAD} brings a set back. Your current settings are backed up first.
 - {COMPARE} shows what is different between two sets.
 - {BY SITE} loads a preset by itself when you start hosting that site.
@@ -275,7 +274,7 @@
 = Spawn log
 > Who tried to spawn what, as it happens.
 ~ blocked attempts refused list F8 history
-- Open {Activity}, then {Spawn log}.
+- Open {Vehicles}, then {Spawn log}.
 - The left side counts who was blocked, the right side shows the latest vehicles.
 - Switch between this game and all time.
 - {OPEN LOG FILE} opens the whole list as a text file.
@@ -286,8 +285,8 @@
 = Sessions and events
 > A report of every game you hosted.
 ~ history report yesterday statistics export who was there
-- Open {Activity}, then {Sessions}, and click one: how long, how many players, what was used and blocked.
-- {Events} shows everything that happened. Pick a day, or search for a player or a vehicle.
+- Open {Players}, then {Past games}, and click one: how long, how many players, what was used and blocked.
+- {What happened} shows everything that happened. Pick a day, or search for a player or a vehicle.
 - {SAVE AS WEB PAGE} or {SAVE AS TABLE} keeps a report as a file.
 ! It is written only while you host and the app is open.
 ! It stays on this PC. A saved report has the names of players in it, so think before you share it.
@@ -295,12 +294,11 @@
 = Jobs and pay
 > Give your crew a job and a wage, for role play.
 ~ pay wage salary money job employment work boss lunch break afk earn history bank hire
-- Install Crew Sync on the {Mods} page and start Dirt Town.
-- Open {Site rules}, then {Jobs}, and switch on {ENABLE PAYING PLAYERS}.
-- Look at the money it shows. Is it the same as in the game? Then click {YES, IT MATCHES}. Nobody is paid before that.
-- Choose how much each player gets, and how often.
-- Open {Players}, {Crew Sync} and switch on sharing, so that friends can sync with you.
-- Open {Players}, {All players}. Click the box under Job and pick what they do. Click their salary to give one player more or less.
+- On {Home}, switch on {PAY MY PLAYERS}. Your map is shared with them too, as pay needs it.
+- The app asks once whether you have that much money in the game. Look in the game, then click {YES}. Nobody is paid before that.
+- Choose how much everybody gets, and how often.
+- Pick a job for each player in the list below. It says what is missing for each one.
+- One player should get more or less? Open {Players}, {Everybody so far} and click their salary.
 - Has somebody not moved for a while? The app asks whether they are on a lunch break. You pause their pay or keep paying.
 ! It is real money in the game for your crew. Your own money stays as it is. Please use it for role play, not as a money glitch.
 ! {PAY ME TOO} gives you the same wage, while somebody plays with you. {EXTREME ROLE PLAY} is the red one: every wage really comes out of your own money.
@@ -311,25 +309,25 @@
 = Crew Sync
 > Your guests see your map, zones and rules on their own screen, if you allow it.
 ~ sync share guests map zones rules live together friends permission lock
-- Host and guest both install Crew Sync on the {Mods} page, then start the game.
-- Host: open {Players}, {Crew Sync} and switch on sharing.
-- Guest: join the game, open {Zones} and click {SYNC WITH THE HOST}.
-- Host: click {ALLOW} beside the name, or let everybody in.
+- Host and guest both click {SET IT UP FOR ME} on {Home} once, then start the game.
+- Host: open {Players} and switch on {SHARE MY MAP}. Switching on pay does it as well.
+- Guest: join the game. On {Home}, click {YES, PAY ME} or {JUST SHOW ME THE MAP}.
+- Host: click {LET IN} beside the name, if you want to be asked. Or let everybody in.
 - Host: choose who can change zones: nobody, the people you pick, or everybody.
 ! Until the host allows it, a guest sees the plain map with only their own spot.
-! {UNSYNC} stops it at any time. A guest's own zones and settings are never changed.
+! {LEAVE CREW} stops it at any time. A guest's own zones and settings are never changed.
 ! Guests never see Steam accounts or internet addresses. It runs through Steam's relays.
 ! Guests see the rules, but only the host's game applies them.
 @getpaid|crew|crew_sync
 = Getting paid as a guest
 > Earn a wage in a friend's game.
 ~ paid pay earn wage money guest yes salary bank history
-- Install Crew Sync on the {Mods} page and start Dirt Town.
-- Join your friend's game. They have to switch on sharing and pay first.
-- In this app open {Players}, {Crew Sync} and click {SYNC WITH THE HOST}.
-- Under {DO YOU WANT TO BE PAID?} click {YES}. It shows how much you get and when.
-- {HISTORY} is like your bank account: who paid you, when, and for which job.
-! It is on no until you say yes, and goes back to no when you leave. You can change your mind at any time.
+- On {Home}, pick {I'M PLAYING} and click {SET IT UP FOR ME}. You do this once.
+- Start Dirt Town and join your friend's game.
+- The app asks whether you want to get paid. Click {YES, PAY ME}. That is all.
+- {Home} shows how much you get and when the next pay comes. {PAY HISTORY} is like your bank account.
+- No click at all next time? Pick {PAY ME} beside {When I join a game}.
+! {STOP MY PAY} ends it at any time. Unless you picked {PAY ME}, the app asks again in the next game.
 ! The money stays yours in your other games. Do you like to earn everything yourself? Then leave it on no.
 ! Keep this app open while you play, or no pay can arrive.
 @livedash|dash|live_dash
@@ -337,7 +335,7 @@
 > The vehicle you drive, on your second screen.
 ~ telemetry speed rpm gear payload second monitor browser tacho gauges port phone tablet iphone ipad android qr code
 - Close Dirt Town and install Live Dash on the {Mods} page.
-- Start the game, then open {Vehicles}, {Live Dash}, and click {OPEN LIVE DASHBOARD}.
+- Start the game, then open {Live Dash}, {On this PC}, and click {OPEN LIVE DASHBOARD}.
 - Drag the browser to your second screen and use its fullscreen button.
 - {PREVIEW} shows every design with made-up numbers, without the game.
 - In the browser, the Customise button picks what is shown.
@@ -355,7 +353,7 @@
 = My dashboard
 > Choose what Live Dash shows on your phone, tablet or second screen.
 ~ customise phone ipad tablet monitor pc screen layout colours night black design share code grade sticks grid payload
-- Open {Vehicles}, {On your phone} and click {CUSTOMISE MY DASHBOARD}.
+- Open {Live Dash}, {Phone or iPad} and click {CUSTOMISE MY DASHBOARD}.
 - Choose the device: {PHONE}, {IPAD} or {PC SCREEN}. The picture shows how it will look.
 - Click a reading once to put it on, once more to take it off. Pull its corner to make it bigger.
 - {LOOK} has colours, black and night looks. {VEHICLES} gives one vehicle its own screen, and puts a wrong payload right.

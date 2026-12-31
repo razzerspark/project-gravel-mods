@@ -70,7 +70,7 @@ partial class Window {
     internal static List<GravelHit> SearchPages() {
         var result=new List<GravelHit>();
         Action<string,string> pageLink=(route,title) => { if (!result.Any(h => h.Target==route)) result.Add(new GravelHit(route,title,"Page")); };
-        pageLink("home","Dashboard");
+        pageLink("home","Home"); pageLink("here","Here now");
         foreach (var s in sections) for (int i=0;i<s.Children.Length;i+=2)
             pageLink(s.Children[i],s.Children[i+1]);
         pageLink("help","Help"); pageLink("credits","Credits"); pageLink("compare","COMPARE PRESETS");

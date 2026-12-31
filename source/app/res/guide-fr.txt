@@ -2,25 +2,24 @@
 = Ta première partie
 > De zéro à une partie avec tes propres règles en quelques minutes.
 ~ début installer commencer première nouveau tutoriel
-- Ferme Dirt Town. On ne peut installer, mettre à jour ou retirer des mods que lorsque le jeu est fermé.
-- Ouvre {Mods} et clique sur {INSTALL} pour les mods que tu veux. La plupart des autres outils ont besoin de Host Tools.
-- Clique sur {LAUNCH DIRT TOWN} et héberge une partie comme d’habitude.
-- Ouvre {Dashboard}. Le nom de ton site et les joueurs s’y affichent.
-- Règle tout sous {Site rules}. Les règles comptent en quelques secondes, sans redémarrer.
+- Ferme Dirt Town. L’installation ne marche que lorsque le jeu est fermé.
+- Ouvre {Home} et choisis {I'M PLAYING} ou {I'M HOSTING}.
+- Clique sur {SET IT UP FOR ME}. Cela prend ce qu’il te faut, et rien d’autre.
+- Clique sur {LAUNCH DIRT TOWN} et joue comme d’habitude.
+- Règle tout sous {Rules}. Les règles comptent en quelques secondes, sans redémarrer.
 ! Seul l’hôte a besoin de l’appli. Tes amis jouent comme toujours. Il ne leur en faut une que pour voir ta carte, être payés ou pour Live Dash.
 ! Dans la partie d’un autre, tes mods ne font rien. Exceptions : Live Dash et Crew Sync marchent aussi pour les invités.
 ! Garde l’appli ouverte pendant que tu héberges. Le nettoyage, les rapports et les préréglages par site en dépendent.
 @dashboard|home|host_tools
-= Tableau de bord
-> Tout sur ta partie en une seule page.
-~ aperçu accueil rapide boutons
-- Les quatre cases du haut montrent les joueurs, les véhicules sortis, les essais bloqués et les mods actifs.
-- La barre dessous change la limite par joueur et le véhicule de Q. À côté, tu ouvres les messages, les zones, les préréglages, le marquage au sol et le nettoyage.
-- En dessous, tous les joueurs de ta partie. {MANAGE} ouvre leur page.
-- La liste des véhicules montre numéro, propriétaire, conducteur et état. Descends pour voir la suite.
-- {HELP IT} aide un véhicule retourné ou coincé. {SEND BACK} renvoie au dépôt un véhicule vide.
-! Sans Host Tools, l’appli ne voit pas ta partie et cette page reste presque vide.
-! Un site doit être chargé. Dans le menu principal, il n’y a rien à montrer.
+= Accueil
+> Ce dont tu as le plus besoin, dès la première page.
+~ aperçu accueil rapide boutons tableau de bord simple home
+- En haut, choisis {I'M PLAYING} ou {I'M HOSTING}. Le menu de gauche change avec. Quand tu rejoins ou héberges une partie, l’appli choisit seule.
+- Jouer : le grand cadre montre toujours la prochaine étape, puis ta paye. En dessous, les règles du site.
+- Héberger : paie tes joueurs, vois qui est là et donne-leur un métier. {MANAGE} ouvre la page d’un joueur.
+- Les six cases du bas écrivent un message, montrent et rangent les véhicules, créent une zone et ouvrent règles et mods.
+- {Show the full dashboard} ramène l’ancien tableau de bord complet. {Simple Home} revient en arrière.
+! Sans Host Tools, l’appli ne voit pas ta partie.
 @sizes|settings|
 = Texte plus grand et recherche
 > Agrandis ou réduis tout, et va à n’importe quelle page.
@@ -33,12 +32,12 @@
 = Joueurs et blocages
 > Vois qui est venu dans tes parties et empêche un joueur de faire apparaître des véhicules.
 ~ bannir bloquer exclure durée confiance débloquer steam compte note
-- Ouvre {Players}. {Here now} montre qui est là, {All players} montre tous ceux qui sont venus pendant que l’appli était ouverte.
+- Ouvre {Players}. {Who is here} montre qui est là, {Everybody so far} montre tous ceux qui sont venus pendant que l’appli était ouverte.
 - Clique sur {MANAGE} à côté d’un nom.
 - Choisis un groupe à gauche. Il décide de ce que le joueur peut faire.
 - Pour bloquer ses spawns, choisis une durée à droite : dix minutes, une heure, un jour, une semaine, ta propre durée, jusqu’à la fermeture du jeu ou jusqu’à ce que tu l’autorises.
 - Pour arrêter avant, ouvre la même page et autorise-le à nouveau.
-- {CLEAR THE LIST} retire de {All players} tous ceux qui ne sont pas là. Personne n’est oublié, et qui revient réapparaît.
+- {CLEAR THE LIST} retire de {Everybody so far} tous ceux qui ne sont pas là. Personne n’est oublié, et qui revient réapparaît.
 - En bas, tu peux écrire une note. Toi seul la vois.
 ! Un blocage suit le compte Steam, changer de nom n’aide donc pas.
 ! Le joueur reste dans ta partie et peut conduire ce qui est déjà sorti. Pour le sortir, clique sur {KICK FROM THE GAME} sur sa page. Il peut revenir. Il faut Host Tools 1.14.
@@ -81,7 +80,7 @@
 = Véhicules sur le site
 > Trouve, dépanne, protège ou renvoie n’importe quel véhicule.
 ~ retourné coincé dépanner protéger renvoyer numéro AH01 EX01 parc
-- Ouvre {Vehicles}, puis {Fleet}. Chaque véhicule a un numéro tiré de son nom, comme AH01 pour le premier Articulated hauler.
+- Ouvre {Vehicles}, puis {Out right now}. Chaque véhicule a un numéro tiré de son nom, comme AH01 pour le premier Articulated hauler.
 - Les filtres montrent les véhicules inutilisés, retournés, protégés ou dont le propriétaire est parti. La recherche trouve un numéro, un véhicule ou un joueur.
 - {HELP IT} : remet debout un véhicule vide sur un sol libre et plat tout près, ou le place à côté de la station.
 - {SEND BACK} : un véhicule vide retourne au dépôt, comme le jeu le fait lui-même.
@@ -106,7 +105,7 @@
 = Limites par véhicule
 > Combien de véhicules peuvent être sortis en même temps.
 ~ maximum plafond par joueur moddé restreindre nombre
-- Ouvre {Site rules}. On y voit la limite par joueur, pour les véhicules moddés et pour tout le site.
+- Ouvre {Rules}. On y voit la limite par joueur, pour les véhicules moddés et pour tout le site.
 - Clique sur {VEHICLE LIMITS} pour un véhicule ou un type entier.
 - {EACH VEHICLE} donne un nombre à un véhicule, par exemple deux pelleteuses.
 - {BY TYPE} donne un nombre à toute une catégorie, quel que soit le modèle.
@@ -118,7 +117,7 @@
 = Zones
 > Des cercles sur ton site, avec un nom et leur propre règle.
 ~ secteur cercle interdit parking concasseur rayon
-- Va à l’endroit dans le jeu. Ouvre {Site rules}, puis {Zones}, et clique sur {NEW ZONE HERE}. Donne-lui un nom.
+- Va à l’endroit dans le jeu. Ouvre {Map}, puis {Zones}, et clique sur {NEW ZONE HERE}. Donne-lui un nom.
 - Règle la taille avec moins et plus, de 5 à 300 mètres autour du centre.
 - Choisis ce que les invités peuvent y faire apparaître : {NOTHING}, {LIGHT ONLY} ou {ANYTHING}.
 - Active {No cleanup} si les véhicules garés doivent rester.
@@ -132,7 +131,7 @@
 = Carte des zones
 > Place et déplace des zones à la souris et vois qui est où.
 ~ grille glisser plan position coordonnées
-- Ouvre {Site rules}, puis {Zones}, et clique sur {MAP}.
+- Ouvre {Map}, puis {Zones}, et clique sur {MAP}.
 - Fais glisser le sol pour te déplacer et zoome avec la molette. {FIT} montre à nouveau tout.
 - Clique sur {NEW ZONE}. {ANY SHAPE} : clique autour de l’endroit, coin par coin, puis encore sur le dernier, et donne-lui un nom. {CIRCLE} : clique sur l’endroit. Échap annule.
 - Clique sur un dessin puis sur {MAKE THIS A ZONE} pour en faire une zone. Avant cela, un dessin n’est que ton plan.
@@ -164,7 +163,7 @@
 = Dessiner sur la carte
 > Planifie ton site : pistes, zones, limites, lignes et endroits nommés.
 ~ dessin route piste chargement décharge travaux interdit limite ligne repère plan croquis
-- Ouvre {Site rules}, puis {Zones}, {MAP}, et clique sur {DRAW}.
+- Ouvre {Map}, puis {Zones}, {MAP}, et clique sur {DRAW}.
 - Choisis quoi dessiner, comme {HAUL ROAD} ou {WORK AREA}.
 - Clique pour chaque angle. Reclique sur le dernier ou appuie sur Entrée pour finir. Entre-temps, tu peux glisser et zoomer la carte.
 - Pour {MARKER}, clique à l’endroit voulu et donne-lui un nom.
@@ -179,7 +178,7 @@
 > Une petite carte sur ton propre écran pendant que tu héberges.
 ~ minicarte overlay hud radar en jeu carte directe
 - Mets Host Tools à jour en 1.12 sur la page {Mods}.
-- Ouvre {Site rules}, puis {Zones}, {MAP}, et clique sur {IN GAME}.
+- Ouvre {Map}, puis {Zones}, {MAP}, et clique sur {IN GAME}.
 - Active {Show it while I host}, puis choisis la place, la taille et combien de mètres elle montre.
 - Donne-lui une touche si tu veux la cacher en jouant.
 ! Elle montre ton image, tes zones et tes dessins, les joueurs en points et les véhicules vides en carrés. Tu es le point jaune.
@@ -201,7 +200,7 @@
 = Marquage au sol
 > Peins des flèches, des panneaux, des mots et des images au sol.
 ~ tampon flèche panneau route pochoir logo texte F3 F4 peinture
-- Héberge une partie avec Site Paint. Ouvre {Site rules}, puis {Site Paint}.
+- Héberge une partie avec Site Paint. Ouvre {Map}, puis {Site Paint}.
 - Choisis un dossier en haut : flèches, mots, nombres, lignes et signes, ou les tiens. Puis choisis un tampon.
 - Choisis la taille et la couleur, puis une seule fois ou tous les 10, 20 ou 30 mètres.
 - Clique sur {USE STAMP}.
@@ -216,7 +215,7 @@
 = Messages
 > Écris à tes invités, sur leur écran dans le jeu.
 ~ chat annonce bienvenue texte murmurer
-- Ouvre {Site rules}, puis {Messages}.
+- Ouvre {Players}, puis {Messages}.
 - {WRITE A MESSAGE} parle à tout le monde. Pour un seul joueur, ouvre sa page avec {MANAGE} et écris-lui là.
 - {ADD ONE} garde un texte à envoyer plus tard en un clic.
 - Active le message de bienvenue pour les nouveaux et change son texte.
@@ -227,7 +226,7 @@
 = Q Vehicle
 > Qui appuie sur Q reçoit le véhicule que tu as choisi au lieu d’une moto.
 ~ défaut touche moto pelleteuse monter distance attente F6
-- Ouvre {Site rules}, puis {Default Q}, et clique sur un véhicule. Les véhicules moddés sont aussi dans la liste.
+- Ouvre {Vehicles}, puis {Q key vehicle}, et clique sur un véhicule. Les véhicules moddés sont aussi dans la liste.
 - Clique sur {OPTIONS} pour les détails : monter tout seul, un véhicule par joueur, l’attente entre deux appuis et la distance.
 - Un groupe ou un joueur peut en avoir un autre : utilise le bouton sur sa page.
 - F6 l’active et le coupe pendant que tu joues.
@@ -240,7 +239,7 @@
 = Vehicle Whitelist
 > Décide quels véhicules peuvent apparaître.
 ~ autoriser bloquer interdit liste noire moddé F7
-- Ouvre {Site rules}, puis {Allowed vehicles}.
+- Ouvre {Vehicles}, puis {Allowed vehicles}.
 - Clique sur un véhicule pour le bloquer, encore une fois pour l’autoriser.
 - Avec la recherche, {ALLOW ALL} et {BLOCK ALL} ne changent que ce qui est affiché.
 - Un groupe ou un joueur peut avoir sa propre liste : utilise le bouton sur sa page.
@@ -263,7 +262,7 @@
 = Préréglages
 > Garde un jeu de règles pour chaque type de partie.
 ~ profil enregistrer règles charger public privé passation prochain hôte
-- Règle tout comme tu aimes. Ouvre {Site rules}, puis {Presets}, et clique sur {SAVE CURRENT}.
+- Règle tout comme tu aimes. Ouvre {Rules}, puis {Saved rules}, et clique sur {SAVE CURRENT}.
 - {LOAD} le remet en place. Tes réglages actuels sont sauvegardés avant.
 - {COMPARE} montre ce qui change entre deux préréglages.
 - {BY SITE} en charge un tout seul quand tu héberges ce site.
@@ -275,7 +274,7 @@
 = Journal des spawns
 > Qui a voulu faire apparaître quoi, en direct.
 ~ bloqué essais refusé liste F8 historique
-- Ouvre {Activity}, puis {Spawn log}.
+- Ouvre {Vehicles}, puis {Spawn log}.
 - À gauche, combien de fois chacun a été bloqué, à droite les derniers véhicules.
 - Passe de cette partie à tout l’historique.
 - {OPEN LOG FILE} ouvre toute la liste dans un fichier texte.
@@ -286,8 +285,8 @@
 = Sessions et événements
 > Un rapport de chaque partie que tu as hébergée.
 ~ historique rapport hier statistiques exporter qui était là
-- Ouvre {Activity}, puis {Sessions}, et clique sur une partie : durée, joueurs, ce qui a été utilisé et bloqué.
-- {Events} montre tout ce qui s’est passé. Choisis un jour, ou cherche un joueur ou un véhicule.
+- Ouvre {Players}, puis {Past games}, et clique sur une partie : durée, joueurs, ce qui a été utilisé et bloqué.
+- {What happened} montre tout ce qui s’est passé. Choisis un jour, ou cherche un joueur ou un véhicule.
 - {SAVE AS WEB PAGE} ou {SAVE AS TABLE} garde un rapport dans un fichier.
 ! C’est écrit seulement pendant que tu héberges avec l’appli ouverte.
 ! Ça reste sur ce PC. Un rapport enregistré contient des noms de joueurs, réfléchis avant de le partager.
@@ -295,12 +294,11 @@
 = Métiers et salaire
 > Donne un métier et un salaire à ton équipe, pour le jeu de rôle.
 ~ paye salaire argent métier travail patron pause déjeuner afk gagner historique banque embaucher salary lunch
-- Installe Crew Sync sur la page {Mods} et lance Dirt Town.
-- Ouvre {Site rules}, puis {Jobs}, et active {ENABLE PAYING PLAYERS}.
-- Regarde l’argent affiché. Est-ce le même que dans le jeu ? Alors clique sur {YES, IT MATCHES}. Personne n’est payé avant.
-- Choisis combien chaque joueur reçoit, et tous les combien.
-- Ouvre {Players}, {Crew Sync} et active le partage, pour que tes amis puissent se synchroniser.
-- Ouvre {Players}, {All players}. Clique sur la case sous Métier et choisis ce qu’ils font. Clique sur leur salaire pour donner plus ou moins à un joueur.
+- Sur {Home}, active {PAY MY PLAYERS}. Ta carte est alors partagée avec eux aussi, la paye en a besoin.
+- L’appli demande une seule fois si tu as autant d’argent dans le jeu. Regarde dans le jeu, puis clique sur {YES}. Personne n’est payé avant.
+- Choisis combien chacun reçoit, et tous les combien.
+- Choisis un métier pour chaque joueur dans la liste en dessous. Elle dit aussi ce qui manque.
+- Un joueur doit recevoir plus ou moins ? Ouvre {Players}, {Everybody so far} et clique sur son salaire.
 - Quelqu’un ne bouge plus depuis un moment ? L’appli demande s’il est en pause déjeuner. Tu suspends sa paye ou tu continues.
 ! C’est du vrai argent du jeu pour ton équipe. Ton propre argent ne bouge pas. Sers-t’en pour le jeu de rôle, pas pour tricher.
 ! {PAY ME TOO} te donne le même salaire, tant que quelqu’un joue avec toi. {EXTREME ROLE PLAY} est le rouge : chaque salaire sort vraiment de ton propre argent.
@@ -311,25 +309,25 @@
 = Crew Sync
 > Tes invités voient ta carte, tes zones et tes règles sur leur écran, si tu l’autorises.
 ~ sync synchroniser partager invités carte zones règles direct amis permission verrou
-- L’hôte et l’invité installent Crew Sync sur la page {Mods}, puis lancent le jeu.
-- Hôte : ouvre {Players}, {Crew Sync} et active le partage.
-- Invité : rejoins la partie, ouvre {Zones} et clique sur {SYNC WITH THE HOST}.
-- Hôte : clique sur {ALLOW} à côté du nom, ou laisse entrer tout le monde.
+- L’hôte et l’invité cliquent chacun une fois sur {SET IT UP FOR ME} sur {Home}, puis lancent le jeu.
+- Hôte : ouvre {Players} et active {SHARE MY MAP}. Activer la paye le fait aussi.
+- Invité : rejoins la partie. Sur {Home}, clique sur {YES, PAY ME} ou {JUST SHOW ME THE MAP}.
+- Hôte : clique sur {LET IN} à côté du nom, si tu veux qu’on te demande. Ou laisse entrer tout le monde.
 - Hôte : choisis qui peut modifier les zones : personne, ceux que tu choisis, ou tout le monde.
 ! Tant que l’hôte n’autorise pas, l’invité voit la carte vide et seulement lui-même.
-! {UNSYNC} arrête tout à tout moment. Les zones et réglages de l’invité ne changent jamais.
+! {LEAVE CREW} arrête tout à tout moment. Les zones et réglages de l’invité ne changent jamais.
 ! Les invités ne voient jamais de compte Steam ni d’adresse internet. Tout passe par les relais de Steam.
 ! Les invités voient les règles, mais seul le jeu de l’hôte les applique.
 @getpaid|crew|crew_sync
 = Être payé en tant qu’invité
 > Gagne un salaire dans la partie d’un ami.
 ~ payé paye gagner salaire argent invité oui banque historique earn
-- Installe Crew Sync sur la page {Mods} et lance Dirt Town.
-- Rejoins la partie de ton ami. Il doit d’abord activer le partage et la paye.
-- Dans cette appli, ouvre {Players}, {Crew Sync} et clique sur {SYNC WITH THE HOST}.
-- Sous {DO YOU WANT TO BE PAID?}, clique sur {YES}. Tu y vois combien tu reçois et quand.
-- {HISTORY} est comme ton compte en banque : qui t’a payé, quand, et pour quel métier.
-! C’est sur non jusqu’à ce que tu dises oui, et cela revient à non quand tu pars. Tu peux changer d’avis à tout moment.
+- Sur {Home}, choisis {I'M PLAYING} et clique sur {SET IT UP FOR ME}. Une seule fois suffit.
+- Lance Dirt Town et rejoins la partie de ton ami.
+- L’appli demande si tu veux être payé. Clique sur {YES, PAY ME}. C’est tout.
+- {Home} montre combien tu reçois et quand arrive la prochaine paye. {PAY HISTORY} est comme ton compte en banque.
+- Aucun clic la prochaine fois ? Choisis {PAY ME} à côté de {When I join a game}.
+! {STOP MY PAY} l’arrête à tout moment. Sans {PAY ME}, l’appli redemande dans la partie suivante.
 ! L’argent reste à toi dans tes autres parties. Tu préfères tout gagner toi-même ? Laisse sur non.
 ! Garde cette appli ouverte pendant que tu joues, sinon aucune paye n’arrive.
 @livedash|dash|live_dash
@@ -337,7 +335,7 @@
 > Le véhicule que tu conduis, sur ton deuxième écran.
 ~ télémétrie vitesse régime rapport charge deuxième écran navigateur port phone tablet iphone ipad android qr code
 - Ferme Dirt Town et installe Live Dash sur la page {Mods}.
-- Lance le jeu, ouvre {Vehicles}, {Live Dash}, et clique sur {OPEN LIVE DASHBOARD}.
+- Lance le jeu, ouvre {Live Dash}, {On this PC}, et clique sur {OPEN LIVE DASHBOARD}.
 - Glisse le navigateur sur ton deuxième écran et utilise son bouton plein écran.
 - {PREVIEW} montre toutes les vues avec des chiffres inventés, sans le jeu.
 - Dans le navigateur, le bouton Customise choisit ce qui s’affiche.
@@ -355,7 +353,7 @@
 = Mon tableau de bord
 > Choisis ce que Live Dash montre sur ton téléphone, ta tablette ou ton deuxième écran.
 ~ personnaliser téléphone ipad tablette écran pc disposition couleurs nuit noir design partager code piquets grille charge
-- Ouvre {Vehicles}, {On your phone} et clique sur {CUSTOMISE MY DASHBOARD}.
+- Ouvre {Live Dash}, {Phone or iPad} et clique sur {CUSTOMISE MY DASHBOARD}.
 - Choisis l’appareil : {PHONE}, {IPAD} ou {PC SCREEN}. L’image montre le résultat.
 - Clique une fois sur une valeur pour l’afficher, encore une fois pour l’enlever. Tire son coin pour l’agrandir.
 - {LOOK} a des couleurs, du noir et des vues de nuit. {VEHICLES} donne à un véhicule son propre écran et corrige une charge fausse.

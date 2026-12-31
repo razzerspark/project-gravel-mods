@@ -30,7 +30,7 @@ partial class Window {
     bool CanResume(string id) {
         if (id=="home" || id=="help" || id=="credits") return true;
         if (string.IsNullOrEmpty(id) || !VisibleSections().Any(section => section.Children.Where((v,i) => i%2==0).Contains(id))) return false;
-        if (SimpleMenu && (id=="zones" || id=="rules" || id=="limits" || id=="say")) return false;
+        if (SimpleMenu && (id=="rules" || id=="presets")) return false;
         if ((id=="fleet" || id=="here") && (game==null || game.State=="guest")) return false;
         if (id=="pick") return Core.Installed("zz_q_vehicle")!="";
         if (id=="vehicles") return Core.Installed("vehicle_whitelist")!="";

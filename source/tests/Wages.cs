@@ -55,7 +55,7 @@ static class WagesTests {
                 People.Book = ProjectGravel.PermissionBook.CreateDefault(); People.Load(); foreach (var p in g.Players.Where(p => p.Steam != "")) People.Book.GetOrAddPlayer(p.Steam, p.Name).Seen = DateTime.UtcNow; Action feed = () => {
                     Wages.Fresh(); var k = new Wages.Kept { On = true, Checked = "v1", Told = true, Afk = 5 }; for (int i = 0; i < 9; i++) k.Book.Add(new Wages.Session { Id = i + "", Out = i % 2 == 0, Host = i % 2 == 0 ? "" : "Dave", From = DateTime.UtcNow.AddDays(-i), To = DateTime.UtcNow.AddDays(-i), Parts = { new Wages.Part { Who = "Dan", Steam = Dan, Job = "Hauling", Times = 2, Much = 200, From = DateTime.UtcNow.AddDays(-i), To = DateTime.UtcNow.AddDays(-i) }, new Wages.Part { Who = "Eve", Steam = Eve, Job = "Dozing", Times = 1, Much = 100, From = DateTime.UtcNow.AddDays(-i), To = DateTime.UtcNow.AddDays(-i) } } });
                     Files.Put(Path.Combine(dir, "pay.json"), Files.Json().Serialize(k)); Crew.Fresh(); Crew.Set.Share = true; Crew.Set.Mode = "all"; Crew.Alive = true; mod(""); Hours.Fresh(); Hours.Look(g, DateTime.UtcNow); Wages.Look(g, DateTime.UtcNow); };
-                Window.PressPay(g, feed, ok);
+                Window.PressPay(g, feed, ok); feed(); Window.PressHalves(g, ok);
             } finally { People.Book = book; Core.Set.Clear(); foreach (var p in Files.Json().Deserialize<Dictionary<string, string>>(set)) Core.Set[p.Key] = p.Value; }
         } finally { Wages.Tell = tell; Wages.Version = Core.Build; Crew.Say = delegate { }; Core.Home = home; Core.Game = game; Crew.Alive = false; Crew.Fresh(); Hours.Fresh(); Wages.Fresh(); try { Directory.Delete(dir, true); } catch { } }
     }
