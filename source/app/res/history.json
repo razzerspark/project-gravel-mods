@@ -1,5 +1,34 @@
 [
  {
+  "Id": "3.8",
+  "Day": "2026-12-31",
+  "Beta": true,
+  "Withdrawn": false,
+  "Gap": false,
+  "Details": [
+   {
+    "Label": "New",
+    "Body": "The app has two halves: I'm playing and I'm hosting. The menu shows only what you need, and it changes by itself when you join or host a game."
+   },
+   {
+    "Label": "New",
+    "Body": "Home does the work. Players see the one next step, their pay and the rules of the site. Hosts pay players, see who is here and give them jobs."
+   },
+   {
+    "Label": "Better",
+    "Body": "Joining a game takes one YES: the map, the rules and your pay come with it. All players are in one place, under Players."
+   },
+   {
+    "Label": "Better",
+    "Body": "Clearer names, and a shorter menu: what you need less often is under More. The old Dashboard is still there: click Show the full dashboard on Home."
+   },
+   {
+    "Label": "Better",
+    "Body": "New hosts let everybody with Crew Sync see the map and rules. If you have chosen already, your choice stays. This look has only been tried with a pretend game so far, so tell us what is hard to find."
+   }
+  ]
+ },
+ {
   "Id": "3.7.1",
   "Day": "2026-12-31",
   "Beta": false,

@@ -2428,3 +2428,189 @@ Every wage then comes out of your own money in the game, for real. You also need
 YES, TAKE MY MONEY|JA, NIMM MEIN GELD|OUI, PRENDS MON ARGENT
 Your own game|Dein eigenes Spiel|Ta propre partie
 You are the host. Next pay in {0}|Du bist der Host. Nächster Lohn in {0}|Tu es l'hôte. Paye dans {0}
+SET IT UP FOR ME|RICHTE ES FÜR MICH EIN|INSTALLE TOUT POUR MOI
+SHOW ME THE HOST'S MAP|ZEIG MIR DIE KARTE DES HOSTS|MONTRE-MOI LA CARTE
+Waiting for the host to let you in. They have to click LET THEM IN.|Warte, bis der Host dich reinlässt. Er muss auf REINLASSEN klicken.|L'hôte doit te laisser entrer. Il doit cliquer sur LAISSER ENTRER.
+GET PAID|LOHN BEKOMMEN|ÊTRE PAYÉ
+I'M PLAYING|ICH SPIELE MIT|JE JOUE
+I'M HOSTING|ICH HOSTE|J'HÉBERGE
+Crew Sync mod: not installed. Host and players both need it.|Crew-Sync-Mod: nicht installiert. Host und Spieler brauchen ihn beide.|Mod Crew Sync : non installé. L'hôte et les joueurs en ont besoin.
+Crew Sync mod: there is a newer one.|Crew-Sync-Mod: Es gibt einen neueren.|Mod Crew Sync : il y en a un plus récent.
+Crew Sync mod: installed. It starts with the game.|Crew-Sync-Mod: installiert. Er startet mit dem Spiel.|Mod Crew Sync : installé. Il démarre avec le jeu.
+Crew Sync mod: running. Nobody sees anybody's internet address.|Crew-Sync-Mod: läuft. Niemand sieht eine Internetadresse.|Mod Crew Sync : actif. Personne ne voit l'adresse internet d'un autre.
+Crew Sync mod: installed, but it does not answer. Restart Dirt Town.|Crew-Sync-Mod: installiert, aber er antwortet nicht. Starte Dirt Town neu.|Mod Crew Sync : installé, mais il ne répond pas. Relance Dirt Town.
+When I join a game|Wenn ich beitrete|Quand je rejoins
+ASK ME|FRAG MICH|DEMANDE
+PAY ME|BEZAHLEN|PAYE-MOI
+SHARE MY MAP|MEINE KARTE TEILEN|PARTAGER MA CARTE
+They see your map, zones and rules on their own screen.|Sie sehen Karte, Zonen und Regeln auf ihrem Bildschirm.|Ils voient ta carte, tes zones et tes règles sur leur écran.
+Off. Nobody sees it.|Aus. Niemand sieht sie.|Désactivé. Personne ne la voit.
+Map picture|Kartenbild|Image de la carte
+Players and vehicles|Spieler und Fahrzeuge|Joueurs et véhicules
+ONLY ME|NUR ICH|MOI SEUL
+PAY MY PLAYERS|MEINE SPIELER BEZAHLEN|PAYER MES JOUEURS
+MORE OPTIONS|MEHR OPTIONEN|PLUS D'OPTIONS
+Give your players a wage in the game. Your own money stays as it is.|Gib deinen Spielern einen Lohn im Spiel. Dein eigenes Geld bleibt, wie es ist.|Donne un salaire dans le jeu à tes joueurs. Ton propre argent ne bouge pas.
+They need this app too, and they have to say yes.|Sie brauchen diese App auch, und sie müssen Ja sagen.|Ils ont aussi besoin de cette appli, et ils doivent dire oui.
+Everybody gets|Jeder bekommt|Chacun reçoit
+PLAYERS IN YOUR GAME|SPIELER IN DEINEM SPIEL|JOUEURS DANS TA PARTIE
+To play with you they need nothing. To get paid or see your map, they need this app.|Zum Mitspielen brauchen sie nichts. Für Lohn oder deine Karte brauchen sie diese App.|Pour jouer avec toi, rien à installer. Pour être payés ou voir ta carte, il leur faut cette appli.
+COPY THE LINK FOR A FRIEND|LINK FÜR FREUNDE KOPIEREN|COPIER LE LIEN POUR UN AMI
+Pay|Lohn|Paye
+Wants to join in|Will mitmachen|Veut entrer
+You said no|Du hast Nein gesagt|Tu as dit non
+Not in the app yet|Noch nicht in der App|Pas encore dans l'appli
+Plays with you|Spielt mit dir|Joue avec toi
+LET IN|REINLASSEN|LAISSER ENTRER
+HIDE MAP|KARTE AUS|CACHER
+Has to click YES, PAY ME in their app|Muss in der App auf JA, BEZAHL MICH klicken|Doit cliquer sur OUI, PAYE-MOI dans l'appli
+Let them in first|Lass sie zuerst rein|Laisse-le entrer d'abord
+Has to update Crew Sync|Muss Crew Sync aktualisieren|Doit mettre à jour Crew Sync
+Said yes. Waits for you|Hat Ja gesagt. Wartet auf dich|A dit oui. T'attend
+On a break|In der Pause|En pause
+{0} in {1}|{0} in {1}|{0} dans {1}
+Ready. Pay starts by itself when you host.|Bereit. Der Lohn startet von selbst, wenn du hostest.|Prêt. La paye démarre seule quand tu héberges.
+Host a game, then answer one question here. That is all.|Hoste ein Spiel und beantworte hier eine Frage. Das ist alles.|Héberge une partie, puis réponds ici à une question. C'est tout.
+Do you have {0} in the game right now?|Hast du gerade {0} im Spiel?|As-tu {0} dans le jeu en ce moment ?
+Asked only once.|Wird nur einmal gefragt.|Demandé une seule fois.
+All set. Whoever says yes gets paid by itself.|Alles bereit. Wer Ja sagt, wird von selbst bezahlt.|Tout est prêt. Qui dit oui est payé tout seul.
+All set. # player is being paid.|Alles bereit. # Spieler wird bezahlt.|Tout est prêt. # joueur est payé.
+All set. {0} players are being paid.|Alles bereit. {0} Spieler werden bezahlt.|Tout est prêt. {0} joueurs sont payés.
+It comes out of your own money.|Es kommt aus deinem eigenen Geld.|Cela sort de ton propre argent.
+It is a wage for role play, not a cheat for more money. It stays in your game for good, so only say yes if you want it. You can stop any time.|Es ist ein Lohn fürs Rollenspiel, kein Geldtrick. Er bleibt für immer in deinem Spiel, also sag nur Ja, wenn du ihn willst. Du kannst jederzeit aufhören.|C'est un salaire pour le jeu de rôle, pas une triche. Il reste pour de bon dans ton jeu, alors ne dis oui que si tu le veux. Tu peux arrêter à tout moment.
+Set it up|Einrichten|Installer
+Join a game|Beitreten|Rejoindre
+Say yes|Ja sagen|Dire oui
+The host lets you in|Der Host lässt dich rein|L'hôte te laisse entrer
+Get paid while you play|Werde beim Spielen bezahlt|Sois payé en jouant
+Close Dirt Town first, then click this. It is free.|Schließe zuerst Dirt Town, dann klicke hier. Es ist kostenlos.|Ferme d'abord Dirt Town, puis clique ici. C'est gratuit.
+The host of the game can pay you in-game money. It is free, and this is all you need.|Der Host kann dich mit Geld im Spiel bezahlen. Es ist kostenlos, und mehr brauchst du nicht.|L'hôte peut te payer en argent du jeu. C'est gratuit, et c'est tout ce qu'il te faut.
+Crew Sync needs an update|Crew Sync braucht ein Update|Crew Sync a besoin d'une mise à jour
+One click, then start Dirt Town again.|Ein Klick, dann starte Dirt Town wieder.|Un clic, puis relance Dirt Town.
+UPDATE CREW SYNC|CREW SYNC AKTUALISIEREN|METTRE CREW SYNC À JOUR
+Now join your friend's game|Tritt jetzt dem Spiel deines Freundes bei|Rejoins maintenant la partie de ton ami
+Join it in Dirt Town as always. This page sees it by itself.|Tritt in Dirt Town bei wie immer. Diese Seite merkt es von selbst.|Rejoins-la dans Dirt Town comme d'habitude. Cette page le voit toute seule.
+Restart Dirt Town once|Starte Dirt Town einmal neu|Relance Dirt Town une fois
+Crew Sync starts together with the game. After that, join again.|Crew Sync startet zusammen mit dem Spiel. Tritt danach wieder bei.|Crew Sync démarre avec le jeu. Ensuite, rejoins à nouveau.
+Do you want to get paid?|Willst du bezahlt werden?|Veux-tu être payé ?
+YES, PAY ME|JA, BEZAHL MICH|OUI, PAYE-MOI
+JUST SHOW ME THE MAP|ZEIG MIR NUR DIE KARTE|MONTRE-MOI SEULEMENT LA CARTE
+Both ask the host to let you in.|Beides fragt den Host, ob du rein darfst.|Les deux demandent à l'hôte de te laisser entrer.
+Nearly there. The host has to let you in|Fast geschafft. Der Host muss dich reinlassen|Presque fini. L'hôte doit te laisser entrer
+Looking for the host|Suche den Host|Recherche de l'hôte
+The host is not ready yet|Der Host ist noch nicht so weit|L'hôte n'est pas encore prêt
+Tell them: click LET THEM IN, in their app.|Sag ihm: Klicke in deiner App auf REINLASSEN.|Dis-lui : clique sur LAISSER ENTRER dans ton appli.
+This takes a few seconds.|Das dauert ein paar Sekunden.|Cela prend quelques secondes.
+You said yes to pay. It starts by itself.|Du hast Ja zum Lohn gesagt. Er startet von selbst.|Tu as dit oui à la paye. Elle démarre toute seule.
+No pay here yet|Hier gibt es noch keinen Lohn|Pas encore de paye ici
+The host needs the newest Crew Sync before they can pay you.|Der Host braucht den neuesten Crew Sync, bevor er dich bezahlen kann.|L'hôte a besoin du dernier Crew Sync avant de pouvoir te payer.
+Your money in the game was not found, so you cannot be paid.|Dein Geld im Spiel wurde nicht gefunden, deshalb geht kein Lohn.|Ton argent dans le jeu n'a pas été trouvé, tu ne peux donc pas être payé.
+You said yes. Now the host has to start it|Du hast Ja gesagt. Jetzt muss der Host es starten|Tu as dit oui. L'hôte doit maintenant l'activer
+Tell them: on Home, switch on PAY MY PLAYERS. It then starts by itself.|Sag ihm: Schalte auf der Startseite MEINE SPIELER BEZAHLEN ein. Dann geht es von selbst los.|Dis-lui : sur l'accueil, active PAYER MES JOUEURS. Ensuite, tout démarre seul.
+NO PAY FOR ME|KEIN LOHN FÜR MICH|PAS DE PAYE POUR MOI
+The host does not pay right now|Der Host zahlt gerade nichts|L'hôte ne paie pas en ce moment
+You can play here just the same. Want it if they start?|Du kannst trotzdem mitspielen. Willst du Lohn, wenn er anfängt?|Tu peux jouer quand même. Tu en veux s'il commence ?
+YES, IF THEY START|JA, WENN ES LOSGEHT|OUI, S'IL COMMENCE
+{0} pays {1} every {2}. Do you want it?|{0} zahlt {1} alle {2}. Willst du das?|{0} paie {1} toutes les {2}. Tu en veux ?
+You said no. You can still change your mind.|Du hast Nein gesagt. Du kannst es dir noch überlegen.|Tu as dit non. Tu peux encore changer d'avis.
+You see the host's map, zones and rules|Du siehst Karte, Zonen und Regeln des Hosts|Tu vois la carte, les zones et les règles de l'hôte
+HOME|STARTSEITE|ACCUEIL
+Home|Startseite|Accueil
+No zones yet|Noch keine Zonen|Pas encore de zone
+# zone|# Zone|# zone
+# zones|# Zonen|# zones
+Host in two clicks|Hosten mit zwei Klicks|Héberger en deux clics
+This gets the mods a host needs: tools, map, pay, vehicle list and Live Dash. It is free, and you can take each one out again.|Das holt die Mods für Hosts: Werkzeuge, Karte, Lohn, Fahrzeugliste und Live Dash. Es ist kostenlos, und du kannst jeden wieder entfernen.|Cela prend les mods utiles à un hôte : outils, carte, paye, liste des véhicules et Live Dash. C'est gratuit, et chacun peut être retiré.
+Your friends need nothing to play with you.|Deine Freunde brauchen nichts, um mitzuspielen.|Tes amis n'ont besoin de rien pour jouer avec toi.
+When somebody is here|Wenn jemand da ist|Quand il y a quelqu'un
+To everybody's screen|Auf jeden Bildschirm|Sur tous les écrans
+See what is out|Sieh, was draußen ist|Voir ce qui est sorti
+# out right now|# gerade draußen|# sortis en ce moment
+TIDY UP|AUFRÄUMEN|RANGER
+Send back unused ones|Unbenutzte zurückschicken|Renvoyer les inutilisés
+Right where you stand|Genau wo du stehst|Là où tu te trouves
+While you host|Während du hostest|Pendant que tu héberges
+Limits and what is allowed|Limits und was erlaubt ist|Limites et permis
+Show the full dashboard|Die volle Übersicht zeigen|Afficher le tableau complet
+Done. Now start Dirt Town and host a game.|Fertig. Starte jetzt Dirt Town und hoste ein Spiel.|C'est fait. Lance Dirt Town et héberge une partie.
+The host's map, live|Die Karte des Hosts, live|La carte de l'hôte, en direct
+Only your own spot|Nur dein eigener Platz|Seulement ta position
+Join a game first|Tritt zuerst einem Spiel bei|Rejoins d'abord une partie
+What do you want to do? You can change it on Home at any time.|Was willst du machen? Du kannst es jederzeit auf der Startseite ändern.|Que veux-tu faire ? Tu peux changer à tout moment sur l'accueil.
+I PLAY WITH FRIENDS|ICH SPIELE MIT FREUNDEN|JE JOUE AVEC DES AMIS
+Join a friend's game. Get paid, see their map, and have a dashboard on your phone.|Spiele bei einem Freund mit. Werde bezahlt, sieh seine Karte und hab ein Dashboard auf dem Handy.|Rejoins la partie d'un ami. Sois payé, vois sa carte et aie un tableau de bord sur ton téléphone.
+I HOST GAMES|ICH HOSTE SPIELE|J'HÉBERGE DES PARTIES
+Your own game, your rules. Zones, limits, players, and a wage for your crew.|Dein Spiel, deine Regeln. Zonen, Limits, Spieler und Lohn für deine Crew.|Ta partie, tes règles. Zones, limites, joueurs et un salaire pour ton équipe.
+Done. Now start Dirt Town and join your friend.|Fertig. Starte jetzt Dirt Town und tritt deinem Freund bei.|C'est fait. Lance Dirt Town et rejoins ton ami.
+YOU ARE ON A BREAK|DU HAST PAUSE|TU ES EN PAUSE
+YOU ARE GETTING PAID|DU WIRST BEZAHLT|TU ES PAYÉ
+{0} pays you {1} every {2}.|{0} zahlt dir {1} alle {2}.|{0} te paie {1} toutes les {2}.
+Your job: {0}|Dein Job: {0}|Ton métier : {0}
+Your pay goes on as soon as you move.|Dein Lohn läuft weiter, sobald du dich bewegst.|Ta paye reprend dès que tu bouges.
+Payday! Any moment now.|Zahltag! Gleich ist es so weit.|Jour de paye ! D'un instant à l'autre.
+It goes into your own money in the game. Keep this app open.|Er geht auf dein eigenes Geld im Spiel. Lass diese App offen.|Elle va dans ton propre argent du jeu. Garde cette appli ouverte.
+Today: {0}|Heute: {0}|Aujourd'hui : {0}
+PAY HISTORY|LOHNVERLAUF|HISTORIQUE DE PAYE
+STOP MY PAY|LOHN BEENDEN|ARRÊTER MA PAYE
+In-game money from the host for playing. You choose, and you can stop any time.|Geld im Spiel vom Host fürs Mitspielen. Du entscheidest und kannst jederzeit aufhören.|De l'argent du jeu, donné par l'hôte. C'est toi qui choisis, et tu peux arrêter à tout moment.
+SEE THE HOST'S MAP|DIE KARTE DES HOSTS|LA CARTE DE L'HÔTE
+Their zones, and where everybody is. Live, also on your phone.|Seine Zonen und wo alle sind. Live, auch auf dem Handy.|Ses zones, et où est chacun. En direct, aussi sur ton téléphone.
+KNOW THE RULES|DIE REGELN KENNEN|CONNAÎTRE LES RÈGLES
+How many vehicles you can have, and where you can spawn them.|Wie viele Fahrzeuge du haben darfst und wo du sie spawnen kannst.|Combien de véhicules tu peux avoir, et où les faire apparaître.
+Your own zones, rules and settings stay as they are.|Deine eigenen Zonen, Regeln und Einstellungen bleiben.|Tes zones, règles et réglages ne changent pas.
+{0} wants to join your crew|{0} will in deine Crew|{0} veut rejoindre ton équipe
+They see your map, and can be paid.|Er sieht deine Karte und kann bezahlt werden.|Il voit ta carte et peut être payé.
+They see your map, zones and rules.|Er sieht Karte, Zonen und Regeln.|Il voit ta carte, tes zones et tes règles.
+LET THEM IN|REINLASSEN|LAISSER ENTRER
+{0} is in|{0} ist drin|{0} est entré
+{0} wants to pay you|{0} will dich bezahlen|{0} veut te payer
+{0} every {1}, in-game money, for role play.|{0} alle {1}, Geld im Spiel, fürs Rollenspiel.|{0} toutes les {1}, argent du jeu, pour le jeu de rôle.
+You are getting paid|Du wirst bezahlt|Tu es payé
+You joined a game. Want to get paid?|Du bist beigetreten. Willst du Lohn?|Tu as rejoint une partie. Être payé ?
+In-game money for playing, if the host pays.|Geld im Spiel fürs Mitspielen, wenn der Host zahlt.|De l'argent du jeu pour jouer, si l'hôte paie.
+With it the host can pay you in-game money, and you see their map and rules. It is free and made by us. Dirt Town has to be closed for a moment.|Damit kann der Host dich mit Geld im Spiel bezahlen, und du siehst seine Karte und Regeln. Es ist kostenlos und von uns. Dirt Town muss kurz zu sein.|Avec lui, l'hôte peut te payer en argent du jeu, et tu vois sa carte et ses règles. C'est gratuit et fait par nous. Dirt Town doit être fermé un instant.
+Sharing is off, so nobody can say yes.|Das Teilen ist aus, deshalb kann niemand Ja sagen.|Le partage est désactivé, personne ne peut donc dire oui.
+OPEN PLAYERS|SPIELER ÖFFNEN|OUVRIR JOUEURS
+This page is for hosts. You are a guest here: get paid on Home.|Diese Seite ist für Hosts. Du bist hier Gast: Lohn gibt es auf der Startseite.|Cette page est pour les hôtes. Tu es invité : ta paye est sur l'accueil.
+MORE PAY OPTIONS|MEHR LOHN-OPTIONEN|PLUS D'OPTIONS DE PAYE
+On. Pick jobs on Home or under Players.|An. Jobs wählst du auf der Startseite oder unter Spieler.|Activé. Choisis les métiers sur l'accueil ou sous Joueurs.
+Open Players|Spieler öffnen|Ouvrir Joueurs
+Switch it on under Home: PAY MY PLAYERS.|Schalte es auf der Startseite ein: MEINE SPIELER BEZAHLEN.|Active-la sur l'accueil : PAYER MES JOUEURS.
+Join a friend's game and click YES, PAY ME on Home.|Tritt einem Freund bei und klicke auf der Startseite auf JA, BEZAHL MICH.|Rejoins un ami et clique sur OUI, PAYE-MOI sur l'accueil.
+The app asks: want to get paid?|Die App fragt: Willst du bezahlt werden?|L'appli demande : veux-tu être payé ?
+Click YES, PAY ME. That is all.|Klicke auf JA, BEZAHL MICH. Das ist alles.|Clique sur OUI, PAYE-MOI. C'est tout.
+Who is here|Wer ist da|Qui est là
+Everybody so far|Alle bisher|Tous jusqu'ici
+Pay history|Lohnverlauf|Historique de paye
+More pay options|Mehr Lohn-Optionen|Options de paye
+Past games|Frühere Spiele|Parties passées
+What happened|Was passiert ist|Ce qui s'est passé
+Out right now|Gerade draußen|Sortis en ce moment
+Q key vehicle|Fahrzeug auf Q|Véhicule de la touche Q
+Map|Karte|Carte
+Rules|Regeln|Règles
+Saved rules|Gespeicherte Regeln|Règles enregistrées
+Phone or iPad|Handy oder iPad|Téléphone ou iPad
+On this PC|Auf diesem PC|Sur ce PC
+More...|Mehr...|Plus...
+Simple Home|Einfache Startseite|Accueil simple
+Get paid|Lohn bekommen|Être payé
+One question for you|Eine Frage an dich|Une question pour toi
+Paying {0} player|{0} Spieler bekommt Lohn|{0} joueur payé
+Paying {0} players|{0} Spieler bekommen Lohn|{0} joueurs payés
+Is {0} on a lunch break? Look under Players.|Macht {0} Mittagspause? Schau unter Spieler.|{0} est en pause déjeuner ? Regarde sous Joueurs.
+Open Players, Everybody so far to pause their pay.|Öffne Spieler, Alle bisher, um den Lohn anzuhalten.|Ouvre Joueurs, Tous jusqu'ici pour suspendre sa paye.
+This is another game. Click YES again on Home if you want to get paid here.|Das ist ein anderes Spiel. Klicke auf der Startseite wieder auf JA, wenn du hier Lohn willst.|C'est une autre partie. Clique à nouveau sur OUI sur l'accueil si tu veux être payé ici.
+{0} wants to join in. Click LET IN on Home.|{0} will mitmachen. Klicke auf der Startseite auf REINLASSEN.|{0} veut entrer. Clique sur LAISSER ENTRER sur l'accueil.
+{0} wants to join in|{0} will mitmachen|{0} veut entrer
+Click LET IN on Home.|Klicke auf der Startseite auf REINLASSEN.|Clique sur LAISSER ENTRER sur l'accueil.
+EVERYBODY SO FAR|ALLE BISHER|TOUS JUSQU'ICI
+ALLOWED VEHICLES|ERLAUBTE FAHRZEUGE|VÉHICULES AUTORISÉS
+SAVED RULES|GESPEICHERTE REGELN|RÈGLES ENREGISTRÉES
+On Home, pick I'M PLAYING or I'M HOSTING, then click SET IT UP FOR ME. That is all. Dirt Town has to be closed for that.|Wähle auf der Startseite ICH SPIELE MIT oder ICH HOSTE und klicke auf RICHTE ES FÜR MICH EIN. Das ist alles. Dirt Town muss dafür zu sein.|Sur l'accueil, choisis JE JOUE ou J'HÉBERGE, puis clique sur INSTALLE TOUT POUR MOI. C'est tout. Dirt Town doit être fermé pour cela.
+On Home, pick I'M HOSTING. What you need most is right there. The menu has the rest, and More... shows what is used less. Press Ctrl and a number to jump to a part of the menu. Esc goes back.|Wähle auf der Startseite ICH HOSTE. Das Wichtigste steht gleich dort. Der Rest ist im Menü, und Mehr... zeigt, was man seltener braucht. Strg und eine Zahl springt zu einem Teil des Menüs. Esc geht zurück.|Sur l'accueil, choisis J'HÉBERGE. L'essentiel est là. Le reste est dans le menu, et Plus... montre ce qui sert moins souvent. Ctrl et un chiffre ouvre une partie du menu. Échap revient en arrière.
+On Home, switch on PAY MY PLAYERS. A friend needs this app too: they join your game and click YES, PAY ME. The Tool guide has every step.|Schalte auf der Startseite MEINE SPIELER BEZAHLEN ein. Ein Freund braucht diese App auch: Er tritt bei und klickt auf JA, BEZAHL MICH. Jeder Schritt steht im Tool guide.|Sur l'accueil, active PAYER MES JOUEURS. Un ami a aussi besoin de cette appli : il rejoint ta partie et clique sur OUI, PAYE-MOI. Le guide montre chaque étape.
+Yes. Under Players, More..., Groups has a Q vehicle and a vehicle list for each group, and you can add groups of your own there. MANAGE beside a player has the same for them alone.|Ja. Unter Spieler, Mehr..., hat Gruppen ein Q-Fahrzeug und eine Fahrzeugliste für jede Gruppe, und du kannst eigene Gruppen anlegen. VERWALTEN neben einem Spieler hat dasselbe nur für ihn.|Oui. Sous Joueurs, Plus..., Groupes a un véhicule Q et une liste pour chaque groupe, et tu peux y ajouter tes propres groupes. GÉRER à côté d'un joueur fait la même chose pour lui seul.
+Open Live Dash in the menu, click INSTALL, start the game, then OPEN LIVE DASHBOARD and drag the browser across. It shows speed, RPM, gear, payload and arm angles of what you drive. The game has no fuel or temperature, so those stay blank. Guests can install it too.|Öffne Live Dash im Menü, klicke auf INSTALLIEREN, starte das Spiel, öffne dann das Live-Dashboard und ziehe den Browser hinüber. Es zeigt Tempo, Drehzahl, Gang, Last und Winkel deines Fahrzeugs. Sprit und Temperatur gibt es im Spiel nicht, die bleiben leer. Gäste können es auch installieren.|Ouvre Live Dash dans le menu, clique sur INSTALLER, lance le jeu, puis ouvre le tableau de bord et glisse le navigateur sur l'autre écran. Il montre vitesse, régime, rapport, charge et angles de ton véhicule. Le jeu n'a ni carburant ni température, ces cases restent vides. Les invités peuvent aussi l'installer.
+Click MANAGE beside their name on Home or under Players, then pick for how long. It follows their Steam account and runs out by itself.|Klicke auf der Startseite oder unter Spieler neben dem Namen auf VERWALTEN und wähle, wie lange. Es folgt dem Steam-Konto und endet von selbst.|Clique sur GÉRER à côté de son nom sur l'accueil ou sous Joueurs, puis choisis la durée. Cela suit son compte Steam et prend fin tout seul.
+LEAVE CREW|CREW VERLASSEN|QUITTER

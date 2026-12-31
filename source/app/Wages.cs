@@ -74,7 +74,7 @@ static class Wages {
         if (unsaved && t - saved > TimeSpan.FromSeconds(20)) Flush();
     }
     static void Clock(Core.LiveGame g, Core.Player p, double passed, DateTime t) {
-        string k = p.Steam; var m = g.Machines.FirstOrDefault(x => x.Driver == p.Place); bool away = Hours.StillFor(k, t) >= Set.Afk * 60; if (!away) { lunch.Remove(k); fine.Remove(k); rang.Remove(k); } else if (Asks(k) && rang.Add(k)) { Crew.Say(Lang.Fill("Is {0} on a lunch break? Look in All players.", p.Name)); Note.Show("lunch", Lang.Fill("Is {0} on a lunch break?", p.Name), "Open Players, All players to pause their pay."); }
+        string k = p.Steam; var m = g.Machines.FirstOrDefault(x => x.Driver == p.Place); bool away = Hours.StillFor(k, t) >= Set.Afk * 60; if (!away) { lunch.Remove(k); fine.Remove(k); rang.Remove(k); } else if (Asks(k) && rang.Add(k)) { Crew.Say(Lang.Fill("Is {0} on a lunch break? Look under Players.", p.Name)); Note.Show("lunch", Lang.Fill("Is {0} on a lunch break?", p.Name), "Open Players, Everybody so far to pause their pay."); }
         if (m != null && !away) { string j = JobOf(m); if (j != "") { Dictionary<string, double> d; if (!drove.TryGetValue(k, out d)) drove[k] = d = new Dictionary<string, double>(); double was; d.TryGetValue(j, out was); d[j] = was + passed; } }
         var l = LineOf(k); int much = MuchOf(k); if (!Ready || l == null || !l.Can || !l.Wish || much <= 0) { clock.Remove(k); return; } if (away && (!Set.WhenAfk || lunch.Contains(k))) return;      // on a break the clock stands still
         double c; clock.TryGetValue(k, out c); clock[k] = c += passed; if (c < Set.Minutes * 60 || Set.Open.Any(d => d.Steam == k)) return; clock[k] = 0;

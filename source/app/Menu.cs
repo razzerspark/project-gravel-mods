@@ -7,31 +7,48 @@ using System.Linq;
 partial class Window {
     sealed class Section {
         public readonly string Id, Label, Icon;
-        public readonly string[] Children;
-        public Section(string id, string label, string icon, params string[] children) {
-            Id = id; Label = label; Icon = icon; Children = children;
+        public readonly string[] Children; public readonly int Main;      // Main: how many show at once, the others behind MORE
+        public Section(string id, string label, string icon, int main, params string[] children) {
+            Id = id; Label = label; Icon = icon; Main = main; Children = children;
         }
     }
+    // two menus. Who hosts has every tool; who plays in somebody's game sees only what is theirs
     static readonly Section[] sections = {
-        new Section("home", "Dashboard", "nav_home",
-            "say","Messages", "zones","Zones", "cleanup","Cleanup", "rules","Site rules"),
-        new Section("players", "Players", "nav_people",
-            "here","Here now", "people","All players", "strengths","Strengths", "groups","Groups", "crew","Crew Sync"),
-        new Section("fleet", "Vehicles", "truck",
-            "fleet","Fleet", "cleanup","Cleanup", "dash","Live Dash", "phone","On your phone"),
-        new Section("rules", "Site rules", "nav_presets",
-            "rules","All rules", "limits","Vehicle limits", "vehicles","Allowed vehicles", "pick","Default Q",
-            "jobs","Jobs", "zones","Zones", "paint","Site Paint", "say","Messages", "presets","Presets"),
-        new Section("activity", "Activity", "nav_history",
-            "live","Spawn log", "history","Sessions", "events","Events"),
-        new Section("mods", "Mods", "nav_mods", "mods","Project Gravel", "workshop","Workshop"),
-        new Section("settings", "Settings", "nav_settings",
-            "settings","General", "card","In-game card", "notes","Notifications",
-            "discordset","Discord messages", "backups","Backups", "versions","Versions")
+        new Section("home", "Home", "nav_home", 0),
+        new Section("crew", "Players", "nav_people", 4,
+            "crew","Who is here", "people","Everybody so far", "mypay","Pay history", "say","Messages",
+            "jobs","More pay options", "groups","Groups", "strengths","Strengths", "history","Past games", "events","What happened"),
+        new Section("fleet", "Vehicles", "truck", 3,
+            "fleet","Out right now", "vehicles","Allowed vehicles", "limits","Vehicle limits", "cleanup","Cleanup", "pick","Q key vehicle", "live","Spawn log"),
+        new Section("map", "Map", "pin", 2, "zones","Zones", "paint","Site Paint"),
+        new Section("rules", "Rules", "nav_presets", 2, "rules","All rules", "presets","Saved rules"),
+        new Section("dash", "Live Dash", "nav_dash", 2, "phone","Phone or iPad", "dash","On this PC"),
+        new Section("mods", "Mods", "nav_mods", 2, "mods","Project Gravel", "workshop","Workshop"),
+        new Section("settings", "Settings", "nav_settings", 3,
+            "settings","General", "backups","Backups", "versions","Versions", "card","In-game card", "notes","Notifications", "discordset","Discord messages")
     };
-    bool SimpleMenu { get { return Core.On(Core.Set["simple"]); } }
+    static readonly Section[] playing = {
+        new Section("home", "Home", "nav_home", 0),
+        new Section("map", "Map", "pin", 1, "zones","Map"),
+        new Section("mypay", "Pay history", "$", 1, "mypay","Pay history"),
+        new Section("dash", "Live Dash", "nav_dash", 2, "phone","Phone or iPad", "dash","On this PC"),
+        new Section("mods", "Mods", "nav_mods", 2, "mods","Project Gravel", "workshop","Workshop"),
+        new Section("settings", "Settings", "nav_settings", 3,
+            "settings","General", "backups","Backups", "versions","Versions")
+    };
+    static readonly Section[] fresh = { playing[0], playing[4], playing[5] };      // the very first start
+    bool menuMore; string menuWas = "";
+    // who sits here: a host or a player. The game says so when it can, else what was picked last
+    string sideNow = "", sideSaid = "";
+    string Side { get {
+        string now = Crew.Role == "guest" || game != null && game.State == "guest" ? "play" : game != null && game.State == "hosting" ? "host" : ""; if (now != sideNow) { sideNow = now; sideSaid = now; }
+        if (sideSaid != "") return sideSaid; string kept; if (Core.Set.TryGetValue("side", out kept) && (kept == "play" || kept == "host")) return kept;
+        return Crew.Set.Share || Wages.Set.On || Core.Installed("host_tools") != "" || Core.Installed("vehicle_whitelist") != "" || Journal.Sessions.Count > 0 ? "host" : ""; } }      // "": a new user, who is asked
+    bool Plays { get { return Side == "play"; } }
+    void SetSide(string to) { Safe(() => { sideSaid = to; jobFor = ""; Core.Set["side"] = to; Core.SaveSettings(); Look(true); }); }
+    bool SimpleMenu { get { return !Plays && Core.On(Core.Set["simple"]); } }
     IEnumerable<Section> VisibleSections() {
-        return sections.Where(s => !SimpleMenu || s.Id != "rules" && s.Id != "activity");
+        return Side == "" ? fresh : Plays ? playing : sections.Where(s => !SimpleMenu || s.Id != "rules");
     }
     string Route {
         get {
@@ -43,44 +60,43 @@ partial class Window {
     string SelectedTool() {
         if (qFor != "" || listFor != "") return fromPage == "groups" ? "groups" : "people";
         switch (page) {
-            case "person": case "whypay": return "people"; case "mypay": return "crew";
+            case "person": return "people"; case "whypay": case "here": return "crew";
             case "look": return "phone"; case "options": return "pick"; case "health": case "report": return "help";
             case "sites": case "compare": return "presets";
+            case "game": return fleet ? "fleet" : "crew";
             default: return Route;
         }
     }
     Section ActiveSection() {
-        string tool = SelectedTool();
-        // Dashboard links are shortcuts, not the owners of these pages.
-        if (tool == "home" || tool == "help" || tool == "credits") return sections[0];
-        return sections.Skip(1).FirstOrDefault(s => s.Children.Contains(tool)) ?? sections[0];
+        string tool = SelectedTool(); var all = VisibleSections();
+        return all.FirstOrDefault(s => s.Children.Where((v, i) => i % 2 == 0).Contains(tool)) ?? all.First();
     }
     void SideMenu() { SideMenu(true); SideMenu(false); }
+    const float Step_ = 41;
     void SideMenu(bool upper) {                           // the sections, or the way back and out below them
         if (!upper) { SideFoot(); return; }
         Section active = ActiveSection();
         string tool = SelectedTool();
         int i=0;
         foreach (Section item in VisibleSections()) {
-            float y=184+44*i++;
+            float y=184+Step_*i++;
             bool on = item == active && tool != "help" && tool != "credits";
             string id = "nav " + item.Id;
-            if (on || Hot(id)) Box(15,y-20,209,40,12,on ? Yellow : Faint,null);
+            if (on || Hot(id)) Box(15,y-19,209,38,12,on ? Yellow : Faint,null);
             var colour = on ? Dark : White;
-            Icon_(item.Icon,42,y,25,colour);
+            Sign(item.Icon,42,y,25,colour);
             T(item.Label,bold,18.5f,colour,67,y,0,132);
             T(i.ToString(),text,14,on ? Dark : Grey,206,y,2);
-            Spot_(id,15,y-20,209,40,() => Root(item.Id));
+            Spot_(id,15,y-20,209,Step_,() => Root(item.Id));
         }
-        if (SimpleMenu) Hollow("show tools","SHOW ALL TOOLS",16,398,207,41,15,ShowTools);
-        float top=SimpleMenu ? 452 : 480;
-        Rule(24,top,215,top,Edge);
-        if (tool != "help" && tool != "credits") {
-            float y=top+24, step=active.Children.Length>16 ? 27 : active.Children.Length>14 ? 30 : active.Children.Length>12 ? 32 : 37, tall=step-3;
-            for (int j=0; j<active.Children.Length; j+=2) {
+        float top=184+Step_*i-14;
+        if (SimpleMenu) { Hollow("show tools","SHOW ALL TOOLS",16,top-4,207,41,15,ShowTools); top+=44; }
+        if (active.Children.Length>2 && tool != "help" && tool != "credits") {
+            if (menuWas!=active.Id) { menuWas=active.Id; menuMore=false; } int at=Array.IndexOf(active.Children,tool)/2, whole=active.Children.Length/2; bool more=whole>active.Main, all=menuMore || at>=active.Main;
+            Rule(24,top,215,top,Edge); int n=!more ? whole : all ? whole : active.Main+1;
+            float step=Math.Min(36,(734-top-6)/n), y=top+6+step/2, tall=step-2;
+            for (int j=0; j<(more && !all ? active.Main*2 : active.Children.Length); j+=2) {
                 string target=active.Children[j], id="tool "+target;
-                if (SimpleMenu && (active.Id=="rules" || active.Id=="activity") && target!=tool) continue;
-                if (SimpleMenu && active.Id=="home" && (target=="zones" || target=="rules")) continue;
                 bool on=tool==target;
                 if (Hot(id) || on) Box(15,y-tall/2,209,tall,8,Dark,null);
                 if (on) Rule(21,y-11,21,y+11,Yellow,4);
@@ -88,6 +104,7 @@ partial class Window {
                 Spot_(id,15,y-tall/2,209,tall,() => Tool(target));
                 y+=step;
             }
+            if (more && !all) { bool hot=Hot("tool more"); if (hot) Box(15,y-tall/2,209,tall,8,Dark,null); T("More...",text,16.5f,hot ? Yellow : Grey,37,y); Spot_("tool more",15,y-tall/2,209,tall,() => { menuMore=true; Invalidate(); }); }
         }
     }
     void SideFoot() {
@@ -110,6 +127,10 @@ partial class Window {
         T(t,bold,place==2 ? 17 : 15.5f,c,ix+(place==2 ? 20 : 15),y,0,place==2 ? 110 : 67);
         Spot_(id,x,y-19,w,38,a);
     }
+    void Sign(string icon,float x,float y,float size,Color c) {      // a picture, a dollar, or a pin on the map
+        if (icon=="$") { T("$",bold,size*.94f,c,x,y,1); return; } if (icon!="pin") { Icon_(icon,x,y,size,c); return; }
+        var was=g.Fix(x,y); float r=size*.32f, t=y-size*.12f; using (var p=new Pen(c,size*.085f)) { p.LineJoin=System.Drawing.Drawing2D.LineJoin.Round; using (var way=new System.Drawing.Drawing2D.GraphicsPath()) { way.AddArc(x-r,t-r,2*r,2*r,150,240); way.AddLine(x+r*.86f,t+r*.5f,x,y+size*.46f); way.CloseFigure(); g.DrawPath(p,way); } } using (var b=new SolidBrush(c)) g.FillEllipse(b,x-r*.36f,t-r*.36f,r*.72f,r*.72f); g.Transform=was;
+    }
     void Heart(float x,float y,float size,Color c) {
         float r=size/2; using (var p=new System.Drawing.Drawing2D.GraphicsPath()) using (var b=new SolidBrush(c)) {
             p.AddBezier(x,y+r*.9f,x-r*1.7f,y-r*.2f,x-r*.8f,y-r*1.4f,x,y-r*.45f); p.AddBezier(x,y-r*.45f,x+r*.8f,y-r*1.4f,x+r*1.7f,y-r*.2f,x,y+r*.9f);
@@ -129,9 +150,8 @@ partial class Window {
     void Root(string id) {
         if (id=="settings" && page=="settings") return;
         trail.Clear();
-        if (id=="players") id=game!=null && game.State!="guest" ? "here" : "people";
-        if (id=="activity") id="live";
-        OpenRoute(id);
+        { var to=VisibleSections().FirstOrDefault(s => s.Id==id); if (to!=null && to.Children.Length>0) id=to.Children[0]; }
+        OpenRoute(id); if (id=="zones" && Plays && Crew.Role=="guest" && !gmOpen) Safe(GridOpen);
     }
     void Tool(string target) {
         if (target==Route && qFor+listFor=="" && carSession=="") return;

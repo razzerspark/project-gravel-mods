@@ -72,7 +72,7 @@ static class CrewPaper {
 static class Crew {
     public const string ModId = "crew_sync";
     public class Person { public string Steam = "", Name = ""; public bool Allow, Stop, Edit; }
-    public class Kept { public string Mode = "ask", Zones = "nobody"; public bool Share, Picture = true, Dots = true; public List<Person> People = new List<Person>(); }
+    public class Kept { public string Mode = "all", Zones = "nobody"; public bool Share, Picture = true, Dots = true; public List<Person> People = new List<Person>(); }
     public class Guest { public string Steam = "", Name = "", State = ""; public bool Edit, On; }
     // what the mod says
     public static string Role = "", Link = ""; public static bool Alive, MayEdit, Placed; public static int MyPlace, MyX, MyZ; static readonly List<string> on = new List<string>(); static List<string[]> asked = new List<string[]>(); static readonly Dictionary<string, string[]> heard = new Dictionary<string, string[]>();
@@ -112,7 +112,7 @@ static class Crew {
     public static void Look(Core.LiveGame game, bool running) {
         bool visits = game != null ? game.State == "guest" : running && Dash.Guest;      // without the mod, Host Tools or Live Dash may still know it
         if (Core.Game == "" || Core.Installed(ModId) == "") { Role = visits ? "guest" : ""; Link = ""; Alive = MayEdit = Placed = Join = false; Wages.Clear(); Wages.Leave(); Drop(); return; }
-        ReadNow(running); if (!Alive && visits) Role = "guest"; if (Role == "guest" && Link == "moved" && Join) { Join = false; Say(Lang.Of("This is another game. Click SYNC again if you want to see this host's map.")); } string run = game == null ? "" : game.Run; if (run != lastRun && run != "") { lastRun = run; answers.Clear(); }
+        ReadNow(running); if (!Alive && visits) Role = "guest"; if (Role == "guest" && Link == "moved" && Join) { Join = false; Say(Lang.Of("This is another game. Click YES again on Home if you want to get paid here.")); } string run = game == null ? "" : game.Run; if (run != lastRun && run != "") { lastRun = run; answers.Clear(); }
         var t = new StringBuilder("crew\t1\n"); bool host = game != null && (game.State == "hosting" || game.State == "alone");
         Wages.Look(game, DateTime.UtcNow); if (Role == "guest") Guest_(t); else { Join = false; Wages.Leave(); Drop(); if (Set.Share && host) Host(game, t); }
         t.Append("end\n"); string s = t.ToString(); if (s == wrote && !again && DateTime.UtcNow - wroteAt < TimeSpan.FromSeconds(5)) return;
@@ -132,7 +132,7 @@ static class Crew {
     static readonly HashSet<string> told = new HashSet<string>();
     static void Host(Core.LiveGame g, StringBuilder t) {
         string site = Core.SiteName(true); if (site == "Unknown site") site = "";      // looked up now: a remembered name may be that of the last world
-        foreach (var x in Guests(g)) { t.Append("guest\t" + x.Steam + "\t" + x.State + "\t" + (x.Edit ? "1" : "0") + "\n"); if (x.On && x.State == "wait" && told.Add(g.Run + x.Steam)) { Say(Lang.Fill("{0} wants to see your map. Open Crew Sync.", x.Name)); Note.Show("join", Lang.Fill("{0} wants to see your map", x.Name), "Open Players, Crew Sync to allow it."); } }
+        foreach (var x in Guests(g)) { t.Append("guest\t" + x.Steam + "\t" + x.State + "\t" + (x.Edit ? "1" : "0") + "\n"); if (x.On && x.State == "wait" && told.Add(g.Run + x.Steam)) { Say(Lang.Fill("{0} wants to join in. Click LET IN on Home.", x.Name)); Note.Show("join", Lang.Fill("{0} wants to join in", x.Name), "Click LET IN on Home."); } }
         foreach (var a in asked) if (!answers.Any(w => w[0] == a[0] && w[1] == a[1])) { bool ok; string say; try { say = Grant(a[0], a[2], site); ok = true; } catch (Oops e) { ok = false; say = e.Message; } catch { ok = false; say = "The host could not do that."; } answers.Add(new[] { a[0], a[1], ok ? "ok" : "no", say }); }
         Wages.Lines(g, t);
         while (answers.Count > 80) answers.RemoveAt(0); foreach (var w in answers) t.Append("answer\t" + string.Join("\t", w) + "\n");

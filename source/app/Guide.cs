@@ -67,10 +67,10 @@ partial class Window {
     void ShowChanges(string mod) { if (page!="help") Go("help"); HelpTab(2); modShown=mod; }
     // which part of the menu a topic belongs to, so that the list reads like the menu. While you search, the best hit is first and there are no parts
     static string GuideGroup(GuideTopic t) {
-        if (t.Id=="start" || t.Id=="dashboard" || t.Id=="sizes") return "Getting started"; if (t.Id=="health" || t.Id=="feedback") return "Help"; if (t.Id=="lockdown") return "Site rules";
-        var s=sections.Skip(1).FirstOrDefault(x => x.Children.Contains(t.Page)) ?? sections.FirstOrDefault(x => x.Id==t.Page); return s==null?"Help":s.Label;
+        if (t.Id=="start" || t.Id=="dashboard" || t.Id=="sizes") return "Getting started"; if (t.Id=="health" || t.Id=="feedback") return "Help"; if (t.Id=="lockdown") return "Rules";
+        var s=sections.FirstOrDefault(x => x.Children.Contains(t.Page)) ?? sections.FirstOrDefault(x => x.Id==t.Page); return s==null?"Help":s.Label;
     }
-    static readonly string[] GuideGroups={"Getting started","Players","Vehicles","Site rules","Activity","Mods","Settings","Help"};
+    static readonly string[] GuideGroups={"Getting started","Players","Vehicles","Map","Rules","Live Dash","Mods","Settings","Help"};
     // a row is a topic, or a heading when the topic is null
     List<KeyValuePair<string,GuideTopic>> GuideRows(string wanted) {
         if (wanted.Trim()!="") return Guide.Find(wanted).Select(t => new KeyValuePair<string,GuideTopic>("",t)).ToList();

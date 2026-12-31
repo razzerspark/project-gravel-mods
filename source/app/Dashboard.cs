@@ -33,13 +33,14 @@ partial class Window {
     }
 
     void HomePage() {
+        if (Side == "") { HomeFirst(); return; } if (Plays) { HomePlay(); return; } if (!FullHome) { HomeHost(); return; }
         var l = game; bool have = Core.Installed("host_tools") != "", host = l != null && l.State == "hosting", there = host || l != null && l.State == "alone"; int guests = host ? l.Players.Count(p => p.Place != 0) : 0;
-        var s1 = g.Fix(256, 115); { var s2 = g.Transform; g.TranslateTransform(256, 104); g.ScaleTransform(.7f, .7f); Slashes(0, 0); g.Transform = s2; } float e = g.Page(T("DASHBOARD", head, 27, White, 300, 115), 115); g.Transform = s1;
-        bool wait = status.StartsWith("Restart") || status.StartsWith("The mods did not") || status.Contains("update") || status.Contains("changed"), simple = Core.On(Core.Set["simple"]); string say = busy || quiet ? status + (busy && progress > 0 ? ", " + progress + "%" : "") : Core.Game == "" ? "I could not find Dirt Town. Show me where it is in Settings." : l != null && l.Paused ? "The game is paused. This is how it was a moment ago." : host ? Core.SiteName(true) + ".  " + Lang.Of("Hosting for " + For_(l.Seconds)) : there ? "You are playing on your own." : l != null && l.State == "guest" ? "You are in somebody else's game. The rules count in a game you host." : status; Dot(e + 26, 116, busy ? Orange : Core.Game == "" ? Red : host ? Green : wait ? Orange : running ? Yellow : Green); N(say, text, 17, White, e + 40, 116, 1500 - e);
+        var s1 = g.Fix(256, 115); { var s2 = g.Transform; g.TranslateTransform(256, 104); g.ScaleTransform(.7f, .7f); Slashes(0, 0); g.Transform = s2; } float e = g.Page(T("HOME", head, 27, White, 300, 115), 115); g.Transform = s1;
+        bool wait = status.StartsWith("Restart") || status.StartsWith("The mods did not") || status.Contains("update") || status.Contains("changed"), simple = Core.On(Core.Set["simple"]); string say = busy || quiet ? status + (busy && progress > 0 ? ", " + progress + "%" : "") : Core.Game == "" ? "I could not find Dirt Town. Show me where it is in Settings." : l != null && l.Paused ? "The game is paused. This is how it was a moment ago." : host ? Core.SiteName(true) + ".  " + Lang.Of("Hosting for " + For_(l.Seconds)) : there ? "You are playing on your own." : l != null && l.State == "guest" ? "You are in somebody else's game. The rules count in a game you host." : status; Dot(e + 26, 116, busy ? Orange : Core.Game == "" ? Red : host ? Green : wait ? Orange : running ? Yellow : Green); N(say, text, 17, White, e + 40, 116, 960 - e); SideSwitch(1137, 92); Link("home easy", "Simple Home", 15.5f, 1030, 116, () => Set_("full home", "false"));
 // the three things people come here for: big, at the same place, and each says how it stands
         LaunchButton("home go", 256, 140, 422, 48, 19, true);
-        bool dash = Core.Installed(Dash.ModId) != ""; Big("home dash", "nav_dash", "LIVE DASH", dash ? "Phone, iPad or this PC" : "Not installed", 688, Grey, Edge, () => { if (dash) DashWhere(); else Go("dash"); });
-        string how; Color tone; bool join = CrewShort(out how, out tone); Big("home crew", "nav_people", "CREW SYNC", how, 1120, tone, tone == Grey ? Edge : tone, () => CrewOpen(join));
+        bool dash = Core.Installed(Dash.ModId) != ""; Big("home dash", "nav_dash", "LIVE DASH", dash ? "Phone, iPad or this PC" : "Not installed", 688, 140, Grey, Edge, () => { if (dash) DashWhere(); else Go("dash"); });
+        string how; Color tone; bool join = CrewShort(out how, out tone); Big("home crew", "$", "PLAYERS", how, 1120, 140, tone, tone == Grey ? Edge : tone, () => CrewOpen(join));
 
         const float top = 196; float view = 666 * sheet.KY, room = 1286 * sheet.KX, left = sheet.X(256, false); var clip = g.Clip; int before = spots.Count; var inside = new RectangleF(250, top, 1306, 666); g.SetClip(inside); float y = top + 2 - Off("home");
         // a wide window has two columns: who and what is out on the left, everything else on the right. at_: what stood from x on, w wide, goes there
@@ -101,21 +102,21 @@ partial class Window {
         y = Math.Max(y + tall + 6, two ? end - 4 : 0); float full = y + Off("home") - top; g.Transform = sheet_; Keep(before, inside); g.Clip = clip; Bar("home", 1562, top, 666, full, view);
     }
     // one of the three big buttons: what it opens, and how that stands
-    void Big(string id, string icon, string t, string how, float x, Color tone, Color line, Action a) {
-        const float y = 140, w = 422, h = 48; bool hot = Hot(id); Box(x, y, w, h, 13, hot ? Faint : Panel_, hot ? Yellow : line, 2); Icon_(icon, x + 30, y + 24, 25, hot ? Yellow : White);
+    void Big(string id, string icon, string t, string how, float x, float y, Color tone, Color line, Action a) {
+        const float w = 422, h = 48; bool hot = Hot(id); Box(x, y, w, h, 13, hot ? Faint : Panel_, hot ? Yellow : line, 2); Sign(icon, x + 30, y + 24, 25, hot ? Yellow : White);
         float e = T(t, head, 19, White, x + 54, y + 24, 0, 190); T(how, bold, 15.5f, tone, x + w - 20, y + 24, 2, x + w - 34 - e); Spot_(id, x, y, w, h, a);
     }
     // Crew Sync in two or three words. True: one click asks the host to let you in
     bool CrewShort(out string how, out Color tone) {
         tone = Grey; if (Core.Installed(Crew.ModId) == "") { how = "Not installed"; return false; }
         if (Crew.Role == "guest") {
-            if (!Crew.Join) { how = "Sync with the host"; tone = Yellow; return Crew.Alive; }
-            how = Crew.Synced ? "Synced with the host" : Crew.Link == "waiting" ? "Waiting for the host" : "Not there yet"; tone = Crew.Synced ? Green : Orange; return false;
+            if (!Crew.Join) { how = "Get paid"; tone = Yellow; return false; }
+            how = Crew.Synced ? Wages.Yes && Wages.Now() != null ? "Getting paid" : "Synced with the host" : Crew.Link == "waiting" ? "Waiting for the host" : "Not there yet"; tone = Crew.Synced ? Green : Orange; return false;
         }
         if (!Crew.Set.Share) { how = "Off"; return false; }
         if (running && !Crew.Alive) { how = "Restart Dirt Town"; tone = Orange; return false; }
         var l = Crew.Guests(game); int ask = l.Count(x => x.On && x.State == "wait"), see = l.Count(x => x.On && x.State == "yes");
-        if (ask > 0) { how = Lang.Fill(ask == 1 ? "{0} guest wants in" : "{0} guests want in", ask); tone = Yellow; } else { how = see == 0 ? "On" : Lang.Fill(see == 1 ? "{0} guest synced" : "{0} guests synced", see); tone = Green; }
+        if (ask > 0) { how = Lang.Fill(ask == 1 ? "{0} guest wants in" : "{0} guests want in", ask); tone = Yellow; } else { int paid = !Wages.Set.On || !Wages.Ready ? 0 : l.Count(x => { var w = Wages.LineOf(x.Steam); return x.On && x.State == "yes" && w != null && w.Wish && Wages.MuchOf(x.Steam) > 0; }); how = Wages.Set.On && !Wages.Ready && Wages.Purse != null ? "One question for you" : paid > 0 ? Lang.Fill(paid == 1 ? "Paying {0} player" : "Paying {0} players", paid) : see == 0 ? "On" : Lang.Fill(see == 1 ? "{0} guest synced" : "{0} guests synced", see); tone = Wages.Set.On && !Wages.Ready && Wages.Purse != null ? Yellow : Green; }
         return false;
     }
     void Toggle2(string id, bool on, float x, float middle, Action a) { var was = g.Fix(x + 21, middle); Box(x, middle - 11, 42, 22, 6, on ? Hot(id) ? Bright : Yellow : Hot(id) ? Grey : Edge, null); using (var b = new SolidBrush(Dark)) g.FillRectangle(b, on ? x + 23 : x + 4, middle - 7, 15, 15); Spot_(id, x - 4, middle - 15, 50, 30, a); g.Transform = was; }
