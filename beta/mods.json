@@ -1,11 +1,11 @@
 {
-  "number": 53,
+  "number": 54,
   "app": {
-    "version": "3.8",
+    "version": "3.8.67",
     "day": "31 December 2026",
-    "news": "A NEW, SIMPLER LOOK, for testers. Home asks: are you playing or hosting? Then you only see what you need, with fewer clicks. Joining a game? One YES gets you the map, the rules and your pay. All players are in one place. Miss the old Dashboard? Click Show the full dashboard on Home. Is anything hard to find? Please tell us!",
-    "file": "files/app-3.8.exe",
-    "sha256": "17100cdb69d8107acdd6a8ac7233a29f1002cf83ff8c501489839adaf036ee22"
+    "news": "Added a pointless button that isn't so pointless.",
+    "file": "files/app-3.8.67.exe",
+    "sha256": "c8c7086f94f5b8ce4a9ba663bf06c8f3c2c6bf52136e0c57d4dd14b3a43f720b"
   },
   "loader": {
     "version": "4.0.12",
@@ -129,6 +129,55 @@
     }
   ],
   "older": [
+    {
+      "version": "3.8",
+      "day": "31 December 2026",
+      "news": "A NEW, SIMPLER LOOK, for testers. Home asks: are you playing or hosting? Then you only see what you need, with fewer clicks. Joining a game? One YES gets you the map, the rules and your pay. All players are in one place. Miss the old Dashboard? Click Show the full dashboard on Home. Is anything hard to find? Please tell us!",
+      "file": "files/app-3.8.exe",
+      "sha256": "17100cdb69d8107acdd6a8ac7233a29f1002cf83ff8c501489839adaf036ee22",
+      "mods": {
+        "zz_q_vehicle": {
+          "version": "3.5",
+          "file": "files/zz_q_vehicle-3.5.zip",
+          "sha256": "cd58b0ef65a4f270008e0fbff48e4481f37c0e93f2dbe631e0e2f26c9938b887"
+        },
+        "vehicle_whitelist": {
+          "version": "1.2",
+          "file": "files/vehicle_whitelist-1.2.zip",
+          "sha256": "360d95a8eeff4792e77ca5c02a3d8cf278e3bfbda72252508c64c23e3b09115a"
+        },
+        "host_tools": {
+          "version": "1.14",
+          "file": "files/host_tools-1.14.zip",
+          "sha256": "202763d052fc57b7168ff501976c99d48612559f265c4428684b8ee544e2c3dc"
+        },
+        "force_despawn": {
+          "version": "1.0",
+          "file": "files/force_despawn-1.0.zip",
+          "sha256": "0339e95a8f26d1d66b8737cbaf5dc408ae4100d096643cef9af4e47a08191fe8"
+        },
+        "live_dash": {
+          "version": "1.4",
+          "file": "files/live_dash-1.4.zip",
+          "sha256": "97786340de1b84acd6a2f2888160352bf1e132470d651d31e39c9ef4abc9dfea"
+        },
+        "crew_sync": {
+          "version": "0.2",
+          "file": "files/crew_sync-0.2.zip",
+          "sha256": "268c6d264e2a34bbfc5d91652d78373374c8b3bd029039ef02b0adf907e3b873"
+        },
+        "blocked_attempts_log": {
+          "version": "1.2",
+          "file": "files/blocked_attempts_log-1.2.zip",
+          "sha256": "c9ab6ae2adc417b79b8e0d4f74a6f18dc01fa45ba9edefa6a6a365eaecc8bd54"
+        },
+        "site_paint": {
+          "version": "0.1",
+          "file": "files/site_paint-0.1.zip",
+          "sha256": "78deac049eb9926397dc2f452195afb1695f1842dd5adb2a6e288911ff526d5b"
+        }
+      }
+    },
     {
       "version": "3.7.1",
       "day": "31 December 2026",
@@ -1427,45 +1476,6 @@
       "news": "A new menu with fewer pages to look through, important fixes for bans, messages and vehicles, going back to an earlier version, history by day and for each vehicle, high contrast, control by keyboard, and a start animation.",
       "file": "files/app-3.5.2.exe",
       "sha256": "db85e4ea08de0b0b0f128e7367266d4467904ebac3721d3dcb2827fc6109bb2f",
-      "mods": {
-        "zz_q_vehicle": {
-          "version": "3.5",
-          "file": "files/zz_q_vehicle-3.5.zip",
-          "sha256": "cd58b0ef65a4f270008e0fbff48e4481f37c0e93f2dbe631e0e2f26c9938b887"
-        },
-        "vehicle_whitelist": {
-          "version": "1.2",
-          "file": "files/vehicle_whitelist-1.2.zip",
-          "sha256": "360d95a8eeff4792e77ca5c02a3d8cf278e3bfbda72252508c64c23e3b09115a"
-        },
-        "host_tools": {
-          "version": "1.6",
-          "file": "files/host_tools-1.6.zip",
-          "sha256": "cf695c60298c80fac08efb62e4a99a0b300281d46a1de52aa3bd17dcd559fd8d"
-        },
-        "force_despawn": {
-          "version": "1.0",
-          "file": "files/force_despawn-1.0.zip",
-          "sha256": "0339e95a8f26d1d66b8737cbaf5dc408ae4100d096643cef9af4e47a08191fe8"
-        },
-        "live_dash": {
-          "version": "1.0",
-          "file": "files/live_dash-1.0.zip",
-          "sha256": "af80b7ef72350ba57ec0c61b831ccbe6bbdebd6bcfd92fd6fc00a30a98f43a06"
-        },
-        "blocked_attempts_log": {
-          "version": "1.2",
-          "file": "files/blocked_attempts_log-1.2.zip",
-          "sha256": "c9ab6ae2adc417b79b8e0d4f74a6f18dc01fa45ba9edefa6a6a365eaecc8bd54"
-        }
-      }
-    },
-    {
-      "version": "3.5.1",
-      "day": "26 December 2026",
-      "news": "Your own groups, ban times of any length, notes on players and vehicles, better zones, protection for whole types of vehicle, presets that you can compare and that load by themselves for a site, notifications with a quiet mode, a card in the game that you can move, and the app now finds updates by itself.",
-      "file": "files/app-3.5.1.exe",
-      "sha256": "a057d3c6912a5b8567c0ea9b0a9d204d5e81690f0b40ec6ba80822000dc909fc",
       "mods": {
         "zz_q_vehicle": {
           "version": "3.5",
