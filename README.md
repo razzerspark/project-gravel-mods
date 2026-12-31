@@ -6,11 +6,53 @@
 <a href="https://discord.gg/dirttownhub"><img src="images/discord.png" alt="Join the Discord" height="54"></a>
 </p>
 
-<p align="center"><b>A free Windows app that runs your Dirt Town game for you:</b><br>who is on site, what they drive, what they may spawn, and where to go.<br><b>Only the host needs it.</b> Your friends install nothing to play with you.</p>
+<p align="center"><b>A free Windows app that runs your Dirt Town game for you:</b><br>who is on site, what they drive, what they may spawn, and where to go.<br><b>Only the host needs it.</b> Your friends install nothing to play with you. They only need it for the extras, like getting paid.</p>
 
-<p align="center"><a href="#what-you-can-do">What you can do</a> · <a href="#get-started">Get started</a> · <a href="#the-mods">The mods</a> · <a href="#see-it">See it</a> · <a href="#new-in-371">New in 3.7.1</a> · <a href="#is-it-safe-the-honest-answer">Is it safe?</a> · <a href="#questions">Questions</a> · <a href="#report-a-bug">Report a bug</a> · <a href="#help-build-it">Help build it</a></p>
+<p align="center"><a href="#get-paid">Get paid</a> · <a href="#your-phone-is-the-dashboard">Phone and iPad</a> · <a href="#what-you-can-do">What you can do</a> · <a href="#get-started">Get started</a> · <a href="#the-mods">The mods</a> · <a href="#see-it">See it</a> · <a href="#new-in-371">New in 3.7.1</a> · <a href="#is-it-safe-the-honest-answer">Is it safe?</a> · <a href="#questions">Questions</a> · <a href="#report-a-bug">Report a bug</a> · <a href="#help-build-it">Help build it</a></p>
 
 ---
+
+## Get paid
+
+**Turn up. Do the job. Get paid.** Your site can now run like a real one: the host gives everybody a job and a wage, and the money goes into your own game.
+
+<img src="images/get-paid.png" alt="What a player sees: do you want to be paid, 100 dollars every 30 minutes, yes or no, and the next pay in 12 minutes" width="100%">
+
+- **Pick the job:** hauling, excavating, front loading, or make one up. "Leaning on a shovel" counts
+- **Pick the wage:** $100 every 30 minutes, or whatever you like, with a different one for each player
+- **The host's own money stays as it is.** Want it to hurt? There is a red button for extreme role play
+- **Not moved for a while?** The host gets asked if you are on your lunch break
+- **Your own bank page:** who paid you, when, and for which job
+- **Nobody is forced.** It is off until the host switches it on, and every player says yes or no
+
+<img src="images/my-pay.png" alt="My pay: what you earned today, this week and so far, which job it came from and who paid you" width="100%">
+
+<p align="center"><i>With made-up players and pay.</i></p>
+
+**How to start:** the host opens **Site rules**, **Jobs**. Players get this app and **Crew Sync 0.2**, sync with the host and click **YES**.
+
+> [!IMPORTANT]
+> **Brand new, so be one of the first to try it.** It works in our tests with a pretend game, but nobody has tried it in the real one yet. Back up your saves first, and tell us on [Discord](https://discord.gg/dirttownhub) when your first wage lands, or if it does not.
+
+## Your phone is the dashboard
+
+**Scan it. Drive with it.** Your speed, load, gear, slope and live map from Dirt Town, on your iPhone, Android phone, iPad or tablet, or on a second screen. No app to install on it.
+
+<img src="images/live-dash-poster.jpg" alt="Scan it. Drive with it. Live Dash on an iPad and two phones, with the Project Gravel robot in front" width="100%">
+
+**And you can change nearly all of it.** One click on, one click off, on a picture of your real screen:
+
+- **Phone, iPad or PC screen,** each with its own layout, up to 5 × 5 readings on a page
+- **Your colours,** true black, night looks, and your own warnings
+- **Your own pages** to swipe through, and a design for one vehicle if you want
+- **Payload as a beer glass** that fills up while they load you
+- **Share your design** with a code
+
+<img src="images/my-dashboard-ipad.png" alt="My dashboard in the app: an iPad full of readings, and a list to switch each one on or off" width="100%">
+
+<p align="center"><i>With sample numbers. Not every phone and tablet has been tried yet, so tell us how yours does.</i></p>
+
+[How to connect your phone](#live-dash-on-your-phone-tablet-or-second-screen)
 
 ## What you can do
 
@@ -27,6 +69,7 @@
 | Around it | |
 |---|---|
 | **One vehicle on Q** | Everybody gets the vehicle you picked instead of a dirt bike, and sits in it straight away |
+| **Jobs and pay** | Give your players a job and a real wage in the game. New |
 | **Your phone or tablet as a dashboard** | Scan a code, and your iPhone, iPad or Android shows your vehicle and the map live. No app to install |
 | **A second screen** | Speed, RPM, gear, payload and arm angles of what you drive, in your browser |
 | **Rules to keep** | Save your rules as a preset, and load another one for each site |
@@ -40,7 +83,7 @@
 
 **[Download Project Gravel Mod Manager](https://github.com/razzerspark/project-gravel-mods/raw/main/Project%20Gravel%20Mod%20Manager.exe)** for Windows. After that it finds updates by itself and asks before it installs one.
 
-<sub>Version 3.6.8, SHA-256 <code>a5a64d04487a379b13a9ec8c0b075b68161dd8be31130e99789f6ce58c9d29b9</code></sub>
+<sub>Version 3.7.1, SHA-256 <code>9b0ea9583ca15127fad4db435327259ba963e0c2d3e1032fbb9e8cb4a1429367</code></sub>
 
 > [!NOTE]
 > Windows may show a blue "Windows protected your PC" box, because the app is new and not signed. **More info**, then **Run anyway** gets you past that one. Want to look first? All the code is in the [source](source) folder.
@@ -85,7 +128,7 @@ Eight small mods. Take one or take them all.
 <tr>
 <td width="96" align="center"><img src="images/icon-crew-sync.png" width="64" height="64" alt=""></td>
 <td width="190"><b>Crew Sync</b><br><i>new, early version</i></td>
-<td>Your guests see your map, zones and rules on their own screen, if you allow it. Host and guest both install this one.</td>
+<td>Your guests see your map, zones and rules on their own screen, and can get paid, if you allow it. Host and guest both install this one.</td>
 </tr>
 <tr>
 <td width="96" align="center"><img src="images/icon-log.png" width="64" height="64" alt=""></td>
@@ -177,6 +220,12 @@ There is a live map beside smaller readings:
 <img src="images/live-dash-map.png" alt="Live Dash with the live map on the left and the excavator with its readings on the right" width="100%">
 
 <p align="center"><i>A sample site with sample numbers.</i></p>
+
+### Jobs and pay
+
+One page for the host: how much, how often, and what happens when somebody is AFK.
+
+<img src="images/jobs.png" alt="The Jobs page: pay players, 100 dollars every 30 minutes, pay when AFK, and the host's own money, which wages do not touch" width="100%">
 
 ### Crew Sync
 
